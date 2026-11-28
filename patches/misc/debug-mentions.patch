@@ -227,7 +227,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -21779,6 +21779,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -21782,6 +21782,9 @@ public class ChatActivity extends BaseFragment implements
          } else if (first) {
              hasAllMentionsLocal = true;
          }
@@ -237,7 +237,7 @@ index 0000000..0000000 100644
          if (load_type == 4) {
              startLoadFromMessageId = loaded_max_id;
  
-@@ -24718,6 +24721,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -24721,6 +24724,9 @@ public class ChatActivity extends BaseFragment implements
                  MessageObject currentMessage = messagesDict[0].get(mid);
                  if (currentMessage != null) {
                      currentMessage.setContentIsRead();
@@ -247,7 +247,7 @@ index 0000000..0000000 100644
                      if (currentMessage.messageOwner.mentioned) {
                          newMentionsCount--;
                          if (newMentionsCount <= 0) {
-@@ -25199,6 +25205,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -25202,6 +25208,9 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (Long) args[1];
              if (dialog_id == dialogId && this.getTopicId() == topicId) {
                  int count = (int) args[2];
@@ -257,7 +257,7 @@ index 0000000..0000000 100644
                  if (newMentionsCount > count) {
                      newMentionsCount = count;
                      if (newMentionsCount <= 0) {
-@@ -26815,6 +26824,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -26818,6 +26827,9 @@ public class ChatActivity extends BaseFragment implements
  
                  if (threadMessageId == 0 || isTopic) {
                      if (obj.messageOwner.mentioned && obj.isContentUnread()) {
@@ -267,7 +267,7 @@ index 0000000..0000000 100644
                          newMentionsCount++;
                      }
                  }
-@@ -27190,6 +27202,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -27193,6 +27205,9 @@ public class ChatActivity extends BaseFragment implements
                  }
                  if (threadMessageId == 0 || isTopic) {
                      if (!obj.isOut() && obj.messageOwner.mentioned && obj.isContentUnread()) {
@@ -277,7 +277,7 @@ index 0000000..0000000 100644
                          newMentionsCount++;
                      }
                  }
-@@ -30957,6 +30972,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -30960,6 +30975,9 @@ public class ChatActivity extends BaseFragment implements
                  }
                  if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!message.isVoice() && !message.isRoundVideo()) {
@@ -287,7 +287,7 @@ index 0000000..0000000 100644
                          newMentionsCount--;
                          if (newMentionsCount <= 0) {
                              newMentionsCount = 0;
-@@ -39515,6 +39533,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -39521,6 +39539,9 @@ public class ChatActivity extends BaseFragment implements
                  if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!inPreviewMode && chatMode == 0) {
                          if (!message.isVoice() && !message.isRoundVideo()) {
@@ -297,7 +297,7 @@ index 0000000..0000000 100644
                              newMentionsCount--;
                              if (newMentionsCount <= 0) {
                                  newMentionsCount = 0;
-@@ -47943,6 +47964,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -47949,6 +47970,9 @@ public class ChatActivity extends BaseFragment implements
  
      private void loadLastUnreadMention() {
          wasManualScroll = true;
@@ -307,7 +307,7 @@ index 0000000..0000000 100644
          if (hasAllMentionsLocal) {
              getMessagesStorage().getUnreadMention(dialog_id, getTopicId(), newMentionsCount, param -> {
                  if (param == 0) {
-@@ -47964,6 +47988,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -47970,6 +47994,9 @@ public class ChatActivity extends BaseFragment implements
              req.add_offset = newMentionsCount - 1;
              getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                  TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;

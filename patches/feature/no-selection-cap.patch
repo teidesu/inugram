@@ -1,12 +1,13 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: alina sireneva <alina@tei.su>
 Date: Tue, 26 May 2026 21:05:23 +0400
-Subject: remove 100 messages selection cap + add 100-batching when deleting messages
+Subject: remove 100 messages selection cap + add 100-batching when deleting messages + refuse schedules past the 100-message limit
 
 ---
- .../org/telegram/messenger/MessagesController.java |  9 +++++++++
- .../main/java/org/telegram/ui/ChatActivity.java    | 14 +-------------
- 2 files changed, 10 insertions(+), 13 deletions(-)
+ .../messenger/MessagesController.java         |  9 +++++++++
+ .../java/org/telegram/ui/ChatActivity.java    | 20 +++++++------------
+ .../ui/Components/ChatActivityEnterView.java  |  3 +++
+ 3 files changed, 19 insertions(+), 13 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 index 0000000..0000000 100644
@@ -45,7 +46,17 @@ index 0000000..0000000 100644
                          RecyclerView.ViewHolder holder = chatListView.findViewHolderForAdapterPosition(position);
                          if (holder != null && holder.itemView instanceof ChatMessageCell) {
                              processRowSelect(holder.itemView, false, x, y);
-@@ -20123,14 +20119,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -16341,6 +16337,9 @@ public class ChatActivity extends BaseFragment implements
+             replyObjectTextView.setLayoutParams(layoutParams3);
+             chatActivityEnterView.showTopView(true, openKeyboard);
+         } else {
++            if (scheduleDate != 0 && messagePreviewParams != null && messagePreviewParams.forwardMessages != null && !desu.inugram.helpers.chat.ScheduleLimitHelper.canScheduleForwards(this)) {
++                return;
++            }
+             fieldPanelShown = 0;
+             if (replyingMessageObject == null && messagePreviewParams == null && foundWebPage == null && editingMessageObject == null && !chatActivityEnterView.isTopViewVisible() && topicsTabs == null) {
+                 messagePreviewParams = null;
+@@ -20123,14 +20122,6 @@ public class ChatActivity extends BaseFragment implements
                      }
                  }
              } else {
@@ -60,3 +71,27 @@ index 0000000..0000000 100644
                  selectedMessagesIds[index].put(messageObject.getId(), messageObject);
                  if (!isReport()) {
                      if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
+@@ -35613,6 +35604,9 @@ public class ChatActivity extends BaseFragment implements
+                 }
+             }
+         }
++        if (!fragment.isQuote && scheduleDate != 0 && !desu.inugram.helpers.chat.ScheduleLimitHelper.canSchedule(fragment, dids, fmessages.size() + (TextUtils.isEmpty(message) ? 0 : 1), () -> didSelectDialogs(fragment, dids, message, param, notify, scheduleDate, scheduleRepeatPeriod, topicsFragment))) {
++            return false;
++        }
+ 
+         if (!fragment.isQuote && (dids.size() > 1 || dids.get(0).dialogId == getUserConfig().getClientUserId() || message != null || scheduleDate != 0 || !notify)) {
+             return !AlertsCreator.ensurePaidMessagesMultiConfirmationTopicKeys(currentAccount, dids, fmessages.size() + (TextUtils.isEmpty(message) ? 0 : 1), prices -> {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -7582,6 +7582,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+             if (checkPremiumAnimatedEmoji(currentAccount, dialog_id, parentFragment, null, message)) {
+                 return;
+             }
++            if (scheduleDate != 0 && parentFragment != null && !desu.inugram.helpers.chat.ScheduleLimitHelper.canSchedule(parentFragment, message)) {
++                return;
++            }
+             if (processSendingText(message, notify, scheduleDate, scheduleRepeatPeriod, payStars)) {
+                 if (delegate.hasForwardingMessages() || (scheduleDate != 0 && !isInScheduleMode()) || isInScheduleMode()) {
+                     if (messageEditText != null) {

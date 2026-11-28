@@ -1,10 +1,17 @@
 package desu.inugram.helpers.chat
 
+import android.os.SystemClock
 import android.text.TextUtils
+import org.telegram.messenger.AndroidUtilities
+import org.telegram.messenger.DialogObject
+import org.telegram.messenger.FileLog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.R
+import org.telegram.tgnet.ConnectionsManager
+import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.BulletinFactory
@@ -12,42 +19,70 @@ import org.telegram.ui.DialogsActivity
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 
 object ScheduleLimitHelper {
-    // server cap on one chat's schedule queue; stock only learns it from SCHEDULE_TOO_MUCH after the sends fail
     private const val LIMIT = 100
     private const val STORAGE_WAIT_MS = 500L
+    private const val SERVER_WAIT_MS = 5000L
+    private const val CONFIRMED_TTL_MS = 2000L
+
+    private class Confirmed(val account: Int, val counts: Map<Long, Int>, val at: Long)
+
+    private var pending = false
+    private var confirmed: Confirmed? = null
 
     @JvmStatic
     fun canSchedule(fragment: ChatActivity, text: CharSequence?): Boolean {
-        var adding = if (TextUtils.isEmpty(text?.trim())) 0 else 1
-        fragment.messagePreviewParams?.forwardMessages?.let {
-            val selected = ArrayList<MessageObject>()
-            it.getSelectedMessages(selected)
-            adding += selected.size
-        }
-        if (adding == 0) return true
-        return check(fragment, fragment.currentAccount, mapOf(fragment.dialogId to adding))
+        val adding = (if (TextUtils.isEmpty(text?.trim())) 0 else 1) + forwardCount(fragment)
+        return adding == 0 || fitsCached(fragment, adding)
     }
 
-    // sticker, gif and voice sends reach the forward preview without passing the text check
     @JvmStatic
-    fun canScheduleForwards(fragment: ChatActivity, count: Int): Boolean =
-        count == 0 || check(fragment, fragment.currentAccount, mapOf(fragment.dialogId to count))
+    fun canScheduleForwards(fragment: ChatActivity): Boolean {
+        val adding = forwardCount(fragment)
+        return adding == 0 || fitsCached(fragment, adding)
+    }
 
     @JvmStatic
-    fun canSchedule(picker: DialogsActivity, targets: List<MessagesStorage.TopicKey>, perTarget: Int): Boolean {
+    fun canSchedule(picker: DialogsActivity, targets: List<MessagesStorage.TopicKey>, perTarget: Int, retry: Runnable): Boolean {
         if (perTarget == 0) return true
         val adding = targets.groupingBy { it.dialogId }.eachCount().mapValues { it.value * perTarget }
-        if (check(picker, picker.currentAccount, adding)) return true
-        // the picker's plain send button reuses these, so a refused schedule would come back on the next tap
-        picker.scheduleDate = 0
-        picker.scheduleRepeatPeriod = 0
+        val account = picker.currentAccount
+        val known = confirmed
+        confirmed = null
+        if (known != null && known.account == account && SystemClock.elapsedRealtime() - known.at < CONFIRMED_TTL_MS && known.counts.keys.containsAll(adding.keys)) {
+            if (fits(picker, adding, known.counts)) return true
+            picker.scheduleDate = 0
+            picker.scheduleRepeatPeriod = 0
+            return false
+        }
+        if (pending) return false
+        pending = true
+        serverCounts(account, adding.keys) { counts ->
+            pending = false
+            if (picker.isFinished || picker.parentActivity == null) return@serverCounts
+            confirmed = Confirmed(account, counts, SystemClock.elapsedRealtime())
+            retry.run()
+        }
         return false
     }
 
-    private fun check(fragment: BaseFragment, account: Int, adding: Map<Long, Int>): Boolean {
-        val queued = queuedCounts(account, adding.keys)
+    private fun forwardCount(fragment: ChatActivity): Int {
+        val forwards = fragment.messagePreviewParams?.forwardMessages ?: return 0
+        val selected = ArrayList<MessageObject>()
+        forwards.getSelectedMessages(selected)
+        return selected.size
+    }
+
+    private fun fitsCached(fragment: ChatActivity, adding: Int): Boolean {
+        val dialogId = fragment.dialogId
+        return fits(fragment, mapOf(dialogId to adding), cachedCounts(fragment.currentAccount, listOf(dialogId)))
+    }
+
+    private fun fits(fragment: BaseFragment, adding: Map<Long, Int>, queued: Map<Long, Int>): Boolean {
         val fits = adding.all { (dialogId, count) -> count + (queued[dialogId] ?: 0) <= LIMIT }
         if (!fits) {
             BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.MessageScheduledLimitReached)).show()
@@ -55,28 +90,62 @@ object ScheduleLimitHelper {
         return fits
     }
 
-    // the cache only knows chats whose schedule was loaded, so unknown chats count as empty and fall back to the server error
-    private fun queuedCounts(account: Int, dialogIds: Collection<Long>): Map<Long, Int> {
-        val storage = MessagesStorage.getInstance(account)
-        val counts = ConcurrentHashMap<Long, Int>()
+    private fun cachedCounts(account: Int, dialogIds: Collection<Long>): Map<Long, Int> {
+        val result = AtomicReference<Map<Long, Int>>(emptyMap())
         val latch = CountDownLatch(1)
+        storageCounts(account, dialogIds) { counts ->
+            result.set(counts.mapValues { it.value[0] + it.value[1] })
+            latch.countDown()
+        }
+        latch.await(STORAGE_WAIT_MS, TimeUnit.MILLISECONDS)
+        return result.get()
+    }
+
+    private fun serverCounts(account: Int, dialogIds: Set<Long>, done: (Map<Long, Int>) -> Unit) {
+        val server = ConcurrentHashMap<Long, Int>()
+        val left = AtomicInteger(dialogIds.size)
+        val finished = AtomicBoolean(false)
+        val finish = Runnable {
+            if (!finished.compareAndSet(false, true)) return@Runnable
+            storageCounts(account, dialogIds) { cached ->
+                val counts = dialogIds.associateWith { (server[it] ?: cached[it]?.get(0) ?: 0) + (cached[it]?.get(1) ?: 0) }
+                AndroidUtilities.runOnUIThread { done(counts) }
+            }
+        }
+        val controller = MessagesController.getInstance(account)
+        for (dialogId in dialogIds) {
+            if (DialogObject.isEncryptedDialog(dialogId)) {
+                if (left.decrementAndGet() == 0) finish.run()
+                continue
+            }
+            val req = TLRPC.TL_messages_getScheduledHistory()
+            req.peer = controller.getInputPeer(dialogId)
+            ConnectionsManager.getInstance(account).sendRequest(req) { response, _ ->
+                if (response is TLRPC.messages_Messages) server[dialogId] = response.messages.count { it.id > 0 }
+                if (left.decrementAndGet() == 0) finish.run()
+            }
+        }
+        AndroidUtilities.runOnUIThread(finish, SERVER_WAIT_MS)
+    }
+
+    private fun storageCounts(account: Int, dialogIds: Collection<Long>, done: (Map<Long, IntArray>) -> Unit) {
+        val storage = MessagesStorage.getInstance(account)
         storage.storageQueue.postRunnable {
+            val counts = HashMap<Long, IntArray>()
             try {
                 val cursor = storage.database.queryFinalized(
-                    "SELECT uid, COUNT(mid) FROM scheduled_messages_v2 WHERE uid IN (${dialogIds.joinToString(",")}) " +
-                        "AND (mid > 0 OR send_state = ${MessageObject.MESSAGE_SEND_STATE_SENDING}) GROUP BY uid",
+                    "SELECT uid, SUM(mid > 0), SUM(mid < 0 AND send_state = ${MessageObject.MESSAGE_SEND_STATE_SENDING}) " +
+                        "FROM scheduled_messages_v2 WHERE uid IN (${dialogIds.joinToString(",")}) GROUP BY uid",
                 )
                 try {
-                    while (cursor.next()) counts[cursor.longValue(0)] = cursor.intValue(1)
+                    while (cursor.next()) counts[cursor.longValue(0)] = intArrayOf(cursor.intValue(1), cursor.intValue(2))
                 } finally {
                     cursor.dispose()
                 }
-            } catch (_: Exception) {
-            } finally {
-                latch.countDown()
+            } catch (e: Exception) {
+                FileLog.e(e)
             }
+            done(counts)
         }
-        latch.await(STORAGE_WAIT_MS, TimeUnit.MILLISECONDS)
-        return counts
     }
 }

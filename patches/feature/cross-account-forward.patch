@@ -20,7 +20,7 @@ index 0000000..0000000 100644
          DialogsActivity fragment = new DialogsActivity(args);
          fragment.setDelegate(ChatActivity.this);
          presentFragment(fragment);
-@@ -34657,6 +34658,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34660,6 +34661,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  args.putBoolean("hasInvoice", forwardingMessage.isInvoice());
                  args.putBoolean("canSelectTopics", true);
@@ -28,7 +28,7 @@ index 0000000..0000000 100644
                  DialogsActivity fragment = new DialogsActivity(args);
                  fragment.setDelegate(this);
                  presentFragment(fragment);
-@@ -35723,8 +35725,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -35726,8 +35728,9 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
          }
@@ -39,8 +39,8 @@ index 0000000..0000000 100644
              if (chat != null) {
                  for (int i = 0; i < fmessages.size(); i++) {
                      int sendError = SendMessagesHelper.canSendMessageToChat(chat, fmessages.get(i));
-@@ -35736,8 +35739,8 @@ public class ChatActivity extends BaseFragment implements
-             }
+@@ -35742,8 +35745,8 @@ public class ChatActivity extends BaseFragment implements
+             return false;
          }
  
 -        if (!fragment.isQuote && (dids.size() > 1 || dids.get(0).dialogId == getUserConfig().getClientUserId() || message != null || scheduleDate != 0 || !notify)) {
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
                  if (fragment.resetDelegate) {
                      fragment.setDelegate(null);
                  }
-@@ -35758,7 +35761,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -35764,7 +35767,9 @@ public class ChatActivity extends BaseFragment implements
  
                  messagePreviewParams = null;
                  hideFieldPanel(false);
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
                      final long did = dids.get(a).dialogId;
                      final Long price = prices == null ? (Long) 0L : prices.get(did);
                      if (message != null) {
-@@ -35774,7 +35779,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35780,7 +35785,7 @@ public class ChatActivity extends BaseFragment implements
                  ChatHelper.clearForwardFlags();
                  fragment.finishFragment();
                  createUndoView();
