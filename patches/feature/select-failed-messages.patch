@@ -1,13 +1,13 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: Nika Krasnova <nika@nikableh.moe>
-Date: Thu, 26 Nov 2026 22:02:51 +0100
+Date: Sat, 28 Nov 2026 16:43:13 +0100
 Subject: allow long-tap selecting messages that failed to send
 
 ---
- .../main/java/org/telegram/messenger/MessageObject.java    | 1 +
- .../main/java/org/telegram/ui/Cells/ChatMessageCell.java   | 2 +-
- .../src/main/java/org/telegram/ui/ChatActivity.java        | 7 +++++--
- 3 files changed, 7 insertions(+), 3 deletions(-)
+ .../java/org/telegram/messenger/MessageObject.java   |  1 +
+ .../java/org/telegram/ui/Cells/ChatMessageCell.java  |  2 +-
+ .../src/main/java/org/telegram/ui/ChatActivity.java  | 12 ++++++++++--
+ 3 files changed, 12 insertions(+), 3 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 index 0000000..0000000 100644
@@ -38,17 +38,22 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -20489,6 +20489,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -20489,6 +20489,14 @@ public class ChatActivity extends BaseFragment implements
                              }
                          }
                      }
-+                    if (newVisibility == View.VISIBLE && desu.inugram.helpers.chat.FailedSelectHelper.hasSendError(selectedMessagesIds)) {
-+                        newVisibility = View.GONE;
++                    for (int a = 0; a < 2 && newVisibility == View.VISIBLE; a++) {
++                        for (int b = 0, N = selectedMessagesIds[a].size(); b < N; b++) {
++                            if (selectedMessagesIds[a].valueAt(b).isSendError()) {
++                                newVisibility = View.GONE;
++                                break;
++                            }
++                        }
 +                    }
                      actionsButtonsLayout.showReplyButton(newVisibility == View.VISIBLE, true);
                  }
  
-@@ -20593,7 +20596,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -20593,7 +20601,7 @@ public class ChatActivity extends BaseFragment implements
          if (message != null && message.isAnyGift()) {
              return;
          }
@@ -57,7 +62,7 @@ index 0000000..0000000 100644
              return;
          }
          if (message != null && (message.isSponsored() || message.isEphemeral())) {
-@@ -32486,7 +32489,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32486,7 +32494,7 @@ public class ChatActivity extends BaseFragment implements
              allowChatActions = false;
          }
  
