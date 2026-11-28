@@ -538,7 +538,7 @@ index 0000000..0000000 100644
              signWidth = 0;
          }
 +        currentTimeString = desu.inugram.helpers.chat.ChatHelper.forwardsPrefix(currentMessageObject, currentTimeString);
-         if (messageObject.isAnyKindOfSticker() && InuConfig.STICKER_TIME_MODE.isHideTime()) {
+         if ((messageObject.isSticker() || messageObject.isAnimatedSticker() && !messageObject.isAnimatedEmoji()) && InuConfig.STICKER_TIME_MODE.isHideTime()) {
              timeWidth -= timeTextWidth;
              timeTextWidth = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageLinkPreview.java

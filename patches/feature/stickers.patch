@@ -1,6 +1,6 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
-From: alina sireneva <alina@tei.su>
-Date: Thu, 9 Apr 2026 17:24:31 +0300
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 28 Nov 2026 11:47:17 +0400
 Subject: customizable sticker size + hide sticker time overlay
 
 ---
@@ -45,7 +45,7 @@ index 0000000..0000000 100644
          } else {
              signWidth = 0;
          }
-+        if (messageObject.isAnyKindOfSticker() && InuConfig.STICKER_TIME_MODE.isHideTime()) {
++        if ((messageObject.isSticker() || messageObject.isAnimatedSticker() && !messageObject.isAnimatedEmoji()) && InuConfig.STICKER_TIME_MODE.isHideTime()) {
 +            timeWidth -= timeTextWidth;
 +            timeTextWidth = 0;
 +            currentTimeString = "";
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
          if (!drawFromPinchToZoom && delegate != null && delegate.getPinchToZoomHelper() != null && delegate.getPinchToZoomHelper().isInOverlayModeFor(this) && shouldDrawTimeOnMedia()) {
              return;
          }
-+        if (currentMessageObject != null && currentMessageObject.isAnyKindOfSticker() && !isDrawSelectionBackground() && (InuConfig.STICKER_TIME_MODE.isHideFull() || !currentMessageObject.isOut() && InuConfig.STICKER_TIME_MODE.isHideIncoming())) {
++        if (currentMessageObject != null && (currentMessageObject.isSticker() || currentMessageObject.isAnimatedSticker() && !currentMessageObject.isAnimatedEmoji()) && !isDrawSelectionBackground() && (InuConfig.STICKER_TIME_MODE.isHideFull() || !currentMessageObject.isOut() && InuConfig.STICKER_TIME_MODE.isHideIncoming())) {
 +            return;
 +        }
          if (currentMessageObject != null && currentMessageObject.type == MessageObject.TYPE_JOINED_CHANNEL) {
@@ -78,7 +78,7 @@ index 0000000..0000000 100644
                  timeX -= dp(14 + 4);
              }
 -            float x1 = timeX - dp(bigRadius ? 6 : 4);
-+            boolean compactStickerTime = currentMessageObject != null && currentMessageObject.isAnyKindOfSticker() && InuConfig.STICKER_TIME_MODE.isHideTime();
++            boolean compactStickerTime = currentMessageObject != null && (currentMessageObject.isSticker() || currentMessageObject.isAnimatedSticker() && !currentMessageObject.isAnimatedEmoji()) && InuConfig.STICKER_TIME_MODE.isHideTime();
 +            float x1 = timeX - dp(bigRadius ? 6 : compactStickerTime ? 2 : 4);
              float offsetX = (currentMessageObject != null && currentMessageObject.isAnyKindOfSticker()) ? dp(2) : 0;
              float timeY;
