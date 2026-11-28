@@ -129,7 +129,7 @@
     <string name="InuFolderTabsAtBottom">Показывать вкладки снизу</string>
     <string name="InuFolderTabsAtBottomInfo">Классическую панель папок можно перенести вниз только с нижними вкладками Material 3 или с отключёнными нижними вкладками.</string>
     <string name="InuSuggestFolderAfterJoin">Предлагать папку после вступления</string>
-    <string name="InuSuggestFolderAfterJoinInfo">Предлагать добавить в папку публичные каналы и группы, в которые вы вступили.</string>
+    <string name="InuSuggestFolderAfterJoinInfo">Предлагать добавить в папку каналы и группы, в которые вы вступили.</string>
     <string name="InuAddChannelToFolderSuggestion">Вы можете добавить канал в папку</string>
     <string name="InuAddGroupToFolderSuggestion">Вы можете добавить группу в папку</string>
     <string name="InuHideCallActionButton">Скрыть кнопку звонка в заголовке</string>
