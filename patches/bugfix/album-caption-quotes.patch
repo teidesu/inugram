@@ -75,7 +75,7 @@ index 0000000..0000000 100644
      private boolean checkGameMotionEvent(MotionEvent event) {
          if (!hasGamePreview) {
              return false;
-@@ -14091,7 +14111,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -14106,7 +14126,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              right -= dp(10 + (currentMessageObject.isOutOwner() && !mediaBackground && !drawPinnedBottom ? 6 : 0)) + getExtraTextX();
              if (isCompactIn()) {
                  // no bubble: quotes and code reach the page's 16dp edge, not the edge of the media above a caption
@@ -84,7 +84,7 @@ index 0000000..0000000 100644
              }
              final float maxWidth = right - textX;
              int restore = Integer.MIN_VALUE;
-@@ -21147,7 +21167,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -21162,7 +21182,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
          int restore = Integer.MIN_VALUE;
          if (renderingAlpha != 1.0f) {
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
              restore = canvas.saveLayerAlpha(rect, (int) (255 * renderingAlpha), Canvas.ALL_SAVE_FLAG);
          }
          if (isRoundVideo && transitionParams.animateDrawBackground) {
-@@ -21161,7 +21181,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -21176,7 +21196,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              }
          } else if (transitionParams.animateBackgroundBoundsInner && currentBackgroundDrawable != null && currentMessagesGroup == null || transitionParams.animateMediaAbove && currentMessagesGroup == null) {
              int bottomoffset = (drawCommentButton && commentButtonRect != null ? commentButtonRect.height() : 0) + (reactionsLayoutInBubble != null && !reactionsLayoutInBubble.isSmall ? (int) Math.max(0, reactionsLayoutInBubble.height - reactionsLayoutInBubble.totalHeight + reactionsLayoutInBubble.getCurrentTotalHeight(transitionParams.animateChangeProgress)) : 0);
@@ -104,7 +104,7 @@ index 0000000..0000000 100644
                  canvas.clipRect(
                          getBackgroundDrawableLeft() + transitionParams.deltaLeft + dp(4), getBackgroundDrawableTop() + transitionParams.deltaTop + dp(4),
                          getBackgroundDrawableRight() + transitionParams.deltaRight - dp(10), getBackgroundDrawableBottom() + transitionParams.deltaBottom - dp(4) - bottomoffset
-@@ -24017,7 +24039,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -24032,7 +24054,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          canvas.drawRoundRect(AndroidUtilities.rectTmp, radius, radius, compactScrimPaint);
      }
  
@@ -113,7 +113,7 @@ index 0000000..0000000 100644
          return isCompactIn();
      }
  
-@@ -24035,6 +24057,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -24050,6 +24072,10 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          return isSideMenuEnabled ? dp(ChatActivity.SIDE_MENU_WIDTH) : 0;
      }
  
