@@ -380,6 +380,8 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - applying a style over a mixed-span selection smearing one span (e.g. mono) across the whole range
 - photo viewer ui respects litemode blur
 - search-as-list box respects litemode blur
+- voice recorder dust (cancel, delete, trim) respects litemode dust effect; with it off the old red bin animation and a dimmed trimmed waveform are back
+- voice recorder dust follows the theme color instead of hardcoded blues
 - emoji/sticker panel bottom controls use solid backgrounds when Power Saving blur is disabled
 - lazy face detect (only on filters tab)
 - lazy chromecast init in photo viewer
