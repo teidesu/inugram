@@ -37,6 +37,14 @@ object FolderHelper {
     @JvmStatic
     fun shouldShowTabsAtBottom(): Boolean = InuConfig.FOLDER_TABS_AT_BOTTOM.value && canShowTabsAtBottom()
 
+    @JvmStatic
+    fun isFolderLimitReached(account: Int): Boolean {
+        val controller = MessagesController.getInstance(account)
+        val count = controller.dialogFilters.size
+        return count - 1 >= controller.dialogFiltersLimitDefault && !UserConfig.getInstance(account).isPremium ||
+            count >= controller.dialogFiltersLimitPremium
+    }
+
     private val folderIcons = mapOf(
         "\uD83D\uDC31" to R.drawable.filter_cat,
         "\uD83D\uDCD5" to R.drawable.filter_book,
