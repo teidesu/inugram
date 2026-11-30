@@ -15,13 +15,12 @@ Subject: Add the QuickJS plugin engine (hooks, action rows)
  .../telegram/tgnet/ConnectionsManager.java    |   8 +-
  .../telegram/ui/Cells/ChatMessageCell.java    |   2 +-
  .../org/telegram/ui/Cells/DialogCell.java     |   2 +-
- .../java/org/telegram/ui/Cells/TextCell.java  |   2 +-
  .../java/org/telegram/ui/ChatActivity.java    | 163 +++++++++++++++---
  .../ui/Components/AnimatedFileNative.java     |   7 +
  .../ui/Components/ChatAvatarContainer.java    |   9 +-
  .../org/telegram/ui/GroupCreateActivity.java  |  33 +++-
  .../java/org/telegram/ui/LaunchActivity.java  |   1 +
- 17 files changed, 348 insertions(+), 102 deletions(-)
+ 16 files changed, 347 insertions(+), 101 deletions(-)
 
 diff --git a/TMessagesProj/jni/gifvideo.cpp b/TMessagesProj/jni/gifvideo.cpp
 index 0000000..0000000 100644
@@ -664,19 +663,6 @@ index 0000000..0000000 100644
              if (message.hasHighlightedWords()) {
                  if (message.messageTrimmedToHighlight != null) {
                      mess = message.messageTrimmedToHighlight;
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
-@@ -54,7 +54,7 @@ import org.telegram.ui.Stories.recorder.HintView2;
- public class TextCell extends FrameLayout implements Theme.Colorable {
- 
-     public final SimpleTextView textView;
--    private final SimpleTextView subtitleView;
-+    public final SimpleTextView subtitleView;
-     public final AnimatedTextView valueTextView;
-     public final SimpleTextView valueSpoilersTextView;
-     public final RLottieImageView imageView;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java

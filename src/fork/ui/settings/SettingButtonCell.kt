@@ -10,7 +10,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.TextCell
 
-class PluginSettingCell(
+class SettingButtonCell(
     context: Context,
     needsCheckBox: Boolean,
     private val resourcesProvider: Theme.ResourcesProvider?,

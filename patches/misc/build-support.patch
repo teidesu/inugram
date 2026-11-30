@@ -92,7 +92,7 @@ index 0000000..0000000 100644
 +    include '**/*.kt'
 +    if (rootProject.ext.inuPluginless) {
 +        exclude '**/helpers/plugins/**', '**/ui/settings/Plugin*.kt',
-+            '**/ui/settings/GrantPresentations.kt', '**/ui/settings/ButtonCellFactory.kt',
++            '**/ui/settings/GrantPresentations.kt',
 +            '**/ui/settings/WarningBanner.kt'
 +    }
 +}

@@ -8,15 +8,19 @@ import android.text.TextPaint
 import android.text.TextUtils
 import org.telegram.messenger.Emoji
 import android.view.View
+// #if PLUGINS
 import desu.inugram.helpers.plugins.QuickJs
 import desu.inugram.helpers.plugins.ui.PluginIcons
+// #endif
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.RecyclerListView
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.Components.UniversalRecyclerView
 
-class ButtonIcon(val spec: String?, val engine: QuickJs)
+// #if PLUGINS
+data class ButtonIcon(val spec: String?, val engine: QuickJs)
+// #endif
 
 /**
  * stock VIEW_TYPE_TEXT puts textValue into the differ's *identity* (itemEquals), so a value
@@ -24,7 +28,7 @@ class ButtonIcon(val spec: String?, val engine: QuickJs)
  * only, so value/subtitle changes rebind the same holder in place, with the value animating
  * via TextCell's AnimatedTextView.
  */
-open class ButtonCellFactory : UItem.UItemFactory<PluginSettingCell>() {
+open class ButtonCellFactory : UItem.UItemFactory<SettingButtonCell>() {
     companion object {
         init {
             setup(ButtonCellFactory())
@@ -34,7 +38,8 @@ open class ButtonCellFactory : UItem.UItemFactory<PluginSettingCell>() {
         const val FLAG_SPLIT = 2
 
         /**
-         * [icon] is an `icons.rs` spec, resolved at bind time so it follows theme + icon pack.
+         * [icon] is a drawable res id, or a plugin [ButtonIcon] (an `icons.rs` spec, resolved at bind
+         * time so it follows theme + icon pack).
          *
          * [formatting] stands in for the spans the texts carry: `TextUtils.equals` compares
          * characters only and reports two CharSequences equal however differently they are spanned,
@@ -45,7 +50,7 @@ open class ButtonCellFactory : UItem.UItemFactory<PluginSettingCell>() {
             text: CharSequence,
             value: CharSequence?,
             subtitle: CharSequence?,
-            icon: ButtonIcon?,
+            icon: Any?,
             danger: Boolean,
             formatting: String?,
             multiline: Boolean = false,
@@ -70,7 +75,7 @@ open class ButtonCellFactory : UItem.UItemFactory<PluginSettingCell>() {
         currentAccount: Int,
         classGuid: Int,
         resourcesProvider: Theme.ResourcesProvider?,
-    ): PluginSettingCell = PluginSettingCell(context, needsCheckBox, resourcesProvider)
+    ): SettingButtonCell = SettingButtonCell(context, needsCheckBox, resourcesProvider)
 
     override fun bindView(
         view: View,
@@ -79,7 +84,7 @@ open class ButtonCellFactory : UItem.UItemFactory<PluginSettingCell>() {
         adapter: UniversalAdapter?,
         listView: UniversalRecyclerView?,
     ) {
-        val cell = view as PluginSettingCell
+        val cell = view as SettingButtonCell
         val sameRow = cell.tag == item.id
         cell.setMultiline(item.flags and FLAG_MULTILINE != 0)
         cell.setSplit(item.flags and FLAG_SPLIT != 0)
@@ -91,15 +96,21 @@ open class ButtonCellFactory : UItem.UItemFactory<PluginSettingCell>() {
         // context, so the drawable follows the current theme and icon pack without the model
         // knowing either existed. the icon setter drops the cell's colour filter, which the
         // setColors below puts back - that is what tints it to the row
-        val icon = item.`object` as? ButtonIcon
-        if (icon == null) {
-            PluginIcons.clearIcon(cell.imageView)
-            cell.setTextAndValue(item.text, item.textValue, sameRow, divider)
-        } else {
-            cell.setTextAndValueAndIcon(item.text, item.textValue, ColorDrawable(Color.TRANSPARENT), divider)
-            if (!PluginIcons.setIcon(cell.imageView, icon.spec, icon.engine)) {
-                cell.setTextAndValue(item.text, item.textValue, sameRow, divider)
+        val icon = item.`object`
+        // #if PLUGINS
+        PluginIcons.clearIcon(cell.imageView)
+        // #endif
+        when (icon) {
+            is Int -> cell.setTextAndValueAndIcon(item.text, item.textValue, icon, divider)
+            // #if PLUGINS
+            is ButtonIcon -> {
+                cell.setTextAndValueAndIcon(item.text, item.textValue, ColorDrawable(Color.TRANSPARENT), divider)
+                if (!PluginIcons.setIcon(cell.imageView, icon.spec, icon.engine)) {
+                    cell.setTextAndValue(item.text, item.textValue, sameRow, divider)
+                }
             }
+            // #endif
+            else -> cell.setTextAndValue(item.text, item.textValue, sameRow, divider)
         }
         // fix transparent links
         val linkColor = Theme.getColor(Theme.key_windowBackgroundWhiteLinkText)
@@ -131,13 +142,10 @@ open class ButtonCellFactory : UItem.UItemFactory<PluginSettingCell>() {
     override fun equals(a: UItem, b: UItem): Boolean = a.id == b.id
 
     override fun contentsEquals(a: UItem, b: UItem): Boolean {
-        val left = a.`object` as? ButtonIcon
-        val right = b.`object` as? ButtonIcon
         return TextUtils.equals(a.text, b.text) &&
             TextUtils.equals(a.textValue, b.textValue) &&
             TextUtils.equals(a.subtext, b.subtext) &&
-            left?.spec == right?.spec &&
-            left?.engine === right?.engine &&
+            a.`object` == b.`object` &&
             a.object2 == b.object2 &&
             a.red == b.red &&
             a.checked == b.checked &&
@@ -156,7 +164,7 @@ class CheckCellFactory : ButtonCellFactory() {
             id: Int,
             text: CharSequence,
             subtitle: CharSequence?,
-            icon: ButtonIcon?,
+            icon: Any?,
             checked: Boolean,
             formatting: String?,
             multiline: Boolean = false,

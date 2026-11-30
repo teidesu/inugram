@@ -60,7 +60,7 @@ object ShortcutHelper {
             rank = 0,
             shouldShow = ParanoiaHelper::shouldShowLauncherShortcut,
             onClick = { activity ->
-                if (!ParanoiaHelper.isParanoia() && ParanoiaHelper.canUseLauncherShortcut()) {
+                if (!ParanoiaHelper.isParanoia() && ParanoiaHelper.canEnterParanoia()) {
                     ParanoiaHelper.enableParanoia(activity)
                 }
             },

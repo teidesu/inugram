@@ -771,6 +771,8 @@
     <string name="InuParanoiaSelect">Chats to hide</string>
     <string name="InuParanoiaSelectWhitelist">Chats to show</string>
     <string name="InuParanoiaSelectInfo">Secret chats are always hidden. Service notifications stay visible.</string>
+    <string name="InuParanoiaEnterAccount">Account on entry</string>
+    <string name="InuParanoiaEnterAccountCurrent">Current</string>
     <string name="InuParanoiaWhitelist">Whitelist mode</string>
     <string name="InuParanoiaCount">%1$d chats</string>
     <string name="InuParanoiaExitCode">Exit code</string>

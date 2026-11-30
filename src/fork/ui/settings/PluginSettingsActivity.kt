@@ -320,7 +320,7 @@ class PluginSettingsActivity(
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (val row = rowById(item.id)) {
-            is Row.Check -> if (row.clickSlot != 0 && (view as? PluginSettingCell)?.isOnSwitch(x) != true) {
+            is Row.Check -> if (row.clickSlot != 0 && (view as? SettingButtonCell)?.isOnSwitch(x) != true) {
                 dispatch(row.clickSlot, "")
             } else {
                 dispatch(row.slot, (!row.checked).toString())
