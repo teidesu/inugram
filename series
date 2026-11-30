@@ -466,3 +466,4 @@ bugfix/forward-ripple-hotspot.patch
 bugfix/about-link-collapsed-ripple.patch
 bugfix/unsent-message-date-cursor.patch
 bugfix/twidget-security-bump.patch
+feature/suggest-folder-after-join.patch
