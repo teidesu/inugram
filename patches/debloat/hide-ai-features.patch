@@ -53,12 +53,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -6133,7 +6133,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8345,7 +8345,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
--        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat();
-+        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && !desu.inugram.InuConfig.HIDE_AI_EDITOR.getValue();
+-        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()); // [DICTATION] the styles island replaces it
++        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) && !desu.inugram.InuConfig.HIDE_AI_EDITOR.getValue(); // [DICTATION] the styles island replaces it
  
          if (shownAiButton == show) return;
          if (show) {

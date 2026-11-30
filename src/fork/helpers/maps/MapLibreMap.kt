@@ -320,10 +320,10 @@ internal class MlIMap(
                     anchorU = 0.5f; anchorV = 1f
                     flat = true
                     bitmap = headingArrowBitmap(ctx)
-                }) as MlIMarker).also { it.setRotation(loc.bearing.toInt()) }
+                }) as MlIMarker).also { it.setRotation(loc.bearing) }
             } else {
                 heading.setPosition(pos)
-                heading.setRotation(loc.bearing.toInt())
+                heading.setRotation(loc.bearing)
             }
         } else {
             myHeadingMarker?.remove()
@@ -359,7 +359,7 @@ internal class MlIMap(
         val featureId: String = "m${markerIdCounter.incrementAndGet()}"
         val imageId: String = "img_$featureId"
         var position: MlLatLng = MlLatLng(0.0, 0.0)
-        var rotation: Float = 0f
+        private var bearing: Float = 0f
         var anchorU: Float = 0.5f
         var anchorV: Float = 1f
         var flat: Boolean = false
@@ -376,7 +376,7 @@ internal class MlIMap(
             val pt = GeoPoint.fromLngLat(position.longitude, position.latitude)
             return Feature.fromGeometry(pt, null, featureId).apply {
                 addStringProperty("icon", imageId)
-                addNumberProperty("rotation", rotation)
+                addNumberProperty("rotation", bearing)
             }
         }
 
@@ -391,8 +391,8 @@ internal class MlIMap(
             refreshMarkers.schedule()
         }
 
-        override fun setRotation(rot: Int) {
-            rotation = rot.toFloat()
+        override fun setRotation(rot: Float) {
+            bearing = rot
             refreshMarkers.schedule()
         }
 

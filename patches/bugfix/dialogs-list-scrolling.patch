@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -1699,10 +1699,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1703,10 +1703,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
          public boolean updateDialogsOnNextDraw;
          private boolean firstLayout = true;
          private boolean ignoreLayout;
-@@ -1742,7 +1741,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1746,7 +1745,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          public void setViewsOffset(float viewOffset) {
@@ -32,8 +32,8 @@ index 0000000..0000000 100644
              int n = getChildCount();
              for (int i = 0; i < n; i++) {
                  getChildAt(i).setTranslationY(viewOffset);
-@@ -2053,7 +2052,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
-                 RecyclerView.ViewHolder holder = parentPage.listView.findViewHolderForAdapterPosition(pos);
+@@ -2063,7 +2062,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                 }
                  if (holder != null) {
                      int top = holder.itemView.getTop();
 -                    if (parentPage.dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && parentPage.archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN) {
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
                          pos = Math.max(1, pos);
                      }
                      ignoreLayout = true;
-@@ -9011,11 +9010,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9057,11 +9056,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              public void onAnimationEnd(Animator animation) {
                  super.onAnimationEnd(animation);
                  actionBarColorAnimator = null;
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
                  viewPages[0].setTranslationY(0);
                  for (int i = 0; i < viewPages.length; i++) {
                      if (viewPages[i] != null) {
-@@ -10029,8 +10032,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10227,8 +10230,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      super.onAnimationEnd(animation);
                      actionBarColorAnimator = null;
                      actionModeAdditionalHeight = 0;

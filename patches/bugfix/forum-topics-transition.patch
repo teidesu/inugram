@@ -4,14 +4,14 @@ Date: Wed, 4 Nov 2026 01:08:20 +0400
 Subject: fix dialog list jumping when opening and closing forum topics
 
 ---
- .../java/org/telegram/ui/DialogsActivity.java | 51 +++++++++----------
- 1 file changed, 25 insertions(+), 26 deletions(-)
+ .../java/org/telegram/ui/DialogsActivity.java | 52 +++++++++----------
+ 1 file changed, 25 insertions(+), 27 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2098,31 +2098,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2108,32 +2108,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
  
              ignoreLayout = true;
@@ -27,8 +27,9 @@ index 0000000..0000000 100644
 -            final float filterTabsVisibility = getFilterTabsVisibilityFactor(false);
 -            final float topPanelsVisibility = topPanelLayout != null ? topPanelLayout.getMetadata().getTotalVisibility() : 0f;
 -
--            t += (int) ((NonIslandHelper.foldersBar() ? NonIslandHelper.getFoldersBarVisibleHeight() : dp(36 + 14)) * filterTabsVisibility);
--            additionalPadding += (int) ((NonIslandHelper.foldersBar() ? NonIslandHelper.getFoldersBarVisibleHeight() : dp(36 + 14)) * filterTabsVisibility);
+-            final float filterTabsHeight = (NonIslandHelper.foldersBar() ? NonIslandHelper.getFoldersBarVisibleHeight() : dp(36 + 14)) + (filterTabsView != null ? filterTabsView.getUnreadOnlyBannerHeight() : 0);
+-            t += (int) (filterTabsHeight * filterTabsVisibility);
+-            additionalPadding += (int) (filterTabsHeight * filterTabsVisibility);
 -
 -            if (topPanelLayout != null) {
 -                final int h = (int) topPanelLayout.getAnimatedHeightWithPadding(NonIslandHelper.foldersBar() ? 0f : lerp((float) dp(14), dp(7), filterTabsVisibility));
@@ -44,7 +45,7 @@ index 0000000..0000000 100644
  
              final int b = calculateListViewPaddingBottom();
              if (t != topPadding || b != getPaddingBottom()) {
-@@ -2158,6 +2134,29 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2169,6 +2144,29 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
  
@@ -59,7 +60,7 @@ index 0000000..0000000 100644
 +
 +            final float topPanelsVisibility = topPanelLayout != null ? topPanelLayout.getMetadata().getTotalVisibility() : 0f;
 +
-+            t += (int) ((NonIslandHelper.foldersBar() ? NonIslandHelper.getFoldersBarVisibleHeight() : dp(36 + 14)) * filterTabsVisibility);
++            t += (int) (((NonIslandHelper.foldersBar() ? NonIslandHelper.getFoldersBarVisibleHeight() : dp(36 + 14)) + (filterTabsView != null ? filterTabsView.getUnreadOnlyBannerHeight() : 0)) * filterTabsVisibility);
 +
 +            if (topPanelLayout != null) {
 +                t += (int) topPanelLayout.getAnimatedHeightWithPadding(NonIslandHelper.foldersBar() ? 0f : lerp((float) dp(14), dp(7), filterTabsVisibility));
@@ -74,7 +75,7 @@ index 0000000..0000000 100644
          @Override
          protected void onLayout(boolean changed, int l, int t, int r, int b) {
              super.onLayout(changed, l, t, r, b);
-@@ -2415,7 +2414,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2426,7 +2424,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
              if (anchorView != null) {
                  if (animationSupportListView != null) {

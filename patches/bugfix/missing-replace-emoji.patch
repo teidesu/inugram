@@ -124,7 +124,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -1844,6 +1844,8 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
+@@ -1900,6 +1900,8 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
  
              text = Emoji.replaceEmoji(text, paint.getFontMetricsInt(), false, null,
                  DynamicDrawableSpan.ALIGN_BOTTOM, 0.85f, 0);
@@ -377,7 +377,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11839,7 +11839,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -11853,7 +11853,7 @@ public class ChatActivity extends BaseFragment implements
          String from = LocaleController.getString(R.string.SearchFrom);
          Spannable spannable = new SpannableString(from + " " + name);
          spannable.setSpan(new ForegroundColorSpanThemable(Theme.key_actionBarDefaultSubtitle, getResourceProvider()), from.length() + 1, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -386,7 +386,7 @@ index 0000000..0000000 100644
          mentionContainer.getAdapter().searchUsernameOrHashtag(null, 0, null, false, true);
          searchItem.setSearchFieldHint(null);
          searchItem.clearSearchText();
-@@ -16134,11 +16134,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -16168,11 +16168,11 @@ public class ChatActivity extends BaseFragment implements
                              }
                          }
                          if (userNamesCount == 1) {
@@ -400,7 +400,7 @@ index 0000000..0000000 100644
                      }
                  }
                  replyObjectHintTextView.setText(LocaleController.getString(R.string.TapForForwardingOptions));
-@@ -16170,20 +16170,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -16204,20 +16204,20 @@ public class ChatActivity extends BaseFragment implements
                      replyObjectTextView.setText(pendingLinkSearchString);
                  } else {
                      if (webPage.site_name != null) {
@@ -427,7 +427,7 @@ index 0000000..0000000 100644
                      }
                      chatActivityEnterView.setWebPage(webPage, true);
                  }
-@@ -22872,6 +22872,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -22948,6 +22948,10 @@ public class ChatActivity extends BaseFragment implements
              if (chatListView != null) {
                  chatListView.invalidateViews();
              }
@@ -438,7 +438,7 @@ index 0000000..0000000 100644
              if (alertTextView != null) {
                  alertTextView.invalidate();
              }
-@@ -29675,6 +29679,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -29754,6 +29758,7 @@ public class ChatActivity extends BaseFragment implements
                  pinnedMessageObject.updateTranslation(false);
                  if (pinnedMessageObject.type == MessageObject.TYPE_MUSIC) {
                      pinnedText = String.format("%s - %s", pinnedMessageObject.getMusicAuthor(), pinnedMessageObject.getMusicTitle());
@@ -446,7 +446,7 @@ index 0000000..0000000 100644
                  } else if (pinnedMessageObject.type == MessageObject.TYPE_POLL) {
                      if (pinnedMessageObject.messageOwner.media instanceof TLRPC.TL_messageMediaPoll) {
                          TLRPC.TL_messageMediaPoll poll = (TLRPC.TL_messageMediaPoll) pinnedMessageObject.messageOwner.media;
-@@ -41639,15 +41644,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -41737,15 +41742,16 @@ public class ChatActivity extends BaseFragment implements
                  userButton.addView(imageView, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.CENTER_VERTICAL, 13, 0, 0, 0));
  
                  final TextView titleText = new TextView(getContext());
@@ -510,7 +510,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -657,13 +657,14 @@ public class ItemOptions {
+@@ -658,13 +658,14 @@ public class ItemOptions {
  
          ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
          subItem.setPadding(dp(18), 0, dp(18), 0);
@@ -527,7 +527,7 @@ index 0000000..0000000 100644
              if (user.id == UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId()) {
                  subItem.setSubtext(getString(R.string.VoipGroupPersonalAccount));
              } else if (UserObject.isBot(user)) {
-@@ -734,7 +735,8 @@ public class ItemOptions {
+@@ -735,7 +736,8 @@ public class ItemOptions {
  
          ActionBarMenuSubItem subItem = new ActionBarMenuSubItem(context, false, false, resourcesProvider);
          subItem.setPadding(dp(18), 0, dp(18), 0);
@@ -537,7 +537,7 @@ index 0000000..0000000 100644
  
          subItem.setClipToPadding(false);
          subItem.textView.setPadding(subItem.checkViewLeft ? (subItem.checkView != null ? dp(43) : 0) : dp(43), 0, subItem.checkViewLeft ? dp(43) : (subItem.checkView != null ? dp(43) : 0), 0);
-@@ -986,15 +988,16 @@ public class ItemOptions {
+@@ -1004,15 +1006,16 @@ public class ItemOptions {
          userButton.addView(imageView, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.CENTER_VERTICAL, 13, 0, 0, 0));
  
          final TextView titleText = new TextView(context);
@@ -657,7 +657,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.FileLog;
  import org.telegram.messenger.IMapsProvider;
  import org.telegram.messenger.ImageReceiver;
-@@ -715,6 +716,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
+@@ -726,6 +727,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
          }
  
          hintView = new HintView2(context, HintView2.DIRECTION_TOP);
@@ -665,7 +665,7 @@ index 0000000..0000000 100644
          hintView.setLayerType(View.LAYER_TYPE_HARDWARE, null);
          hintView.setDuration(4000);
          // the arrow at the centre of the proximity button, the hint under its glass
-@@ -2248,7 +2250,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
+@@ -2255,7 +2257,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
              preferences.edit().putInt("proximityhint", ++val).commit();
              if (DialogObject.isUserDialog(dialogId)) {
                  TLRPC.User user = getMessagesController().getUser(dialogId);
@@ -678,7 +678,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -767,9 +767,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -776,9 +776,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          final TextView textView = new TextView(getContext());
          textView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
          ThemeBind.textColor(textView, Theme.key_dialogTextBlack, getResourceProvider());

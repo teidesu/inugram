@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -9232,6 +9232,57 @@ public class MessagesStorage extends BaseController {
+@@ -9383,6 +9383,57 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -69,7 +69,7 @@ index 0000000..0000000 100644
      public Runnable getMessagesInternal(long dialogId, long mergeDialogId, int count, int max_id, int offset_date, int minDate, int classGuid, int load_type, int mode, long threadMessageId, int loadIndex, boolean processMessages, boolean isTopic, Timer loaderLogger) {
          TLRPC.TL_messages_messages res = new TLRPC.TL_messages_messages();
          long currentUserId = getUserConfig().clientUserId;
-@@ -9736,24 +9787,27 @@ public class MessagesStorage extends BaseController {
+@@ -9887,24 +9938,27 @@ public class MessagesStorage extends BaseController {
                              }
                              cursor.dispose();
                              cursor = null;
@@ -105,7 +105,7 @@ index 0000000..0000000 100644
                                  }
                              }
                          } else {
-@@ -9771,12 +9825,13 @@ public class MessagesStorage extends BaseController {
+@@ -9922,12 +9976,13 @@ public class MessagesStorage extends BaseController {
                                  cursor = null;
                                  if (existingUnreadCount == count_unread) {
                                      unreadCountIsLocal = true;
@@ -123,7 +123,7 @@ index 0000000..0000000 100644
                                      }
                                  }
                              }
-@@ -9795,15 +9850,15 @@ public class MessagesStorage extends BaseController {
+@@ -9946,15 +10001,15 @@ public class MessagesStorage extends BaseController {
                          cursor = null;
                          if (threadMessageId != 0) {
                              if (holeMessageId != 0) {
@@ -143,7 +143,7 @@ index 0000000..0000000 100644
                              }
                          }
                      } else if (minDate != 0) {
-@@ -9822,13 +9877,13 @@ public class MessagesStorage extends BaseController {
+@@ -9973,13 +10028,13 @@ public class MessagesStorage extends BaseController {
                              cursor = null;
                              if (threadMessageId != 0) {
                                  if (holeMessageId != 0) {
@@ -159,7 +159,7 @@ index 0000000..0000000 100644
                                  } else {
                                      cursor = database.queryFinalized(String.format(Locale.US, "" + messageSelect + " WHERE m.uid = %d AND m.date <= %d AND m.mid < %d ORDER BY m.date DESC, m.mid DESC LIMIT %d", dialogId, minDate, messageMaxId, count_query));
                                  }
-@@ -9866,13 +9921,13 @@ public class MessagesStorage extends BaseController {
+@@ -10017,13 +10072,13 @@ public class MessagesStorage extends BaseController {
                          cursor = null;
                          if (threadMessageId != 0) {
                              if (holeMessageId != 0) {
@@ -175,7 +175,7 @@ index 0000000..0000000 100644
                              } else {
                                  cursor = database.queryFinalized(String.format(Locale.US, "" + messageSelect + " WHERE m.uid = %d ORDER BY m.date DESC, m.mid DESC LIMIT %d,%d", dialogId, offset_query, count_query));
                              }
-@@ -9970,8 +10025,9 @@ public class MessagesStorage extends BaseController {
+@@ -10121,8 +10176,9 @@ public class MessagesStorage extends BaseController {
                  int minId = Integer.MAX_VALUE;
                  int maxId = Integer.MIN_VALUE;
                  ArrayList<Long> messageIdsToFix = null;
@@ -186,7 +186,7 @@ index 0000000..0000000 100644
                      while (cursor.next()) {
                          messagesCount++;
                          if (!processMessages) {
-@@ -10098,6 +10154,10 @@ public class MessagesStorage extends BaseController {
+@@ -10249,6 +10305,10 @@ public class MessagesStorage extends BaseController {
                      }
                      cursor.dispose();
                      cursor = null;
@@ -197,7 +197,7 @@ index 0000000..0000000 100644
                  }
  
                  if (withEphemeralMessages && dialogId < 0) {
-@@ -10301,6 +10361,18 @@ public class MessagesStorage extends BaseController {
+@@ -10452,6 +10512,18 @@ public class MessagesStorage extends BaseController {
                  runnable.run();
              };
          } else {*/

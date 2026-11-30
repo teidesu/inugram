@@ -54,7 +54,7 @@ index 0000000..0000000 100644
                      return;
                  }
                  super.invalidate();
-@@ -20397,7 +20397,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -20402,7 +20402,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (!fancyShadows) {
              return;
          }
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
          if (maxAlpha <= 0) {
              return;
          }
-@@ -22053,7 +22053,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22058,7 +22058,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
              && SharedConfig.useNewBlur
              && SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
      }
  
  
-@@ -22128,6 +22129,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22133,6 +22134,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer, int bgColor, int overlayColor, boolean clip, boolean allowTransparent, boolean allowCrossfade, boolean glass) {
@@ -83,7 +83,7 @@ index 0000000..0000000 100644
          if (BLUR_RENDERNODE()) {
              final RenderNode renderNode = getRenderNodeColorMatrix(drawer.colorMatrix, glass);
              final int mBgColor = AndroidUtilities.applyColorMatrix(bgColor, drawer.colorMatrix);
-@@ -22146,7 +22150,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22151,7 +22155,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
              return;
          }
@@ -92,7 +92,7 @@ index 0000000..0000000 100644
  
          drawer.paint.setShader(null);
          if (bgColor != 0) {
-@@ -22155,7 +22159,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22160,7 +22164,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              canvas.drawPaint(drawer.paint);
          }
  
@@ -101,7 +101,7 @@ index 0000000..0000000 100644
              blurAlpha.set(0, true);
              if (overlayColor != 0) {
                  drawer.paint.setColor(overlayColor);
-@@ -22713,6 +22717,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22718,6 +22722,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (stickerMakerView != null && stickerMakerView.isThanosInProgress) {
              return;
          }

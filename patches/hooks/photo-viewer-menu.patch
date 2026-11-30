@@ -119,7 +119,7 @@ index 0000000..0000000 100644
              if (isVideo) {
                  if (allowShare) {
                      menuItem.showSubItem(gallery_menu_openin);
-@@ -23864,6 +23875,38 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -23869,6 +23880,38 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private boolean windowViewSkipRender;
      private boolean textureViewSkipRender;
  

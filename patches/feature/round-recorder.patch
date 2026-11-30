@@ -438,7 +438,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/Round
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoCameraController.java
-@@ -2074,6 +2074,7 @@ final class RoundVideoCameraController {
+@@ -2108,6 +2108,7 @@ final class RoundVideoCameraController {
      }
  
      private void prepareDualActiveSupport() {
@@ -446,7 +446,7 @@ index 0000000..0000000 100644
          if (dualDisabled) {
              return;
          }
-@@ -2793,6 +2794,9 @@ final class RoundVideoCameraController {
+@@ -2827,6 +2828,9 @@ final class RoundVideoCameraController {
          if (cameraResolution == RoundVideoSession.CameraResolution.LOW) {
              return outputResolution.getSize();
          }

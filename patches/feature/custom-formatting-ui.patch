@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -13145,7 +13145,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -16860,7 +16860,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (emojiButton == null) {
              return;
          }
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBold
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextBoldCursor.java
-@@ -1250,8 +1250,10 @@ public class EditTextBoldCursor extends EditTextEffects {
+@@ -1290,8 +1290,10 @@ public class EditTextBoldCursor extends EditTextEffects {
              };
              callback.onCreateActionMode(floatingActionMode, floatingActionMode.getMenu());
              extendActionMode(floatingActionMode, floatingActionMode.getMenu());
@@ -67,7 +67,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffects.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEffects.java
-@@ -451,7 +451,19 @@ public class EditTextEffects extends EditText {
+@@ -454,7 +454,19 @@ public class EditTextEffects extends EditText {
          invalidateSpoilers();
      }
  

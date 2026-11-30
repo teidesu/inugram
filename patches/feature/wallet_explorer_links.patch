@@ -123,7 +123,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java
-@@ -412,6 +412,10 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
+@@ -485,6 +485,10 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
                  o.dismiss();
                  presentFragment(new WalletTonConnectSessionsFragment());
              })
@@ -134,7 +134,7 @@ index 0000000..0000000 100644
              .addGap()
              .add(R.drawable.wallet_help, LocaleController.getString(R.string.WalletWhatIsWallet), () -> {
                  o.dismiss();
-@@ -3349,16 +3353,17 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
+@@ -3600,16 +3604,17 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
          if (TextUtils.isEmpty(hash)) {
              return;
          }

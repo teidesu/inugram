@@ -89,7 +89,7 @@ index 0000000..0000000 100644
      private boolean testBackend = false;
  
      @ActivityMode
-@@ -706,7 +706,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -711,7 +711,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          }
          if (savedInstanceState != null) {
              currentViewNum = savedInstanceState.getInt("currentViewNum", 0);
@@ -98,7 +98,7 @@ index 0000000..0000000 100644
              if (currentViewNum >= VIEW_CODE_MESSAGE && currentViewNum <= VIEW_CODE_CALL) {
                  int time = savedInstanceState.getInt("open");
                  if (time != 0 && Math.abs(System.currentTimeMillis() / 1000 - time) >= 24 * 60 * 60) {
-@@ -2383,7 +2383,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -2388,7 +2388,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  });
              }
  

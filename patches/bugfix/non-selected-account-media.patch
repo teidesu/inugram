@@ -101,7 +101,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -642,6 +642,12 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
+@@ -652,6 +652,12 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
  
      public void setMessageObject(MessageObject messageObject, boolean force) {
          if (messageObject == null) return;
@@ -112,8 +112,8 @@ index 0000000..0000000 100644
 +        }
 +        imageReceiver.setCurrentAccount(currentAccount);
          if (currentMessageObject != messageObject && walletSlidingOffset != 0) setWalletSlidingOffset(0);
-         final boolean walletStateChanged = messageObject.messageOwner != null
-                 && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionGramTransfer
+         // a recycled cell doesn't carry the previous message's loading border over to this one
+         if (currentMessageObject != messageObject) loadingDrawable = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java

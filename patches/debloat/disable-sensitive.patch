@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -655,6 +655,7 @@ public class MessageObject {
+@@ -657,6 +657,7 @@ public class MessageObject {
  
      public Boolean isSensitiveCached;
      public boolean isSensitive() {
@@ -24,7 +24,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -22690,6 +22690,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22971,6 +22971,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
          if (reasons.isEmpty()) {
              return null;
          }
-@@ -22709,6 +22710,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -22990,6 +22991,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean isSensitive(ArrayList<TLRPC.RestrictionReason> reasons) {

@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-@@ -125,6 +125,9 @@ public abstract class BaseFragment {
+@@ -127,6 +127,9 @@ public abstract class BaseFragment {
  
          public boolean onAttachedBackPressed();
          public boolean showDialog(Dialog dialog);
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
  
          public void setKeyboardHeightFromParent(int keyboardHeight);
  
-@@ -965,7 +968,7 @@ public abstract class BaseFragment {
+@@ -991,7 +994,7 @@ public abstract class BaseFragment {
          if (sheetsStack != null) {
              for (int i = sheetsStack.size() - 1; i >= 0; --i) {
                  if (sheetsStack.get(i).isShown()) {

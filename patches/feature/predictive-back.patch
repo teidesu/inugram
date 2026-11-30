@@ -184,7 +184,7 @@ index 0000000..0000000 100644
          public void drawNavigationBar(Canvas canvas, float alpha) {
              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                  if (navBarColorKey >= 0) {
-@@ -1684,6 +1701,46 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
+@@ -1693,6 +1710,46 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
      @Override
      protected void onStart() {
          super.onStart();
@@ -231,7 +231,7 @@ index 0000000..0000000 100644
      }
  
      public void setUseLightStatusBar(boolean value) {
-@@ -2249,8 +2306,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
+@@ -2258,8 +2315,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                      currentSheetAnimation.setDuration(200);
                      currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
                  } else {
@@ -445,7 +445,7 @@ index 0000000..0000000 100644
                      );
                  }
              }
-@@ -19452,6 +19452,30 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19457,6 +19457,30 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          animateTo(newScale, newTx, newTy, isZoom, 250);
      }
  
@@ -476,7 +476,7 @@ index 0000000..0000000 100644
      private void animateTo(float newScale, float newTx, float newTy, boolean isZoom, int duration) {
          if (scale == newScale && translationX == newTx && translationY == newTy) {
              return;
-@@ -19813,8 +19837,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19818,8 +19842,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (videoSizeSet && aspectRatioFrameLayout != null && aspectRatioFrameLayout.getVisibility() == View.VISIBLE) {
              containerHeight = getVideoFitHeight();
          }

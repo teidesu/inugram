@@ -174,7 +174,7 @@ index 0000000..0000000 100644
  import static org.telegram.messenger.LocaleController.getString;
  import static org.telegram.messenger.PasskeysController.ktxCallback;
  import static org.telegram.ui.web.BotWebViewContainer.obj;
-@@ -94,6 +95,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -96,6 +97,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
          public String msg_hash;
          public SecretPhrase secretPhrase;
          public byte[] publicKey;
@@ -182,7 +182,7 @@ index 0000000..0000000 100644
  
          public void disableBackup() {
              final SecretPhrase owned = secretPhrase;
-@@ -116,6 +118,10 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -118,6 +120,10 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                          }
                          updateState(state);
                          onWalletChanged();
@@ -193,7 +193,7 @@ index 0000000..0000000 100644
                          AndroidUtilities.runOnUIThread(() -> {
                              final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
                              if (lastFragment == null) return;
-@@ -1093,6 +1099,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -1195,6 +1201,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
          public TL_wallet.sendTransfer transfer;
          public SecretPhrase newSecretPhrase;
          public byte[] newPublicKey;
@@ -201,7 +201,7 @@ index 0000000..0000000 100644
  
          @Override public void close() {
              if (newSecretPhrase != null) newSecretPhrase.close();
-@@ -1221,6 +1228,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -1323,6 +1330,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                  pending.msg_hash = sentTransfer.msg_hash;
                  pending.publicKey = prepared.newPublicKey;
                  pending.secretPhrase = replacement;
@@ -209,7 +209,7 @@ index 0000000..0000000 100644
  //                pending.publicKey = publicKey;
  //                pending.secretPhrase = currentPhrase;
                  if (sentTransfer.transaction != null) {
-@@ -1321,6 +1329,11 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -1423,6 +1431,11 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                      whenDone.run(error);
                  };
                  log("enable backup: got secret phrase");
@@ -221,7 +221,7 @@ index 0000000..0000000 100644
                  final byte[] public_key;
                  try {
                      public_key = WalletEngine2.secretPhraseToPublicKey(phrase);
-@@ -2156,6 +2169,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -2527,6 +2540,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
              return;
          }
          final SecretPhrase owned = phrase.copy();
@@ -229,7 +229,7 @@ index 0000000..0000000 100644
          log("import wallet: requesting proof challenge");
          PasswordRequest.<TL_wallet.WalletState>open(currentAccount, (password, send) -> {
              proveChallenge(owned, true, (proof, err2) -> {
-@@ -2183,6 +2197,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -2554,6 +2568,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                  return;
              }
              updateState(state);
@@ -328,7 +328,7 @@ index 0000000..0000000 100644
      /**
       * Derives the friendly non-bounceable Wallet rev00 mainnet address in workchain 0.
       * Accepts a valid 12- or 24-word TG Wallet Rotation mnemonic; both halves of a
-@@ -1332,6 +1392,7 @@ public class WalletEngine2 implements AutoCloseable {
+@@ -1377,6 +1437,7 @@ public class WalletEngine2 implements AutoCloseable {
          });
      }
  
@@ -517,7 +517,7 @@ index 0000000..0000000 100644
          if (item.id == BTN_RECOVERY_PHRASE) {
              final GramWallet wallet = GramWallet.getInstance(currentAccount);
              if (wallet.cantAccessWallet()) {
-@@ -571,6 +581,11 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
+@@ -563,6 +573,11 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
          } else if (item.id == BTN_ENABLE_BACKUP) {
              final GramWallet wallet = GramWallet.getInstance(currentAccount);
              wallet.enableBackup(error -> {

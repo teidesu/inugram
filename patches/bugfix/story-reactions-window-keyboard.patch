@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/PeerStoriesView.java
-@@ -7270,6 +7270,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
+@@ -7284,6 +7284,9 @@ public class PeerStoriesView extends SizeNotifierFrameLayout implements Notifica
              }
              if (!keyboardVisible && reactionsContainerLayout != null) {
                  reactionsContainerLayout.reset();

@@ -797,14 +797,6 @@ object DrawerHelper {
             }
         }
 
-        if (bottomTabsHidden || MainTabsHelper.isContactsTabHidden) {
-            io.add(R.drawable.msg_contacts, getString(R.string.Contacts)) {
-                val args = Bundle()
-                args.putBoolean("needPhonebook", true)
-                instance.presentFragment(ContactsActivity(args))
-            }
-        }
-
         if (bottomTabsHidden) {
             io.add(R.drawable.msg_settings_old, getString(R.string.Settings)) {
                 instance.presentFragment(SettingsActivity())

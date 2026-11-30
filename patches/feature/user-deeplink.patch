@@ -33,7 +33,7 @@ index 0000000..0000000 100644
                                      } else if (url.startsWith("tg:passport") || url.startsWith("tg://passport") || url.startsWith("tg:secureid")) {
                                          url = url.replace("tg:passport", "tg://telegram.org").replace("tg://passport", "tg://telegram.org").replace("tg:secureid", "tg://telegram.org");
                                          data = Uri.parse(url);
-@@ -3107,7 +3115,14 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -3112,7 +3120,14 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                  NotificationCenter.getInstance(intentAccount[0]).postNotificationName(NotificationCenter.closeChats);
                  openStories(push_story_dids, true);
              } else if (push_user_id != 0) {

@@ -61,7 +61,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -33635,6 +33635,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -33726,6 +33726,9 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  popupY = inBubbleMode ? 0 : AndroidUtilities.statusBarHeight;
              }
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
      private float popupLayoutLeftOffset;
      private float progressToSwipeBack;
      private float bottomViewYOffset;
-@@ -127,7 +128,8 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
+@@ -139,7 +140,8 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
      }
  
      private void updatePopupTranslation() {
@@ -99,7 +99,7 @@ index 0000000..0000000 100644
          popupWindowLayout.setTranslationX(x);
          if (bottomView != null) {
              bottomView.setTranslationX(x);
-@@ -154,6 +156,12 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
+@@ -166,6 +168,12 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
              }
          });
          if (popupWindowLayout.getSwipeBack() != null) {
@@ -112,7 +112,7 @@ index 0000000..0000000 100644
              popupWindowLayout.getSwipeBack().addOnSwipeBackProgressListener((layout, toProgress, progress) -> {
                  if (bottomView != null) {
                      bottomView.setAlpha(1f - progress);
-@@ -164,7 +172,7 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
+@@ -176,7 +184,7 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
          }
      }
  
@@ -121,7 +121,7 @@ index 0000000..0000000 100644
          return reactionsLayout != null && reactionsLayout.isTop;
      }
  
-@@ -182,6 +190,15 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
+@@ -194,6 +202,15 @@ public class ChatScrimPopupContainerLayout extends LinearLayout {
  
      public void setMaxHeight(int maxHeight) {
          this.maxHeight = maxHeight;

@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13786,15 +13786,33 @@ public class ChatActivity extends BaseFragment implements
+@@ -13801,15 +13801,33 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void showMediaBannedHint() {
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
          try {
              fragmentView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
          } catch (Exception e) {
-@@ -13802,16 +13820,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -13817,16 +13835,20 @@ public class ChatActivity extends BaseFragment implements
          }
  
          if (mediaBanTooltip == null) {
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
                  mediaBanTooltip.setText(ChatObject.getRestrictedErrorText(currentChat, ChatObject.ACTION_SEND_ROUND));
              } else {
                  mediaBanTooltip.setText(ChatObject.getRestrictedErrorText(currentChat, ChatObject.ACTION_SEND_VOICE));
-@@ -13824,7 +13846,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13839,7 +13861,7 @@ public class ChatActivity extends BaseFragment implements
              mediaBanTooltip.setText(LocaleController.getString(R.string.GlobalAttachMediaRestricted));
          } else {
              if (currentChat.banned_rights == null) {
@@ -85,7 +85,7 @@ index 0000000..0000000 100644
              }
              if (AndroidUtilities.isBannedForever(currentChat.banned_rights)) {
                  mediaBanTooltip.setText(LocaleController.getString(R.string.AttachMediaRestrictedForever));
-@@ -13832,14 +13854,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13847,14 +13869,7 @@ public class ChatActivity extends BaseFragment implements
                  mediaBanTooltip.setText(LocaleController.formatString("AttachMediaRestricted", R.string.AttachMediaRestricted, LocaleController.formatDateForBan(currentChat.banned_rights.until_date)));
              }
          }
@@ -122,7 +122,7 @@ index 0000000..0000000 100644
      private ChatActivityEnterViewAnimatedIconView audioVideoSendButton;
      private boolean isInVideoMode;
      @Nullable
-@@ -906,6 +907,10 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -997,6 +998,10 @@ public class ChatActivityEnterView extends FrameLayout implements
              if (delegate == null || parentActivity == null) {
                  return;
              }
@@ -133,7 +133,7 @@ index 0000000..0000000 100644
              delegate.onPreAudioVideoRecord();
              calledRecordRunnable = true;
              recordAudioVideoRunnableStarted = false;
-@@ -2828,6 +2833,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -3957,6 +3962,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              attachLayout.setEnabled(false);
              attachLayout.setClipChildren(false);
              messageEditTextContainer.addView(attachLayout, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.RIGHT, 0, 0, DEFAULT_HEIGHT, 0));
@@ -141,7 +141,7 @@ index 0000000..0000000 100644
  
              if (chatMode != ChatActivity.MODE_WELCOME_MESSAGES) {
                  notifyButton = new ImageView(context);
-@@ -2873,7 +2879,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4016,7 +4022,9 @@ public class ChatActivityEnterView extends FrameLayout implements
              ThemeBind.colorFilter(attachButton, Theme.key_glass_defaultIcon, resourcesProvider, PorterDuff.Mode.MULTIPLY);
              attachButton.setImageResource(R.drawable.msg_input_attach2);
              ThemeBind.selectorBackground(attachButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
@@ -152,7 +152,7 @@ index 0000000..0000000 100644
              attachButton.setOnClickListener(v -> {
                  if (adjustPanLayoutHelper != null && adjustPanLayoutHelper.animationInProgress() || attachLayoutPaddingAlpha == 0f) {
                      return;
-@@ -3034,15 +3042,32 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4178,15 +4186,32 @@ public class ChatActivityEnterView extends FrameLayout implements
          };
          sendButtonContainer.setClipChildren(false);
          sendButtonContainer.setClipToPadding(false);
@@ -186,7 +186,7 @@ index 0000000..0000000 100644
              @Override
              public boolean onInterceptTouchEvent(MotionEvent ev) {
                  if (isLiveComment) return false;
-@@ -3314,6 +3339,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4506,6 +4531,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
          };
          audioVideoButtonContainer.setSoundEffectsEnabled(false);
@@ -194,7 +194,7 @@ index 0000000..0000000 100644
          sendButtonContainer.addView(audioVideoButtonContainer, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.RIGHT | Gravity.BOTTOM));
          audioVideoButtonContainer.setFocusable(true);
          audioVideoButtonContainer.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_YES);
-@@ -3761,7 +3787,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4961,7 +4987,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              public void setTranslationX(float translationX) {
                  innerTranslationX = translationX;
                  super.setTranslationX(
@@ -203,7 +203,7 @@ index 0000000..0000000 100644
                      innerTranslationX + attachLayoutPaddingTranslationX + attachLayoutTranslationX +
                      dp(giftButton != null && giftButton.getVisibility() == View.VISIBLE ? -DEFAULT_HEIGHT : 0) * (giftButton == null ? 0 : giftButton.getAlpha()) +
                      dp(botButton != null && botButton.getVisibility() == VISIBLE ? -DEFAULT_HEIGHT : 0) * (botButton == null ? 0 : botButton.getAlpha())
-@@ -4020,6 +4046,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -5220,6 +5246,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          expandStickersButton = new ImageView(getContext()) {
              @Override
              public void setAlpha(float alpha) {
@@ -211,7 +211,7 @@ index 0000000..0000000 100644
                  super.setAlpha(alpha);
                  if (audioVideoButtonContainer != null) {
                      audioVideoButtonContainer.invalidate();
-@@ -4028,6 +4055,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -5228,6 +5255,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
              @Override
              public void setVisibility(int visibility) {
@@ -219,7 +219,7 @@ index 0000000..0000000 100644
                  super.setVisibility(visibility);
                  if (audioVideoButtonContainer != null) {
                      audioVideoButtonContainer.invalidate();
-@@ -4676,7 +4704,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -6857,7 +6885,9 @@ public class ChatActivityEnterView extends FrameLayout implements
              messageTextTranslationX = offset;
              updateMessageTextParams();
          }
@@ -230,7 +230,7 @@ index 0000000..0000000 100644
          audioVideoSendButton.setTranslationX(offset);
          if (botButton != null) {
              botButton.setTranslationX(offset);
-@@ -6315,6 +6345,29 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -9813,6 +9843,29 @@ public class ChatActivityEnterView extends FrameLayout implements
          updateRecordInterface(RECORD_STATE_CANCEL, true);
      }
  
@@ -260,16 +260,15 @@ index 0000000..0000000 100644
      public void showContextProgress(boolean show) {
          if (progressDrawable == null) {
              return;
-@@ -8250,7 +8303,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11845,14 +11898,14 @@ public class ChatActivityEnterView extends FrameLayout implements
              } else {
                  color = getThemedColor(Theme.key_chat_messagePanelSend);
              }
 -            boolean captionNearAttach = isCaptionNearAttach();
 +            boolean captionNearAttach = VoiceRecorderHelper.isMovedToAttach() || isCaptionNearAttach();
-             // a recording (paused too) has its own panel in the input: the attach button is neither in it nor over it
-             final boolean recordShown = recordInterfaceState != 0 || audioToSend != null || videoToSendMessageObject != null;
-             final boolean attachInInput = !captionNearAttach && !recordShown;
-@@ -8260,7 +8313,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+ 
+             if (color != sendButtonBackgroundColor) {
+                 sendButtonBackgroundColor = color;
                  Theme.setSelectorDrawableColor(sendButton.getBackground(), Color.argb(24, Color.red(color), Color.green(color), Color.blue(color)), true);
              }
  
@@ -278,7 +277,7 @@ index 0000000..0000000 100644
                  if (animated) {
                      if (runningAnimationType == 1 && caption == null || runningAnimationType == 3 && caption != null) {
                          return;
-@@ -15035,7 +15088,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -18768,7 +18821,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private void updateAttachLayoutParams() {
          updateAttachButtonTranslationX();
          if (attachLayout != null) {
@@ -287,7 +286,7 @@ index 0000000..0000000 100644
              attachLayout.setAlpha(attachLayoutAlpha * attachLayoutPaddingAlpha);
              attachLayout.setVisibility(attachLayout.getAlpha() > 0 ? View.VISIBLE : View.GONE);
              if (attachButton != null && isStories) {
-@@ -15052,8 +15105,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -18785,8 +18838,8 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      private void updateAttachButtonTranslationX() {

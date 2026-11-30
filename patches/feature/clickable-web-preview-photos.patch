@@ -36,7 +36,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -7176,7 +7176,7 @@ public class MessageObject {
+@@ -7205,7 +7205,7 @@ public class MessageObject {
      public static boolean canPreviewDocument(TLRPC.Document document) {
          if (document != null && document.mime_type != null) {
              String mime = document.mime_type;

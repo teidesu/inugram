@@ -31,10 +31,10 @@ diff --git a/.gitmodules b/.gitmodules
 index 0000000..0000000 100644
 --- a/.gitmodules
 +++ b/.gitmodules
-@@ -61,3 +61,6 @@
- [submodule "TMessagesProj/jni/twidget/widget-sandbox"]
- 	path = TMessagesProj/jni/twidget/widget-sandbox
- 	url = https://github.com/TelegramMessenger/widget-sandbox.git
+@@ -67,3 +67,6 @@
+ [submodule "TMessagesProj/jni/tinylid"]
+ 	path = TMessagesProj/jni/tinylid
+ 	url = https://github.com/dkaraush/tinylid.git
 +[submodule "TMessagesProj_App/jni/lsplant"]
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
@@ -457,7 +457,7 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -176,6 +176,9 @@ set_target_properties(sqlite PROPERTIES
+@@ -186,6 +186,9 @@ set_target_properties(sqlite PROPERTIES
          ANDROID_ARM_MODE arm)
  target_compile_definitions(sqlite PUBLIC
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
@@ -484,7 +484,7 @@ diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
 index 0000000..0000000 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -82,6 +82,21 @@
+@@ -84,6 +84,21 @@
  -keep class ru.noties.jlatexmath.** { *; }
  -dontwarn org.scilab.forge.jlatexmath.**
  
@@ -519,7 +519,7 @@ index 0000000..0000000 100644
      <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  
-@@ -610,6 +611,12 @@
+@@ -633,6 +634,12 @@
  
          <receiver android:name=".NotificationDismissReceiver" android:exported="false"/>
  

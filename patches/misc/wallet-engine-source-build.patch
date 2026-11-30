@@ -54,7 +54,7 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -144,10 +144,10 @@ set_target_properties(tlottie PROPERTIES
+@@ -154,10 +154,10 @@ set_target_properties(tlottie PROPERTIES
          IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtlottie.a)
  
  # Wallet Engine: matching Rust archive and generated UniFFI C++20 wrapper.

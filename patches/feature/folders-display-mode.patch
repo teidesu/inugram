@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1290,6 +1290,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1293,6 +1293,7 @@ public class MessagesController extends BaseController implements NotificationCe
          public ArrayList<TLRPC.Dialog> dialogsForward = new ArrayList<>();
          public int color;
          public boolean title_noanimate;
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
  
  import me.vkryl.core.BitwiseUtils;
  
-@@ -2808,6 +2809,8 @@ public class MessagesStorage extends BaseController {
+@@ -2869,6 +2870,8 @@ public class MessagesStorage extends BaseController {
                      return 0;
                  });
  
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
                  if (updateCounters) {
                      calcUnreadCounters(true);
                  }
-@@ -2902,6 +2905,9 @@ public class MessagesStorage extends BaseController {
+@@ -2963,6 +2966,9 @@ public class MessagesStorage extends BaseController {
              while (cursor.next()) {
                  int folderId = cursor.intValue(1);
                  long did = cursor.longValue(0);
@@ -54,7 +54,7 @@ index 0000000..0000000 100644
                  int unread;
                  int mentions = 0;
                  if (isForum(did, FORUM_TYPE_CHAT | FORUM_TYPE_BOT | FORUM_TYPE_DIRECT)) {
-@@ -2948,6 +2954,11 @@ public class MessagesStorage extends BaseController {
+@@ -3009,6 +3015,11 @@ public class MessagesStorage extends BaseController {
                  getUsersInternal(usersToLoad, users, true);
                  for (int a = 0, N = users.size(); a < N; a++) {
                      TLRPC.User user = users.get(a);
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
                      boolean muted = getMessagesController().isDialogMuted(user.id, 0);
                      int idx1 = dialogsByFolders.get(user.id);
                      int idx2 = muted ? 1 : 0;
-@@ -3459,6 +3470,10 @@ public class MessagesStorage extends BaseController {
+@@ -3520,6 +3531,10 @@ public class MessagesStorage extends BaseController {
                              changed = true;
                              filter.title_noanimate= newFilter.title_noanimate;
                          }
@@ -77,7 +77,7 @@ index 0000000..0000000 100644
                          final int color = (newFilter.flags & 134217728) != 0 ? newFilter.color : -1;
                          if (filter.color != color) {
                              filter.color = color;
-@@ -3600,6 +3615,7 @@ public class MessagesStorage extends BaseController {
+@@ -3661,6 +3676,7 @@ public class MessagesStorage extends BaseController {
                          filter.name = newFilter.title.text;
                          filter.entities = newFilter.title.entities;
                          filter.title_noanimate = newFilter.title_noanimate;
@@ -85,7 +85,7 @@ index 0000000..0000000 100644
                          filter.color = (newFilter.flags & 134217728) != 0 ? newFilter.color : -1;
                          filter.pendingUnreadCount = -1;
                          for (int c = 0; c < 2; c++) {
-@@ -3719,6 +3735,7 @@ public class MessagesStorage extends BaseController {
+@@ -3780,6 +3796,7 @@ public class MessagesStorage extends BaseController {
              saveDialogFilterInternal(filtersToSave.get(a), false, true);
              anythingChanged = true;
          }
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
          boolean orderChanged = false;
          for (int a = 0, N = dialogFilters.size(); a < N; a++) {
              MessagesController.DialogFilter filter = dialogFilters.get(a);
-@@ -6257,6 +6274,17 @@ public class MessagesStorage extends BaseController {
+@@ -6390,6 +6407,17 @@ public class MessagesStorage extends BaseController {
                      continue;
                  }
                  long did = array.keyAt(a);
@@ -111,7 +111,7 @@ index 0000000..0000000 100644
                  if (read) {
                      if (b == 0) {
                          dialogsWithUnread.remove(did);
-@@ -6320,6 +6348,11 @@ public class MessagesStorage extends BaseController {
+@@ -6453,6 +6481,11 @@ public class MessagesStorage extends BaseController {
              getUsersInternal(usersToLoad, users);
              for (int a = 0, N = users.size(); a < N; a++) {
                  TLRPC.User user = users.get(a);
@@ -123,7 +123,7 @@ index 0000000..0000000 100644
                  boolean muted = getMessagesController().isDialogMuted(user.id, 0);
                  Integer folderId = dialogsByFolders.get(user.id);
                  int idx1 = folderId == null || folderId < 0 || folderId > 1 ? 0 : folderId;
-@@ -18082,6 +18115,7 @@ public class MessagesStorage extends BaseController {
+@@ -18239,6 +18272,7 @@ public class MessagesStorage extends BaseController {
      }
  
      public void resetAllUnreadCounters(boolean muted) {
@@ -147,7 +147,7 @@ index 0000000..0000000 100644
  import android.view.View;
  import android.view.ViewGroup;
  import android.view.accessibility.AccessibilityNodeInfo;
-@@ -68,10 +66,9 @@ import org.telegram.tgnet.TLRPC;
+@@ -72,10 +70,9 @@ import org.telegram.tgnet.TLRPC;
  import org.telegram.ui.ActionBar.Theme;
  import org.telegram.ui.ActionBar.ThemeBind;
  import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
@@ -159,7 +159,7 @@ index 0000000..0000000 100644
  
  @SuppressLint("ViewConstructor")
  public class FilterTabsView extends FrameLayout {
-@@ -125,6 +122,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -129,6 +126,7 @@ public class FilterTabsView extends FrameLayout {
          public boolean isDefault;
          public boolean isLocked;
          public boolean noanimate;
@@ -167,7 +167,7 @@ index 0000000..0000000 100644
  
          public Tab(int i, CharSequence title, boolean noanimate) {
              this.id = i;
-@@ -133,7 +131,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -137,7 +135,7 @@ public class FilterTabsView extends FrameLayout {
          }
  
          public int getWidth(boolean store) {
@@ -176,7 +176,7 @@ index 0000000..0000000 100644
              int c;
              if (store) {
                  c = delegate.getTabCounter(id);
-@@ -152,9 +150,15 @@ public class FilterTabsView extends FrameLayout {
+@@ -156,9 +154,15 @@ public class FilterTabsView extends FrameLayout {
                  String counterText = String.format("%d", c);
                  int counterWidth = (int) Math.ceil(textCounterPaint.measureText(counterText));
                  int countWidth = Math.max(dp(TAB_COUNTER_HEIGHT - 10), counterWidth) + dp(10);
@@ -194,7 +194,7 @@ index 0000000..0000000 100644
              }
              width += counterResultWidth;
  
-@@ -174,8 +178,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -178,8 +182,8 @@ public class FilterTabsView extends FrameLayout {
          }
      }
  
@@ -205,7 +205,7 @@ index 0000000..0000000 100644
      private static final float TAB_COUNTER_HEIGHT = 17.333f;
  
      public class TabView extends View {
-@@ -192,6 +196,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -196,6 +200,7 @@ public class FilterTabsView extends FrameLayout {
          private AnimatedEmojiSpan.EmojiGroupedSpans textLayoutEmojis;
          private StaticLayout textLayout;
          private int textOffsetX;
@@ -213,7 +213,7 @@ index 0000000..0000000 100644
  
          public boolean animateChange;
          public float changeProgress;
-@@ -244,6 +249,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -248,6 +253,7 @@ public class FilterTabsView extends FrameLayout {
              currentTab = tab;
              currentPosition = position;
              setContentDescription(tab.title);
@@ -221,7 +221,7 @@ index 0000000..0000000 100644
              requestLayout();
  
              if (currentNoanimate != (currentTab != null && currentTab.noanimate)) {
-@@ -290,7 +296,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -294,7 +300,7 @@ public class FilterTabsView extends FrameLayout {
  
          @Override
          protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -230,7 +230,7 @@ index 0000000..0000000 100644
              setMeasuredDimension(w, MeasureSpec.getSize(heightMeasureSpec));
          }
  
-@@ -387,7 +393,14 @@ public class FilterTabsView extends FrameLayout {
+@@ -391,7 +397,14 @@ public class FilterTabsView extends FrameLayout {
              }
  
              tabCounterVisible = (countWidth != 0 && !animateCounterRemove) ? (counterText != null ? 1.0f : editingStartAnimationProgress) : 0;
@@ -246,7 +246,7 @@ index 0000000..0000000 100644
              float textX = (getMeasuredWidth() - tabWidth) / 2f;
              if (animateTextX) {
                  textX = textX * changeProgress + animateFromTextX * (1f - changeProgress);
-@@ -402,12 +415,16 @@ public class FilterTabsView extends FrameLayout {
+@@ -406,12 +419,16 @@ public class FilterTabsView extends FrameLayout {
              }
  
  
@@ -264,7 +264,7 @@ index 0000000..0000000 100644
                      titleAnimateStableLayout.draw(canvas);
                      AnimatedEmojiSpan.drawAnimatedEmojis(canvas, titleAnimateStableLayout, titleAnimateStableLayoutEmojis, 0, null, computeVerticalScrollOffset() - dp(6), computeVerticalScrollOffset() + computeVerticalScrollExtent(), 0, 1.0f, emojiColorFilter);
                      canvas.restore();
-@@ -416,7 +433,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -420,7 +437,7 @@ public class FilterTabsView extends FrameLayout {
                      canvas.save();
                      int alpha = textPaint.getAlpha();
                      textPaint.setAlpha((int) (alpha * (animateTextChangeOut ? 1f - changeProgress : changeProgress)));
@@ -273,7 +273,7 @@ index 0000000..0000000 100644
                      titleAnimateInLayout.draw(canvas);
                      AnimatedEmojiSpan.drawAnimatedEmojis(canvas, titleAnimateInLayout, titleAnimateInLayoutEmojis, 0, null, computeVerticalScrollOffset() - dp(6), computeVerticalScrollOffset() + computeVerticalScrollExtent(), 0, (animateTextChangeOut ? 1f - changeProgress : changeProgress), emojiColorFilter);
                      canvas.restore();
-@@ -426,7 +443,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -430,7 +447,7 @@ public class FilterTabsView extends FrameLayout {
                      canvas.save();
                      int alpha = textPaint.getAlpha();
                      textPaint.setAlpha((int) (alpha * (animateTextChangeOut ? changeProgress : 1f - changeProgress)));
@@ -282,7 +282,7 @@ index 0000000..0000000 100644
                      titleAnimateOutLayout.draw(canvas);
                      AnimatedEmojiSpan.drawAnimatedEmojis(canvas, titleAnimateOutLayout, titleAnimateOutLayoutEmojis, 0, null, computeVerticalScrollOffset() - dp(6), computeVerticalScrollOffset() + computeVerticalScrollExtent(), 0, (animateTextChangeOut ? changeProgress : 1f - changeProgress), emojiColorFilter);
                      canvas.restore();
-@@ -435,12 +452,13 @@ public class FilterTabsView extends FrameLayout {
+@@ -439,12 +456,13 @@ public class FilterTabsView extends FrameLayout {
              } else {
                  if (textLayout != null) {
                      canvas.save();
@@ -297,7 +297,7 @@ index 0000000..0000000 100644
  
              if (animateCounterEnter || counterText != null || showRemove && (isEditing || editingStartAnimationProgress != 0)) {
                  if (aBackgroundColorKey < 0) {
-@@ -467,10 +485,11 @@ public class FilterTabsView extends FrameLayout {
+@@ -471,10 +489,11 @@ public class FilterTabsView extends FrameLayout {
                  if (animateTextChange) {
                      titleWidth = animateFromTitleWidth * (1f - changeProgress) + currentTab.titleWidth * changeProgress;
                  }
@@ -311,7 +311,7 @@ index 0000000..0000000 100644
                  }
                  int countTop = (getMeasuredHeight() - dp(TAB_COUNTER_HEIGHT)) / 2;
  
-@@ -656,7 +675,14 @@ public class FilterTabsView extends FrameLayout {
+@@ -660,7 +679,14 @@ public class FilterTabsView extends FrameLayout {
              } else {
                  countWidth = 0;
              }
@@ -327,7 +327,7 @@ index 0000000..0000000 100644
              int textX = (getMeasuredWidth() - tabWidth) / 2;
  
              if (textX != lastTextX) {
-@@ -950,6 +976,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -954,6 +980,7 @@ public class FilterTabsView extends FrameLayout {
              }
          };
          listView.setClipChildren(false);
@@ -335,7 +335,7 @@ index 0000000..0000000 100644
          itemAnimator = new DefaultItemAnimator() {
  
              @Override
-@@ -1099,7 +1126,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1103,7 +1130,7 @@ public class FilterTabsView extends FrameLayout {
          });
          ItemTouchHelper itemTouchHelper = new ItemTouchHelper(new TouchHelperCallback());
          itemTouchHelper.attachToRecyclerView(listView);
@@ -344,7 +344,7 @@ index 0000000..0000000 100644
          listView.setPadding(listViewPaddingH, 0, listViewPaddingH, 0);
          listView.setClipToPadding(false);
          listView.setDrawSelectorBehind(true);
-@@ -1261,6 +1288,10 @@ public class FilterTabsView extends FrameLayout {
+@@ -1391,6 +1418,10 @@ public class FilterTabsView extends FrameLayout {
      }
  
      public void addTab(int id, int stableId, String text, ArrayList<TLRPC.MessageEntity> entities, boolean noanimate, boolean isDefault, boolean isLocked) {
@@ -355,7 +355,7 @@ index 0000000..0000000 100644
          int position = tabs.size();
          if (position == 0 && selectedTabId == -1) {
              selectedTabId = id;
-@@ -1275,7 +1306,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -1405,7 +1436,8 @@ public class FilterTabsView extends FrameLayout {
          Tab tab = new Tab(id, text(text, entities), noanimate);
          tab.isDefault = isDefault;
          tab.isLocked = isLocked;
@@ -365,7 +365,7 @@ index 0000000..0000000 100644
          tabs.add(tab);
      }
  
-@@ -1294,7 +1326,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1424,7 +1456,7 @@ public class FilterTabsView extends FrameLayout {
          Tab tab = new Tab(id, text, noanimate);
          tab.isDefault = isDefault;
          tab.isLocked = isLocked;
@@ -374,7 +374,7 @@ index 0000000..0000000 100644
          tabs.add(tab);
      }
  
-@@ -1383,7 +1415,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1513,7 +1545,7 @@ public class FilterTabsView extends FrameLayout {
              positionToWidth.put(a, tabWidth);
              positionToCount.put(a, tabs.get(a).counter);
              positionToX.put(a, xOffset + additionalTabWidth / 2);
@@ -383,7 +383,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -1473,10 +1505,10 @@ public class FilterTabsView extends FrameLayout {
+@@ -1603,10 +1635,10 @@ public class FilterTabsView extends FrameLayout {
                      float prevH = positionToCount.get(idx1) != 0 ? 1 : 0;
                      float newH = positionToCount.get(idx2) != 0 ? 1 : 0;
                      if (additionalTabWidth != 0) {
@@ -396,16 +396,16 @@ index 0000000..0000000 100644
                      }
                      indicatorWidth = lerp(prevW, newW, animatingIndicatorProgress);
                      counterVisible = lerp(prevH, newH, animatingIndicatorProgress);
-@@ -1508,7 +1540,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1638,7 +1670,7 @@ public class FilterTabsView extends FrameLayout {
              final float add = additionalTabWidth / 2f;
  
-             final int y = height / 2 - dp(14);
+             final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
 -            selectorDrawable.setBounds((int) (indicatorX - dp(TAB_INTERNAL_PADDING) - add), y, (int) (indicatorX + indicatorWidth + dp(TAB_INTERNAL_PADDING) + add), y + dp(28));
 +            selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding()) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding()) + add), y + dp(28));
              selectorDrawable.setAlpha(31);
              selectorDrawable.draw(canvas);
              canvas.restore();
-@@ -1545,12 +1577,15 @@ public class FilterTabsView extends FrameLayout {
+@@ -1685,12 +1717,15 @@ public class FilterTabsView extends FrameLayout {
          if (!tabs.isEmpty()) {
              final int width = MeasureSpec.getSize(widthMeasureSpec) - listViewPaddingH * 2;
              Tab firstTab = findDefaultTab();
@@ -423,15 +423,15 @@ index 0000000..0000000 100644
                  int prevWidth = additionalTabWidth;
                  additionalTabWidth = trueTabsWidth < width ? (width - trueTabsWidth) / tabs.size() : 0;
                  if (prevWidth != additionalTabWidth) {
-@@ -1563,7 +1598,6 @@ public class FilterTabsView extends FrameLayout {
+@@ -1703,7 +1738,6 @@ public class FilterTabsView extends FrameLayout {
                  }
                  updateTabsWidths();
                  invalidated = false;
 -            }
          }
-         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
-     }
-@@ -1722,7 +1756,7 @@ public class FilterTabsView extends FrameLayout {
+         final int height = getPaddingTop() + dp(TABS_HEIGHT_DP) + getPaddingBottom() + (int) getUnreadOnlyBannerHeight();
+         super.onMeasure(widthMeasureSpec, MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY));
+@@ -1863,7 +1897,7 @@ public class FilterTabsView extends FrameLayout {
                      defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
                  }
                  for (int b = 0; b < N; b++) {
@@ -440,7 +440,7 @@ index 0000000..0000000 100644
                  }
                  break;
              }
-@@ -1758,7 +1792,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1899,7 +1933,7 @@ public class FilterTabsView extends FrameLayout {
                  defaultTab.setTitle(LocaleController.getString(R.string.FilterAllChats), null, false);
              }
              for (int b = 0, N = tabs.size(); b < N; b++) {
@@ -461,7 +461,7 @@ index 0000000..0000000 100644
  import desu.inugram.helpers.dialogs.MainTabsHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
-@@ -3609,6 +3610,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3619,6 +3620,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
                          return 0;
                      }
@@ -471,7 +471,7 @@ index 0000000..0000000 100644
                      if (tabId == filterTabsView.getDefaultTabId()) {
                          return getMessagesStorage().getMainUnreadCount();
                      }
-@@ -6812,12 +6816,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6846,12 +6850,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      selectWithStableId = true;
                  }
                  filterTabsView.removeTabs();
@@ -489,7 +489,7 @@ index 0000000..0000000 100644
                      }
                  }
                  if (stableId >= 0) {
-@@ -6840,9 +6847,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6874,9 +6881,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (viewPages[a].selectedType >= filters.size()) {
                          viewPages[a].selectedType = filters.size() - 1;
                      }

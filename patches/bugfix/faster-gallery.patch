@@ -31,7 +31,7 @@ index 0000000..0000000 100644
                      if (motionPhoto != null) {
                          MotionPhotoDescription.ContainerItem photo = null, video = null;
                          for (int i = 0; i < motionPhoto.items.size(); ++i) {
-@@ -1337,8 +1336,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1338,8 +1337,10 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      return;
                  }
                  refreshGalleryRunnable = null;
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -1349,6 +1350,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1350,6 +1351,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              }
              scheduleReloadRunnable();
          }
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
      }
  
      private static class GalleryObserverExternal extends ContentObserver {
-@@ -1364,8 +1377,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -1365,8 +1378,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              }
              AndroidUtilities.runOnUIThread(refreshGalleryRunnable = () -> {
                  refreshGalleryRunnable = null;
@@ -88,7 +88,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -6941,7 +6968,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6946,7 +6973,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              AndroidUtilities.cancelRunOnUIThread(broadcastPhotosRunnable);
          }
          AndroidUtilities.runOnUIThread(broadcastPhotosRunnable = () -> {
@@ -97,7 +97,7 @@ index 0000000..0000000 100644
                  broadcastNewPhotos(guid, mediaAlbumsSorted, photoAlbumsSorted, cameraAlbumIdFinal, allMediaAlbumFinal, allPhotosAlbumFinal, allVideosAlbumFinal, 1000);
                  return;
              }
-@@ -6951,6 +6978,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6956,6 +6983,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              allPhotosAlbumEntry = allPhotosAlbumFinal;
              allMediaAlbumEntry = allMediaAlbumFinal;
              allVideosAlbumEntry = allVideosAlbumFinal;
@@ -142,7 +142,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -19510,6 +19510,32 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19515,6 +19515,32 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          return imagesArrLocals;
      }
  

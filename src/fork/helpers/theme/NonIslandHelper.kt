@@ -408,8 +408,8 @@ object NonIslandHelper {
         tabsView.inu_classicBackground = ClassicBarDrawable(factory, tabsView, resourcesProvider, drawBottomDivider = true)
             .apply { externalBlur = true }
         tabsView.setPadding(0, 0, 0, 0)
+        tabsView.inu_setTabsHeight(FOLDERS_BAR_HEIGHT_DP)
         val lp = tabsView.layoutParams as? FrameLayout.LayoutParams ?: return
-        lp.height = dp(FOLDERS_BAR_HEIGHT_DP.toFloat())
         lp.leftMargin = 0
         lp.rightMargin = 0
     }

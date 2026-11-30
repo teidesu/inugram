@@ -4,7 +4,7 @@ Date: Thu, 9 Apr 2026 14:01:29 +0300
 Subject: bottom tabs tweaks: compact mode, hiding contacts, hiding it completely
 
 ---
- .../java/org/telegram/ui/CallLogActivity.java | 11 +--
+ .../java/org/telegram/ui/CallLogActivity.java |  7 +-
  .../ui/Components/BulletinFactory.java        |  9 ++
  .../ui/Components/glass/GlassTabView.java     | 35 +++++++-
  .../org/telegram/ui/ContactsActivity.java     |  5 +-
@@ -14,7 +14,7 @@ Subject: bottom tabs tweaks: compact mode, hiding contacts, hiding it completely
  .../org/telegram/ui/SettingsActivity.java     |  4 +-
  .../java/org/telegram/ui/TopicsFragment.java  |  9 +-
  .../org/telegram/ui/ViewPagerActivity.java    |  2 +-
- 10 files changed, 141 insertions(+), 44 deletions(-)
+ 10 files changed, 139 insertions(+), 42 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java
 index 0000000..0000000 100644
@@ -48,24 +48,6 @@ index 0000000..0000000 100644
  				items.add(UItem.asButton(ID_SHOW_IN_MAIN_TABS, R.drawable.menu_add_tab_24, getString(R.string.GroupCallShowInMainTabs)).accent());
  			}
  			items.add(UItem.asShadow(null));
-@@ -1039,7 +1040,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
- 	public void onBecomeFullyVisible() {
- 		super.onBecomeFullyVisible();
- 
--		if (!hideCallTabsHintWasShown && getUserConfig().showCallsTab && MessagesController.getGlobalMainSettings().getInt("hidecallshint", 0) < 2) {
-+		if (!hideCallTabsHintWasShown && getUserConfig().showCallsTab && !MainTabsHelper.isHidden() && MessagesController.getGlobalMainSettings().getInt("hidecallshint", 0) < 2) {
- 			hideCallTabsHintView = new HintView2(getContext(), HintView2.DIRECTION_TOP);
- 			hideCallTabsHintView.setDuration(3000);
- 			hideCallTabsHintView.setJoint(1, -(12 + 13));
-@@ -1848,7 +1849,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
- 		ItemOptions io = ItemOptions.makeOptions(this, otherItem);
- 		// io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
- 		io.setDimAlpha(0x08);
--		if (getUserConfig().showCallsTab) {
-+		if (!MainTabsHelper.isHidden() && getUserConfig().showCallsTab) {
- 			io.add(R.drawable.msg_archive_hide, getString(R.string.HideCallTab), () -> {
- 				setCallsTabVisible(false);
- 				final BulletinFactory factory = hasMainTabs ? BulletinFactory.global() : BulletinFactory.of(CallLogActivity.this);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
@@ -78,7 +60,7 @@ index 0000000..0000000 100644
  
  public final class BulletinFactory {
  
-@@ -1089,6 +1090,10 @@ public final class BulletinFactory {
+@@ -1097,6 +1098,10 @@ public final class BulletinFactory {
  
      public Bulletin create(Bulletin.Layout layout, int duration) {
          if (fragment != null) {
@@ -89,7 +71,7 @@ index 0000000..0000000 100644
              return Bulletin.make(fragment, layout, duration);
          } else {
              return Bulletin.make(containerLayout, layout, duration);
-@@ -1169,6 +1174,10 @@ public final class BulletinFactory {
+@@ -1177,6 +1182,10 @@ public final class BulletinFactory {
          }
  
          layout.textView.setText(text);
@@ -194,7 +176,7 @@ index 0000000..0000000 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
  import me.vkryl.android.util.ClickHelper;
-@@ -2787,7 +2789,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2792,7 +2794,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              allowBots = arguments.getBoolean("allowBots", true);
              closeFragment = arguments.getBoolean("closeFragment", true);
              allowGlobalSearch = arguments.getBoolean("allowGlobalSearch", true);
@@ -203,7 +185,7 @@ index 0000000..0000000 100644
  
              byte[] requestPeerTypeBytes = arguments.getByteArray("requestPeerType");
              if (requestPeerTypeBytes != null) {
-@@ -2897,8 +2899,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2904,8 +2906,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          BirthdayController.getInstance(currentAccount).check();
@@ -214,7 +196,7 @@ index 0000000..0000000 100644
  
          return true;
      }
-@@ -3124,6 +3126,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3132,6 +3134,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          wasDrawn = false;
          pacmanAnimation = null;
          filterTabsView = null;
@@ -226,7 +208,7 @@ index 0000000..0000000 100644
          selectedDialogs.clear();
  
          maximumVelocity = ViewConfiguration.get(context).getScaledMaximumFlingVelocity();
-@@ -13458,8 +13465,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13677,8 +13684,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
  
@@ -237,7 +219,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -13842,8 +13851,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14061,8 +14070,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
              final int additionalList = dp(48);
@@ -274,7 +256,7 @@ index 0000000..0000000 100644
      }
  
      private static final int ANIMATOR_ID_TABS_VISIBLE = 0;
-@@ -291,6 +297,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -298,6 +304,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          checkContactsTabBadge();
          checkUnreadCount(true);
  
@@ -292,7 +274,7 @@ index 0000000..0000000 100644
          showAccountChangeHint();
      }
  
-@@ -321,10 +338,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -329,10 +346,17 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          super.createView(context);
          tabletLayout = false;
  
@@ -312,7 +294,7 @@ index 0000000..0000000 100644
  
          tabs = new GlassTabView[5];
          tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-@@ -342,6 +366,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -350,6 +374,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
  
@@ -323,7 +305,7 @@ index 0000000..0000000 100644
          for (int index = 0; index < tabs.length; index++) {
              final GlassTabView view = tabs[index];
  
-@@ -367,6 +395,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -375,6 +403,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              tabsView.setViewVisible(view, true, false);
          }
          checkUi_callTabVisible(getUserConfig().showCallsTab, false);
@@ -331,7 +313,7 @@ index 0000000..0000000 100644
  
          selectTab(viewPager.getCurrentPosition(), false);
  
-@@ -382,8 +411,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -390,8 +419,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          iBlur3FactoryGlass.setLiquidGlassEffectAllowed(true);
  
          tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
@@ -342,7 +324,7 @@ index 0000000..0000000 100644
          tabsView.setBackground(tabsViewBackground);
  
          BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-@@ -398,7 +427,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -406,7 +435,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          tabsViewWrapper = new FrameLayout(context);
          tabsViewWrapper.setOnClickListener(v -> {});
@@ -351,7 +333,7 @@ index 0000000..0000000 100644
          tabsViewWrapper.setClipToPadding(false);
          contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
  
-@@ -751,12 +780,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -760,12 +789,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          if (viewPager != null) {
              final int currentPosition = viewPager.getCurrentPosition();
@@ -370,7 +352,7 @@ index 0000000..0000000 100644
              }
              if (pendingFolderId != null && currentPosition == POSITION_CHATS && dialogsActivity != null) {
                  dialogsActivity.scrollToFolder(pendingFolderId);
-@@ -786,7 +817,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -795,7 +826,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      @Override
      protected int getFragmentsCount() {
@@ -379,7 +361,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -825,13 +856,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -834,13 +865,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      @Override
      protected BaseFragment createBaseFragmentAt(int position) {
@@ -395,7 +377,7 @@ index 0000000..0000000 100644
              if (getUserConfig().showCallsTab) {
                  Bundle args = new Bundle();
                  args.putBoolean("needFinishFragment", false);
-@@ -847,7 +878,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -856,7 +887,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              dialogsActivity = new DialogsActivity(args);
              dialogsActivity.setMainTabsActivityController(new MainTabsActivityControllerImpl());
              return dialogsActivity;
@@ -404,7 +386,7 @@ index 0000000..0000000 100644
              Bundle args = new Bundle();
              args.putLong("user_id", UserConfig.getInstance(currentAccount).getClientUserId());
              args.putBoolean("my_profile", true);
-@@ -914,6 +945,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -927,6 +958,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      private boolean canScrollInternal(MotionEvent ev, boolean forward) {
@@ -412,7 +394,7 @@ index 0000000..0000000 100644
          final BaseFragment fragment = getCurrentVisibleFragment();
          if (fragment instanceof TabFragmentDelegate) {
              final TabFragmentDelegate delegate = (TabFragmentDelegate) fragment;
-@@ -946,7 +978,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -959,7 +991,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          ViewGroup.MarginLayoutParams lp;
          {
@@ -422,7 +404,7 @@ index 0000000..0000000 100644
              lp = (ViewGroup.MarginLayoutParams) fadeView.getLayoutParams();
              if (lp.height != height) {
                  lp.height = height;
-@@ -1016,12 +1049,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1029,12 +1062,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          } else if (id == NotificationCenter.callTabsVisibleToggled) {
              final boolean callTabsVisible = getUserConfig().showCallsTab;
              checkUi_callTabVisible(callTabsVisible, true);
@@ -438,7 +420,7 @@ index 0000000..0000000 100644
              }
          } else if (id == NotificationCenter.mainUserInfoChanged) {
              if (tabs != null && tabs[INDEX_PROFILE] != null) {
-@@ -1075,12 +1109,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1088,12 +1122,12 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      private void checkUi_fadeView() {
@@ -453,7 +435,7 @@ index 0000000..0000000 100644
          final float hide = 1f - AndroidUtilities.getNavigationBarThirdButtonsFactor(0, 1f, navigationBarHeight);
          float alpha = (1f - isProfile * hide) * animatorTabsVisible.getFloatValue();
          if (tabletLayout) {
-@@ -1093,10 +1127,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1106,10 +1140,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      }
  
      private void checkUi_tabsPosition() {
@@ -471,7 +453,7 @@ index 0000000..0000000 100644
  
          final float factor = animatorTabsVisible.getFloatValue();
          final float scale = lerp(0.85f, 1f, factor);
-@@ -1178,7 +1218,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1191,7 +1231,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      private boolean accountSwitchHintShown;
  
      private void showAccountChangeHint() {
@@ -480,7 +462,7 @@ index 0000000..0000000 100644
  
          if (accountSwitchHint == null && HintsController.Hint.AccountSwitchHint.show()) {
              AndroidUtilities.runOnUIThread(() -> {
-@@ -1242,8 +1282,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1255,8 +1295,8 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
  
          final int updateLayoutHeight = updateLayoutWrapper != null && updateLayoutWrapper.isUpdateLayoutVisible() ? dp(UpdateLayoutWrapper.HEIGHT) : 0;
@@ -495,7 +477,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -354,6 +354,7 @@ import java.util.zip.ZipEntry;
+@@ -355,6 +355,7 @@ import java.util.zip.ZipEntry;
  import java.util.zip.ZipOutputStream;
  
  import me.vkryl.android.animator.FactorAnimator;
@@ -503,7 +485,7 @@ index 0000000..0000000 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.core.reference.ReferenceList;
  
-@@ -2302,8 +2303,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2306,8 +2307,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          setActionsMode();
  
@@ -559,7 +541,7 @@ index 0000000..0000000 100644
  
          fragmentView = contentView = new SizeNotifierFrameLayout(context) {
              {
-@@ -4219,8 +4220,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+@@ -4226,8 +4227,8 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
          final View actionBar = parentDialogsActivity != null ? parentDialogsActivity.getActionBar() : this.actionBar;
  
  

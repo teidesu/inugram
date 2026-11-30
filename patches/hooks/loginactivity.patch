@@ -36,7 +36,7 @@ index 0000000..0000000 100644
      private ProxyDrawable proxyDrawable;
  
      // Open animation stuff
-@@ -590,6 +592,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -591,6 +593,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  marginLayoutParams = (MarginLayoutParams) proxyButtonView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
                  marginLayoutParams = (MarginLayoutParams) radialProgressView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
-@@ -776,15 +781,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -781,15 +786,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          proxyButtonView.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
          proxyButtonView.setAlpha(0f);
          proxyButtonView.setVisibility(View.GONE);
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
  
          floatingButtonIcon = new TransformableLoginButtonView(context);
          floatingButtonIcon.setTransformType(TransformableLoginButtonView.TRANSFORM_OPEN_ARROW);
-@@ -1654,7 +1661,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1659,7 +1666,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          onAuthSuccess(res);
      }
  
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
          onAuthSuccess(res, false);
      }
  
-@@ -3298,9 +3305,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3303,9 +3310,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                          }
                      }
                  }
