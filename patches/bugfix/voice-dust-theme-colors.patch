@@ -1,0 +1,65 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Mon, 30 Nov 2026 18:25:53 +0400
+Subject: make voice recorder dust follow the theme color
+
+---
+ .../ui/Components/RecordedAudioPlayerView.java   | 16 +++++++++-------
+ 1 file changed, 9 insertions(+), 7 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
+@@ -713,6 +713,8 @@ public class RecordedAudioPlayerView extends View {
+         final int accent = accentColor();
+         final int handleColor = handleColorFor(accent);
+         final int barColor = androidx.core.graphics.ColorUtils.blendARGB(accent, 0xFFFFFFFF, 0.46f);
++        final boolean dark = isDarkTheme();
++        final int[] dustTones = Stardust.tonesOf(accent, dark);
+         trimT.set(trimming);
+         final float press = playPressT.set(playPressed);
+         final float handlePress = handlePressT.set(trimming);
+@@ -803,7 +805,8 @@ public class RecordedAudioPlayerView extends View {
+                     final float bxc = waveA + i * pitch + pitch / 2f;
+                     final float outDir = fc < (left + right) / 2f ? -1f : 1f;
+                     final int n = Math.round(16 + 44 * barNorm[i]);
+-                    trimDust.setDark(isDarkTheme());
++                    trimDust.setDark(dark);
++                    trimDust.tones = dustTones;
+                     for (int q = 0; q < n; q++) {
+                         final float ry = trimDust.rand() - .5f;
+                         final float px = bxc + (trimDust.rand() - .5f) * pitch * 1.1f;
+@@ -901,20 +904,18 @@ public class RecordedAudioPlayerView extends View {
+         } else {
+             canvas.clipRect(selL + dp(2), capRect.top, selR - dp(2), capRect.bottom, android.graphics.Region.Op.DIFFERENCE);
+         }
+-        final boolean darkPollen = isDarkTheme(); // [DICTATION] Dark: luminous blue / violet pollen (dark dots vanished)
+         for (int b = 0; b < DUST_BUCKETS; b++) {
+             if (dustBucketN[b] == 0) continue;
+             final float ba = (b + 0.5f) / DUST_BUCKETS * 0.6f;
+-            if (darkPollen) {
+-                final int c = (b & 1) == 0 ? 0xFF7CD4FF : 0xFFA8E6FF; // Dark pollen: cyan / light blue
++            if (dark) {
++                final int c = (b & 1) == 0 ? dustTones[2] : dustTones[4];
+                 dustPaint.setColor(Theme.multAlpha(c, Math.min(1f, ba * 0.45f)));
+                 dustPaint.setStrokeWidth(dot * 2.6f); // soft glow
+                 canvas.drawPoints(dustBucketPts[b], 0, dustBucketN[b], dustPaint);
+-                dustPaint.setColor(Theme.multAlpha(b >= DUST_BUCKETS - 2 ? 0xFFEAF4FF : c, Math.min(1f, ba * 1.6f)));
++                dustPaint.setColor(Theme.multAlpha(b >= DUST_BUCKETS - 2 ? dustTones[7] : c, Math.min(1f, ba * 1.6f)));
+                 dustPaint.setStrokeWidth(dot * 0.8f);
+             } else {
+-                                // one look with the stardust: fine (≈1 dp) accent-blue grains, the brightest bucket a lighter-blue glint
+-                final int c = b >= DUST_BUCKETS - 2 ? 0xFF4FB2F5 : (b & 1) == 0 ? 0xFF178FE5 : 0xFF298ACF;
++                final int c = b >= DUST_BUCKETS - 2 ? dustTones[7] : (b & 1) == 0 ? dustTones[0] : dustTones[1];
+                 dustPaint.setColor(Theme.multAlpha(c, Math.min(1f, ba * 1.6f)));
+                 dustPaint.setStrokeWidth(Math.max(1f, dp(1)));
+             }
+@@ -1089,6 +1090,7 @@ public class RecordedAudioPlayerView extends View {
+         vacDust.clear();
+         vacDust.suckDx = vacDust.suckDy = 0;
+         vacDust.setDark(dustDark);
++        vacDust.tones = Stardust.tonesOf(accentColor(), dustDark);
+         final float out = dustFromLeft ? 1f : -1f;
+         final float dpx = AndroidUtilities.density;
+         int n = 0, k = 0;

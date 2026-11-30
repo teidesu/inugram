@@ -469,3 +469,4 @@ bugfix/twidget-security-bump.patch
 feature/suggest-folder-after-join.patch
 bugfix/photo-viewer-close-ripple.patch
 feature/select-failed-messages.patch
+bugfix/voice-dust-theme-colors.patch
