@@ -1,8 +1,10 @@
+import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import process from 'node:process'
 import { glob } from 'tinyglobby'
 import { $, chalk } from 'zx'
 import {
@@ -18,6 +20,37 @@ import {
 } from './config.js'
 
 $.verbose = false
+
+function findGitBash() {
+  try {
+    // <git>/mingw64/libexec/git-core -> <git>/bin/bash.exe
+    const execPath = execFileSync('git', ['--exec-path'], { encoding: 'utf8' }).trim()
+    const bash = resolve(execPath, '../../../bin/bash.exe')
+    return existsSync(bash) ? bash : null
+  } catch {
+    return null
+  }
+}
+
+if (process.platform === 'win32') {
+  // zx looks bash up on PATH, which a default Git for Windows install leaves out,
+  // and the quoting below is written for Git Bash anyway
+  const gitBash = findGitBash()
+  if (gitBash) {
+    $.shell = gitBash
+    $.prefix = 'set -euo pipefail;'
+  } else if ($.shell === true) {
+    throw new Error('No bash found: install Git for Windows')
+  }
+
+  // Git Bash halves backslash runs when parsing its command line, so zx's $'...' turns
+  // patches\bugfix into a backspace. Node already doubles the runs before a double quote
+  $.quote = (arg) => {
+    if (arg === '') return '\'\''
+    if (/^[\w/.\-@:=]+$/.test(arg)) return arg
+    return `'${arg.replaceAll('\'', '\'"\'"\'').replace(/\\+(?!["\\])/g, m => m + m)}'`
+  }
+}
 
 export function step(message: string) {
   console.log(`${chalk.blue('==>')} ${message}`)
