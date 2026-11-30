@@ -55,7 +55,7 @@ index 0000000..0000000 100644
                  dustPaint.setColor(Theme.multAlpha(c, Math.min(1f, ba * 1.6f)));
                  dustPaint.setStrokeWidth(Math.max(1f, dp(1)));
              }
-@@ -1089,6 +1090,7 @@ public class RecordedAudioPlayerView extends View {
+@@ -1091,6 +1092,7 @@ public class RecordedAudioPlayerView extends View {
          vacDust.clear();
          vacDust.suckDx = vacDust.suckDy = 0;
          vacDust.setDark(dustDark);
