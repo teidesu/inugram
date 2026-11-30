@@ -305,6 +305,9 @@ object InuConfig {
     val DRAWER_BACK_GESTURE = BoolItem("drawer_back_gesture", false)
 
     @JvmField
+    val DRAWER_BOTTOM_ACCOUNTS = BoolItem("drawer_bottom_accounts", false)
+
+    @JvmField
     val BOTTOM_TABS_HIDE = BoolItem("bottom_tabs_hide", false)
 
     @JvmField

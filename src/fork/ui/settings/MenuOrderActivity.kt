@@ -68,6 +68,9 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
 
     protected open fun isToggleable(item: I): Boolean = true
 
+    /** hides an item from the main section without touching its saved position */
+    protected open fun isShown(item: I): Boolean = true
+
     /** override to attach a long-tap sub-cell to a row (e.g. Reply / Forward long-tap pickers) */
     protected open fun subCell(item: I): SubCell? = null
 
@@ -121,7 +124,7 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
         val showActions = false
         // #endif
         val builtIns = entries.filter {
-            !it.bottom && (it.item.key != "actions" || showActions)
+            !it.bottom && isShown(it.item) && (it.item.key != "actions" || showActions)
         }
         // #if PLUGINS
         val pinned = if (kind == null || !InuConfig.PLUGINS_ENABLED.value) {
@@ -213,7 +216,7 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
         val showActions = false
         // #endif
         val visible = entries.filter {
-            !it.bottom && (it.item.key != "actions" || showActions)
+            !it.bottom && isShown(it.item) && (it.item.key != "actions" || showActions)
         }
         if (reordered.size != visible.size) return
         val byItem = entries.associateBy { it.item }

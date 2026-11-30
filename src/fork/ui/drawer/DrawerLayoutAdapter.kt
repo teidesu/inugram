@@ -5,7 +5,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.InuConfig
-import desu.inugram.helpers.dialogs.AccountOrderHelper
 import desu.inugram.helpers.dialogs.DialogsFabHelper
 import desu.inugram.helpers.dialogs.DrawerHelper
 import desu.inugram.helpers.dialogs.PullActionHelper
@@ -13,83 +12,33 @@ import desu.inugram.helpers.menu.DrawerMenuConfig
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.PluginActions
 // #endif
-import desu.inugram.helpers.security.PasscodeHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
-import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
-import org.telegram.ui.ActionBar.DrawerLayoutContainer
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.DividerCell
-import org.telegram.ui.Cells.EmptyCell
 import org.telegram.ui.Components.RecyclerListView
 
 class DrawerLayoutAdapter(
     private val mContext: Context,
-    private val itemAnimator: SideMenultItemAnimator,
-    private val mDrawerLayoutContainer: DrawerLayoutContainer,
-    private val onProxySwitchToggled: ((Boolean) -> Unit)? = null,
+    private val header: View?,
+    private val onSwitchToggled: (itemId: Int, switchView: View, checked: Boolean) -> Unit,
 ) : RecyclerListView.SelectionAdapter() {
 
     private val items = ArrayList<Item?>(11)
-    public val accountNumbers = ArrayList<Int>()
-
-    // view types of the expandable account rows, between the header divider and the menu
-    private val accountBlock = ArrayList<Int>()
-    private var accountsShown: Boolean
-
-    @JvmField
-    var profileCell: DrawerProfileCell? = null
 
     init {
-        accountsShown = UserConfig.getActivatedAccountsCount() > 1 &&
-            MessagesController.getGlobalMainSettings().getBoolean("accountsShown", true)
         Theme.createCommonDialogResources(mContext)
         resetItems()
     }
 
-    private fun getAccountRowsCount(): Int = accountBlock.size
+    private val headerCount get() = if (header != null) 1 else 0
 
-    private fun getAccountIndex(position: Int): Int = position - 2
-
-    private fun getMenuIndex(position: Int): Int = position - 2 - (if (accountsShown) getAccountRowsCount() else 0)
-
-    // accountNumbers excludes hidden accounts, so it can't gate the add-account
-    // row — use the real activated count against the hard cap instead.
-    private fun canAddAccount(): Boolean =
-        UserConfig.getActivatedAccountsCount() < UserConfig.MAX_ACCOUNT_COUNT
-
-    override fun getItemCount(): Int {
-        var count = items.size + 2
-        if (accountsShown) count += getAccountRowsCount()
-        return count
-    }
-
-    fun setAccountsShown(value: Boolean, animated: Boolean) {
-        if (accountsShown == value || itemAnimator.isRunning()) return
-        accountsShown = value
-        profileCell?.setAccountsShown(accountsShown, animated)
-        MessagesController.getGlobalMainSettings().edit().putBoolean("accountsShown", accountsShown).commit()
-        if (animated) {
-            if (accountsShown) {
-                notifyItemRangeInserted(2, getAccountRowsCount())
-            } else {
-                notifyItemRangeRemoved(2, getAccountRowsCount())
-            }
-        } else {
-            notifyDataSetChanged()
-        }
-    }
-
-    fun isAccountsShown(): Boolean = accountsShown
-
-    fun toggleAccountsShown() {
-        setAccountsShown(!accountsShown, true)
-    }
+    override fun getItemCount(): Int = items.size + headerCount
 
     override fun notifyDataSetChanged() {
         resetItems()
@@ -98,18 +47,15 @@ class DrawerLayoutAdapter(
 
     override fun isEnabled(holder: RecyclerView.ViewHolder): Boolean {
         val t = holder.itemViewType
-        return t == 3 || t == TYPE_ACCOUNT || t == TYPE_ADD_ACCOUNT || t == 6 || t == 7
+        return t == 3 || t == 7
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val view: View = when (viewType) {
-            0 -> DrawerProfileCell(mContext, mDrawerLayoutContainer, ::toggleAccountsShown).also { profileCell = it }
-            2 -> DividerCell(mContext) { Theme.getColor(if (it == Theme.key_divider) Theme.key_dialogGrayLine else it) }.apply { setPadding(AndroidUtilities.dp(16f), AndroidUtilities.dp(8f), AndroidUtilities.dp(16f), AndroidUtilities.dp(8f)) }
+            TYPE_HEADER -> header!!
             3 -> DrawerActionCell(mContext)
-            TYPE_ACCOUNT -> DrawerUserCell(mContext)
-            TYPE_ADD_ACCOUNT -> DrawerAddCell(mContext)
-            7 -> DrawerProxyCell(mContext)
-            else -> EmptyCell(mContext, AndroidUtilities.dp(8f))
+            7 -> DrawerSwitchCell(mContext)
+            else -> DividerCell(mContext) { Theme.getColor(if (it == Theme.key_divider) Theme.key_dialogGrayLine else it) }.apply { setPadding(AndroidUtilities.dp(16f), AndroidUtilities.dp(8f), AndroidUtilities.dp(16f), AndroidUtilities.dp(8f)) }
         }
         view.layoutParams = RecyclerView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
         return RecyclerListView.Holder(view)
@@ -117,90 +63,40 @@ class DrawerLayoutAdapter(
 
     override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) {
         when (holder.itemViewType) {
-            0 -> {
-                val cell = holder.itemView as DrawerProfileCell
-                cell.setUser(
-                    MessagesController.getInstance(UserConfig.selectedAccount)
-                        .getUser(UserConfig.getInstance(UserConfig.selectedAccount).getClientUserId()),
-                    accountsShown
-                )
-            }
-
             3 -> {
                 val cell = holder.itemView as DrawerActionCell
-                items[getMenuIndex(position)]!!.bind(cell)
+                items[position - headerCount]!!.bind(cell)
                 cell.setPadding(0, 0, 0, 0)
             }
 
-            TYPE_ACCOUNT -> {
-                val cell = holder.itemView as DrawerUserCell
-                cell.setAccount(accountNumbers[getAccountIndex(position)])
-            }
-
             7 -> {
-                val cell = holder.itemView as DrawerProxyCell
-                val item = items[getMenuIndex(position)]
-                if (item != null) cell.bind(item.text ?: "", item.icon)
-                val hasProxies = SharedConfig.proxyList.isNotEmpty()
-                cell.setSwitchVisible(hasProxies)
-                cell.setChecked(SharedConfig.isProxyEnabled())
-                cell.onSwitchToggled = onProxySwitchToggled
+                val cell = holder.itemView as DrawerSwitchCell
+                val item = items[position - headerCount]!!
+                cell.bind(item.text ?: "", item.icon)
+                if (item.id == ITEM_PROXY) {
+                    cell.setSwitchVisible(SharedConfig.proxyList.isNotEmpty())
+                    cell.setChecked(SharedConfig.isProxyEnabled())
+                } else {
+                    cell.setSwitchVisible(true)
+                    cell.setChecked(Theme.isCurrentThemeDark())
+                }
+                cell.onSwitchToggled = { switchView, checked -> onSwitchToggled(item.id, switchView, checked) }
             }
         }
     }
 
     override fun getItemViewType(i: Int): Int {
-        if (i == 0) return 0
-        if (i == 1) return 2
-        var idx = i - 2
-        if (accountsShown) {
-            if (idx < accountBlock.size) return accountBlock[idx]
-            idx -= accountBlock.size
-        }
-        if (idx < 0 || idx >= items.size) return 2
-        val id = items[idx]?.id ?: return 2
-        if (id == ITEM_PROXY) return 7
+        if (i < headerCount) return TYPE_HEADER
+        val id = items.getOrNull(i - headerCount)?.id ?: return 2
+        if (id == ITEM_PROXY || id == ITEM_NIGHT_MODE) return 7
         return 3
     }
 
-    fun getId(position: Int): Int {
-        val pos = getMenuIndex(position)
-        if (pos < 0 || pos >= items.size) return -1
-        return items[pos]?.id ?: -1
-    }
+    fun getId(position: Int): Int = items.getOrNull(position - headerCount)?.id ?: -1
 
-    fun getAttachMenuBot(position: Int): TLRPC.TL_attachMenuBot? {
-        val pos = getMenuIndex(position)
-        if (pos < 0 || pos >= items.size) return null
-        return items[pos]?.bot
-    }
-
-    fun swapAccounts(fromPosition: Int, toPosition: Int): Boolean {
-        val from = getAccountIndex(fromPosition)
-        val to = getAccountIndex(toPosition)
-        if (from < 0 || to < 0 || from >= accountNumbers.size || to >= accountNumbers.size) return false
-        val tmp = accountNumbers[from]
-        accountNumbers[from] = accountNumbers[to]
-        accountNumbers[to] = tmp
-        notifyItemMoved(fromPosition, toPosition)
-        return true
-    }
+    fun getAttachMenuBot(position: Int): TLRPC.TL_attachMenuBot? = items.getOrNull(position - headerCount)?.bot
 
     private fun resetItems() {
-        accountNumbers.clear()
-        for (a in 0 until UserConfig.MAX_ACCOUNT_COUNT) {
-            if (UserConfig.getInstance(a).isClientActivated()
-                && (a == UserConfig.selectedAccount || !PasscodeHelper.isAccountHidden(a))
-            ) {
-                accountNumbers.add(a)
-            }
-        }
-        AccountOrderHelper.sort(accountNumbers)
-        accountBlock.clear()
-        repeat(accountNumbers.size) { accountBlock.add(TYPE_ACCOUNT) }
-        if (canAddAccount()) accountBlock.add(TYPE_ADD_ACCOUNT)
-        accountBlock.add(2)
-
         items.clear()
         if (!UserConfig.getInstance(UserConfig.selectedAccount).isClientActivated()) return
 
@@ -244,6 +140,10 @@ class DrawerLayoutAdapter(
                 DrawerMenuConfig.Item.PROXY ->
                     items.add(Item(ITEM_PROXY, LocaleController.getString(R.string.ProxySettings), R.drawable.outline_shield_check))
 
+                // top-aligned accounts keep the floating theme button instead
+                DrawerMenuConfig.Item.NIGHT_MODE -> if (InuConfig.DRAWER_BOTTOM_ACCOUNTS.value)
+                    items.add(Item(ITEM_NIGHT_MODE, LocaleController.getString(R.string.InuDrawerMenuNightMode), R.drawable.menu_night_mode_24))
+
                 DrawerMenuConfig.Item.SETTINGS ->
                     items.add(Item(8, LocaleController.getString(R.string.Settings), R.drawable.msg_settings_old))
 
@@ -271,12 +171,12 @@ class DrawerLayoutAdapter(
     }
 
     companion object {
-        const val TYPE_ACCOUNT = 4
-        const val TYPE_ADD_ACCOUNT = 5
+        private const val TYPE_HEADER = 0
         const val ITEM_PROXY = 9
         const val ITEM_ARCHIVE = 18
         const val ITEM_PLUGINS = 19
         const val ITEM_NEW_CHANNEL = 20
+        const val ITEM_NIGHT_MODE = 21
     }
 
     class Item private constructor(

@@ -37,6 +37,7 @@ import org.telegram.ui.Components.SnowflakesEffect
 class DrawerProfileCell(
     context: Context,
     private val drawerLayoutContainer: DrawerLayoutContainer,
+    private val expandsUp: Boolean,
     private val onAccountsToggle: () -> Unit,
 ) :
     FrameLayout(context), NotificationCenter.NotificationCenterDelegate {
@@ -122,7 +123,6 @@ class DrawerProfileCell(
         addView(arrowView, LayoutHelper.createFrame(48, 48f, Gravity.RIGHT or Gravity.TOP, 0f, 12f, 4f, 0f))
         setArrowState(false)
 
-
         if (Theme.getEventType() == 0) {
             snowflakesEffect = SnowflakesEffect(0)
             snowflakesEffect!!.setColorKey(Theme.key_chats_menuItemIcon)
@@ -184,10 +184,9 @@ class DrawerProfileCell(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        setPadding(0, AndroidUtilities.statusBarHeight, 0, 0)
         super.onMeasure(
             MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
-            MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(68f) + AndroidUtilities.statusBarHeight, MeasureSpec.EXACTLY)
+            MeasureSpec.makeMeasureSpec(AndroidUtilities.dp(68f), MeasureSpec.EXACTLY)
         )
     }
 
@@ -280,9 +279,9 @@ class DrawerProfileCell(
     }
 
     private fun setArrowState(animated: Boolean) {
-        val rotation = if (accountsShown) 180.0f else 0.0f
+        val rotation = if (accountsShown != expandsUp) 180.0f else 0.0f
         if (animated) {
-            arrowView.animate().rotation(rotation).setDuration(SideMenultItemAnimator.DURATION).setInterpolator(SideMenultItemAnimator.INTERPOLATOR).start()
+            arrowView.animate().rotation(rotation).setDuration(DrawerAccountsView.ANIMATION_DURATION).setInterpolator(DrawerAccountsView.ANIMATION_INTERPOLATOR).start()
         } else {
             arrowView.animate().cancel()
             arrowView.rotation = rotation

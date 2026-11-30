@@ -309,6 +309,7 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
         SAVED_MESSAGES("saved_messages", R.string.SavedMessages, R.drawable.msg_saved),
         ARCHIVE("archive", R.string.ArchivedChats, R.drawable.msg_archive),
         PROXY("proxy", R.string.ProxySettings, R.drawable.outline_shield_check),
+        NIGHT_MODE("night_mode", R.string.InuDrawerMenuNightMode, R.drawable.menu_night_mode_24),
         // #if PLUGINS
         PLUGINS("plugins", R.string.InuPlugins, R.drawable.inu_tabler_code),
         // #endif

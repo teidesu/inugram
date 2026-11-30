@@ -748,6 +748,8 @@
     <string name="InuDrawerMenuReset">Reset to default</string>
     <string name="InuDrawerMenuMiniApps">Mini apps</string>
     <string name="InuDrawerMenuDivider">Divider</string>
+    <string name="InuDrawerMenuNightMode">Night Mode</string>
+    <string name="InuDrawerBottomAccounts">Bottom account switcher</string>
     <string name="InuGoToMessage">Go to message</string>
     <string name="InuGoToMessagePrompt">Message ID</string>
     <string name="InuPrivacySecurity">Privacy &amp; Security</string>

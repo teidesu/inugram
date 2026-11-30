@@ -6,6 +6,7 @@ import android.graphics.PorterDuffColorFilter
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
+import android.view.View
 import android.view.ViewConfiguration
 import android.widget.FrameLayout
 import android.widget.TextView
@@ -17,7 +18,7 @@ import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.Switch
 import kotlin.math.abs
 
-class DrawerProxyCell(context: Context) : FrameLayout(context) {
+class DrawerSwitchCell(context: Context) : FrameLayout(context) {
 
     private val imageView: BackupImageView
     private val textView: TextView
@@ -26,7 +27,7 @@ class DrawerProxyCell(context: Context) : FrameLayout(context) {
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val isRTL get() = LocaleController.isRTL
 
-    var onSwitchToggled: ((Boolean) -> Unit)? = null
+    var onSwitchToggled: ((switchView: View, checked: Boolean) -> Unit)? = null
 
     init {
         imageView = BackupImageView(context)
@@ -87,11 +88,7 @@ class DrawerProxyCell(context: Context) : FrameLayout(context) {
                 switchDownX = event.x
             }
             MotionEvent.ACTION_UP -> {
-                if (abs(event.x - switchDownX) < touchSlop) {
-                    val newState = !checkBox.isChecked
-                    checkBox.setChecked(newState, true)
-                    onSwitchToggled?.invoke(newState)
-                }
+                if (abs(event.x - switchDownX) < touchSlop) toggle()
                 inSwitchZone = false
             }
             MotionEvent.ACTION_CANCEL -> {
@@ -112,6 +109,12 @@ class DrawerProxyCell(context: Context) : FrameLayout(context) {
     fun bind(text: CharSequence, iconRes: Int) {
         textView.text = text
         imageView.setImageResource(iconRes)
+    }
+
+    fun toggle() {
+        val newState = !checkBox.isChecked
+        checkBox.setChecked(newState, true)
+        onSwitchToggled?.invoke(checkBox, newState)
     }
 
     fun setChecked(checked: Boolean) {
