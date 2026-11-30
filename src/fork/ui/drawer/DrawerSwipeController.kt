@@ -68,6 +68,8 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
     }
     private val exclusionRect = Rect()
     private val exclusionRects = listOf(exclusionRect)
+    private val hostLocation = IntArray(2)
+    private val tabsLocation = IntArray(2)
 
     private val preDrawListener = ViewTreeObserver.OnPreDrawListener {
         updateGestureExclusion()
@@ -334,10 +336,22 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
 
     private fun tabsOwnHorizontalSwipe(): Boolean {
         val mainTabs = host.parentActionBarLayout.lastFragment as? MainTabsActivity
-        if (mainTabs != null && mainTabs.viewPager?.currentPosition != 0) return true
+        if (mainTabs != null) {
+            if (mainTabs.viewPager?.currentPosition != 0) return true
+            if (isTrackingStartOver(mainTabs.tabsView)) return false
+        }
         val top = getVisibleFragment() as? DialogsActivity ?: return false
         val tabs = top.filterTabsView ?: return false
         return tabs.visibility == View.VISIBLE && !tabs.isFirstTabSelected
+    }
+
+    private fun isTrackingStartOver(view: View?): Boolean {
+        if (view == null || !view.isShown) return false
+        host.getLocationOnScreen(hostLocation)
+        view.getLocationOnScreen(tabsLocation)
+        val x = startedTrackingX + hostLocation[0] - tabsLocation[0]
+        val y = startedTrackingY + hostLocation[1] - tabsLocation[1]
+        return x in 0 until view.width && y in 0 until view.height
     }
 
     /**

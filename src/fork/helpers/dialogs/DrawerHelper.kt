@@ -361,11 +361,11 @@ object DrawerHelper {
             lp.bottomMargin = bottomInset + buttonMargin
             button.layoutParams = lp
         }
-        val bottomFade = if (accountsAtBottom) dp(16f) else bottomInset + dp(DrawerThemeButton.SIZE_DP.toFloat()) + buttonMargin * 2
-        fadeView?.setFadeHeightBottom(bottomFade)
+        val bottomFade = if (accountsAtBottom) dp(32f) else bottomInset + dp(DrawerThemeButton.SIZE_DP.toFloat()) + buttonMargin * 2
+        fadeView?.inu_setFadeHeightBottom(bottomFade, !accountsAtBottom)
         fadeView?.setFadeZoneBottom(bottomFade)
         sideMenu?.let {
-            it.setPadding(it.paddingLeft, if (accountsAtBottom) statusBar + dp(8f) else statusBar, it.paddingRight, if (accountsAtBottom) dp(8f) else bottomFade)
+            it.setPadding(it.paddingLeft, if (accountsAtBottom) statusBar + dp(8f) else statusBar, it.paddingRight, if (accountsAtBottom) dp(16f) else bottomFade)
         }
         drawerColumn?.setPadding(0, 0, 0, if (accountsAtBottom) bottomInset else 0)
     }

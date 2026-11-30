@@ -8,9 +8,9 @@ Subject: hide fade views
  .../DialogsActivityTopBubblesFadeView.java           |  1 +
  .../java/org/telegram/ui/Components/ShareAlert.java  |  1 +
  .../ui/Components/chat/ChatInputViewsContainer.java  |  1 +
- .../chat/layouts/ChatActivityFadeView.java           |  1 +
+ .../chat/layouts/ChatActivityFadeView.java           |  5 +++++
  .../main/java/org/telegram/ui/MainTabsActivity.java  | 12 +++++++++++-
- 6 files changed, 17 insertions(+), 1 deletion(-)
+ 6 files changed, 21 insertions(+), 1 deletion(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 index 0000000..0000000 100644
@@ -72,7 +72,18 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
-@@ -164,6 +164,7 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+@@ -70,6 +70,10 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+         fadeDrawableBottom.setFadeHeight(height, true);
+     }
+ 
++    public void inu_setFadeHeightBottom(int height, boolean opacity) {
++        fadeDrawableBottom.setFadeHeight(height, opacity);
++    }
++
+     @Override
+     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+         super.onSizeChanged(w, h, oldw, oldh);
+@@ -164,6 +168,7 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
  
      @Override
      protected void onDraw(@NonNull Canvas canvas) {

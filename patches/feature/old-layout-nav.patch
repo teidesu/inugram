@@ -12,13 +12,13 @@ Show app update bar only in the drawer when it is enabled
  .../java/org/telegram/ui/DialogsActivity.java | 32 ++++++++++++----
  .../java/org/telegram/ui/LaunchActivity.java  | 17 ++++++---
  .../java/org/telegram/ui/LoginActivity.java   |  1 +
- .../org/telegram/ui/MainTabsActivity.java     |  2 +-
+ .../org/telegram/ui/MainTabsActivity.java     |  4 +-
  .../java/org/telegram/ui/ProfileActivity.java | 12 +++++-
  .../org/telegram/ui/SettingsActivity.java     |  2 +-
  .../ui/TwoStepVerificationActivity.java       |  1 +
  .../ui/TwoStepVerificationSetupActivity.java  |  2 +
  .../org/telegram/ui/ViewPagerActivity.java    |  2 +-
- 11 files changed, 97 insertions(+), 22 deletions(-)
+ 11 files changed, 98 insertions(+), 23 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/DrawerLayoutContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/DrawerLayoutContainer.java
 index 0000000..0000000 100644
@@ -358,6 +358,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -127,7 +127,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+ 
+     private UpdateLayoutWrapper updateLayoutWrapper;
+     private FrameLayout tabsViewWrapper;
+-    private MainTabsLayout tabsView;
++    public MainTabsLayout tabsView;
+     private BlurredBackgroundDrawable tabsViewBackground;
+     private View fadeView;
+ 
 @@ -443,7 +443,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          updateLayoutWrapper = new UpdateLayoutWrapper(context);
          contentView.addView(updateLayoutWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
