@@ -472,3 +472,4 @@ feature/select-failed-messages.patch
 bugfix/voice-dust-theme-colors.patch
 feature/voice-dust-litemode.patch
 bugfix/preview-stale-insets.patch
+bugfix/spoiler-emoji-reveal.patch

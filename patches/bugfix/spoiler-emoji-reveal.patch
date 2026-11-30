@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Mon, 30 Nov 2026 19:59:46 +0400
+Subject: fix custom emoji not showing when revealing a spoiler
+
+---
+ .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java  | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -3687,6 +3687,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                 }
+                 desu.inugram.helpers.chat.LinkPreviewSpoilerHelper.onTextSpoilerRevealed(this);
+                 invalidate();
++                invalidateOutbounds();
+             }));
+             if (explanationLayout != null) {
+                 for (MessageObject.TextLayoutBlock block : explanationLayout.textLayoutBlocks) {
+@@ -14362,6 +14363,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+ 
+                     if (needDrawTextDefault) {
+                         SpoilerEffect.renderWithRipple(this, invalidateSpoilersParent, blockSpoilersColor, 0, block.spoilersPatchedTextLayout, 0, block.textLayout, block.spoilers, canvas, currentPosition != null);
++                        if (!block.spoilers.isEmpty() && block.spoilers.get(0).getRippleProgress() != -1) {
++                            invalidateOutbounds();
++                        }
+                     }
+                     Emoji.emojiDrawingYOffset = 0;
+                 } catch (Exception e) {
