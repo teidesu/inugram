@@ -757,6 +757,8 @@
     <string name="InuDrawerMenuReset">Сбросить по умолчанию</string>
     <string name="InuDrawerMenuMiniApps">Мини-приложения</string>
     <string name="InuDrawerMenuDivider">Разделитель</string>
+    <string name="InuDrawerMenuNightMode">Ночной режим</string>
+    <string name="InuDrawerBottomAccounts">Переключатель аккаунтов снизу</string>
     <string name="InuGoToMessage">Перейти к сообщению</string>
     <string name="InuGoToMessagePrompt">ID сообщения</string>
     <string name="InuParanoiaHideFolders">Скрыть папки</string>
@@ -764,6 +766,8 @@
     <string name="InuParanoiaHideStars">Скрыть Telegram Stars</string>
     <string name="InuParanoiaHideGram">Скрыть GRAM</string>
     <string name="InuParanoiaSelectWhitelist">Чаты для показа</string>
+    <string name="InuParanoiaEnterAccount">Аккаунт при входе</string>
+    <string name="InuParanoiaEnterAccountCurrent">Текущий</string>
     <string name="InuParanoiaWhitelist">Режим белого списка</string>
 
     <string name="InuBotSettings">Настройки бота</string>

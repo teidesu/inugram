@@ -735,6 +735,8 @@
     <string name="InuDrawerMenuReset">Скинути за замовчуванням</string>
     <string name="InuDrawerMenuMiniApps">Міні-застосунки</string>
     <string name="InuDrawerMenuDivider">Розділювач</string>
+    <string name="InuDrawerMenuNightMode">Нічний режим</string>
+    <string name="InuDrawerBottomAccounts">Перемикач акаунтів знизу</string>
     <string name="InuGoToMessage">Перейти до повідомлення</string>
     <string name="InuGoToMessagePrompt">ID повідомлення</string>
     <string name="InuPrivacySecurity">Конфіденційність і безпека</string>
@@ -756,6 +758,8 @@
     <string name="InuParanoiaSelect">Чати для приховування</string>
     <string name="InuParanoiaSelectWhitelist">Чати для показу</string>
     <string name="InuParanoiaSelectInfo">Секретні чати завжди приховано. Службові сповіщення залишаються видимими.</string>
+    <string name="InuParanoiaEnterAccount">Акаунт під час входу</string>
+    <string name="InuParanoiaEnterAccountCurrent">Поточний</string>
     <string name="InuParanoiaWhitelist">Режим білого списку</string>
     <string name="InuParanoiaCount">%1$d чатів</string>
     <string name="InuParanoiaExitCode">Код виходу</string>

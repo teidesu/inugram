@@ -753,6 +753,8 @@
     <string name="InuDrawerMenuReset">Varsayılana sıfırla</string>
     <string name="InuDrawerMenuMiniApps">Mini uygulamalar</string>
     <string name="InuDrawerMenuDivider">Ayırıcı</string>
+    <string name="InuDrawerMenuNightMode">Gece modu</string>
+    <string name="InuDrawerBottomAccounts">Altta hesap değiştirici</string>
     <string name="InuGoToMessage">Mesaja git</string>
     <string name="InuGoToMessagePrompt">Mesaj Kimliği (ID)</string>
     <string name="InuPrivacySecurity">Gizlilik &amp; Güvenlik</string>
@@ -774,6 +776,8 @@
     <string name="InuParanoiaSelect">Gizlenecek sohbetler</string>
     <string name="InuParanoiaSelectWhitelist">Gösterilecek sohbetler</string>
     <string name="InuParanoiaSelectInfo">Gizli sohbetler her zaman gizlenir. Servis bildirimleri görünür kalır.</string>
+    <string name="InuParanoiaEnterAccount">Girişteki hesap</string>
+    <string name="InuParanoiaEnterAccountCurrent">Geçerli</string>
     <string name="InuParanoiaWhitelist">Güvenli liste modu</string>
     <string name="InuParanoiaCount">%1$d sohbet</string>
     <string name="InuParanoiaExitCode">Çıkış kodu</string>

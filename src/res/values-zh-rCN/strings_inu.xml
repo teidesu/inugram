@@ -741,6 +741,8 @@
     <string name="InuDrawerMenuReset">重置为默认</string>
     <string name="InuDrawerMenuMiniApps">小程序</string>
     <string name="InuDrawerMenuDivider">分隔线</string>
+    <string name="InuDrawerMenuNightMode">夜间模式</string>
+    <string name="InuDrawerBottomAccounts">底部账号切换</string>
     <string name="InuGoToMessage">跳到消息</string>
     <string name="InuGoToMessagePrompt">消息 ID</string>
     <string name="InuParanoiaHideFolders">隐藏文件夹</string>
@@ -748,6 +750,8 @@
     <string name="InuParanoiaHideStars">隐藏 Telegram Stars</string>
     <string name="InuParanoiaHideGram">隐藏 GRAM</string>
     <string name="InuParanoiaSelectWhitelist">要显示的聊天</string>
+    <string name="InuParanoiaEnterAccount">进入时的账号</string>
+    <string name="InuParanoiaEnterAccountCurrent">当前</string>
     <string name="InuParanoiaWhitelist">白名单模式</string>
 
     <string name="InuBotSettings">机器人设置</string>
