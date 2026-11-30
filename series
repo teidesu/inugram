@@ -314,6 +314,7 @@ feature/md3-sliders.patch
 feature/explicit-biometric-confirmation.patch
 feature/cross-account-forward.patch
 feature/edit-pending-messages.patch
+feature/select-failed-messages.patch
 feature/plugins.patch
 bugfix/settings-activity-bulletin.patch
 bugfix/table-spans.patch
@@ -468,7 +469,6 @@ bugfix/unsent-message-date-cursor.patch
 bugfix/twidget-security-bump.patch
 feature/suggest-folder-after-join.patch
 bugfix/photo-viewer-close-ripple.patch
-feature/select-failed-messages.patch
 bugfix/voice-dust-theme-colors.patch
 feature/voice-dust-litemode.patch
 bugfix/preview-stale-insets.patch
