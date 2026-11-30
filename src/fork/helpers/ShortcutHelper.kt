@@ -79,13 +79,13 @@ object ShortcutHelper {
         // #if PLUGINS
         Entry(
             id = "inu_plugins_safe_mode",
-            action = PluginManager.SAFE_MODE_ACTION,
-            labelRes = R.string.InuPluginsSafeMode,
-            longLabelRes = R.string.InuPluginsSafeModeShortcut,
+            action = SafeModeHelper.ACTION,
+            labelRes = R.string.InuSafeMode,
+            longLabelRes = R.string.InuSafeModeShortcut,
             iconRes = R.drawable.inu_shortcut_safe_mode,
             rank = 2,
             shouldShow = PluginManager::isEngineEnabled,
-            onClick = { PluginManager.requestSafeMode() },
+            onClick = { SafeModeHelper.request() },
         ),
         // #endif
     )

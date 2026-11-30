@@ -26,11 +26,12 @@ class BootGuardTest {
         dir.deleteRecursively()
     }
 
-    private fun restart() = BootGuard(
+    private fun restart(forced: Boolean = false) = BootGuard(
         dir,
         uptimeMillis = { now },
         wallMillis = { now },
         diedOfNativeCrashSince = { since -> nativeCrashAt?.let { it >= since } ?: false },
+        isForced = { forced },
     )
 
     private fun armed(): Boolean = File(dir, BootGuard.STARTING).exists()
@@ -88,9 +89,7 @@ class BootGuardTest {
 
     @Test
     fun the_user_asking_for_safe_mode_is_honoured_once_and_named() {
-        restart().armForcedSafeMode()
-
-        val next = restart()
+        val next = restart(forced = true)
         assertFalse(next.startPass())
         assertEquals(BootGuard.Reason.FORCED, next.reason)
 
@@ -140,9 +139,8 @@ class BootGuardTest {
     @Test
     fun a_forced_safe_mode_outranks_the_crash_guard_in_what_it_says() {
         crash()
-        restart().armForcedSafeMode()
 
-        val next = restart()
+        val next = restart(forced = true)
         assertFalse(next.startPass())
         assertEquals(BootGuard.Reason.FORCED, next.reason)
         assertTrue(restart().startPass(), "both flags have to be cleared, or the next start is safe too")

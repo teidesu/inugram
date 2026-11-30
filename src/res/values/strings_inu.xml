@@ -1004,9 +1004,12 @@
     <string name="InuPluginObfuscatedInfo">This plugin\'s code appears to be deliberately obfuscated. Obfuscation is often used to hide malicious behavior — only keep this plugin if you fully trust where it came from.</string>
     <string name="InuPluginMinifiedTitle">Minified code</string>
     <string name="InuPluginMinifiedInfo">This plugin\'s code appears to be minified, so it can\'t be easily reviewed. Only keep this plugin if you trust where it came from.</string>
-    <string name="InuPluginsSafeMode">Safe mode</string>
-    <string name="InuPluginsSafeModeShortcut">Close app, next start is safe mode</string>
-    <string name="InuPluginsSafeModeForced">No plugins are running in this session. Restart the app to run them again.</string>
+    <string name="InuSafeMode">Safe mode</string>
+    <string name="InuSafeModeShortcut">Close app, next start is safe mode</string>
+    <string name="InuSafeModeActive">Custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
+    <string name="InuSafeModeActivePlugins">Plugins, custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
+    <string name="InuSafeModeFroze">The app froze or crashed on the last start, so custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
+    <string name="InuSafeModeFrozePlugins">The app froze or crashed on the last start, so plugins, custom fonts and icon packs are off in this session. Restart the app to turn them back on.</string>
     <string name="InuPluginsSafeModeCrashed">The app stopped last time while a plugin was starting, so no plugins are running in this session.</string>
     <string name="InuPluginsSafeModeHostError">An internal error stopped every plugin in this session. Restart the app to run them again.</string>
     <string name="InuPluginsSafeModeCrashLoop">The app crashed twice in a row soon after plugins started, so no plugins are running in this session.</string>

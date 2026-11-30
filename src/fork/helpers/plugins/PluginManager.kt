@@ -71,7 +71,6 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Engine ops run on [EngineDispatch.scheduler]; structural list/flag mutations on the ui thread. */
 object PluginManager {
-    const val SAFE_MODE_ACTION = "desu.inugram.action.SAFE_MODE"
     const val PLUGIN_API_VERSION = GrantCatalog.PLUGIN_API
     private const val PLATFORM = "android"
 
@@ -243,12 +242,6 @@ object PluginManager {
         for (plugin in plugins()) stop(plugin)
         scratch?.let { stop(it) }
         notifyChanged()
-    }
-
-    /** closes rather than restarts: android refuses a background activity start, and no alarm set here would fire in time */
-    fun requestSafeMode() {
-        guard.armForcedSafeMode()
-        Runtime.getRuntime().exit(0)
     }
 
     fun toggleEngine(): Boolean {

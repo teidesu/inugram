@@ -9,10 +9,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
-import desu.inugram.core.plugins.GrantTier
-import desu.inugram.core.plugins.SourceObfuscation
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.LayoutHelper
@@ -28,9 +25,7 @@ class WarningBanner(
     private val message: TextView
 
     init {
-        // the same orange the caution permissions are badged with, rather than the theme's own:
-        // a monet palette pulls key_color_orange towards the wallpaper and the card goes grey
-        val orange = tierColors(GrantTier.CAUTION).first
+        val orange = CAUTION_ORANGE
         val dark = Theme.isCurrentThemeDark()
         // opaque, and mixed with black/white rather than laid over the page at low alpha: this row
         // sits on the list's grey background, and any translucent tint takes that grey with it
@@ -84,17 +79,7 @@ class WarningBanner(
         message.text = text
     }
 
-    /** the one wording for a source the detector flagged, wherever a plugin's source is shown */
-    fun setObfuscation(kind: SourceObfuscation) {
-        val (titleRes, infoRes) = OBFUSCATION_STRINGS.getValue(kind)
-        setTitle(LocaleController.getString(titleRes))
-        setText(LocaleController.getString(infoRes))
-    }
-
-    private companion object {
-        val OBFUSCATION_STRINGS = mapOf(
-            SourceObfuscation.OBFUSCATED to (R.string.InuPluginObfuscatedTitle to R.string.InuPluginObfuscatedInfo),
-            SourceObfuscation.MINIFIED to (R.string.InuPluginMinifiedTitle to R.string.InuPluginMinifiedInfo),
-        )
+    companion object {
+        const val CAUTION_ORANGE = 0xFFF38B31.toInt()
     }
 }

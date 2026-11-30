@@ -996,9 +996,12 @@
     <string name="InuPluginObfuscatedInfo">このプラグインのコードは意図的に難読化されているようです。難読化は悪意のある動作を隠すためによく使われます。提供元を完全に信頼できる場合のみ、このプラグインを残してください。</string>
     <string name="InuPluginMinifiedTitle">圧縮されたコード</string>
     <string name="InuPluginMinifiedInfo">このプラグインのコードは圧縮されているため、簡単に確認できません。提供元を信頼できる場合のみ、このプラグインを残してください。</string>
-    <string name="InuPluginsSafeMode">セーフモード</string>
-    <string name="InuPluginsSafeModeShortcut">アプリを閉じ、次回はセーフモードで起動</string>
-    <string name="InuPluginsSafeModeForced">このセッションではプラグインが実行されていません。再度実行するにはアプリを再起動してください。</string>
+    <string name="InuSafeMode">セーフモード</string>
+    <string name="InuSafeModeShortcut">アプリを閉じ、次回はセーフモードで起動</string>
+    <string name="InuSafeModeActive">このセッションではカスタムフォントとアイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeActivePlugins">このセッションではプラグイン、カスタムフォント、アイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeFroze">前回の起動時にアプリがフリーズまたはクラッシュしたため、このセッションではカスタムフォントとアイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeFrozePlugins">前回の起動時にアプリがフリーズまたはクラッシュしたため、このセッションではプラグイン、カスタムフォント、アイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
     <string name="InuPluginsSafeModeCrashed">前回プラグインの起動中にアプリが停止したため、このセッションではプラグインが実行されていません。</string>
     <string name="InuPluginsSafeModeHostError">内部エラーにより、このセッションのすべてのプラグインが停止しました。再度実行するにはアプリを再起動してください。</string>
     <string name="InuPluginsSafeModeCrashLoop">プラグイン起動直後にアプリが 2 回連続でクラッシュしたため、このセッションではプラグインが実行されていません。</string>

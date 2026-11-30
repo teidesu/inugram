@@ -996,9 +996,12 @@
     <string name="InuPluginObfuscatedInfo">此插件的代码似乎被刻意混淆。代码混淆常用于隐藏恶意行为——只有在你完全信任其来源时才保留此插件。</string>
     <string name="InuPluginMinifiedTitle">压缩代码</string>
     <string name="InuPluginMinifiedInfo">此插件的代码似乎经过压缩，因此难以审核。只有在你信任其来源时才保留此插件。</string>
-    <string name="InuPluginsSafeMode">安全模式</string>
-    <string name="InuPluginsSafeModeShortcut">关闭应用，下次以安全模式启动</string>
-    <string name="InuPluginsSafeModeForced">本次会话中没有插件运行。重启应用即可再次运行插件。</string>
+    <string name="InuSafeMode">安全模式</string>
+    <string name="InuSafeModeShortcut">关闭应用，下次以安全模式启动</string>
+    <string name="InuSafeModeActive">本次会话中自定义字体和图标包已关闭。重启应用即可重新启用。</string>
+    <string name="InuSafeModeActivePlugins">本次会话中插件、自定义字体和图标包已关闭。重启应用即可重新启用。</string>
+    <string name="InuSafeModeFroze">上次启动时应用卡死或崩溃，因此本次会话中自定义字体和图标包已关闭。重启应用即可重新启用。</string>
+    <string name="InuSafeModeFrozePlugins">上次启动时应用卡死或崩溃，因此本次会话中插件、自定义字体和图标包已关闭。重启应用即可重新启用。</string>
     <string name="InuPluginsSafeModeCrashed">上次启动插件时应用停止，因此本次会话中没有插件运行。</string>
     <string name="InuPluginsSafeModeHostError">内部错误已停止本次会话中的所有插件。重启应用即可再次运行插件。</string>
     <string name="InuPluginsSafeModeCrashLoop">插件启动后不久，应用连续崩溃两次，因此本次会话中没有插件运行。</string>

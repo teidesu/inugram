@@ -5,7 +5,7 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
 
 ---
  .gitmodules                                   |   3 +
- TMessagesProj/build.gradle                    | 196 +++++++++------
+ TMessagesProj/build.gradle                    | 195 +++++++++------
  TMessagesProj/google-services.json            |  76 +-----
  TMessagesProj/jni/CMakeLists.txt              |   3 +
  TMessagesProj/jni/exports.map                 |   1 +
@@ -23,7 +23,7 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
  build.gradle                                  |  27 ++-
  gradle.properties                             |   3 +-
  settings.gradle                               |   5 +-
- 19 files changed, 384 insertions(+), 335 deletions(-)
+ 19 files changed, 383 insertions(+), 335 deletions(-)
  create mode 100644 TMessagesProj_App/jni/CMakeLists.txt
  create mode 160000 TMessagesProj_App/jni/lsplant
 
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -107,11 +109,79 @@ dependencies {
+@@ -107,11 +109,78 @@ dependencies {
      api project(":TMessagesProj_Modules:media3:media-lib-session")
      api project(':jlatexmath')
  
@@ -92,8 +92,7 @@ index 0000000..0000000 100644
 +    include '**/*.kt'
 +    if (rootProject.ext.inuPluginless) {
 +        exclude '**/helpers/plugins/**', '**/ui/settings/Plugin*.kt',
-+            '**/ui/settings/GrantPresentations.kt',
-+            '**/ui/settings/WarningBanner.kt'
++            '**/ui/settings/GrantPresentations.kt'
 +    }
 +}
 +def inuPluginless = rootProject.ext.inuPluginless
@@ -148,7 +147,7 @@ index 0000000..0000000 100644
  }
  
  android {
-@@ -119,10 +189,19 @@ android {
+@@ -119,10 +188,19 @@ android {
      buildToolsVersion '36.0.0'
      ndkVersion "27.2.12479018"
  
@@ -168,7 +167,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -140,23 +219,34 @@ android {
+@@ -140,23 +218,34 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_1_8
          targetCompatibility JavaVersion.VERSION_1_8
@@ -209,7 +208,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -167,64 +257,13 @@ android {
+@@ -167,64 +256,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -278,7 +277,7 @@ index 0000000..0000000 100644
          }
  
          release {
-@@ -232,12 +271,13 @@ android {
+@@ -232,12 +270,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -295,7 +294,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -255,21 +295,21 @@ def getProps(String propName) {
+@@ -255,21 +294,21 @@ def getProps(String propName) {
          return "";
      }
  }
@@ -322,7 +321,7 @@ index 0000000..0000000 100644
              if (privateBuild.exists()) {
                  privateBuild.delete()
              }
-@@ -277,4 +317,16 @@ task checkVisibility {
+@@ -277,4 +316,16 @@ task checkVisibility {
      }
  }
  

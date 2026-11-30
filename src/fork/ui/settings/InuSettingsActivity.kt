@@ -1,8 +1,10 @@
 package desu.inugram.ui.settings
 
+import android.content.Context
 import android.view.View
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.update.UpdateHelper
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -14,6 +16,12 @@ class InuSettingsActivity : SettingsPageActivity() {
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuSettings)
 
     private var showWhatsNewBadge = UpdateHelper.hasUnseenWhatsNew()
+    private var safeModeBanner: WarningBanner? = null
+
+    override fun createView(context: Context): View {
+        safeModeBanner = null
+        return super.createView(context)
+    }
 
     // opening the page clears the badge: refresh once the page covers this one, not mid-transition
     override fun onTransitionAnimationEnd(isOpen: Boolean, backward: Boolean) {
@@ -25,6 +33,11 @@ class InuSettingsActivity : SettingsPageActivity() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        SafeModeHelper.getNotice()?.let { notice ->
+            val banner = safeModeBanner ?: SafeModeHelper.createBanner(this).also { safeModeBanner = it }
+            banner.setText(notice)
+            items.add(UItem.asCustomShadow(SAFE_MODE_BANNER, banner))
+        }
         items.add(
             UItem.asButton(
                 BUTTON_WHATS_NEW,
@@ -157,6 +170,7 @@ class InuSettingsActivity : SettingsPageActivity() {
     }
 
     companion object {
+        private val SAFE_MODE_BANNER = InuUtils.generateId()
         private val BUTTON_WHATS_NEW = InuUtils.generateId()
         private val BUTTON_GENERAL = InuUtils.generateId()
         private val BUTTON_CHATS = InuUtils.generateId()

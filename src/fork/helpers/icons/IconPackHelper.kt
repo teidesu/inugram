@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.core.content.edit
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.ui.settings.IconPacksActivity
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
@@ -79,7 +80,7 @@ object IconPackHelper {
     @JvmStatic
     fun getActivePacks(): List<IconPack> {
         val key = InuConfig.ICON_PACKS.value
-        if (key.isEmpty()) return emptyList()
+        if (key.isEmpty() || SafeModeHelper.isActive) return emptyList()
         active?.let { if (it.key == key) return it.packs }
         synchronized(this) {
             active?.let { if (it.key == key) return it.packs }

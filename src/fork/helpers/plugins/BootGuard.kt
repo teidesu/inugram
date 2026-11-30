@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.app.ApplicationExitInfo
 import android.os.Build
 import android.os.SystemClock
+import desu.inugram.helpers.SafeModeHelper
 import java.io.File
 import org.telegram.messenger.ApplicationLoader
 
@@ -25,6 +26,7 @@ class BootGuard(
     private val uptimeMillis: () -> Long = SystemClock::uptimeMillis,
     private val wallMillis: () -> Long = System::currentTimeMillis,
     private val diedOfNativeCrashSince: (Long) -> Boolean = ::readDiedOfNativeCrashSince,
+    private val isForced: () -> Boolean = SafeModeHelper::isActive,
 ) {
     enum class Reason { FORCED, CRASHED, CRASH_LOOP, HOST_ERROR }
 
@@ -49,12 +51,12 @@ class BootGuard(
         File(dir, WINDOW).delete()
         if (windowStart != null && diedOfNativeCrashSince(windowStart)) write(CRASHES, (readCrashes() + 1).toString())
         reason = when {
-            File(dir, FORCED).exists() -> Reason.FORCED
+            isForced() -> Reason.FORCED
             File(dir, STARTING).exists() -> Reason.CRASHED
             readCrashes() >= CRASH_LIMIT -> Reason.CRASH_LOOP
             else -> return true
         }
-        for (name in arrayOf(FORCED, STARTING, CRASHES)) File(dir, name).delete()
+        for (name in arrayOf(STARTING, CRASHES)) File(dir, name).delete()
         return false
     }
 
@@ -78,11 +80,6 @@ class BootGuard(
         } finally {
             File(dir, STARTING).delete()
         }
-    }
-
-    /** honoured and cleared by the next process's first pass */
-    fun armForcedSafeMode() {
-        write(FORCED, "")
     }
 
     /** on the crashing thread, before the process dies */
@@ -116,7 +113,6 @@ class BootGuard(
 
         private const val DIR = "inu_plugins_guard"
         const val STARTING = "starting"
-        const val FORCED = "forced"
         const val CRASHES = "crashes"
         const val WINDOW = "window"
 

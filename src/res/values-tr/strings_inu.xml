@@ -1001,9 +1001,12 @@
     <string name="InuPluginObfuscatedInfo">Bu eklentinin kodu kasıtlı olarak karmaşıklaştırılmış görünüyor. Karmaşıklaştırma genellikle kötü amaçlı davranışları gizlemek için kullanılır — bu eklentiyi yalnızca kaynağına tamamen güveniyorsanız tutun.</string>
     <string name="InuPluginMinifiedTitle">Küçültülmüş kod</string>
     <string name="InuPluginMinifiedInfo">Bu eklentinin kodu küçültülmüş görünüyor, bu yüzden kolayca incelenemez. Bu eklentiyi yalnızca kaynağına güveniyorsanız tutun.</string>
-    <string name="InuPluginsSafeMode">Güvenli mod</string>
-    <string name="InuPluginsSafeModeShortcut">Uygulamayı kapat; sonraki başlangıç güvenli modda</string>
-    <string name="InuPluginsSafeModeForced">Bu oturumda hiçbir eklenti çalışmıyor. Yeniden çalıştırmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeMode">Güvenli mod</string>
+    <string name="InuSafeModeShortcut">Uygulamayı kapat; sonraki başlangıç güvenli modda</string>
+    <string name="InuSafeModeActive">Bu oturumda özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeModeActivePlugins">Bu oturumda eklentiler, özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeModeFroze">Uygulama son başlatmada dondu veya çöktü, bu yüzden bu oturumda özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeModeFrozePlugins">Uygulama son başlatmada dondu veya çöktü, bu yüzden bu oturumda eklentiler, özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
     <string name="InuPluginsSafeModeCrashed">Bir eklenti başlatılırken uygulama son seferinde durduğundan bu oturumda hiçbir eklenti çalışmıyor.</string>
     <string name="InuPluginsSafeModeHostError">Dahili bir hata bu oturumdaki tüm eklentileri durdurdu. Yeniden çalıştırmak için uygulamayı yeniden başlatın.</string>
     <string name="InuPluginsSafeModeCrashLoop">Eklentiler başladıktan kısa süre sonra uygulama art arda iki kez çöktüğünden bu oturumda hiçbir eklenti çalışmıyor.</string>

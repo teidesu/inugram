@@ -10,6 +10,7 @@ import android.os.Build
 import android.text.TextPaint
 import android.widget.TextView
 import androidx.annotation.RequiresApi
+import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.font.FontConfig.FontMode
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLog
@@ -124,6 +125,8 @@ object FontHelper {
         return fontId
     }
 
+    private fun getAppliedMode(): FontMode = if (SafeModeHelper.isActive) FontMode.Bundled else FontConfig.FONT.value
+
     /** Ordered fallbacks of the active custom stack (empty for bundled / system). */
     fun getActiveFallbackIds(): List<FontId> =
         (FontConfig.FONT.value as? FontMode.Custom)?.fallbacks ?: emptyList()
@@ -131,7 +134,7 @@ object FontHelper {
     // ---- app UI font resolution ------------------------------------------------------------
 
     private fun resolve(targetWeight: Int, targetItalic: Boolean): Typeface? {
-        val m = FontConfig.FONT.value as? FontMode.Custom ?: return null
+        val m = getAppliedMode() as? FontMode.Custom ?: return null
         val primary = maybeResolveLegacyEmpty(m.fontId) ?: return null
         // composite (primary + fallbacks) needs the FontFamily APIs (Q+); below that, single typeface.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -291,7 +294,7 @@ object FontHelper {
         }
 
         // app UI font (sans-serif*) — only when a custom font is selected
-        val mode = FontConfig.FONT.value
+        val mode = getAppliedMode()
         val regular = (mode as? FontMode.Custom)?.let { resolve(400, false) }
         if (mode is FontMode.Custom && regular == null) {
             FileLog.d("$TAG: installGlobal: active custom font ${mode.fontId.token()} did not resolve, app font unchanged")
@@ -324,6 +327,7 @@ object FontHelper {
             for (k in arrayOf("sans-serif-medium", "sans-serif-black")) map?.put(k, bold)
         }
         // monospace font (inline code + blocks) — no-op when unset
+        if (SafeModeHelper.isActive) return
         FontLibrary.getTypefaceFor(FontConfig.MONO_FONT.value)?.let { mono ->
             installStatic(typefaceMonospaceField, mono)
             map?.put("monospace", mono)
@@ -367,7 +371,7 @@ object FontHelper {
     @JvmStatic
     fun applyDefaultFont(paint: TextPaint?) {
         if (paint == null || paint.typeface != null) return
-        if (FontConfig.FONT.value !is FontMode.Custom) return
+        if (getAppliedMode() !is FontMode.Custom) return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
         resolve(400, false)?.let { paint.typeface = it }
     }
@@ -375,7 +379,7 @@ object FontHelper {
     @JvmStatic
     fun applyDefaultFont(view: TextView?) {
         if (view == null) return
-        if (FontConfig.FONT.value !is FontMode.Custom) return
+        if (getAppliedMode() !is FontMode.Custom) return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
         resolve(400, false)?.let { view.typeface = it }
     }
@@ -387,7 +391,7 @@ object FontHelper {
      */
     @JvmStatic
     fun onThemePaintsCreated() {
-        if (FontConfig.FONT.value !is FontMode.Custom) return
+        if (getAppliedMode() !is FontMode.Custom) return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
         val tf = resolve(400, false) ?: return
         try {
@@ -412,7 +416,7 @@ object FontHelper {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return null
         // cheap filter first: only a handful of asset paths carry a style — the rest skip the key build
         val (weight, italic) = styleForAsset(assetPath) ?: return null
-        val mode = FontConfig.FONT.value
+        val mode = getAppliedMode()
         val keyPart = when (mode) {
             FontMode.Bundled -> return null
             FontMode.System -> "sys"

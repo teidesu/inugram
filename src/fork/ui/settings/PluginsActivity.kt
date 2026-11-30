@@ -20,8 +20,8 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import desu.inugram.InuConfig
-import desu.inugram.helpers.plugins.BootGuard
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.plugins.Plugin
 import desu.inugram.helpers.plugins.PluginDevServer
 import desu.inugram.helpers.plugins.PluginImportHelper
@@ -126,13 +126,8 @@ class PluginsActivity : SettingsPageActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         // the rows below still read as enabled, because they are: safe mode is about this session
         // and nothing else, and a session that ran nothing has to say so somewhere
-        safeModeNotice()?.let { notice ->
-            val banner = safeModeBanner ?: WarningBanner(context, LocaleController.getString(R.string.InuRestartNow), {
-                parentActivity?.let { InuUtils.restartApp(it) }
-            }).also {
-                it.setTitle(LocaleController.getString(R.string.InuPluginsSafeMode))
-                safeModeBanner = it
-            }
+        SafeModeHelper.getNotice()?.let { notice ->
+            val banner = safeModeBanner ?: SafeModeHelper.createBanner(this).also { safeModeBanner = it }
             banner.setText(notice)
             items.add(UItem.asCustomShadow(SAFE_MODE_BANNER, banner))
         }
@@ -193,14 +188,6 @@ class PluginsActivity : SettingsPageActivity() {
             )
         )
         items.add(UItem.asShadow(null))
-    }
-
-    private fun safeModeNotice(): CharSequence? = when (PluginManager.safeModeReason) {
-        BootGuard.Reason.FORCED -> LocaleController.getString(R.string.InuPluginsSafeModeForced)
-        BootGuard.Reason.CRASHED -> LocaleController.getString(R.string.InuPluginsSafeModeCrashed)
-        BootGuard.Reason.CRASH_LOOP -> LocaleController.getString(R.string.InuPluginsSafeModeCrashLoop)
-        BootGuard.Reason.HOST_ERROR -> LocaleController.getString(R.string.InuPluginsSafeModeHostError)
-        null -> null
     }
 
     @SuppressLint("ClickableViewAccessibility")
