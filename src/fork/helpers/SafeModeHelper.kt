@@ -107,8 +107,11 @@ object SafeModeHelper {
             val deadline = SystemClock.uptimeMillis() + WATCH_MILLIS
             while (SystemClock.uptimeMillis() < deadline) {
                 val tick = CountDownLatch(1)
+                val postedAt = SystemClock.uptimeMillis()
                 main.post(tick::countDown)
-                if (!tick.await(STALL_MILLIS, TimeUnit.MILLISECONDS)) {
+                // android freezes cached processes, this thread included. A wait that overran its timeout
+                // that much was spent frozen, not waiting on a stalled main thread
+                if (!tick.await(STALL_MILLIS, TimeUnit.MILLISECONDS) && SystemClock.uptimeMillis() - postedAt < STALL_MILLIS * 2) {
                     runCatching { stalled.writeText("") }
                     tick.await()
                     stalled.delete()
