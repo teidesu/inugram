@@ -195,6 +195,7 @@
     <string name="InuProfilePreferMediaTab">\"Medya\" sekmesini tercih et</string>
     <string name="InuProfilePreferMediaTabInfo">…Hediyeler ve Gönderiler sekmeleri yerine</string>
     <string name="InuShowProfileGiftButton">\"Hediye\" eylem düğmesini göster</string>
+    <string name="InuHideProfileBalance">Cüzdan bakiyesini gizle</string>
     <string name="InuDisableMotionPhotos">Hareketli fotoğrafları devre dışı bırak</string>
     <string name="InuDisableMotionPhotosInfo">Seçicide ve mesajlarda hareketli fotoğrafları algılamaz veya oynatmaz</string>
     <string name="InuDisableVolumePlayVideo">Ses tuşlarının videoları oynatmasını devre dışı bırak</string>

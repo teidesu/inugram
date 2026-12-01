@@ -195,6 +195,7 @@
     <string name="InuProfilePreferMediaTab">Відкривати першою вкладку «Медіа»</string>
     <string name="InuProfilePreferMediaTabInfo">…замість вкладок «Подарунки» та «Дописи»</string>
     <string name="InuShowProfileGiftButton">Показувати кнопку «Подарунок»</string>
+    <string name="InuHideProfileBalance">Приховувати баланс гаманця</string>
     <string name="InuDisableMotionPhotos">Вимкнути фото з рухом (Motion Photos)</string>
     <string name="InuDisableMotionPhotosInfo">Не рендерити живі фотографії у галереї та повідомленнях</string>
     <string name="InuDisableVolumePlayVideo">Вимкнути відтворення відео кнопками гучності</string>

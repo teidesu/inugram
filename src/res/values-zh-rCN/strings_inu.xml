@@ -139,6 +139,7 @@
     <string name="InuProfilePreferMediaTab">优先「媒体」标签</string>
     <string name="InuProfilePreferMediaTabInfo">…而不是「礼物」和「帖子」标签</string>
     <string name="InuShowProfileGiftButton">显示「礼物」操作按钮</string>
+    <string name="InuHideProfileBalance">隐藏钱包余额</string>
     <string name="InuDisableMotionPhotos">禁用动态照片</string>
     <string name="InuDisableMotionPhotosInfo">不在选择器和消息中检测或渲染动态照片</string>
     <string name="InuChatAlwaysShowDown">始终显示「跳到底部」</string>

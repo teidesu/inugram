@@ -139,6 +139,7 @@
     <string name="InuProfilePreferMediaTab">「メディア」タブを優先</string>
     <string name="InuProfilePreferMediaTabInfo">…ギフトや投稿タブの代わりに</string>
     <string name="InuShowProfileGiftButton">「ギフト」アクションボタンを表示</string>
+    <string name="InuHideProfileBalance">ウォレット残高を非表示</string>
     <string name="InuDisableMotionPhotos">モーションフォトを無効化</string>
     <string name="InuDisableMotionPhotosInfo">ピッカーとメッセージでモーションフォトを検出・表示しない</string>
     <string name="InuChatAlwaysShowDown">常に「最下部へ」を表示</string>
