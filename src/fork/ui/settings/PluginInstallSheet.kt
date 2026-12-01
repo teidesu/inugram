@@ -2,8 +2,10 @@ package desu.inugram.ui.settings
 
 import android.content.Context
 import android.view.Gravity
+import android.view.View
 import android.view.View.MeasureSpec
 import android.widget.LinearLayout
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.core.plugins.PluginAsset
 import desu.inugram.core.plugins.PluginManifest
@@ -46,7 +48,7 @@ class PluginInstallSheet(
     previous: PluginManifest? = null,
     onInstall: (enable: Boolean) -> Unit,
 ) : BottomSheetWithRecyclerListView(
-    context, fragment, false, false, false, false, ActionBarType.SLIDING, null,
+    context, fragment, Params.Builder().edgeToEdge(EdgeToEdge.V2).actionBarType(ActionBarType.SLIDING).build(),
 ) {
     private class Content(
         val manifest: PluginManifest,
@@ -157,6 +159,13 @@ class PluginInstallSheet(
     override fun getTitle(): CharSequence = LocaleController.getString(
         if (content?.previous != null) R.string.InuPluginUpdateTitle else R.string.InuPluginInstallTitle,
     )
+
+    override fun onApplyWindowInsetsToRoot(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
+        val bars = AndroidUtilities.getDefaultWindowInsets(insets, false)
+        recyclerListView.setPadding(bars.left + backgroundPaddingLeft, 0, bars.right + backgroundPaddingLeft, dp(76f) + bars.bottom)
+        buttons.setPadding(bars.left, buttons.paddingTop, bars.right, bars.bottom)
+        return WindowInsetsCompat.CONSUMED
+    }
 
     override fun createAdapter(listView: RecyclerListView): RecyclerListView.SelectionAdapter {
         adapter = UniversalAdapter(recyclerListView, context, currentAccount, 0, false, this::fillItems, resourcesProvider)

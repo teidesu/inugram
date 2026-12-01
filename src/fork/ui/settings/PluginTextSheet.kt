@@ -15,6 +15,7 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.core.plugins.JsLiterals
 import desu.inugram.core.plugins.PluginAssetsParser
@@ -39,15 +40,21 @@ class PluginTextSheet private constructor(
     private val displayText: String,
     highlightLanguage: String?,
     private val wrapLines: Boolean,
-) : BottomSheetWithRecyclerListView(context, null, false, false, false, null) {
+) : BottomSheetWithRecyclerListView(context, null, Params.Builder().edgeToEdge(EdgeToEdge.V2).build()) {
 
     init {
-        fixNavigationBar()
+        recyclerListView.clipToPadding = false
         // the base constructor reads the title before our fields are assigned
         updateTitle()
     }
 
     override fun getTitle(): CharSequence? = sheetTitle
+
+    override fun onApplyWindowInsetsToRoot(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
+        val bars = AndroidUtilities.getDefaultWindowInsets(insets, false)
+        recyclerListView.setPadding(bars.left + backgroundPaddingLeft, 0, bars.right + backgroundPaddingLeft, bars.bottom)
+        return WindowInsetsCompat.CONSUMED
+    }
 
     private lateinit var adapter: Adapter
 
