@@ -472,3 +472,4 @@ bugfix/spoiler-emoji-reveal.patch
 bugfix/iv-emoji-loaded.patch
 bugfix/folder-limit-config.patch
 debloat/hide-profile-balance.patch
+bugfix/compact-sticker-name-status.patch
