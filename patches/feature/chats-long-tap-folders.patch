@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6837,6 +6837,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6841,6 +6841,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -32,7 +32,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -364,16 +364,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -380,17 +380,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
          tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
          tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
@@ -43,14 +43,15 @@ index 0000000..0000000 100644
 +        desu.inugram.helpers.LongPressDragMenuHelper.attach(tabs[INDEX_CHATS], v -> desu.inugram.helpers.dialogs.MainTabsHelper.openChatsLongPressMenu(this, v));
  
          tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
+         tabsView.addTabToIgnoreClick(tabs[INDEX_NEWS]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
-         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
          tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
+         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
 -
          for (GlassTabView tab : tabs) {
              tab.setMainTabsCompact(compact);
          }
-@@ -919,6 +918,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -925,6 +924,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
      }
  
@@ -66,4 +67,4 @@ index 0000000..0000000 100644
 +
      public void setGestureSelectedOverride(float animatedPosition, boolean allow) {
          for (int index = 0; index < tabs.length; index++) {
-             final int position = indexToPosition(index);
+             final int position = MainTabsHelper.positionOffset(indexToPosition(index), inu_contactsHidden);

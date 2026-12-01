@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14305,8 +14305,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14439,8 +14439,11 @@ public class ChatActivity extends BaseFragment implements
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31099,6 +31102,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31629,6 +31632,7 @@ public class ChatActivity extends BaseFragment implements
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
      private AiButtonDrawable aiButtonIcon;
      private ImageView aiButton;
      private ImageView richButton;
-@@ -4032,6 +4033,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4251,6 +4252,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                      }
                      super.draw(canvas);
                  }

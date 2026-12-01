@@ -79,7 +79,7 @@ index 0000000..0000000 100644
              }
          } catch (Exception ignore) {}
      }
-@@ -1806,25 +1831,42 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -1814,25 +1839,42 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
          return repeatCount;
      }
  
@@ -137,7 +137,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10770,6 +10770,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10820,6 +10820,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              }
  

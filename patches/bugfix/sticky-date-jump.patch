@@ -38,15 +38,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -7208,7 +7208,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -7285,7 +7285,6 @@ public class ChatActivity extends BaseFragment implements
              protected void onDraw(Canvas canvas) {
                  if (scrimBlurBitmap != null) return;
                  float clipTop = chatListView.getY() + chatListViewPaddingTop - getY();
 -                clipTop -= AndroidUtilities.dp(4);
-                 if (clipTop > 0) {
-                     if (clipTop < getMeasuredHeight()) {
-                         canvas.save();
-@@ -12607,7 +12606,7 @@ public class ChatActivity extends BaseFragment implements
+                 if (actionBar.getVisibility() == View.VISIBLE || parentChatActivity != null) {
+                     // the header buttons don't reach the bottom of the action bar: hide the date under them, not below them
+                     clipTop -= ActionBar.getCurrentActionBarHeight() / 2f;
+@@ -12736,7 +12735,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          if (floatingDateView != null) {
@@ -55,7 +55,7 @@ index 0000000..0000000 100644
          }
          updateFloatingTopicView();
  
-@@ -17468,7 +17467,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17611,7 +17610,7 @@ public class ChatActivity extends BaseFragment implements
          }
          if (floatingDateView != null) {
              floatingDateView.setTranslationX(getSideMenuWidth() / 2f);

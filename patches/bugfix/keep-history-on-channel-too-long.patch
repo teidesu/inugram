@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -2011,7 +2011,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -2015,7 +2015,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              }
          } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
              long did = (Long) args[0];
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -12108,6 +12108,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -9879,6 +9879,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          if (res.messages.size() > count) {
                              res.messages.remove(0);
                          }

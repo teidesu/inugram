@@ -78,7 +78,7 @@ index 0000000..0000000 100644
          invalidate();
      }
  
-@@ -703,6 +711,20 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -704,6 +712,20 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
  
      }
  
@@ -99,7 +99,7 @@ index 0000000..0000000 100644
      public void setMainTabsCompact(boolean compact) {
          if (textView.getVisibility() == (compact ? GONE : VISIBLE)) {
              return;
-@@ -717,9 +739,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -718,9 +740,10 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
          }
  
          if (backupImageView != null) {
@@ -124,23 +124,23 @@ index 0000000..0000000 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
  
-@@ -357,6 +358,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -372,6 +373,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          final int paddingV = dp(mainTabsMargin + 4);
          tabsView.setPadding(paddingH, paddingV, paddingH, paddingV);
          tabsView.setMaxWidth(dp(tabsViewWidth));
 +        M3MainTabsHelper.applyTabsLayout(tabsView);
  
-         tabs = new GlassTabView[5];
+         tabs = new GlassTabView[INDEX_PROFILE + 1];
          tabs[INDEX_CHATS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CHATS, R.string.MainTabsChats);
-@@ -374,6 +376,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
-         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
+@@ -391,6 +393,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
+         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
          for (GlassTabView tab : tabs) {
 +            if (MainTabsHelper.isMaterial()) tab.inu_setMaterialTabs();
              tab.setMainTabsCompact(compact);
          }
  
-@@ -424,6 +427,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -440,6 +443,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewBackground = iBlur3FactoryGlass.create(tabsView, BlurredBackgroundProviderImpl.mainTabs(resourceProvider));
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
@@ -148,7 +148,7 @@ index 0000000..0000000 100644
          tabsView.setBackground(tabsViewBackground);
  
          BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
-@@ -446,6 +450,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -462,6 +466,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewWrapper.setOnClickListener(v -> {});
          tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsHelper.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          tabsViewWrapper.setClipToPadding(false);
@@ -156,7 +156,7 @@ index 0000000..0000000 100644
          contentView.addView(tabsViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
  
          updateLayoutWrapper = new UpdateLayoutWrapper(context);
-@@ -489,8 +494,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -505,8 +510,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          o.setBlur(true);
          o.translate(0, -dp(4));
          o.setGravity(Gravity.LEFT);
@@ -166,8 +166,8 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -515,8 +519,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
-         }
+@@ -522,8 +526,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         });
          o.setBlur(true);
          o.translate(0, -dp(4));
 -        final ShapeDrawable bg = Theme.createRoundRectDrawable(dp(28), getThemedColor(Theme.key_windowBackgroundWhite));
@@ -176,7 +176,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
          o.show();
          return true;
-@@ -575,8 +578,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -582,8 +585,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  //        o.setBlur(true);
          o.translate(-dp(8), -dp(4));
          o.setMaxHeight(dp(400));
@@ -186,7 +186,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
          o.setGravity(Gravity.LEFT);
          o.show();
-@@ -723,8 +725,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -730,8 +732,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          o.setBlur(true);
          o.translate(0, -dp(4));
@@ -196,7 +196,7 @@ index 0000000..0000000 100644
          o.setScrimViewBackground(bg);
  
          HintsController.Hint.AccountSwitchHint.doNotShowAgain();
-@@ -1023,7 +1024,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1029,7 +1030,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              }
          }
  
@@ -207,7 +207,7 @@ index 0000000..0000000 100644
  
          final WindowInsetsCompat consumed = isUpdateLayoutVisible ?
              insets.inset(0, 0, 0, navigationBarHeight) : insets;
-@@ -1362,6 +1365,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1425,6 +1428,9 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          if (tabsView != null) {
              tabsView.invalidate();
          }

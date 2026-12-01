@@ -13,9 +13,9 @@ diff --git a/TMessagesProj/src/main/AndroidManifest.xml b/TMessagesProj/src/main
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/AndroidManifest.xml
 +++ b/TMessagesProj/src/main/AndroidManifest.xml
-@@ -96,6 +96,10 @@
-         <intent>
-             <action android:name="android.speech.RecognitionService"/>
+@@ -92,6 +92,10 @@
+             <action android:name="android.intent.action.VIEW"/>
+             <data android:scheme="ton"/>
          </intent>
 +        <intent>
 +            <action android:name="android.intent.action.PROCESS_TEXT"/>

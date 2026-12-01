@@ -66,7 +66,7 @@ index 0000000..0000000 100644
              if (type == 4) {
                  for (int a = 0; a < messageObjects.size(); a++) {
                      MessageObject obj = messageObjects.get(a);
-@@ -8884,6 +8885,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8883,6 +8884,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      if (!found) {
                          String fileName = size2.location.volume_id + "_" + size2.location.local_id;
                          File cacheFile = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), fileName + ".jpg");
@@ -74,7 +74,7 @@ index 0000000..0000000 100644
                          cacheFile.delete();
                          if ("s".equals(size2.type) && strippedNew != null) {
                              newMedia.photo.sizes.set(b, strippedNew);
-@@ -9039,6 +9041,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9038,6 +9040,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          if (!found) {
                              String fileName = coverSize2.location.volume_id + "_" + coverSize2.location.local_id;
                              File cacheFile = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), fileName + ".jpg");
@@ -82,7 +82,7 @@ index 0000000..0000000 100644
                              cacheFile.delete();
                              if ("s".equals(coverSize2.type) && coverStrippedNew != null) {
                                  newPhoto.sizes.set(b, coverStrippedNew);
-@@ -9209,6 +9212,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9208,6 +9211,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      protected void processUnsentMessages(final ArrayList<TLRPC.Message> messages, final ArrayList<TLRPC.Message> scheduledMessages, final ArrayList<TLRPC.User> users, final ArrayList<TLRPC.Chat> chats, final ArrayList<TLRPC.EncryptedChat> encryptedChats) {

@@ -48,7 +48,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/browser/Browser.java
-@@ -363,12 +363,20 @@ public class Browser {
+@@ -364,6 +364,13 @@ public class Browser {
      }
  
      public static void openUrl(final Context context, Uri uri, boolean _allowCustom, boolean tryTelegraph, boolean forceNotInternalForApps, Progress inCaseLoading, String browser, boolean allowIntent, boolean allowInAppBrowser, boolean forceRequest, boolean keepWebAuthTokens) {
@@ -62,6 +62,7 @@ index 0000000..0000000 100644
          if (context == null || uri == null) {
              return;
          }
+@@ -371,6 +378,7 @@ public class Browser {
          if (!keepWebAuthTokens) {
              uri = withoutWebAuthTokens(uri);
          }
@@ -73,7 +74,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14838,6 +14838,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -14972,6 +14972,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {
@@ -87,7 +88,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8117,6 +8117,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8463,6 +8463,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
              messageEditText.setLocalePreferredLineHeightForMinimumUsed(false);
          }
@@ -95,7 +96,7 @@ index 0000000..0000000 100644
          messageEditText.setDelegate(() -> {
              messageEditText.invalidateEffects();
              if (delegate != null) {
-@@ -11169,6 +11170,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11942,6 +11943,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  sendRichDraft(notify, scheduleDate, scheduleRepeatPeriod, payStars);
                  return;
              }
@@ -105,7 +106,7 @@ index 0000000..0000000 100644
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();
              if (parentFragment != null) {
                  TLRPC.Chat chat = parentFragment.getCurrentChat();
-@@ -11431,6 +11435,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12204,6 +12208,9 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (editingMessageObject == null) {
              return;
          }
@@ -227,7 +228,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1745,7 +1745,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1744,7 +1744,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                              if ((text.startsWith("http://") || text.startsWith("https://")) && !TextUtils.isEmpty(subject)) {
                                  text = subject + "\n" + text;
                              }

@@ -218,7 +218,7 @@ index 0000000..0000000 100644
  import android.database.Cursor;
  import android.animation.ObjectAnimator;
  import android.graphics.drawable.Drawable;
-@@ -401,6 +403,20 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -400,6 +402,20 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
      private FrameMetricsOverlayView frameMetricsOverlayView;
      // private RefreshRateController refreshRateController;
  

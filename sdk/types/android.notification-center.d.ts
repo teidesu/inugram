@@ -73,6 +73,8 @@ declare namespace inu {
       /** `contactHashMap`: `HashMap<String, ContactsController.Contact>` */
       hasNewContactsToImport(checkType: number, contactHashMap: JavaObject, first: boolean, schedule: boolean): void
 
+      channelNewsUpdated(chatId: number): void
+
       chatDidCreated(chatId: number): void
 
       chatDidFailCreate(): void

@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -9543,10 +9543,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9538,10 +9538,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      avatarImage.setHasStories(needInsetForStories());
                  }
                  if (chatId != 0) {
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
                      }
                  }
              }
-@@ -10849,10 +10849,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10847,10 +10847,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          fetchUsersFromChannelInfo();
          inu_fetchLinkedChannelMessage();
          if (chatId != 0) {
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -12613,7 +12613,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12612,7 +12612,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      otherItem.addSubItem(delete_contact, R.drawable.msg_delete, LocaleController.getString(R.string.DeleteContact));
                  }
                  if (!UserObject.isDeleted(user) && !isBot && currentEncryptedChat == null && !userBlocked && userId != 333000 && userId != 777000 && userId != 42777) {
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
                          StarsController.getInstance(currentAccount).loadStarGifts();
                          otherItem.addSubItem(gift_premium, R.drawable.msg_gift_premium, LocaleController.getString(R.string.ProfileSendAGift));
                          giftAction = true;
-@@ -12705,7 +12705,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12704,7 +12704,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          otherItem.addSubItem(share, R.drawable.msg_share, LocaleController.getString(R.string.BotShare));
                          shareAction = !chat.creator;
                      }
@@ -55,7 +55,7 @@ index 0000000..0000000 100644
                          StarsController.getInstance(currentAccount).loadStarGifts();
                          otherItem.addSubItem(gift_premium, R.drawable.msg_gift_premium, LocaleController.getString(R.string.ProfileSendAGiftToChannel));
                          otherItem.setSubItemShown(gift_premium, chatInfo != null && chatInfo.stargifts_available);
-@@ -12800,7 +12800,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12799,7 +12799,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              actionsView.set(ProfileActionsView.KEY_VOICE_CHAT, voiceChatAction);
              actionsView.set(ProfileActionsView.KEY_STREAM, streamAction);
  

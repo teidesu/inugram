@@ -32,7 +32,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -6585,8 +6585,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -6694,8 +6694,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
                  if (usedSurfaceView) {
                      Bitmap toBitmap = Bitmap.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
                      });
                  } else {
                      Bitmap src = videoTextureView.getBitmap(videoTextureView.getWidth(), videoTextureView.getHeight());
-@@ -9043,8 +9047,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -9155,8 +9159,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      try {
                          if (usedSurfaceView) {
                              Bitmap toBitmap = Bitmap.createBitmap(bitmap);
@@ -58,39 +58,39 @@ index 0000000..0000000 100644
                                  animation.replaceAnimatedBitmap(toBitmap);
                                  animation.invalidateInternal();
                              });
-@@ -9134,27 +9138,23 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
-                     Bitmap bitmap = Bitmaps.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
-                     awaitBeforeAnimation = true;
-                     final boolean[] started = new boolean[1];
--                    AndroidUtilities.getBitmapFromSurface(videoSurfaceView, bitmap, () -> {
+@@ -9231,27 +9235,23 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 Bitmap bitmap = Bitmaps.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
+                 awaitBeforeAnimation = true;
+                 final boolean[] started = new boolean[1];
+-                AndroidUtilities.getBitmapFromSurface(videoSurfaceView, bitmap, () -> {
+-                    if (textureImageView != null) {
++                AndroidUtilities.getBitmapFromSurface(videoSurfaceView, bitmap, success -> {
++                    if (started[0]) {
++                        return;
++                    }
++                    // on failed capture keep the live surface and let it animate instead of flashing an empty (red) snapshot
++                    if (success && textureImageView != null) {
+                         textureImageView.setImageBitmap(bitmap);
+                         textureImageView.setVisibility(View.VISIBLE);
+                         if (videoSurfaceView != null) {
+                             videoSurfaceView.setVisibility(View.INVISIBLE);
+                         }
+-                        if (!started[0]) {
+-                            started[0] = true;
+-                            start.run();
+-                        }
+                     }
++                    started[0] = true;
++                    start.run();
+                 });
+                 AndroidUtilities.runOnUIThread(() -> {
+                     if (!started[0]) {
 -                        if (textureImageView != null) {
-+                    AndroidUtilities.getBitmapFromSurface(videoSurfaceView, bitmap, success -> {
-+                        if (started[0]) {
-+                            return;
-+                        }
-+                        // on failed capture keep the live surface and let it animate instead of flashing an empty (red) snapshot
-+                        if (success && textureImageView != null) {
-                             textureImageView.setImageBitmap(bitmap);
-                             textureImageView.setVisibility(View.VISIBLE);
-                             if (videoSurfaceView != null) {
-                                 videoSurfaceView.setVisibility(View.INVISIBLE);
-                             }
--                            if (!started[0]) {
--                                started[0] = true;
--                                start.run();
--                            }
-                         }
-+                        started[0] = true;
-+                        start.run();
-                     });
-                     AndroidUtilities.runOnUIThread(() -> {
-                         if (!started[0]) {
--                            if (textureImageView != null) {
--                                textureImageView.setVisibility(View.VISIBLE);
--                            }
--                            if (videoSurfaceView != null) {
--                                videoSurfaceView.setVisibility(View.INVISIBLE);
--                            }
-                             started[0] = true;
-                             start.run();
-                         }
+-                            textureImageView.setVisibility(View.VISIBLE);
+-                        }
+-                        if (videoSurfaceView != null) {
+-                            videoSurfaceView.setVisibility(View.INVISIBLE);
+-                        }
+                         started[0] = true;
+                         start.run();
+                     }

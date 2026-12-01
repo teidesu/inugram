@@ -12,6 +12,7 @@ import org.telegram.tgnet.tl.TL_stars
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.LauncherIconController
 import org.telegram.ui.LauncherIconController.LauncherIcon
+import org.telegram.utils.server.config.ConfigBoolean
 import desu.inugram.helpers.InuUtils
 
 // "Hidden chats" aka "Paranoia mode": a per-account set of dialogs that vanishes from every surface while
@@ -132,6 +133,11 @@ object ParanoiaHelper {
 
     @JvmStatic
     fun shouldHideWallet(): Boolean = isParanoia() && hideGram
+
+    @JvmStatic
+    fun wrapWalletAvailable(config: ConfigBoolean): ConfigBoolean = object : ConfigBoolean by config {
+        override fun get() = config.get() && !shouldHideWallet()
+    }
 
     @JvmStatic
     fun shouldHideStars(ton: Boolean): Boolean = isParanoia() && if (ton) hideGram else hideStars

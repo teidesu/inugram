@@ -111,7 +111,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9045,6 +9045,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9091,6 +9091,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (blurredView == null) {
              return;
          }
@@ -128,7 +128,7 @@ index 0000000..0000000 100644
          int w = (int) (fragmentView.getMeasuredWidth() / 9.0f);
          int h = (int) (fragmentView.getMeasuredHeight() / 9.0f);
          Bitmap bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
-@@ -14599,7 +14609,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14650,7 +14660,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          searchTabsAndFiltersLayout.updateColors();
                      }
                      if (blurredView != null) {

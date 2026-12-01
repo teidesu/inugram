@@ -699,7 +699,6 @@
     <string name="InuRoundRecorderDualCamera">Две камеры</string>
     <string name="InuRoundRecorderDualCameraInfo">Открывать одновременно фронтальную и основную камеры для мгновенного переключения во время записи. Расходует больше батареи.</string>
     <string name="InuRoundRecorderCamera2Settings">Настройки Camera2</string>
-    <string name="InuRoundRecorderCameraApi">Запись кружочков использует %1$s API. **Переключиться на %2$s >**</string>
     <string name="InuHideBottomBarNonJoinedGroups">В группах без участия</string>
     <string name="InuTextSpoilerMode">Стиль текстового спойлера</string>
     <string name="InuTextSpoilerModeDefault">Telegram</string>

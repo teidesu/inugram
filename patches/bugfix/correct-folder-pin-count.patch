@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -8834,13 +8834,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8880,13 +8880,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  } else {
                      newPinnedCount++;
                  }
@@ -23,12 +23,12 @@ index 0000000..0000000 100644
              int maxPinnedCount;
              if (containsFilter && filter != null) {
 -                maxPinnedCount = 100 - filter.alwaysShow.size();
-+                maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersChatsLimitPremium : getMessagesController().dialogFiltersChatsLimitDefault;
++                maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersChatsLimitPremium.get() : getMessagesController().config.dialogFiltersChatsLimitDefault.get();
              } else if (folderId != 0 || filter != null) {
                  if (getUserConfig().isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -8854,7 +8854,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
-                     maxPinnedCount = getMessagesController().maxPinnedDialogsCountDefault;
+@@ -8900,7 +8900,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                     maxPinnedCount = getMessagesController().config.maxPinnedDialogsCountDefault.get();
                  }
              }
 -            hasPinAction[0] = !(newPinnedSecretCount + pinnedSecretCount > maxPinnedCount || newPinnedCount + pinnedCount - alreadyAdded > maxPinnedCount);
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
          }
  
          if (hasPinAction[0]) {
-@@ -9463,6 +9466,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9509,6 +9512,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          return dialog.pinned;
      }
  
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
      private void performSelectedDialogsAction(ArrayList<Long> selectedDialogs, int action, boolean alert, boolean longPress) {
          performSelectedDialogsAction(selectedDialogs, action, alert, longPress, null);
      }
-@@ -9542,13 +9556,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9588,13 +9602,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  } else {
                      newPinnedCount++;
                  }
@@ -70,13 +70,13 @@ index 0000000..0000000 100644
 -            if (containsFilter) {
 -                maxPinnedCount = 100 - filter.alwaysShow.size();
 +            if (containsFilter && filter != null) {
-+                maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersChatsLimitPremium : getMessagesController().dialogFiltersChatsLimitDefault;
++                maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersChatsLimitPremium.get() : getMessagesController().config.dialogFiltersChatsLimitDefault.get();
              } else if (folderId != 0 || filter != null) {
                  if (UserConfig.getInstance(currentAccount).isPremium()) {
                      maxPinnedCount = getMessagesController().maxFolderPinnedDialogsCountPremium;
-@@ -9558,7 +9572,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9604,7 +9618,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
-                 maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().dialogFiltersPinnedLimitPremium : getMessagesController().dialogFiltersPinnedLimitDefault;
+                 maxPinnedCount = getUserConfig().isPremium() ? getMessagesController().config.dialogFiltersPinnedLimitPremium.get() : getMessagesController().config.dialogFiltersPinnedLimitDefault.get();
              }
 -            if (newPinnedSecretCount + pinnedSecretCount > maxPinnedCount || newPinnedCount + pinnedCount - alreadyAdded > maxPinnedCount) {
 +            int newFilterAlwaysShowCount = newPinnedCount + newPinnedSecretCount - alreadyAdded;

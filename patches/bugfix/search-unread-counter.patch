@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-@@ -621,7 +621,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
+@@ -628,7 +628,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
              if (unreadCount != 0) {
                  lastUnreadCount = unreadCount;
                  String countString = String.format(Locale.US, "%d", unreadCount);
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                  countLayout = new StaticLayout(countString, Theme.dialogs_countTextPaint, countWidth, Layout.Alignment.ALIGN_CENTER, 1.0f, 0.0f, false);
                  int w = countWidth + dp(18);
                  nameWidth -= w;
-@@ -1058,11 +1058,12 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
+@@ -1096,11 +1096,12 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
          }
  
          if (countLayout != null) {

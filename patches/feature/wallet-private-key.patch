@@ -221,7 +221,7 @@ index 0000000..0000000 100644
                  final byte[] public_key;
                  try {
                      public_key = WalletEngine2.secretPhraseToPublicKey(phrase);
-@@ -2527,6 +2540,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -2551,6 +2564,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
              return;
          }
          final SecretPhrase owned = phrase.copy();
@@ -229,7 +229,7 @@ index 0000000..0000000 100644
          log("import wallet: requesting proof challenge");
          PasswordRequest.<TL_wallet.WalletState>open(currentAccount, (password, send) -> {
              proveChallenge(owned, true, (proof, err2) -> {
-@@ -2554,6 +2568,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -2578,6 +2592,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                  return;
              }
              updateState(state);

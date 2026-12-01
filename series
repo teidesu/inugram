@@ -182,7 +182,6 @@ bugfix/photo-crop-not-applied-on-send.patch
 bugfix/media-cancel-race.patch
 debloat/keep-bot-drafts-at-bottom.patch
 bugfix/channel-history-stuck-forward.patch
-bugfix/instant-camera-cancel-race.patch
 bugfix/zoom-reset-on-edit.patch
 bugfix/pip-empty-snapshot.patch
 bugfix/search-list-background-blur.patch
@@ -438,7 +437,6 @@ bugfix/glass-lite-mode-blur.patch
 feature/dont-autoplay-widgets.patch
 feature/compact-mode-per-chat-type.patch
 bugfix/ipv6-proxy.patch
-bugfix/bitmaps-cache-recycled-shared-bitmaps.patch
 bugfix/profile-media-undock-rows-hidden.patch
 bugfix/widget-resize-at-chat-bottom.patch
 bugfix/stale-wallpaper-load.patch
@@ -466,10 +464,8 @@ bugfix/scrim-double-service.patch
 bugfix/forward-ripple-hotspot.patch
 bugfix/about-link-collapsed-ripple.patch
 bugfix/unsent-message-date-cursor.patch
-bugfix/twidget-security-bump.patch
 feature/suggest-folder-after-join.patch
 bugfix/photo-viewer-close-ripple.patch
-bugfix/voice-dust-theme-colors.patch
 feature/voice-dust-litemode.patch
 bugfix/preview-stale-insets.patch
 bugfix/spoiler-emoji-reveal.patch

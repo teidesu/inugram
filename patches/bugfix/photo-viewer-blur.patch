@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -1762,6 +1762,10 @@ public class SharedConfig {
+@@ -1748,6 +1748,10 @@ public class SharedConfig {
          return canBlurChat() && LiteMode.isEnabled(LiteMode.FLAG_CHAT_BLUR);
      }
  
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -6336,7 +6336,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -6445,7 +6445,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
              @Override
              public void invalidate() {
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
                      return;
                  }
                  super.invalidate();
-@@ -6887,7 +6887,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -6996,7 +6996,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
              @Override
              public void invalidate() {
@@ -45,7 +45,7 @@ index 0000000..0000000 100644
                      return;
                  }
                  super.invalidate();
-@@ -6997,7 +6997,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7106,7 +7106,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
              @Override
              public void invalidate() {
@@ -54,7 +54,7 @@ index 0000000..0000000 100644
                      return;
                  }
                  super.invalidate();
-@@ -20402,7 +20402,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -20510,7 +20510,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (!fancyShadows) {
              return;
          }
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
          if (maxAlpha <= 0) {
              return;
          }
-@@ -22058,7 +22058,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22162,7 +22162,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
              && SharedConfig.useNewBlur
              && SharedConfig.getDevicePerformanceClass() >= SharedConfig.PERFORMANCE_CLASS_HIGH
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
      }
  
  
-@@ -22133,6 +22134,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22237,6 +22238,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer, int bgColor, int overlayColor, boolean clip, boolean allowTransparent, boolean allowCrossfade, boolean glass) {
@@ -83,7 +83,7 @@ index 0000000..0000000 100644
          if (BLUR_RENDERNODE()) {
              final RenderNode renderNode = getRenderNodeColorMatrix(drawer.colorMatrix, glass);
              final int mBgColor = AndroidUtilities.applyColorMatrix(bgColor, drawer.colorMatrix);
-@@ -22151,7 +22155,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22255,7 +22259,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
              return;
          }
@@ -92,7 +92,7 @@ index 0000000..0000000 100644
  
          drawer.paint.setShader(null);
          if (bgColor != 0) {
-@@ -22160,7 +22164,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22264,7 +22268,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              canvas.drawPaint(drawer.paint);
          }
  
@@ -101,7 +101,7 @@ index 0000000..0000000 100644
              blurAlpha.set(0, true);
              if (overlayColor != 0) {
                  drawer.paint.setColor(overlayColor);
-@@ -22718,6 +22722,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22822,6 +22826,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (stickerMakerView != null && stickerMakerView.isThanosInProgress) {
              return;
          }

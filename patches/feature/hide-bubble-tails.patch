@@ -22,7 +22,7 @@ index 0000000..0000000 100644
      private int[][] backgroundDrawableColor = new int[][]{
              {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff},
              {0xffffffff, 0xffffffff, 0xffffffff, 0xffffffff},
-@@ -348,6 +350,16 @@ public class MessageDrawable extends Drawable {
+@@ -353,6 +355,16 @@ public class MessageDrawable extends Drawable {
      }
  
      public Drawable getBackgroundDrawable() {
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
          int newRad;
          if (overrideRoundRadius != 0) {
              newRad = overrideRoundRadius;
-@@ -478,6 +490,13 @@ public class MessageDrawable extends Drawable {
+@@ -483,6 +495,13 @@ public class MessageDrawable extends Drawable {
          if (gradientShader == null && !isSelected && crossfadeFromDrawable == null) {
              return null;
          }
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
          int newRad = dp(SharedConfig.bubbleRadius);
          int idx;
          if (isTopNear && isBottomNear) {
-@@ -713,6 +732,8 @@ public class MessageDrawable extends Drawable {
+@@ -718,6 +737,8 @@ public class MessageDrawable extends Drawable {
                  int radToUse = botButtonsBottom ? nearRad : rad;
                  if (currentType == TYPE_MEDIA) {
                      path.moveTo(bounds.right - dp(8) - radToUse, bounds.bottom - padding);
@@ -62,7 +62,7 @@ index 0000000..0000000 100644
                  } else {
                      path.moveTo(bounds.right - dp(2.6f), bounds.bottom - padding);
                  }
-@@ -763,9 +784,16 @@ public class MessageDrawable extends Drawable {
+@@ -768,9 +789,16 @@ public class MessageDrawable extends Drawable {
                  }
              } else {
                  if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
@@ -79,7 +79,7 @@ index 0000000..0000000 100644
                  } else {
                      path.lineTo(bounds.right - dp(8), top - topY + currentBackgroundHeight);
                  }
-@@ -776,6 +804,8 @@ public class MessageDrawable extends Drawable {
+@@ -781,6 +809,8 @@ public class MessageDrawable extends Drawable {
  
                  if (currentType == TYPE_MEDIA) {
                      path.moveTo(bounds.left + dp(8) + radToUse, bounds.bottom - padding);
@@ -88,7 +88,7 @@ index 0000000..0000000 100644
                  } else {
                      path.moveTo(bounds.left + dp(2.6f), bounds.bottom - padding);
                  }
-@@ -820,9 +850,16 @@ public class MessageDrawable extends Drawable {
+@@ -825,9 +855,16 @@ public class MessageDrawable extends Drawable {
                  }
              } else {
                  if (drawFullBubble || currentType == TYPE_PREVIEW || customPaint || drawFullBottom) {
@@ -105,7 +105,7 @@ index 0000000..0000000 100644
                  } else {
                      path.lineTo(bounds.left + dp(8), top - topY + currentBackgroundHeight);
                  }
-@@ -892,12 +929,15 @@ public class MessageDrawable extends Drawable {
+@@ -897,12 +934,15 @@ public class MessageDrawable extends Drawable {
          Rect lastRect = new Rect();
          boolean lastDrawFullTop;
          boolean lastDrawFullBottom;
@@ -126,7 +126,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -11999,7 +11999,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -12016,7 +12016,12 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          path.addCircle(rect.centerX(), rect.centerY(), dp(selectorDrawableMaskType[num] == 3 ? 16 : 20), Path.Direction.CW);
                      } else if (selectorDrawableMaskType[num] == 2) {
                          boolean out = currentMessageObject != null && currentMessageObject.isOutOwner();
@@ -139,7 +139,7 @@ index 0000000..0000000 100644
                              if (!instantTextNewLine) {
                                  if (a == (out ? 3 : 2)) {
                                      radii[a * 2] = radii[a * 2 + 1] = dp(SharedConfig.bubbleRadius);
-@@ -12012,7 +12017,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -12029,7 +12034,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              }
                              radii[a * 2] = radii[a * 2 + 1] = 0;
                          }
@@ -148,7 +148,7 @@ index 0000000..0000000 100644
                              path.moveTo(rect.left + dp(6), rect.top);
                              path.lineTo(rect.left + dp(6), rect.bottom - dp(6) - dp(2 + 3));
                              AndroidUtilities.rectTmp.set(
-@@ -20771,7 +20776,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -20929,7 +20934,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  buttonX -= dp(10);
              }
              commentButtonRect.set(

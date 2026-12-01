@@ -4,68 +4,14 @@ Date: Sun, 24 May 2026 22:53:36 +0400
 Subject: improvements to the round recorder
 
 ---
- .../messenger/camera/Camera2Session.java      | 18 ++++++++
  .../messenger/camera/CameraSession.java       |  2 +-
- .../ui/Components/InstantCameraView.java      | 41 +++++++++++++----
- .../ui/Components/InstantCameraView2.java     | 46 +++++++++++++------
- .../ui/Components/InstantCameraViewBase.java  |  4 +-
+ .../ui/Components/InstantCameraView2.java     | 44 +++++++++++++------
  .../ui/RoundVideoSettingsActivity.java        | 12 ++---
  .../round/RoundVideoCameraController.java     |  4 ++
- .../round/RoundVideoOverlayRenderer.java      |  5 +-
+ .../round/RoundVideoOverlayRenderer.java      |  5 ++-
  .../recorder/round/RoundVideoSession.java     |  1 +
- .../utils/settings/SharedSettings.java        |  2 +-
- 10 files changed, 98 insertions(+), 37 deletions(-)
+ 6 files changed, 46 insertions(+), 22 deletions(-)
 
-diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/Camera2Session.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/Camera2Session.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/Camera2Session.java
-+++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/Camera2Session.java
-@@ -46,6 +46,8 @@ import java.util.Arrays;
- import java.util.Collections;
- import java.util.Comparator;
- import java.util.List;
-+import java.util.concurrent.CountDownLatch;
-+import java.util.concurrent.TimeUnit;
- 
- @TargetApi(Build.VERSION_CODES.LOLLIPOP)
- public class Camera2Session {
-@@ -80,6 +82,10 @@ public class Camera2Session {
- 
-     private long lastTime;
- 
-+    // inu: HAL doesn't release the camera until onClosed fires; waiting for it makes
-+    // dual-camera reopen reliable (otherwise the second open silently produces no frames)
-+    private final CountDownLatch inu_closedLatch = new CountDownLatch(1);
-+
-     public static Camera2Session create(boolean front, int viewWidth, int viewHeight) {
-         final Context context = ApplicationLoader.applicationContext;
-         final CameraManager cameraManager = (CameraManager) context.getSystemService(Context.CAMERA_SERVICE);
-@@ -145,6 +151,12 @@ public class Camera2Session {
-                 FileLog.d("Camera2Session camera #" + cameraId + " disconnected");
-             }
- 
-+            @Override
-+            public void onClosed(@NonNull CameraDevice camera) {
-+                FileLog.d("Camera2Session camera #" + cameraId + " closed");
-+                inu_closedLatch.countDown();
-+            }
-+
-             @Override
-             public void onError(@NonNull CameraDevice camera, int error) {
-                 Camera2Session.this.cameraDevice = camera;
-@@ -456,6 +468,12 @@ public class Camera2Session {
-             if (cameraDevice != null) {
-                 cameraDevice.close();
-                 cameraDevice = null;
-+                // onClosed is dispatched via the camera handler; await BEFORE quitting it
-+                try {
-+                    inu_closedLatch.await(500, TimeUnit.MILLISECONDS);
-+                } catch (InterruptedException e) {
-+                    FileLog.e(e);
-+                }
-             }
-             if (imageReader != null) {
-                 imageReader.close();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraSession.java
@@ -79,191 +25,11 @@ index 0000000..0000000 100644
      private boolean optimizeForBarcode;
      private boolean useTorch;
      private boolean isRound;
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView.java
-@@ -70,6 +70,7 @@ import androidx.core.graphics.ColorUtils;
- 
- import androidx.media3.exoplayer.ExoPlayer;
- 
-+import desu.inugram.helpers.chat.RoundRecorderHelper;
- import desu.inugram.helpers.chat.VoiceRecorderHelper;
- import org.telegram.messenger.AndroidUtilities;
- import org.telegram.messenger.ApplicationLoader;
-@@ -331,6 +332,8 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-         buttonsLayout.setOrientation(LinearLayout.HORIZONTAL);
-         addView(buttonsLayout, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, 56, Gravity.LEFT | Gravity.BOTTOM, 1, 0, 0, 0));
- 
-+        inu_zoomSlider = RoundRecorderHelper.attachZoomSlider(this, t -> RoundRecorderHelper.applyZoomT(inu_zoomSlider, camera2SessionCurrent, cameraSession, t));
-+
-         switchCameraButton = new FlashViews.ImageViewInvertable(context);
-         switchCameraButton.setScaleType(ImageView.ScaleType.CENTER);
-         switchCameraButton.setContentDescription(LocaleController.getString(R.string.AccDescrSwitchCamera));
-@@ -601,6 +604,7 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
- 
-     public void destroy(boolean async) {
-         if (useCamera2) {
-+            if (bothCameras) RoundRecorderHelper.destroyDualAsync(camera2Sessions);
-             for (int a = 0; a < camera2Sessions.length; ++a) {
-                 if (camera2Sessions[a] != null) {
-                     camera2Sessions[a].destroy(async);
-@@ -672,6 +676,7 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-         if (recording) {
-             cancelled = recordedTime < 800;
-             recording = false;
-+            RoundRecorderHelper.setSliderVisible(inu_zoomSlider, false);
-             updateFlash();
-             if (cameraThread != null) {
-                 NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.recordStopped, recordingGuid, cancelled ? 4 : 2);
-@@ -780,8 +785,9 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-         }
- 
-         if (useCamera2) {
--            bothCameras = DualCameraView.roundDualAvailableStatic(getContext());
-+            bothCameras = DualCameraView.roundDualAvailableStatic(getContext()) && desu.inugram.InuConfig.ROUND_RECORDER_DUAL_CAMERA.getValue();
-             if (bothCameras) {
-+                RoundRecorderHelper.awaitPendingDualCleanup();
-                 for (int a = 0; a < 2; ++a) {
-                     if (camera2Sessions[a] == null) {
-                         camera2Sessions[a] = Camera2Session.create(a == 0, MessagesController.getInstance(UserConfig.selectedAccount).roundVideoSize, MessagesController.getInstance(UserConfig.selectedAccount).roundVideoSize);
-@@ -803,6 +809,8 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-                             + ", backSession=" + (camera2Sessions[1] != null));
-                 }
-                 if (camera2SessionCurrent == null) return;
-+                // dual: render/encode is driven by surfaceIndex, not camera2SessionCurrent
-+                surfaceIndex = isFrontface ? 0 : 1;
-             } else {
-                 camera2SessionCurrent = camera2Sessions[isFrontface ? 0 : 1] = Camera2Session.create(isFrontface, MessagesController.getInstance(UserConfig.selectedAccount).roundVideoSize, MessagesController.getInstance(UserConfig.selectedAccount).roundVideoSize);
-                 if (camera2SessionCurrent == null) return;
-@@ -1030,6 +1038,7 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-             cancelled = recordedTime < 800;
-             recording = false;
-             flashing = false;
-+            RoundRecorderHelper.setSliderVisible(inu_zoomSlider, false);
-             updateFlash();
-             int reason;
-             if (cancelled) {
-@@ -1089,6 +1098,7 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-         cancelled = true;
-         recording = false;
-         flashing = false;
-+        RoundRecorderHelper.setSliderVisible(inu_zoomSlider, false);
-         updateFlash();
-         NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.recordStopped, recordingGuid, byGesture ? 0 : 6);
-         if (cameraThread != null) {
-@@ -1197,6 +1207,7 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-         initCamera();
-         cameraReady = false;
-         cameraThread.reinitForNewCamera();
-+        RoundRecorderHelper.syncSlider(inu_zoomSlider, camera2SessionCurrent, cameraSession);
-     }
- 
-     private void logLegacyCameraSwitchStage(String stage) {
-@@ -1379,9 +1390,7 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
- 
-             if (useCamera2) {
-                 if (bothCameras) {
--                    if (camera2Sessions[index] != null) {
--                        camera2Sessions[index].open(surfaceTexture);
--                    }
-+                    RoundRecorderHelper.openDualSerialized(camera2Sessions, index, surfaceIndex, surfaceTexture);
-                 } else {
-                     if (index == 1) return;
-                     cameraThread.setCurrentSession(camera2SessionCurrent);
-@@ -2041,6 +2050,7 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
- 
-                     textureBuffer = ByteBuffer.allocateDirect(texData.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
-                     textureBuffer.put(texData).position(0);
-+                    AndroidUtilities.runOnUIThread(() -> RoundRecorderHelper.syncSlider(inu_zoomSlider, camera2SessionCurrent, cameraSession));
-                     break;
-                 }
-             }
-@@ -3316,6 +3326,8 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-                     recordPlusTime = fromPause ? recordedTime : 0;
-                     recordStartTime = System.currentTimeMillis();
-                     recording = true;
-+                    RoundRecorderHelper.syncSlider(inu_zoomSlider, camera2SessionCurrent, cameraSession);
-+                    RoundRecorderHelper.setSliderVisible(inu_zoomSlider, true);
-                     updateFlash();
-                     invalidate();
-                     NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.recordStarted, recordingGuid, false);
-@@ -3827,6 +3839,7 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-                 pinchStartDistance = (float) Math.hypot(ev.getX(1) - ev.getX(0), ev.getY(1) - ev.getY(0));
- 
-                 pinchScale = 1f;
-+                inu_pinchStartT = RoundRecorderHelper.currentZoomT(camera2SessionCurrent, cameraSession);
- 
-                 pointerId1 = ev.getPointerId(0);
-                 pointerId2 = ev.getPointerId(1);
-@@ -3855,15 +3868,17 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-                 return false;
-             }
-             pinchScale = (float) Math.hypot(ev.getX(index2) - ev.getX(index1), ev.getY(index2) - ev.getY(index1)) / pinchStartDistance;
-+            float t = inu_pinchStartT + RoundRecorderHelper.pinchDeltaT(pinchScale);
-             if (useCamera2) {
-                 if (camera2SessionCurrent != null) {
--                    float zoom = Utilities.clamp(pinchScale, camera2SessionCurrent.getMaxZoom(), camera2SessionCurrent.getMinZoom());
-+                    float zoom = RoundRecorderHelper.mapZoomT(t, camera2SessionCurrent.getMinZoom(), camera2SessionCurrent.getMaxZoom());
-                     camera2SessionCurrent.setZoom(zoom);
-                 }
-             } else {
--                float zoom = Math.min(1f, Math.max(0, pinchScale - 1f));
-+                float zoom = t;
-                 cameraSession.setZoom(zoom);
-             }
-+            if (inu_zoomSlider != null) inu_zoomSlider.setZoom(t, false);
-         } else if ((ev.getActionMasked() == MotionEvent.ACTION_UP || (ev.getActionMasked() == MotionEvent.ACTION_POINTER_UP && checkPointerIds(ev)) || ev.getActionMasked() == MotionEvent.ACTION_CANCEL) && isInPinchToZoomTouchMode) {
-             isInPinchToZoomTouchMode = false;
-             finishZoom();
-@@ -3872,32 +3887,38 @@ public class InstantCameraView extends InstantCameraViewBase implements Notifica
-     }
- 
-     ValueAnimator finishZoomTransition;
-+    private ZoomControlView inu_zoomSlider;
-+    private float inu_pinchStartT = 0f;
- 
-     public void finishZoom() {
-         if (finishZoomTransition != null) {
-             return;
-         }
- 
-+        if (desu.inugram.InuConfig.ROUND_RECORDER_KEEP_ZOOM.getValue()) return;
-+
-         float zoom;
-         if (useCamera2) {
-             if (camera2SessionCurrent == null) return;
--            zoom = Utilities.clamp(pinchScale, camera2SessionCurrent.getMaxZoom(), camera2SessionCurrent.getMinZoom());
-+            zoom = RoundRecorderHelper.currentZoomT(camera2SessionCurrent, null);
-         } else {
--            zoom = Math.min(1f, Math.max(0, pinchScale - 1f));
-+            zoom = cameraSession == null ? 0f : cameraSession.currentZoom;
-         }
- 
-         if (zoom > 0f) {
-             finishZoomTransition = ValueAnimator.ofFloat(zoom, 0);
-             finishZoomTransition.addUpdateListener(valueAnimator -> {
-+                float t = (float) valueAnimator.getAnimatedValue();
-                 if (useCamera2) {
-                     if (camera2SessionCurrent != null) {
--                        camera2SessionCurrent.setZoom((float) valueAnimator.getAnimatedValue());
-+                        camera2SessionCurrent.setZoom(RoundRecorderHelper.mapZoomT(t, camera2SessionCurrent.getMinZoom(), camera2SessionCurrent.getMaxZoom()));
-                     }
-                 } else {
-                     if (cameraSession != null) {
--                        cameraSession.setZoom((float) valueAnimator.getAnimatedValue());
-+                        cameraSession.setZoom(t);
-                     }
-                 }
-+                if (inu_zoomSlider != null) inu_zoomSlider.setZoom(t, false);
-             });
-             finishZoomTransition.addListener(new AnimatorListenerAdapter() {
-                 @Override
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraView2.java
-@@ -31,6 +31,8 @@ import android.widget.LinearLayout;
+@@ -32,6 +32,8 @@ import android.widget.LinearLayout;
  
  import androidx.annotation.NonNull;
  
@@ -272,7 +38,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.AndroidUtilities;
  import org.telegram.messenger.ApplicationLoader;
  import org.telegram.messenger.FileLog;
-@@ -130,6 +132,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -131,6 +133,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
      private int zoomPointerId2 = -1;
  
      private boolean pinchZoomActive;
@@ -281,7 +47,7 @@ index 0000000..0000000 100644
      private boolean heavyOperationsStopped;
      private float previousWindowBrightness = Float.NaN;
      private int textureViewSize;
-@@ -245,6 +249,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -246,6 +250,8 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                  0
          ));
  
@@ -290,15 +56,6 @@ index 0000000..0000000 100644
          switchCameraButton = new FlashViews.ImageViewInvertable(context);
          switchCameraButton.setScaleType(ImageView.ScaleType.CENTER);
          switchCameraButton.setContentDescription(
-@@ -392,7 +398,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
-         activeOutputResolution = SharedSettings.roundVideoOutputResolution.get();
-         session = new RoundVideoSession.Builder(getContext(), textureView)
-                 .setOutputDirectory(new File(ApplicationLoader.getFilesDirFixed(), "cache"))
--                .setInitialFacing(SharedSettings.roundVideoLastCamera.get())
-+                .setInitialFacing(VoiceRecorderHelper.nextCameraFront ? RoundVideoSession.CameraFacing.FRONT : RoundVideoSession.CameraFacing.BACK)
-                 .setOutputResolution(activeOutputResolution)
-                 .setVideoBitrate(SharedSettings.roundVideoVideoBitrate.get())
-                 .setCameraResolution(SharedSettings.roundVideoCameraResolution.get())
 @@ -763,6 +769,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              if (info.isPreviewPlaying() && getWindowVisibility() != VISIBLE) {
                  AndroidUtilities.runOnUIThread(InstantCameraView2.this::pauseForHiddenWindow);
@@ -382,26 +139,11 @@ index 0000000..0000000 100644
          });
          zoomResetAnimator.start();
      }
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraViewBase.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraViewBase.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraViewBase.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/InstantCameraViewBase.java
-@@ -57,9 +57,7 @@ public abstract class InstantCameraViewBase extends FrameLayout {
- 
-     /** Returns whether the Camera2 implementation is used: the local choice, else the server flag. */
-     public static boolean isCamera2Enabled(int account) {
--        return SharedSettings.roundVideoCamera2Enabled.isSet() ?
--            SharedSettings.roundVideoCamera2Enabled.get() :
--            !AppGlobalConfig.getInstance(account).roundVideoRecorderV2Disabled.get();
-+        return SharedSettings.roundVideoCamera2Enabled.get();
-     }
- 
-     /** Sets the host animation callback. */
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/RoundVideoSettingsActivity.java
-@@ -51,7 +51,9 @@ public class RoundVideoSettingsActivity extends BaseFragment {
+@@ -49,7 +49,9 @@ public class RoundVideoSettingsActivity extends BaseFragment {
              750_000,
              1_000_000,
              1_200_000,
@@ -412,7 +154,7 @@ index 0000000..0000000 100644
      };
  
      private RecyclerListView listView;
-@@ -116,10 +118,8 @@ public class RoundVideoSettingsActivity extends BaseFragment {
+@@ -106,10 +108,8 @@ public class RoundVideoSettingsActivity extends BaseFragment {
          if (position == ROW_OUTPUT_RESOLUTION) {
              showChoice(
                      R.string.RoundVideoOutputResolution,
@@ -425,7 +167,7 @@ index 0000000..0000000 100644
              );
          } else if (position == ROW_CAMERA_RESOLUTION) {
              showChoice(
-@@ -143,7 +143,7 @@ public class RoundVideoSettingsActivity extends BaseFragment {
+@@ -133,7 +133,7 @@ public class RoundVideoSettingsActivity extends BaseFragment {
              );
          } else if (position == ROW_BITRATE) {
              CharSequence[] labels = new CharSequence[BITRATES.length];
@@ -498,16 +240,3 @@ index 0000000..0000000 100644
          /** 480 x 480 output. */
          P480(480),
          /** 360 x 360 output. */
-diff --git a/TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java b/TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java
-+++ b/TMessagesProj/src/main/java/org/telegram/utils/settings/SharedSettings.java
-@@ -17,7 +17,7 @@ public final class SharedSettings {
-         EnumSetting.of("audio_recorder_noise_suppression", AudioRecordingSession.NoiseSuppression.DISABLED);
- 
-     public static final BooleanSetting roundVideoCamera2Enabled =
--        BooleanSetting.of("round_video_camera2_enabled", BuildConfig.DEBUG_VERSION);
-+        BooleanSetting.of("round_video_camera2_enabled", true);
- 
-     public static final EnumSetting<RoundVideoSession.OutputResolution> roundVideoOutputResolution =
-         EnumSetting.of("round_video_output_resolution", RoundVideoSession.OutputResolution.P480);

@@ -6,6 +6,7 @@ import android.media.AudioManager
 import android.os.Build
 import desu.inugram.InuConfig
 import org.telegram.messenger.voip.VoIPService
+import org.webrtc.audio.JavaAudioDeviceModule
 import org.webrtc.voiceengine.WebRtcAudioTrack
 
 object CallAudioHelper {
@@ -48,7 +49,7 @@ object CallAudioHelper {
     fun onConfigureCall(service: VoIPService): Boolean {
         bluetoothPresent = evaluate(service)
         currentRoute = VoIPService.AUDIO_ROUTE_BLUETOOTH
-        WebRtcAudioTrack.inu_setPreferredDevice(null)
+        setPreferredDevice(null)
         return isActive
     }
 
@@ -77,16 +78,21 @@ object CallAudioHelper {
             else -> null
         }
         if (deviceType == null) {
-            WebRtcAudioTrack.inu_setPreferredDevice(null)
+            setPreferredDevice(null)
             currentRoute = VoIPService.AUDIO_ROUTE_BLUETOOTH
         } else {
             val am = service.getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val device = am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
                 .firstOrNull { it.type == deviceType }
                 ?: return true
-            WebRtcAudioTrack.inu_setPreferredDevice(device)
+            setPreferredDevice(device)
             currentRoute = if (output == 0) VoIPService.AUDIO_ROUTE_SPEAKER else VoIPService.AUDIO_ROUTE_EARPIECE
         }
         return true
+    }
+
+    private fun setPreferredDevice(device: AudioDeviceInfo?) {
+        WebRtcAudioTrack.inu_setPreferredDevice(device)
+        JavaAudioDeviceModule.inu_setPreferredOutputDevice(device)
     }
 }

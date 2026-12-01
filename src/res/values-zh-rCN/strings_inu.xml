@@ -683,7 +683,6 @@
     <string name="InuRoundRecorderDualCamera">双摄像头</string>
     <string name="InuRoundRecorderDualCameraInfo">同时打开前后摄像头，可在录制中即时切换。耗电更多。</string>
     <string name="InuRoundRecorderCamera2Settings">Camera2 设置</string>
-    <string name="InuRoundRecorderCameraApi">圆形录制使用 %1$s API。**切换到 %2$s >**</string>
     <string name="InuHideBottomBarNonJoinedGroups">未加入的群组</string>
     <string name="InuTextSpoilerMode">文本剧透样式</string>
     <string name="InuTextSpoilerModeDefault">Telegram</string>

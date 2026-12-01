@@ -9,15 +9,11 @@ import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.messenger.MessagesController
-import org.telegram.messenger.SharedConfig
 import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.RoundVideoSettingsActivity
-import org.telegram.ui.Stories.recorder.DualCameraView
-import org.telegram.utils.settings.SharedSettings
 
 class ChatsSettingsActivity : SettingsPageActivity() {
 
@@ -160,14 +156,9 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 InuConfig.ROUND_RECORDER_EXPONENTIAL_ZOOM.value,
             )
         )
-        val newRecorder = SharedSettings.roundVideoCamera2Enabled.get()
-        val dualAvailable = if (newRecorder) {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_CONCURRENT)
-        } else {
-            DualCameraView.roundDualAvailableStatic(context) && SharedConfig.isUsingCamera2(currentAccount)
-        }
-        if (dualAvailable) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_CONCURRENT)
+        ) {
             items.add(
                 mkTwoLineCheckItem(
                     TOGGLE_ROUND_RECORDER_DUAL_CAMERA,
@@ -177,32 +168,13 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 )
             )
         }
-        if (newRecorder) {
-            items.add(
-                mkSubPageButton(
-                    BUTTON_ROUND_VIDEO_SETTINGS,
-                    LocaleController.getString(R.string.InuRoundRecorderCamera2Settings),
-                )
-            )
-        }
-        val cameraApi = if (newRecorder) "Camera2" else "Camera1"
-        val otherCameraApi = if (newRecorder) "Camera1" else "Camera2"
-        val cameraApiText = LocaleController.formatString(R.string.InuRoundRecorderCameraApi, cameraApi, otherCameraApi)
         items.add(
-            UItem.asShadow(
-                AndroidUtilities.replaceArrows(
-                    AndroidUtilities.replaceSingleTag(cameraApiText) {
-                        SharedSettings.roundVideoCamera2Enabled.set(!newRecorder)
-                        if (newRecorder) {
-                            SharedConfig.useCamera2Force = null
-                            MessagesController.getGlobalMainSettings().edit().remove("useCamera2Force_2").apply()
-                        }
-                        listView.adapter.update(true)
-                    },
-                    true,
-                )
+            mkSubPageButton(
+                BUTTON_ROUND_VIDEO_SETTINGS,
+                LocaleController.getString(R.string.InuRoundRecorderCamera2Settings),
             )
         )
+        items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuMessageInput)))
         items.add(

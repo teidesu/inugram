@@ -93,20 +93,22 @@ object MainTabsHelper {
         get() = mainTabsHeight + mainTabsMargin * 2
 
     @JvmStatic
-    val fragmentsCount: Int
-        get() = if (isContactsTabHidden) 3 else 4
+    fun getFragmentsCount(contactsHidden: Boolean): Int = if (contactsHidden) 3 else 4
 
     @JvmStatic
-    fun positionOffset(stockPosition: Int): Int =
-        if (isContactsTabHidden && stockPosition > 1) stockPosition - 1 else stockPosition
+    fun positionOffset(stockPosition: Int, contactsHidden: Boolean): Int = when {
+        !contactsHidden || stockPosition < 1 -> stockPosition
+        stockPosition == 1 -> -1
+        else -> stockPosition - 1
+    }
 
     @JvmStatic
     val tabWidth: Int
         get() = if (isCompact) TAB_WIDTH_COMPACT else TAB_WIDTH
 
     @JvmStatic
-    val tabsViewWidth: Int
-        get() = tabWidth * fragmentsCount + (mainTabsMargin + TAB_PADDING) * 2
+    fun getTabsViewWidth(contactsHidden: Boolean): Int =
+        tabWidth * getFragmentsCount(contactsHidden) + (mainTabsMargin + TAB_PADDING) * 2
 
     private const val MENU_ICON_SIZE_DP = 28
 

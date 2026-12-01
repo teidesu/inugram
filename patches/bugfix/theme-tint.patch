@@ -35,7 +35,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ProfileSearchCell.java
-@@ -1121,7 +1121,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
+@@ -1159,7 +1159,7 @@ public class ProfileSearchCell extends BaseCell implements NotificationCenter.No
              final float s = openButtonBounce.getScale(.06f);
              canvas.scale(s, s, openButtonRect.centerX(), openButtonRect.centerY());
              canvas.drawRoundRect(openButtonRect, openButtonRect.height() / 2.0f, openButtonRect.height() / 2.0f, openButtonBackgroundPaint);

@@ -84,7 +84,6 @@
     <string name="InuRoundRecorderDualCamera">Dual camera</string>
     <string name="InuRoundRecorderDualCameraInfo">Open both front and rear cameras simultaneously for instant switching while recording. Uses more battery.</string>
     <string name="InuRoundRecorderCamera2Settings">Camera2 settings</string>
-    <string name="InuRoundRecorderCameraApi">Round recorder uses %1$s API. **Switch to %2$s >**</string>
     <string name="InuShowAllRecentStickers">Show all recent stickers</string>
     <string name="InuHideKeyboardOnScroll">Hide keyboard on scroll</string>
     <string name="InuDisablePullToNext">Disable pull to next channel</string>

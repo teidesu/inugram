@@ -18,7 +18,7 @@ diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -77,8 +77,6 @@ dependencies {
+@@ -82,8 +82,6 @@ dependencies {
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
      implementation 'com.google.guava:guava:31.1-android'
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
  
      implementation 'com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1'
      implementation 'com.google.android.gms:play-services-mlkit-image-labeling:16.0.8'
-@@ -90,7 +88,6 @@ dependencies {
+@@ -95,7 +93,6 @@ dependencies {
      // 34.19.0 is the last BoM for minSdk 23: BoM 35.x requires minSdk 24 (33.16.0 was the last for Android 5).
      api platform('com.google.firebase:firebase-bom:34.19.0')
      implementation 'com.google.firebase:firebase-messaging'
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
      implementation 'com.google.firebase:firebase-appindexing:20.0.0'
  
      implementation "io.noties.markwon:core:4.6.2"
-@@ -120,7 +117,6 @@ dependencies {
+@@ -128,7 +125,6 @@ dependencies {
  
  //    implementation 'com.google.mlkit:translate:17.0.3'
  
@@ -526,7 +526,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2037,7 +2037,6 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1718,7 +1718,6 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
          scheduleTranscriptionUpdate();
@@ -534,7 +534,7 @@ index 0000000..0000000 100644
          if (mainPreferences.contains("dcDomainName2")) {
              dcDomainName = mainPreferences.getString("dcDomainName2", "apv3.stel.com");
          } else {
-@@ -3016,17 +3015,6 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2523,17 +2522,6 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                      break;
                  }
@@ -549,9 +549,9 @@ index 0000000..0000000 100644
 -                    }
 -                    break;
 -                }
-                 case "premium_playmarket_direct_currency_list": {
+                 case "premium_promo_order": {
                      if (value.value instanceof TLRPC.TL_jsonArray) {
-                         TLRPC.TL_jsonArray arr = (TLRPC.TL_jsonArray) value.value;
+                         TLRPC.TL_jsonArray order = (TLRPC.TL_jsonArray) value.value;
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
@@ -574,9 +574,9 @@ index 0000000..0000000 100644
  import org.telegram.messenger.BuildVars;
 -import org.telegram.messenger.CaptchaController;
  import org.telegram.messenger.EmuDetector;
+ import org.telegram.messenger.FeedReports;
  import org.telegram.messenger.FileLoadOperation;
- import org.telegram.messenger.FileLoader;
-@@ -1545,45 +1539,14 @@ public class ConnectionsManager extends BaseController {
+@@ -1547,45 +1541,14 @@ public class ConnectionsManager extends BaseController {
      @Keep
      public static void onIntegrityCheckClassic(final int currentAccount, final int requestToken, final String project, final String nonce) {
          AndroidUtilities.runOnUIThread(() -> {

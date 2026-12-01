@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -721,6 +721,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -723,6 +723,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private final static int add_to_folder = 109;
      private final static int remove_from_folder = 110;
      private final static int community_ungroup = 111;
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  
      private final static int ARCHIVE_ITEM_STATE_PINNED = 0;
      private final static int ARCHIVE_ITEM_STATE_SHOWED = 1;
-@@ -4046,6 +4047,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4049,6 +4050,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          undoView.showWithAction(did, UndoView.ACTION_REMOVED_FROM_FOLDER, neverShow.size(), filter, null, null);
                      }
                      hideActionMode(false);
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
                  } else if (id == pin || id == read || id == delete || id == clear || id == mute || id == archive || id == block || id == archive2 || id == pin2) {
                      performSelectedDialogsAction(selectedDialogs, id, true, false);
                  }
-@@ -6841,6 +6851,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6845,6 +6855,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          readItem = otherItem.addSubItem(read, R.drawable.msg_markread, LocaleController.getString(R.string.MarkAsRead));
          clearItem = otherItem.addSubItem(clear, R.drawable.msg_clear, LocaleController.getString(R.string.ClearHistory));
          blockItem = otherItem.addSubItem(block, R.drawable.msg_block, LocaleController.getString(R.string.BlockUser));

@@ -183,8 +183,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
   - keep zoom on pinch release
   - gentler exponential zoom curve (like in normal camera apps)
   - toggle to disable dual-camera mode
-  - new experimental (stock) Camera2 recorder, enabled by default
-  - 640p output and up to 4 Mbps bitrate in Camera2 recorder settings
+  - 640p output and up to 4 Mbps bitrate in recorder settings
 - stock experimental voice/round recorder settings visible in release builds
 
 ## photo viewer
@@ -381,7 +380,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - photo viewer ui respects litemode blur
 - search-as-list box respects litemode blur
 - voice recorder dust (cancel, delete, trim) respects litemode dust effect; with it off the old red bin animation and a dimmed trimmed waveform are back
-- voice recorder dust follows the theme color instead of hardcoded blues
 - emoji/sticker panel bottom controls use solid backgrounds when Power Saving blur is disabled
 - lazy face detect (only on filters tab)
 - lazy chromecast init in photo viewer

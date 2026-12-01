@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -638,6 +638,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -640,6 +640,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          @Override
          public boolean isLivePhoto() {
              if (parsedXmp) return isLivePhoto;
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
              synchronized (this) {
                  if (!parsedXmp) {
                      if (!isVideo) {
-@@ -650,7 +651,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -652,7 +653,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          }
  
          public boolean isLivePhotoLoaded() {

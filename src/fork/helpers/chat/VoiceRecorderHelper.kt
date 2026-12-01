@@ -28,7 +28,7 @@ import org.telegram.ui.Components.LayoutHelper
 object VoiceRecorderHelper {
     private const val RECORD_DELAY_MS = 150L
 
-    // read by InstantCameraView.showCamera to pick initial camera
+    // read by InstantCameraView2 to pick the initial camera
     @JvmField
     var nextCameraFront: Boolean = true
     private var skipIntercept = false

@@ -684,7 +684,6 @@
     <string name="InuRoundRecorderDualCamera">デュアルカメラ</string>
     <string name="InuRoundRecorderDualCameraInfo">フロントとリアのカメラを同時に開き、録画中に瞬時に切り替えできます。電池消費が増えます。</string>
     <string name="InuRoundRecorderCamera2Settings">Camera2 設定</string>
-    <string name="InuRoundRecorderCameraApi">丸メッセージの録画は %1$s API を使用しています。**%2$s に切り替える >**</string>
     <string name="InuHideBottomBarNonJoinedGroups">未参加のグループ</string>
     <string name="InuTextSpoilerMode">テキストスポイラーのスタイル</string>
     <string name="InuTextSpoilerModeDefault">Telegram</string>
