@@ -459,6 +459,9 @@ object InuConfig {
     val SHOW_PROFILE_GIFT_BUTTON = BoolItem("show_profile_gift_button", false)
 
     @JvmField
+    val HIDE_PROFILE_BALANCE = BoolItem("hide_profile_balance", false)
+
+    @JvmField
     val DISABLE_MOTION_PHOTOS = BoolItem("disable_motion_photos", true)
 
     @JvmField

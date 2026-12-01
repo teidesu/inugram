@@ -471,3 +471,4 @@ bugfix/preview-stale-insets.patch
 bugfix/spoiler-emoji-reveal.patch
 bugfix/iv-emoji-loaded.patch
 bugfix/folder-limit-config.patch
+debloat/hide-profile-balance.patch
