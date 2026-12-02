@@ -13,7 +13,6 @@ import desu.inugram.helpers.theme.MonetHelper
 import desu.inugram.ui.settings.fonts.FontsSettingsActivity
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
@@ -176,17 +175,17 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_DISABLE_SCRIM_BLUR -> {
                 val new = InuConfig.DISABLE_SCRIM_BLUR.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_REDUCE_MENU_MOTION -> {
                 val new = InuConfig.REDUCE_MENU_MOTION.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_NAVIGATION_DRAWER -> if (isSplitSwitchClick(view, x)) {
                 val new = InuConfig.NAVIGATION_DRAWER.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
                 if (new) DrawerHelper.ensureSetup(parentLayout) else DrawerHelper.teardown(parentLayout)
                 softRebuild()
                 if (new && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && InuConfig.DRAWER_BACK_GESTURE.value) {
@@ -199,7 +198,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             TOGGLE_BOTTOM_TABS -> {
                 if (isSplitSwitchClick(view, x)) {
                     val new = !InuConfig.BOTTOM_TABS_HIDE.toggle()
-                    (view as? NotificationsCheckCell)?.isChecked = new
+                    (view as? SettingButtonCell)?.isChecked = new
                     softRebuild()
                 } else {
                     presentFragment(BottomTabsOrderActivity())

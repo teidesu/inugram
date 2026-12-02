@@ -6,7 +6,6 @@ import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -93,12 +92,12 @@ class UserProfileSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_DISABLE_PROFILE_SCROLL_SNAP -> {
                 val new = InuConfig.DISABLE_PROFILE_SCROLL_SNAP.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_PROFILE_PREFER_MEDIA_TAB -> {
                 val new = InuConfig.PROFILE_PREFER_MEDIA_TAB.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_SHOW_PROFILE_GIFT_BUTTON -> {

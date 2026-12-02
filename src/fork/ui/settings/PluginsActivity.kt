@@ -39,7 +39,6 @@ import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.ItemOptions
@@ -238,12 +237,12 @@ class PluginsActivity : SettingsPageActivity() {
             ENGINE_TOGGLE -> {
                 // the switch has to animate before the rebind below sets it non-animated: an
                 // already-checked Switch ignores the second setChecked, so the animation survives
-                (view as? NotificationsCheckCell)?.isChecked = PluginManager.toggleEngine()
+                (view as? SettingButtonCell)?.isChecked = PluginManager.toggleEngine()
                 listView.adapter.update(true)
             }
             DEV_TOGGLE -> {
                 if (InuConfig.PLUGINS_DEV_MODE.value) {
-                    (view as? NotificationsCheckCell)?.isChecked = false
+                    (view as? SettingButtonCell)?.isChecked = false
                     setDevMode(false)
                 } else {
                     val ctx = context ?: parentActivity ?: return

@@ -11,7 +11,6 @@ import org.telegram.messenger.MessagesStorage
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -218,7 +217,7 @@ class DialogsSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_SUGGEST_FOLDER_AFTER_JOIN -> {
                 val new = InuConfig.SUGGEST_FOLDER_AFTER_JOIN.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_BOT_WEBVIEW_BUTTON -> {
@@ -247,7 +246,7 @@ class DialogsSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_INTERACTIVE_CHAT_PREVIEW -> {
                 val new = InuConfig.INTERACTIVE_CHAT_PREVIEW.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             BUTTON_TITLE_TEXT -> RadioItemOptions.show(
@@ -269,7 +268,7 @@ class DialogsSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_LINKED_CHATS -> {
                 val new = InuConfig.LINKED_CHATS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
                 softRebuild()
             }
 

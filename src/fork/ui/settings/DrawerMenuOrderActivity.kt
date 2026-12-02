@@ -9,7 +9,6 @@ import desu.inugram.helpers.dialogs.DrawerHelper
 import desu.inugram.helpers.menu.DrawerMenuConfig
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -60,7 +59,7 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         if (item.id == TOGGLE_BACK_GESTURE) {
-            (view as? NotificationsCheckCell)?.isChecked = InuConfig.DRAWER_BACK_GESTURE.toggle()
+            (view as? SettingButtonCell)?.isChecked = InuConfig.DRAWER_BACK_GESTURE.toggle()
             if (InuConfig.NAVIGATION_DRAWER.value) showRestartBulletin()
             return
         }
