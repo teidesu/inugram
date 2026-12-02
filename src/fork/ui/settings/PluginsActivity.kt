@@ -21,6 +21,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.LocaleHelper
 import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.plugins.Plugin
 import desu.inugram.helpers.plugins.PluginDevServer
@@ -307,7 +308,7 @@ class PluginsActivity : SettingsPageActivity() {
             this,
             plugins,
             LocaleController.getString(R.string.InuPluginsRemoveAll),
-            LocaleController.formatPluralString("InuPluginsRemoveAllConfirm", plugins.size),
+            LocaleHelper.formatPluralString(R.plurals.InuPluginsRemoveAllConfirm, plugins.size),
         ) {
             rows.clear()
             listView.adapter.update(true)

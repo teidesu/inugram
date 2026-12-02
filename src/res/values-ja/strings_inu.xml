@@ -294,7 +294,9 @@
     <string name="InuIconPackInstall">インストール</string>
     <string name="InuIconPackInstalled">アイコンパックをインストールしました</string>
     <string name="InuIconPackByAuthor">作者: %1$s · %2$s</string>
-    <string name="InuIconPackIcons_other">%1$d 個のアイコン</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="other">%1$d 個のアイコン</item>
+    </plurals>
     <string name="InuIconPackDelete">アイコンパックを削除</string>
     <string name="InuIconPackDeleteConfirm">%1$s を削除しますか？</string>
 
@@ -534,9 +536,13 @@
     <string name="InuBackupImportBadFormat">有効な設定バックアップファイルではありません</string>
     <string name="InuBackupImportSheetTitle">これらの設定を適用しますか？</string>
     <string name="InuBackupImportNoChanges">このファイルは現在の設定と一致しています</string>
-    <string name="InuBackupImportSheetChanges_one">**%1$d** 件の変更が現在の設定に適用されます。</string>
-    <string name="InuBackupImportSheetChanges_other">**%1$d** 件の変更が現在の設定に適用されます。</string>
-    <string name="InuFontStyles_other">%1$d 個のスタイル</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">**%1$d** 件の変更が現在の設定に適用されます。</item>
+        <item quantity="other">**%1$d** 件の変更が現在の設定に適用されます。</item>
+    </plurals>
+    <plurals name="InuFontStyles">
+        <item quantity="other">%1$d 個のスタイル</item>
+    </plurals>
     <string name="InuBackupImportSheetApply">はい、適用する</string>
     <string name="InuBackupImportSheetCancel">いいえ、そのままにする</string>
     <string name="InuBackupSettings">バックアップとリセット</string>
@@ -574,7 +580,9 @@
     <string name="InuAutoDisableProxyOnVpn">VPN 使用時はプロキシを無効化</string>
     <string name="InuProxyImportFromClipboard">クリップボードからインポート</string>
     <string name="InuProxyImportNothing">クリップボードに新しいプロキシリンクがありません</string>
-    <string name="InuProxyImported_other">%1$d 件のプロキシをインポートしました</string>
+    <plurals name="InuProxyImported">
+        <item quantity="other">%1$d 件のプロキシをインポートしました</item>
+    </plurals>
     <string name="InuFasterDownloads">ダウンロード高速化</string>
     <string name="InuFasterUploads">アップロード高速化</string>
     <string name="InuFasterTransfersInfo">チャンクサイズと並列リクエスト数を増やします。スループットが上がる場合もあれば、逆に下がる場合もあります (特に Premium 以外のユーザー)</string>
@@ -832,11 +840,15 @@
     <string name="InuDeleteOwnMessagesSearching">あなたのメッセージを検索中…</string>
     <string name="InuDeleteOwnMessagesFoundProgress">%1$d / %2$d 件見つかりました</string>
     <string name="InuDeleteOwnMessagesNone">このチャットにあなたのメッセージはありません</string>
-    <string name="InuDeleteOwnMessagesConfirm_one">あなたの %d 件のメッセージを削除しますか？取り消せません。</string>
-    <string name="InuDeleteOwnMessagesConfirm_other">あなたの %d 件のメッセージを削除しますか？取り消せません。</string>
+    <plurals name="InuDeleteOwnMessagesConfirm">
+        <item quantity="one">あなたの %d 件のメッセージを削除しますか？取り消せません。</item>
+        <item quantity="other">あなたの %d 件のメッセージを削除しますか？取り消せません。</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesDeleting">%1$d / %2$d 件削除しました</string>
-    <string name="InuDeleteOwnMessagesDone_one">%d 件のメッセージを削除しました</string>
-    <string name="InuDeleteOwnMessagesDone_other">%d 件のメッセージを削除しました</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">%d 件のメッセージを削除しました</item>
+        <item quantity="other">%d 件のメッセージを削除しました</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesError">エラー: %1$s</string>
     <string name="InuDeleteOwnMessagesFloodWait">レート制限中、%d 秒待機…</string>
     <string name="InuBiometricConfirm">生体認証による確認</string>
@@ -897,14 +909,18 @@
     <string name="InuPluginsReload">再読み込み</string>
     <string name="InuPluginsViewSource">ソースコードを表示</string>
     <string name="InuPluginAssets">同梱ファイル</string>
-    <string name="InuPluginAssetsCount_other">%1$d 個のファイル</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="other">%1$d 個のファイル</item>
+    </plurals>
     <string name="InuPluginsMemoryUsage">メモリ使用量</string>
     <string name="InuPluginSourceTitle">ソースコード</string>
     <string name="InuPluginsRemove">削除</string>
     <string name="InuPluginsRemoveTitle">%s を削除</string>
     <string name="InuPluginsRemoveConfirm">このプラグインとそのすべてのデータを削除しますか？この操作は元に戻せません。</string>
     <string name="InuPluginsRemoveAll">すべてのプラグインを削除</string>
-    <string name="InuPluginsRemoveAllConfirm_other">インストール済みの %d 件のプラグインとそのすべてのデータを削除しますか？この操作は元に戻せません。</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="other">インストール済みの %d 件のプラグインとそのすべてのデータを削除しますか？この操作は元に戻せません。</item>
+    </plurals>
     <string name="InuPluginsByAuthor">%1$s 作</string>
     <string name="InuPluginsPermissions">権限</string>
     <string name="InuPluginsPermissionsNone">このプラグインは権限を要求しません</string>
@@ -969,7 +985,9 @@
     <string name="InuPluginScopeOnUpdate">%1$s を監視</string>
     <string name="InuPluginScopeInterceptUpdate">%1$s をインターセプト</string>
     <string name="InuPluginScopeAllUpdates">すべての更新</string>
-    <string name="InuPluginScopesMore_other">ほか%1$d件</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="other">ほか%1$d件</item>
+    </plurals>
     <string name="InuPluginTrustTitle">信頼できるプラグインのみインストールしてください</string>
     <string name="InuPluginTrustInfo">プラグインはサンドボックス内で動作し、宣言した権限だけを取得します。権限は次の画面に表示されます。\nそれでも権限を付与すると、プラグインは次のことが可能になります:</string>
     <string name="InuPluginTrust1Title">あなたとして操作</string>
@@ -985,7 +1003,9 @@
     <string name="InuPluginsDevModeBanner">このデバイスに adb でアクセスできるものは、確認なしでプラグインをインストールし、任意の権限を付与できます。作業が終わったらオフにしてください。</string>
     <string name="InuPluginsDevModeTurnOff">開発者モードをオフにする</string>
     <string name="InuPluginsDevChip">開発</string>
-    <string name="InuPluginsDevPushed_other">%d 件のプラグインをプッシュしました</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="other">%d 件のプラグインをプッシュしました</item>
+    </plurals>
     <string name="InuPluginsDevModeSheetTitle">開発者モードをオンにしますか？</string>
     <string name="InuPluginsDevModeSheetInfo">プラグイン開発用の機能です。コンピューターから adb 経由でファイルをプッシュすると、アプリがすぐにインストールします。\nオンの間:</string>
     <string name="InuPluginsDevMode1Title">adb にアクセスできるすべてのもの</string>
@@ -1019,7 +1039,9 @@
     <string name="InuPluginUpdatePermissionsNone">この更新は新しい権限を要求しません。</string>
     <string name="InuPluginUpdatePermissionsDropped">要求されなくなった権限</string>
     <string name="InuPluginUpdatePermissionsKeptTitle">付与済み</string>
-    <string name="InuPluginUpdatePermissionsKept_other">付与済みの %1$d 件の権限を確認</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="other">付与済みの %1$d 件の権限を確認</item>
+    </plurals>
     <string name="InuPluginUpdated">%1$s を更新しました</string>
     <string name="InuPluginCrashed">%1$s がクラッシュしたため無効にしました</string>
     <string name="InuPluginAlreadyInstalled">%1$s はインストール済みです</string>

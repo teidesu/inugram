@@ -13,6 +13,7 @@ import android.widget.TextView
 import androidx.core.content.edit
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.LocaleHelper
 import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.ui.settings.IconPacksActivity
 import org.telegram.messenger.AndroidUtilities
@@ -257,7 +258,7 @@ object IconPackHelper {
     private fun showInstallConfirm(fragment: BaseFragment, file: File, preview: ImportPreview, onInstalled: (() -> Unit)?) {
         val ctx = fragment.parentActivity ?: return
         val info = preview.info
-        val details = LocaleController.formatPluralString("InuIconPackIcons", preview.iconCount)
+        val details = LocaleHelper.formatPluralString(R.plurals.InuIconPackIcons, preview.iconCount)
         val builder = AlertDialog.Builder(ctx, fragment.resourceProvider)
             .setTitle(info.name)
             .setMessage(if (info.author.isEmpty()) details else InuUtils.linkUsernames(LocaleController.formatString(R.string.InuIconPackByAuthor, info.author, details)) {

@@ -376,10 +376,12 @@
     <string name="InuIconPackInstall">Встановити</string>
     <string name="InuIconPackInstalled">Пакет іконок встановлено</string>
     <string name="InuIconPackByAuthor">Від %1$s · %2$s</string>
-    <string name="InuIconPackIcons_one">%1$d іконка</string>
-    <string name="InuIconPackIcons_few">%1$d іконки</string>
-    <string name="InuIconPackIcons_many">%1$d іконок</string>
-    <string name="InuIconPackIcons_other">%1$d іконки</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="one">%1$d іконка</item>
+        <item quantity="few">%1$d іконки</item>
+        <item quantity="many">%1$d іконок</item>
+        <item quantity="other">%1$d іконки</item>
+    </plurals>
     <string name="InuIconPackDelete">Видалити пакет іконок</string>
     <string name="InuIconPackDeleteConfirm">Видалити %1$s?</string>
     <string name="InuMapsHeader">Карти</string>
@@ -622,14 +624,18 @@
     <string name="InuBackupImportBadFormat">Файл не є коректним резервним файлом налаштувань</string>
     <string name="InuBackupImportSheetTitle">Ви впевнені, що хочете застосувати ці налаштування?</string>
     <string name="InuBackupImportNoChanges">Цей файл відповідає вашим поточним налаштуванням</string>
-    <string name="InuBackupImportSheetChanges_one">**%1$d** зміну буде застосовано до поточних налаштувань.</string>
-    <string name="InuBackupImportSheetChanges_few">**%1$d** зміни буде застосовано до поточних налаштувань.</string>
-    <string name="InuBackupImportSheetChanges_many">**%1$d** змін буде застосовано до поточних налаштувань.</string>
-    <string name="InuBackupImportSheetChanges_other">**%1$d** змін буде застосовано до поточних налаштувань.</string>
-    <string name="InuFontStyles_one">%1$d стиль</string>
-    <string name="InuFontStyles_few">%1$d стилі</string>
-    <string name="InuFontStyles_many">%1$d стилів</string>
-    <string name="InuFontStyles_other">%1$d стилів</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">**%1$d** зміну буде застосовано до поточних налаштувань.</item>
+        <item quantity="few">**%1$d** зміни буде застосовано до поточних налаштувань.</item>
+        <item quantity="many">**%1$d** змін буде застосовано до поточних налаштувань.</item>
+        <item quantity="other">**%1$d** змін буде застосовано до поточних налаштувань.</item>
+    </plurals>
+    <plurals name="InuFontStyles">
+        <item quantity="one">%1$d стиль</item>
+        <item quantity="few">%1$d стилі</item>
+        <item quantity="many">%1$d стилів</item>
+        <item quantity="other">%1$d стилів</item>
+    </plurals>
     <string name="InuBackupImportSheetApply">Так, застосувати</string>
     <string name="InuBackupImportSheetCancel">Ні, залишити як є</string>
     <string name="InuBackupSettings">Резервне копіювання та скидання</string>
@@ -667,10 +673,12 @@
     <string name="InuAutoDisableProxyOnVpn">Вимикати проксі, коли активний VPN</string>
     <string name="InuProxyImportFromClipboard">Імпортувати з буфера обміну</string>
     <string name="InuProxyImportNothing">У буфері обміну не знайдено нових посилань на проксі</string>
-    <string name="InuProxyImported_one">Імпортовано %1$d проксі</string>
-    <string name="InuProxyImported_few">Імпортовано %1$d проксі</string>
-    <string name="InuProxyImported_many">Імпортовано %1$d проксі</string>
-    <string name="InuProxyImported_other">Імпортовано %1$d проксі</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">Імпортовано %1$d проксі</item>
+        <item quantity="few">Імпортовано %1$d проксі</item>
+        <item quantity="many">Імпортовано %1$d проксі</item>
+        <item quantity="other">Імпортовано %1$d проксі</item>
+    </plurals>
     <string name="InuFasterDownloads">Пришвидшене завантаження</string>
     <string name="InuFasterUploads">Пришвидшена відправка</string>
     <string name="InuFasterTransfersInfo">Збільшує розмір частин і кількість паралельних запитів. Може підвищити швидкість передавання, але також може мати зворотний ефект (особливо для користувачів без Premium).</string>
@@ -811,15 +819,19 @@
     <string name="InuDeleteOwnMessagesSearching">Пошук ваших повідомлень…</string>
     <string name="InuDeleteOwnMessagesFoundProgress">Знайдено %1$d / %2$d</string>
     <string name="InuDeleteOwnMessagesNone">У цьому чаті немає ваших повідомлень</string>
-    <string name="InuDeleteOwnMessagesConfirm_one">Видалити %d ваше повідомлення? Цю дію неможливо скасувати.</string>
-    <string name="InuDeleteOwnMessagesConfirm_few">Видалити %d ваші повідомлення? Цю дію неможливо скасувати.</string>
-    <string name="InuDeleteOwnMessagesConfirm_many">Видалити %d ваших повідомлень? Цю дію неможливо скасувати.</string>
-    <string name="InuDeleteOwnMessagesConfirm_other">Видалити %d ваших повідомлень? Цю дію неможливо скасувати.</string>
+    <plurals name="InuDeleteOwnMessagesConfirm">
+        <item quantity="one">Видалити %d ваше повідомлення? Цю дію неможливо скасувати.</item>
+        <item quantity="few">Видалити %d ваші повідомлення? Цю дію неможливо скасувати.</item>
+        <item quantity="many">Видалити %d ваших повідомлень? Цю дію неможливо скасувати.</item>
+        <item quantity="other">Видалити %d ваших повідомлень? Цю дію неможливо скасувати.</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesDeleting">Видалено %1$d / %2$d</string>
-    <string name="InuDeleteOwnMessagesDone_one">Видалено %d повідомлення</string>
-    <string name="InuDeleteOwnMessagesDone_few">Видалено %d повідомлення</string>
-    <string name="InuDeleteOwnMessagesDone_many">Видалено %d повідомлень</string>
-    <string name="InuDeleteOwnMessagesDone_other">Видалено %d повідомлень</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">Видалено %d повідомлення</item>
+        <item quantity="few">Видалено %d повідомлення</item>
+        <item quantity="many">Видалено %d повідомлень</item>
+        <item quantity="other">Видалено %d повідомлень</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesError">Помилка: %1$s</string>
     <string name="InuDeleteOwnMessagesFloodWait">Ліміт запитів, очікуємо %d с…</string>
     <string name="InuBiometricConfirm">Біометричне підтвердження</string>
@@ -878,20 +890,24 @@
     <string name="InuPluginsReload">Перезавантажити</string>
     <string name="InuPluginsViewSource">Переглянути вихідний код</string>
     <string name="InuPluginAssets">Вбудовані файли</string>
-    <string name="InuPluginAssetsCount_one">%1$d файл</string>
-    <string name="InuPluginAssetsCount_few">%1$d файли</string>
-    <string name="InuPluginAssetsCount_many">%1$d файлів</string>
-    <string name="InuPluginAssetsCount_other">%1$d файлів</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="one">%1$d файл</item>
+        <item quantity="few">%1$d файли</item>
+        <item quantity="many">%1$d файлів</item>
+        <item quantity="other">%1$d файлів</item>
+    </plurals>
     <string name="InuPluginsMemoryUsage">Використання пам\'яті</string>
     <string name="InuPluginSourceTitle">Вихідний код</string>
     <string name="InuPluginsRemove">Видалити</string>
     <string name="InuPluginsRemoveTitle">Видалити %s</string>
     <string name="InuPluginsRemoveConfirm">Видалити цей плагін разом з усіма його даними? Цю дію неможливо скасувати.</string>
     <string name="InuPluginsRemoveAll">Видалити всі плагіни</string>
-    <string name="InuPluginsRemoveAllConfirm_one">Видалити %d встановлений плагін разом з усіма його даними? Цю дію неможливо скасувати.</string>
-    <string name="InuPluginsRemoveAllConfirm_few">Видалити %d встановлені плагіни разом з усіма їхніми даними? Цю дію неможливо скасувати.</string>
-    <string name="InuPluginsRemoveAllConfirm_many">Видалити %d встановлених плагінів разом з усіма їхніми даними? Цю дію неможливо скасувати.</string>
-    <string name="InuPluginsRemoveAllConfirm_other">Видалити %d встановлених плагінів разом з усіма їхніми даними? Цю дію неможливо скасувати.</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="one">Видалити %d встановлений плагін разом з усіма його даними? Цю дію неможливо скасувати.</item>
+        <item quantity="few">Видалити %d встановлені плагіни разом з усіма їхніми даними? Цю дію неможливо скасувати.</item>
+        <item quantity="many">Видалити %d встановлених плагінів разом з усіма їхніми даними? Цю дію неможливо скасувати.</item>
+        <item quantity="other">Видалити %d встановлених плагінів разом з усіма їхніми даними? Цю дію неможливо скасувати.</item>
+    </plurals>
     <string name="InuPluginsByAuthor">від %1$s</string>
     <string name="InuPluginsPermissions">Дозволи</string>
     <string name="InuPluginsPermissionsNone">Цей плагін не запитує жодних дозволів</string>
@@ -956,10 +972,12 @@
     <string name="InuPluginScopeOnUpdate">відстеження %1$s</string>
     <string name="InuPluginScopeInterceptUpdate">перехоплення %1$s</string>
     <string name="InuPluginScopeAllUpdates">усі оновлення</string>
-    <string name="InuPluginScopesMore_one">і ще %1$d</string>
-    <string name="InuPluginScopesMore_few">і ще %1$d</string>
-    <string name="InuPluginScopesMore_many">і ще %1$d</string>
-    <string name="InuPluginScopesMore_other">і ще %1$d</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="one">і ще %1$d</item>
+        <item quantity="few">і ще %1$d</item>
+        <item quantity="many">і ще %1$d</item>
+        <item quantity="other">і ще %1$d</item>
+    </plurals>
     <string name="InuPluginTrustTitle">Встановлюйте лише плагіни, яким довіряєте</string>
     <string name="InuPluginTrustInfo">Плагіни працюють в ізольованому середовищі та отримують лише заявлені дозволи, перелічені на наступному екрані. Навіть після їх надання плагін може:</string>
     <string name="InuPluginTrust1Title">Діяти від вашого імені</string>
@@ -975,10 +993,12 @@
     <string name="InuPluginsDevModeBanner">Будь-що з доступом ADB до цього пристрою може без запиту встановити плагін і надати йому будь-які дозволи. Вимкніть цей режим, коли завершите.</string>
     <string name="InuPluginsDevModeTurnOff">Вимкнути режим розробника</string>
     <string name="InuPluginsDevChip">розр.</string>
-    <string name="InuPluginsDevPushed_one">Надіслано %d плагін</string>
-    <string name="InuPluginsDevPushed_few">Надіслано %d плагіни</string>
-    <string name="InuPluginsDevPushed_many">Надіслано %d плагінів</string>
-    <string name="InuPluginsDevPushed_other">Надіслано %d плагінів</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="one">Надіслано %d плагін</item>
+        <item quantity="few">Надіслано %d плагіни</item>
+        <item quantity="many">Надіслано %d плагінів</item>
+        <item quantity="other">Надіслано %d плагінів</item>
+    </plurals>
     <string name="InuPluginsDevModeSheetTitle">Увімкнути режим розробника?</string>
     <string name="InuPluginsDevModeSheetInfo">Цей режим призначений для розробки плагінів: комп\'ютер надсилає файл через ADB, а додаток одразу його встановлює. Поки режим увімкнено:</string>
     <string name="InuPluginsDevMode1Title">Будь-що з доступом ADB</string>
@@ -1012,10 +1032,12 @@
     <string name="InuPluginUpdatePermissionsNone">Це оновлення не запитує нових дозволів.</string>
     <string name="InuPluginUpdatePermissionsDropped">Більше не запитуються</string>
     <string name="InuPluginUpdatePermissionsKeptTitle">Уже надані</string>
-    <string name="InuPluginUpdatePermissionsKept_one">Перевірте %1$d уже наданий дозвіл</string>
-    <string name="InuPluginUpdatePermissionsKept_few">Перевірте %1$d уже надані дозволи</string>
-    <string name="InuPluginUpdatePermissionsKept_many">Перевірте %1$d уже наданих дозволів</string>
-    <string name="InuPluginUpdatePermissionsKept_other">Перевірте %1$d уже наданих дозволів</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="one">Перевірте %1$d уже наданий дозвіл</item>
+        <item quantity="few">Перевірте %1$d уже надані дозволи</item>
+        <item quantity="many">Перевірте %1$d уже наданих дозволів</item>
+        <item quantity="other">Перевірте %1$d уже наданих дозволів</item>
+    </plurals>
     <string name="InuPluginUpdated">%1$s оновлено</string>
     <string name="InuPluginCrashed">%1$s аварійно завершив роботу й був вимкнений</string>
     <string name="InuPluginAlreadyInstalled">%1$s уже встановлено</string>

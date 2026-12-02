@@ -29,6 +29,7 @@ import desu.inugram.core.plugins.PluginManifest
 import desu.inugram.core.plugins.PluginPermissions
 import desu.inugram.core.plugins.SourceObfuscation
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.LocaleHelper
 import desu.inugram.helpers.plugins.EngineDispatch
 import desu.inugram.helpers.plugins.Plugin
 import desu.inugram.helpers.plugins.PluginFailure
@@ -337,7 +338,7 @@ private fun grantSubtitle(
         val text = shown.joinToString(", ") { scope -> labels[scope]?.let(LocaleController::getString) ?: scope }
         val remaining = values.size - shown.size
         if (remaining == 0) return text
-        moreText = LocaleController.formatPluralString("InuPluginScopesMore", remaining).replace(' ', '\u00a0')
+        moreText = LocaleHelper.formatPluralString(R.plurals.InuPluginScopesMore, remaining).replace(' ', '\u00a0')
         return "$text, $moreText"
     }
 

@@ -376,8 +376,10 @@
     <string name="InuIconPackInstall">Install</string>
     <string name="InuIconPackInstalled">Icon pack installed</string>
     <string name="InuIconPackByAuthor">By %1$s · %2$s</string>
-    <string name="InuIconPackIcons_one">%1$d icon</string>
-    <string name="InuIconPackIcons_other">%1$d icons</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="one">%1$d icon</item>
+        <item quantity="other">%1$d icons</item>
+    </plurals>
     <string name="InuIconPackDelete">Delete icon pack</string>
     <string name="InuIconPackDeleteConfirm">Delete %1$s?</string>
 
@@ -645,10 +647,14 @@
     <string name="InuBackupImportBadFormat">File is not a valid settings backup</string>
     <string name="InuBackupImportSheetTitle">Are you sure you want to apply these settings?</string>
     <string name="InuBackupImportNoChanges">This file matches your current settings</string>
-    <string name="InuBackupImportSheetChanges_one">**%1$d** change will be applied to the current settings.</string>
-    <string name="InuBackupImportSheetChanges_other">**%1$d** changes will be applied to the current settings.</string>
-    <string name="InuFontStyles_one">%1$d style</string>
-    <string name="InuFontStyles_other">%1$d styles</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">**%1$d** change will be applied to the current settings.</item>
+        <item quantity="other">**%1$d** changes will be applied to the current settings.</item>
+    </plurals>
+    <plurals name="InuFontStyles">
+        <item quantity="one">%1$d style</item>
+        <item quantity="other">%1$d styles</item>
+    </plurals>
     <string name="InuBackupImportSheetApply">Yes, apply</string>
     <string name="InuBackupImportSheetCancel">No, leave as is</string>
     <string name="InuBackupSettings">Backup &amp; reset</string>
@@ -686,8 +692,10 @@
     <string name="InuAutoDisableProxyOnVpn">Disable proxy when VPN is active</string>
     <string name="InuProxyImportFromClipboard">Import from clipboard</string>
     <string name="InuProxyImportNothing">No new proxy links found in clipboard</string>
-    <string name="InuProxyImported_one">%1$d proxy imported</string>
-    <string name="InuProxyImported_other">%1$d proxies imported</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">%1$d proxy imported</item>
+        <item quantity="other">%1$d proxies imported</item>
+    </plurals>
     <string name="InuFasterDownloads">Faster downloads</string>
     <string name="InuFasterUploads">Faster uploads</string>
     <string name="InuFasterTransfersInfo">Bumps chunk size and parallel request count. May improve throughput, but may also cause the adverse effect (especially for non-Premium users)</string>
@@ -832,11 +840,15 @@
     <string name="InuDeleteOwnMessagesSearching">Looking for your messages…</string>
     <string name="InuDeleteOwnMessagesFoundProgress">Found %1$d / %2$d</string>
     <string name="InuDeleteOwnMessagesNone">No messages from you in this chat</string>
-    <string name="InuDeleteOwnMessagesConfirm_one">Delete %d message from yourself? This cannot be undone.</string>
-    <string name="InuDeleteOwnMessagesConfirm_other">Delete %d messages from yourself? This cannot be undone.</string>
+    <plurals name="InuDeleteOwnMessagesConfirm">
+        <item quantity="one">Delete %d message from yourself? This cannot be undone.</item>
+        <item quantity="other">Delete %d messages from yourself? This cannot be undone.</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesDeleting">Deleted %1$d / %2$d</string>
-    <string name="InuDeleteOwnMessagesDone_one">%d message deleted</string>
-    <string name="InuDeleteOwnMessagesDone_other">%d messages deleted</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">%d message deleted</item>
+        <item quantity="other">%d messages deleted</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesError">Error: %1$s</string>
     <string name="InuDeleteOwnMessagesFloodWait">Rate limited, waiting for %ds…</string>
     <string name="InuBiometricConfirm">Biometric confirmation</string>
@@ -897,16 +909,20 @@
     <string name="InuPluginsReload">Reload</string>
     <string name="InuPluginsViewSource">View source code</string>
     <string name="InuPluginAssets">Bundled files</string>
-    <string name="InuPluginAssetsCount_one">%1$d file</string>
-    <string name="InuPluginAssetsCount_other">%1$d files</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
     <string name="InuPluginsMemoryUsage">Memory usage</string>
     <string name="InuPluginSourceTitle">Source code</string>
     <string name="InuPluginsRemove">Remove</string>
     <string name="InuPluginsRemoveTitle">Remove %s</string>
     <string name="InuPluginsRemoveConfirm">Remove this plugin along with all of its data? This cannot be undone.</string>
     <string name="InuPluginsRemoveAll">Remove all plugins</string>
-    <string name="InuPluginsRemoveAllConfirm_one">Remove %d installed plugin, along with all of its data? This cannot be undone.</string>
-    <string name="InuPluginsRemoveAllConfirm_other">Remove all %d installed plugins, along with all of their data? This cannot be undone.</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="one">Remove %d installed plugin, along with all of its data? This cannot be undone.</item>
+        <item quantity="other">Remove all %d installed plugins, along with all of their data? This cannot be undone.</item>
+    </plurals>
     <string name="InuPluginsByAuthor">by %1$s</string>
     <string name="InuPluginsPermissions">Permissions</string>
     <string name="InuPluginsPermissionsNone">This plugin doesn\'t request any permissions</string>
@@ -971,8 +987,10 @@
     <string name="InuPluginScopeOnUpdate">watch %1$s</string>
     <string name="InuPluginScopeInterceptUpdate">intercept %1$s</string>
     <string name="InuPluginScopeAllUpdates">all updates</string>
-    <string name="InuPluginScopesMore_one">and %1$d more</string>
-    <string name="InuPluginScopesMore_other">and %1$d more</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="one">and %1$d more</item>
+        <item quantity="other">and %1$d more</item>
+    </plurals>
     <string name="InuPluginTrustTitle">Only install plugins you trust</string>
     <string name="InuPluginTrustInfo">Plugins run in a sandbox and only get the permissions they declare, which the next screen lists.\nGranting them still lets a plugin:</string>
     <string name="InuPluginTrust1Title">Act as you</string>
@@ -988,8 +1006,10 @@
     <string name="InuPluginsDevModeBanner">Anything with adb access to this device can install a plugin and grant it any permission, without asking you. Turn this off when you\'re done.</string>
     <string name="InuPluginsDevModeTurnOff">Turn off developer mode</string>
     <string name="InuPluginsDevChip">dev</string>
-    <string name="InuPluginsDevPushed_one">%d plugin pushed</string>
-    <string name="InuPluginsDevPushed_other">%d plugins pushed</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="one">%d plugin pushed</item>
+        <item quantity="other">%d plugins pushed</item>
+    </plurals>
     <string name="InuPluginsDevModeSheetTitle">Turn on developer mode?</string>
     <string name="InuPluginsDevModeSheetInfo">It exists to develop plugins: your computer pushes a file over adb and the app installs it right away.\nWhile it is on:</string>
     <string name="InuPluginsDevMode1Title">Anything with adb</string>
@@ -1023,8 +1043,10 @@
     <string name="InuPluginUpdatePermissionsNone">This update doesn\'t ask for any new permissions.</string>
     <string name="InuPluginUpdatePermissionsDropped">No longer requested</string>
     <string name="InuPluginUpdatePermissionsKeptTitle">Already granted</string>
-    <string name="InuPluginUpdatePermissionsKept_one">Review %1$d already granted permission</string>
-    <string name="InuPluginUpdatePermissionsKept_other">Review %1$d already granted permissions</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="one">Review %1$d already granted permission</item>
+        <item quantity="other">Review %1$d already granted permissions</item>
+    </plurals>
     <string name="InuPluginUpdated">%1$s updated</string>
     <string name="InuPluginCrashed">%1$s crashed and was turned off</string>
     <string name="InuPluginAlreadyInstalled">%1$s is already installed</string>

@@ -205,6 +205,8 @@ only through `pnpm run gradle [--pluginless] <tasks>`: it serializes builds so t
 
 - Fork strings: `src/res/values/strings_inu.xml`, keys prefixed `Inu`; explanatory
   strings use the `Info` suffix. Read with `LocaleController.getString(R.string.InuXxx)`.
+  Plurals are `<plurals>`, read with `LocaleHelper.formatPluralString(R.plurals.InuXxx, n)`;
+  never look fork strings up by name, release resource shrinking strips them.
 - Assets live in `src/res/drawable`, `drawable-xxhdpi`, and `assets`. Register new
   directories in `forkSyncFiles`. Tabler selection lives in `ICON_SELECTION`;
   `pnpm run setup` generates `inu_tabler_*`. Removing a selection does not remove

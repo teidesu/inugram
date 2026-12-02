@@ -50,9 +50,9 @@ untracked locale crashes the script, so do parity inline for it.
 - Preserve placeholders verbatim: `%1$s`, `%1$d`, `%s`, `\n`, `**bold**`,
   `[link](url)`, `\"`.
 - Escape apostrophes as `\'` (Android XML), e.g. Turkish suffixes `Inugram\'ın`.
-- Plural suffixes: `_one`, `_few`, `_many`, `_other`, `_zero`, `_two`. Russian/
-  Ukrainian need `_one/_few/_many/_other` (`_many` may be dropped if identical
-  to `_other`). ja/zh only need `_other`.
+- Plurals are Android `<plurals>` with `<item quantity="...">`. Russian/
+  Ukrainian need `one/few/many/other` (`many` may be dropped if identical to
+  `other`). ja/zh only need `other`.
 - Translate naturally, keep the playful tone of the base (`InuWoof`,
   `InuStickerSizeDialogMessage`).
 - Keep `Telegram ID`, `Bot API`, `regex`, `MIME`, `GIF`, `QR`, `JSON`,

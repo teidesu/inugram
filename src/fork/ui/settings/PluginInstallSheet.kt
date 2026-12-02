@@ -11,6 +11,7 @@ import desu.inugram.core.plugins.PluginAsset
 import desu.inugram.core.plugins.PluginManifest
 import desu.inugram.core.plugins.SourceObfuscation
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.LocaleHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
@@ -293,7 +294,7 @@ class PluginInstallSheet(
                 UItem.asButton(
                     BUTTON_KEPT_GRANTS,
                     R.drawable.msg_message,
-                    LocaleController.formatPluralString("InuPluginUpdatePermissionsKept", kept.size),
+                    LocaleHelper.formatPluralString(R.plurals.InuPluginUpdatePermissionsKept, kept.size),
                 ),
             )
             items.add(UItem.asShadow(note))
