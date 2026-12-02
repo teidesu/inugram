@@ -79,10 +79,8 @@
     <string name="InuHideTrendingStickers">人気のスタンプを非表示</string>
     <string name="InuBottomTabs">下部タブ</string>
     <string name="InuNavigation">ナビゲーション</string>
-    <string name="InuHideContactsTab">連絡先タブを非表示</string>
     <string name="InuBottomTabsHideOnScroll">スクロール時に非表示</string>
     <string name="InuCompactMode">コンパクトモード</string>
-    <string name="InuCompactModeInfo">タイトルを非表示にし、タブを小さくします</string>
     <string name="InuMaterial3BottomTabs">下部タブ</string>
     <string name="InuDialogsFab">FAB</string>
     <string name="InuDialogsFabMainAction">メイン動作</string>

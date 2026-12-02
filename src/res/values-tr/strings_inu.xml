@@ -119,10 +119,8 @@
     <string name="InuHideTrendingStickers">Trend çıkartmaları gizle</string>
     <string name="InuBottomTabs">Alt sekmeler</string>
     <string name="InuNavigation">Gezinme</string>
-    <string name="InuHideContactsTab">Kişiler sekmesini gizle</string>
     <string name="InuBottomTabsHideOnScroll">Kaydırırken gizle</string>
     <string name="InuCompactMode">Kompakt mod</string>
-    <string name="InuCompactModeInfo">Başlıkları gizler ve sekmeleri küçültür</string>
     <string name="InuMaterial3BottomTabs">Alt sekmeler</string>
     <string name="InuDialogsFab">Yüzen Eylem Düğmesi (FAB)</string>
     <string name="InuDialogsFabMainAction">Birincil eylem</string>

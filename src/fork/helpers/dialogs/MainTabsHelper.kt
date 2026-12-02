@@ -9,6 +9,7 @@ import android.view.View
 import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import desu.inugram.InuConfig
+import desu.inugram.helpers.menu.BottomTabsConfig
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
@@ -69,8 +70,8 @@ object MainTabsHelper {
         get() = InuConfig.BOTTOM_TABS_HIDE_ON_SCROLL.value && !isHidden
 
     @JvmStatic
-    val isContactsTabHidden: Boolean
-        get() = InuConfig.BOTTOM_TABS_HIDE_CONTACTS.value
+    val isCustomLayout: Boolean
+        get() = InuConfig.BOTTOM_TABS_LAYOUT.isCustom
 
     @JvmStatic
     val mainTabsHeight: Int
@@ -93,13 +94,35 @@ object MainTabsHelper {
         get() = mainTabsHeight + mainTabsMargin * 2
 
     @JvmStatic
-    fun getFragmentsCount(contactsHidden: Boolean): Int = if (contactsHidden) 3 else 4
+    fun getStockTabs(account: Int): IntArray {
+        val controller = MessagesController.getInstance(account)
+        return intArrayOf(
+            MainTabsActivity.INDEX_CHATS,
+            if (controller.newsFeedAllowed()) MainTabsActivity.INDEX_NEWS else MainTabsActivity.INDEX_CONTACTS,
+            if (controller.callsTabShown()) MainTabsActivity.INDEX_CALLS else MainTabsActivity.INDEX_SETTINGS,
+            MainTabsActivity.INDEX_PROFILE,
+        )
+    }
 
     @JvmStatic
-    fun positionOffset(stockPosition: Int, contactsHidden: Boolean): Int = when {
-        !contactsHidden || stockPosition < 1 -> stockPosition
-        stockPosition == 1 -> -1
-        else -> stockPosition - 1
+    fun getTabs(account: Int): IntArray {
+        if (!isCustomLayout) return getStockTabs(account)
+        val newsAllowed = MessagesController.getInstance(account).newsFeedAllowed()
+        val entries = InuConfig.BOTTOM_TABS_LAYOUT.value
+        val forceProfile = !InuConfig.NAVIGATION_DRAWER.value && entries.none {
+            it.enabled && (it.item == BottomTabsConfig.Item.SETTINGS || it.item == BottomTabsConfig.Item.PROFILE)
+        }
+        return entries
+            .filter {
+                when (it.item) {
+                    BottomTabsConfig.Item.CHATS -> true
+                    BottomTabsConfig.Item.NEWS -> it.enabled && newsAllowed
+                    BottomTabsConfig.Item.PROFILE -> it.enabled || forceProfile
+                    else -> it.enabled
+                }
+            }
+            .map { it.item.tabIndex }
+            .toIntArray()
     }
 
     @JvmStatic
@@ -107,8 +130,8 @@ object MainTabsHelper {
         get() = if (isCompact) TAB_WIDTH_COMPACT else TAB_WIDTH
 
     @JvmStatic
-    fun getTabsViewWidth(contactsHidden: Boolean): Int =
-        tabWidth * getFragmentsCount(contactsHidden) + (mainTabsMargin + TAB_PADDING) * 2
+    fun getTabsViewWidth(tabsCount: Int): Int =
+        tabWidth * tabsCount + (mainTabsMargin + TAB_PADDING) * 2
 
     private const val MENU_ICON_SIZE_DP = 28
 

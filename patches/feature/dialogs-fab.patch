@@ -11,15 +11,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -283,6 +283,7 @@ import java.util.List;
+@@ -282,6 +282,7 @@ import java.util.HashSet;
+ import java.util.List;
  import java.util.concurrent.ConcurrentHashMap;
  
- import desu.inugram.InuHooks;
 +import desu.inugram.helpers.dialogs.DialogsFabHelper;
  import desu.inugram.helpers.dialogs.FolderHelper;
- import desu.inugram.helpers.dialogs.MainTabsHelper;
  import me.vkryl.android.animator.BoolAnimator;
-@@ -4505,7 +4506,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+ import me.vkryl.android.animator.FactorAnimator;
+@@ -4498,7 +4499,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                  } else {
                                      goingDown = firstVisiblePosition > prevPosition;
                                  }
@@ -28,7 +28,7 @@ index 0000000..0000000 100644
                                      hideFloatingButton(goingDown);
                                  }
                                  prevPosition = firstVisiblePosition;
-@@ -4693,13 +4694,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4686,13 +4687,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          searchTabsAndFiltersLayout.addView(filtersView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP));
  
          floatingButtonStories = new FragmentFloatingButton(context, resourceProvider, true);
@@ -52,7 +52,7 @@ index 0000000..0000000 100644
          floatingButton3.setOnClickListener(v -> {
              if (parentLayout != null && parentLayout.isInPreviewMode()) {
                  finishPreviewFragment();
-@@ -4719,7 +4725,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4712,7 +4718,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      AccountFrozenAlert.show(currentAccount);
                      return;
                  }
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
              }
          });
  
-@@ -8903,12 +8909,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8896,12 +8902,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      private void updateFloatingButtonVisibility(boolean animated) {
          final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
@@ -79,7 +79,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -8947,8 +8956,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8940,8 +8949,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              floatingButton3.setImageResource(R.drawable.floating_check);
              floatingButton3.setContentDescription(LocaleController.getString(R.string.Done));
          } else {
@@ -91,7 +91,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -13464,13 +13474,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13457,13 +13467,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }, 0);
      }
  
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
          if (!storiesEnabled) {
              if (storyPremiumHint != null) {
                  if (storyPremiumHint.shown()) {
-@@ -13698,10 +13708,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13691,10 +13701,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              presentFragment(new CallLogActivity());
          });
          io.addGap();

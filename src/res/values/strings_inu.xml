@@ -118,11 +118,10 @@
     <string name="InuHideRepostToStory">Hide \"Repost to Story\"</string>
     <string name="InuHideTrendingStickers">Hide trending stickers</string>
     <string name="InuBottomTabs">Bottom tabs</string>
+    <string name="InuBottomTabsInfo">Tap to customize</string>
     <string name="InuNavigation">Navigation</string>
-    <string name="InuHideContactsTab">Hide contacts tab</string>
     <string name="InuBottomTabsHideOnScroll">Hide on scroll</string>
     <string name="InuCompactMode">Compact mode</string>
-    <string name="InuCompactModeInfo">Hides titles and make the tabs smaller</string>
     <string name="InuMaterial3BottomTabs">Bottom tabs</string>
     <string name="InuDialogsFab">FAB</string>
     <string name="InuDialogsFabMainAction">Primary action</string>

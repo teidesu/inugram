@@ -9,6 +9,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.telegram.messenger.R
 import org.telegram.ui.ChatActivity
+import org.telegram.ui.MainTabsActivity
 
 interface MenuOrderItem {
     val key: String
@@ -67,7 +68,8 @@ abstract class MenuOrderConfig<I : MenuOrderItem>(
     }
 
     fun resetToDefault() {
-        value = default
+        InuConfig.prefs.edit().remove(key).apply()
+        load(InuConfig.prefs)
     }
 }
 
@@ -331,5 +333,30 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
             Item.PLUGINS,
             // #endif
         )
+    }
+}
+
+class BottomTabsConfig(key: String) : MenuOrderConfig<BottomTabsConfig.Item>(key, Item.entries, OFF_BY_DEFAULT) {
+    enum class Item(
+        override val key: String,
+        override val labelRes: Int,
+        override val iconRes: Int,
+        val tabIndex: Int,
+    ) : MenuOrderItem {
+        CHATS("chats", R.string.MainTabsChats, R.drawable.msg_discussion, MainTabsActivity.INDEX_CHATS),
+        NEWS("news", R.string.NewsTitle, R.drawable.msg_channel, MainTabsActivity.INDEX_NEWS),
+        CONTACTS("contacts", R.string.MainTabsContacts, R.drawable.msg_contacts, MainTabsActivity.INDEX_CONTACTS),
+        CALLS("calls", R.string.MainTabsCalls, R.drawable.msg_calls, MainTabsActivity.INDEX_CALLS),
+        SETTINGS("settings", R.string.Settings, R.drawable.msg_settings_old, MainTabsActivity.INDEX_SETTINGS),
+        PROFILE("profile", R.string.MainTabsProfile, R.drawable.left_status_profile, MainTabsActivity.INDEX_PROFILE);
+    }
+
+    val isCustom: Boolean
+        get() = InuConfig.prefs.contains(key)
+
+    override fun itemByKey(key: String): Item? = Item.entries.firstOrNull { it.key == key }
+
+    companion object {
+        private val OFF_BY_DEFAULT = setOf(Item.NEWS, Item.CALLS)
     }
 }

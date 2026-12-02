@@ -26,7 +26,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -7256,7 +7256,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -7255,7 +7255,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (!getMessagesController().checkCanOpenChat(args, ProfileActivity.this)) {
                  return;
              }
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
              if (!AndroidUtilities.isTablet() && removeFragment) {
                  getNotificationCenter().removeObserver(ProfileActivity.this, NotificationCenter.closeChats);
                  getNotificationCenter().postNotificationName(NotificationCenter.closeChats);
-@@ -9492,7 +9492,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9491,7 +9491,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      TLRPC.EncryptedChat encryptedChat = (TLRPC.EncryptedChat) args[0];
                      Bundle args2 = new Bundle();
                      args2.putInt("enc_id", encryptedChat.id);
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
                  });
              }
          } else if (id == NotificationCenter.encryptedChatUpdated) {
-@@ -9601,7 +9601,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9600,7 +9600,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      sharedMediaLayout.setChatInfo(chatInfo);
                  }
              }
@@ -57,7 +57,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-@@ -2717,6 +2717,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+@@ -2716,6 +2716,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.chatSwitchedForum);
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.closeChats);
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.openedChatChanged);
@@ -65,7 +65,7 @@ index 0000000..0000000 100644
  
          updateTopicsList(false, false);
          SelectAnimatedEmojiDialog.preload(currentAccount);
-@@ -2750,6 +2751,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+@@ -2749,6 +2750,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.notificationsSettingsUpdated);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.chatSwitchedForum);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.closeChats);
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.openedChatChanged);
  
          TLRPC.Chat chatLocal = getMessagesController().getChat(chatId);
-@@ -2882,8 +2884,17 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+@@ -2881,8 +2883,17 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
              updateChatInfo(true);
          } else if (id == NotificationCenter.chatSwitchedForum) {
  

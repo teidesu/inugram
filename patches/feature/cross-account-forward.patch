@@ -74,7 +74,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2832,6 +2832,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2830,6 +2830,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              selectAlertStringGroup = arguments.getString("selectAlertStringGroup");
              addToGroupAlertString = arguments.getString("addToGroupAlertString");
              allowSwitchAccount = arguments.getBoolean("allowSwitchAccount");
@@ -88,7 +88,7 @@ index 0000000..0000000 100644
              checkCanWrite = arguments.getBoolean("checkCanWrite", true);
              afterSignup = arguments.getBoolean("afterSignup", false);
              folderId = arguments.getInt("folderId", 0);
-@@ -14595,6 +14602,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14586,6 +14593,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      o.dismiss();
  
                      if (getParentActivity() == null) return;

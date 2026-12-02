@@ -119,10 +119,8 @@
     <string name="InuHideTrendingStickers">Приховати популярні наліпки</string>
     <string name="InuBottomTabs">Нижні вкладки</string>
     <string name="InuNavigation">Навігація</string>
-    <string name="InuHideContactsTab">Приховати вкладку «Контакти»</string>
     <string name="InuBottomTabsHideOnScroll">Приховувати під час прокручування</string>
     <string name="InuCompactMode">Компактний режим</string>
-    <string name="InuCompactModeInfo">Приховує заголовки та зменшує розмір вкладок</string>
     <string name="InuMaterial3BottomTabs">Нижні вкладки</string>
     <string name="InuDialogsFab">Плаваюча кнопка (FAB)</string>
     <string name="InuDialogsFabMainAction">Основна дія</string>

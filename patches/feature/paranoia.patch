@@ -402,7 +402,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java
-@@ -263,6 +263,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
+@@ -262,6 +262,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
  				if (msg.messageOwner.action instanceof TLRPC.TL_messageActionPhoneCall) {
  					long fromId = msg.getFromChatId();
  					long userID = fromId == getUserConfig().getClientUserId() ? msg.messageOwner.peer_id.user_id : fromId;
@@ -410,7 +410,7 @@ index 0000000..0000000 100644
  					int callType = fromId == getUserConfig().getClientUserId() ? TYPE_OUT : TYPE_IN;
  					TLRPC.PhoneCallDiscardReason reason = msg.messageOwner.action.reason;
  					if (callType == TYPE_IN && (reason instanceof TLRPC.TL_phoneCallDiscardReasonMissed || reason instanceof TLRPC.TL_phoneCallDiscardReasonBusy)) {
-@@ -295,6 +296,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
+@@ -294,6 +295,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
  					long fromId = msg.getFromChatId();
  					final Set<Long> userIds = action.other_participants.stream().map(DialogObject::getPeerDialogId).collect(Collectors.toSet());
  					userIds.add(fromId == getUserConfig().getClientUserId() ? msg.messageOwner.peer_id.user_id : fromId);
@@ -418,7 +418,7 @@ index 0000000..0000000 100644
  					int callType = fromId == getUserConfig().getClientUserId() ? TYPE_OUT : TYPE_IN;
  					if (callType == TYPE_IN && action.missed) {
  						callType = TYPE_MISSED_IN;
-@@ -1247,6 +1249,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
+@@ -1246,6 +1248,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
  						final TLRPC.TL_messageActionConferenceCall action = (TLRPC.TL_messageActionConferenceCall) msg.action;
  						userIds.add(userID);
  						userIds.addAll(action.other_participants.stream().map(DialogObject::getPeerDialogId).collect(Collectors.toSet()));
@@ -426,7 +426,7 @@ index 0000000..0000000 100644
  						if (callType == TYPE_IN && action.missed) {
  							callType = TYPE_MISSED_IN;
  						}
-@@ -1304,6 +1307,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
+@@ -1303,6 +1306,7 @@ public class CallLogActivity extends BaseFragment implements NotificationCenter.
  
  					} else {
  						userIds.add(userID);
@@ -518,7 +518,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6961,7 +6961,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6954,7 +6954,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              filterOptions = null;
          }
          final ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
@@ -527,7 +527,7 @@ index 0000000..0000000 100644
              if (force || filterTabsView.getVisibility() != View.VISIBLE) {
                  boolean animatedUpdateItems = animated;
                  if (filterTabsView.getVisibility() != View.VISIBLE) {
-@@ -8684,7 +8684,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8677,7 +8677,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              getMessagesController().config.filtersEnabled.get() &&
              getMessagesController().dialogFiltersLoaded &&
              getMessagesController().dialogFilters != null &&
@@ -619,7 +619,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -11061,7 +11061,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -11060,7 +11060,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              }
          }
          if (!hasMedia && userInfo != null) {

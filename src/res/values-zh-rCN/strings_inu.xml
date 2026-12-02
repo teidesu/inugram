@@ -79,10 +79,8 @@
     <string name="InuHideTrendingStickers">隐藏热门贴纸</string>
     <string name="InuBottomTabs">底部标签</string>
     <string name="InuNavigation">导航</string>
-    <string name="InuHideContactsTab">隐藏联系人标签</string>
     <string name="InuBottomTabsHideOnScroll">滚动时隐藏</string>
     <string name="InuCompactMode">紧凑模式</string>
-    <string name="InuCompactModeInfo">隐藏标题并缩小标签</string>
     <string name="InuMaterial3BottomTabs">底部标签</string>
     <string name="InuDialogsFab">悬浮按钮</string>
     <string name="InuDialogsFabMainAction">主要操作</string>

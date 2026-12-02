@@ -342,8 +342,8 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
     private fun tabsOwnHorizontalSwipe(): Boolean {
         val mainTabs = host.parentActionBarLayout.lastFragment as? MainTabsActivity
         if (mainTabs != null) {
-            if (mainTabs.viewPager?.currentPosition != 0) return true
             if (isTrackingStartOver(mainTabs.tabsView)) return false
+            if (mainTabs.viewPager?.currentPosition != 0) return true
         }
         val top = getVisibleFragment() as? DialogsActivity ?: return false
         val tabs = top.filterTabsView ?: return false

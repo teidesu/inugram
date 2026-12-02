@@ -41,7 +41,7 @@ import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 
 abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
-    protected var entries = config.value.toMutableList()
+    protected var entries = getInitialEntries()
     protected val rows = HashMap<I, MenuOrderRow>()
     // #if PLUGINS
     private val pluginRows = HashMap<ActionKey, MenuOrderRow>()
@@ -64,6 +64,10 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
         val onClick: (MenuOrderRow) -> Unit,
     )
 
+    protected open fun getInitialEntries(): MutableList<MenuOrderEntry<I>> = config.value.toMutableList()
+
+    protected open fun onEntriesChanged() {}
+
     protected fun isAvailable(item: I): Boolean = !BuildConfig.INU_PLUGINLESS || item.key != "actions"
 
     protected open fun isToggleable(item: I): Boolean = true
@@ -84,6 +88,7 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
         entries[idx] = entries[idx].copy(enabled = !entries[idx].enabled)
         config.value = entries
         row?.setChecked(entries[idx].enabled)
+        onEntriesChanged()
     }
 
     @SuppressLint("ClickableViewAccessibility")
@@ -204,6 +209,7 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
         val next = reordered.iterator()
         entries = entries.map { if (it in visible) next.next() else it }.toMutableList()
         config.value = entries
+        onEntriesChanged()
     }
 
     @Suppress("UNCHECKED_CAST")
@@ -225,6 +231,7 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
             if (!it.bottom && it in visible) reorderedEntries.next() else it
         }.toMutableList()
         config.value = entries
+        onEntriesChanged()
         // #if PLUGINS
         val kind = pluginActionKind ?: return
         PluginActions.setMainOrder(kind, items.mapNotNull {
@@ -314,7 +321,8 @@ abstract class MenuOrderActivity<I : MenuOrderItem> : SettingsPageActivity() {
             // #if PLUGINS
             pluginActionKind?.let(PluginActions::resetSettings)
             // #endif
-            entries = config.default.toMutableList()
+            entries = getInitialEntries()
+            onEntriesChanged()
             listView.adapter.update(true)
             return
         }

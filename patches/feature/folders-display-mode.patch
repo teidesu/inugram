@@ -460,15 +460,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -283,6 +283,7 @@ import java.util.List;
+@@ -282,6 +282,7 @@ import java.util.HashSet;
+ import java.util.List;
  import java.util.concurrent.ConcurrentHashMap;
  
- import desu.inugram.InuHooks;
 +import desu.inugram.helpers.dialogs.FolderHelper;
- import desu.inugram.helpers.dialogs.MainTabsHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
-@@ -3494,7 +3495,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+ import me.vkryl.android.util.ClickHelper;
+@@ -3487,7 +3488,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect || initialDialogsType == DIALOGS_TYPE_FORWARD) &&
              folderId == 0 && communityId == 0 && TextUtils.isEmpty(searchString)
          ) {
@@ -477,7 +477,7 @@ index 0000000..0000000 100644
                  @Override
                  public boolean onInterceptTouchEvent(MotionEvent ev) {
                      getParent().requestDisallowInterceptTouchEvent(true);
-@@ -3622,6 +3623,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3615,6 +3616,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
                          return 0;
                      }
@@ -487,7 +487,7 @@ index 0000000..0000000 100644
                      if (tabId == filterTabsView.getDefaultTabId()) {
                          return getMessagesStorage().getMainUnreadCount();
                      }
-@@ -6850,12 +6854,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6843,12 +6847,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      selectWithStableId = true;
                  }
                  filterTabsView.removeTabs();
@@ -505,7 +505,7 @@ index 0000000..0000000 100644
                      }
                  }
                  if (stableId >= 0) {
-@@ -6878,9 +6885,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6871,9 +6878,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (viewPages[a].selectedType >= filters.size()) {
                          viewPages[a].selectedType = filters.size() - 1;
                      }
