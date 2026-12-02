@@ -78,6 +78,7 @@
     <string name="InuHideRepostToStory">Скрыть «Опубликовать в истории»</string>
     <string name="InuHideTrendingStickers">Скрыть популярные стикеры</string>
     <string name="InuBottomTabs">Нижние вкладки</string>
+    <string name="InuTapToCustomize">Нажмите для настройки</string>
     <string name="InuNavigation">Навигация</string>
     <string name="InuBottomTabsHideOnScroll">Скрывать при прокрутке</string>
     <string name="InuCompactMode">Компактный режим</string>
@@ -763,6 +764,8 @@
     <string name="InuDrawerMenuDivider">Разделитель</string>
     <string name="InuDrawerMenuNightMode">Ночной режим</string>
     <string name="InuDrawerBottomAccounts">Переключатель аккаунтов снизу</string>
+    <string name="InuDrawerFloating">Плавающее меню</string>
+    <string name="InuDrawerItemsAtBottom">Прижать к низу</string>
     <string name="InuGoToMessage">Перейти к сообщению</string>
     <string name="InuGoToMessagePrompt">ID сообщения</string>
     <string name="InuParanoiaHideFolders">Скрыть папки</string>

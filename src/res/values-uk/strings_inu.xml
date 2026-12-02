@@ -117,6 +117,7 @@
     <string name="InuHideRepostToStory">Приховати «Репост в Історію»</string>
     <string name="InuHideTrendingStickers">Приховати популярні наліпки</string>
     <string name="InuBottomTabs">Нижні вкладки</string>
+    <string name="InuTapToCustomize">Торкніться, щоб налаштувати</string>
     <string name="InuNavigation">Навігація</string>
     <string name="InuBottomTabsHideOnScroll">Приховувати під час прокручування</string>
     <string name="InuCompactMode">Компактний режим</string>
@@ -741,6 +742,8 @@
     <string name="InuDrawerMenuDivider">Розділювач</string>
     <string name="InuDrawerMenuNightMode">Нічний режим</string>
     <string name="InuDrawerBottomAccounts">Перемикач акаунтів знизу</string>
+    <string name="InuDrawerFloating">Плаваюча панель</string>
+    <string name="InuDrawerItemsAtBottom">Притиснути до низу</string>
     <string name="InuGoToMessage">Перейти до повідомлення</string>
     <string name="InuGoToMessagePrompt">ID повідомлення</string>
     <string name="InuPrivacySecurity">Конфіденційність і безпека</string>

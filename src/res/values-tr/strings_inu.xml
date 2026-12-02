@@ -117,6 +117,7 @@
     <string name="InuHideRepostToStory">\"Hikayede Yeniden Paylaş\"ı gizle</string>
     <string name="InuHideTrendingStickers">Trend çıkartmaları gizle</string>
     <string name="InuBottomTabs">Alt sekmeler</string>
+    <string name="InuTapToCustomize">Özelleştirmek için dokunun</string>
     <string name="InuNavigation">Gezinme</string>
     <string name="InuBottomTabsHideOnScroll">Kaydırırken gizle</string>
     <string name="InuCompactMode">Kompakt mod</string>
@@ -759,6 +760,8 @@
     <string name="InuDrawerMenuDivider">Ayırıcı</string>
     <string name="InuDrawerMenuNightMode">Gece modu</string>
     <string name="InuDrawerBottomAccounts">Altta hesap değiştirici</string>
+    <string name="InuDrawerFloating">Yüzen menü</string>
+    <string name="InuDrawerItemsAtBottom">Alta hizala</string>
     <string name="InuGoToMessage">Mesaja git</string>
     <string name="InuGoToMessagePrompt">Mesaj Kimliği (ID)</string>
     <string name="InuPrivacySecurity">Gizlilik &amp; Güvenlik</string>

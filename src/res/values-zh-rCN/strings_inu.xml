@@ -78,6 +78,7 @@
     <string name="InuHideRepostToStory">隐藏「转发到快拍」</string>
     <string name="InuHideTrendingStickers">隐藏热门贴纸</string>
     <string name="InuBottomTabs">底部标签</string>
+    <string name="InuTapToCustomize">点按以自定义</string>
     <string name="InuNavigation">导航</string>
     <string name="InuBottomTabsHideOnScroll">滚动时隐藏</string>
     <string name="InuCompactMode">紧凑模式</string>
@@ -747,6 +748,8 @@
     <string name="InuDrawerMenuDivider">分隔线</string>
     <string name="InuDrawerMenuNightMode">夜间模式</string>
     <string name="InuDrawerBottomAccounts">底部账号切换</string>
+    <string name="InuDrawerFloating">浮动抽屉</string>
+    <string name="InuDrawerItemsAtBottom">底部对齐</string>
     <string name="InuGoToMessage">跳到消息</string>
     <string name="InuGoToMessagePrompt">消息 ID</string>
     <string name="InuParanoiaHideFolders">隐藏文件夹</string>

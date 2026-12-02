@@ -78,6 +78,7 @@
     <string name="InuHideRepostToStory">「ストーリーに転送」を非表示</string>
     <string name="InuHideTrendingStickers">人気のスタンプを非表示</string>
     <string name="InuBottomTabs">下部タブ</string>
+    <string name="InuTapToCustomize">タップしてカスタマイズ</string>
     <string name="InuNavigation">ナビゲーション</string>
     <string name="InuBottomTabsHideOnScroll">スクロール時に非表示</string>
     <string name="InuCompactMode">コンパクトモード</string>
@@ -747,6 +748,8 @@
     <string name="InuDrawerMenuDivider">区切り線</string>
     <string name="InuDrawerMenuNightMode">夜間モード</string>
     <string name="InuDrawerBottomAccounts">下部のアカウント切り替え</string>
+    <string name="InuDrawerFloating">フローティングドロワー</string>
+    <string name="InuDrawerItemsAtBottom">下に揃える</string>
     <string name="InuGoToMessage">メッセージへ移動</string>
     <string name="InuGoToMessagePrompt">メッセージ ID</string>
     <string name="InuParanoiaHideFolders">フォルダーを隠す</string>
