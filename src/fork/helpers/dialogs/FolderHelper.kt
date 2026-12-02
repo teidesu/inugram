@@ -158,8 +158,8 @@ object FolderHelper {
         )
     }
 
-    private fun getIconSize(): Int {
-        return if (isIconsOnly()) 28 else 24
+    private fun getIconSize(mode: Int): Int {
+        return if (isIconsOnly(mode)) 28 else 24
     }
 
     @JvmStatic
@@ -252,41 +252,46 @@ object FolderHelper {
 
     /** extra dp to add to titleWidth measurement when icon is shown alongside title */
     @JvmStatic
-    fun getContentWidth(title: CharSequence?, textPaint: TextPaint): Int {
-        val mode = InuConfig.FOLDERS_DISPLAY_MODE.value;
-        if (mode == InuConfig.FoldersDisplayModeItem.ICONS_ONLY) return AndroidUtilities.dp(getIconSize().toFloat())
+    fun getContentWidth(mode: Int, title: CharSequence?, textPaint: TextPaint): Int {
+        if (mode == InuConfig.FoldersDisplayModeItem.ICONS_ONLY) return AndroidUtilities.dp(getIconSize(mode).toFloat())
 
         var w = ceil(HintView2.measureCorrectly(title, textPaint)).toInt();
-        if (mode == InuConfig.FoldersDisplayModeItem.TITLES_AND_ICONS) w += AndroidUtilities.dp((getIconSize() + ICON_GAP).toFloat());
+        if (mode == InuConfig.FoldersDisplayModeItem.TITLES_AND_ICONS) w += AndroidUtilities.dp((getIconSize(mode) + ICON_GAP).toFloat());
 
         return w
     }
 
     @JvmStatic
-    fun needIcons(): Boolean {
-        return InuConfig.FOLDERS_DISPLAY_MODE.value != InuConfig.FoldersDisplayModeItem.TITLES
+    fun getDisplayMode(folderTabs: Boolean): Int {
+        return if (folderTabs) InuConfig.FOLDERS_DISPLAY_MODE.value else InuConfig.FoldersDisplayModeItem.TITLES
     }
 
     @JvmStatic
-    fun isIconsOnly(): Boolean {
-        return InuConfig.FOLDERS_DISPLAY_MODE.value == InuConfig.FoldersDisplayModeItem.ICONS_ONLY
+    fun needIcons(mode: Int): Boolean {
+        return mode != InuConfig.FoldersDisplayModeItem.TITLES
     }
 
     @JvmStatic
-    fun isTitleOnly(): Boolean {
-        return InuConfig.FOLDERS_DISPLAY_MODE.value == InuConfig.FoldersDisplayModeItem.TITLES
+    fun isIconsOnly(mode: Int): Boolean {
+        return mode == InuConfig.FoldersDisplayModeItem.ICONS_ONLY
+    }
+
+    @JvmStatic
+    fun isTitleOnly(mode: Int): Boolean {
+        return mode == InuConfig.FoldersDisplayModeItem.TITLES
     }
 
     /** text x offset to make room for icon in titles+icons mode */
     @JvmStatic
-    fun getTextXOffset(): Float {
-        if (InuConfig.FOLDERS_DISPLAY_MODE.value != InuConfig.FoldersDisplayModeItem.TITLES_AND_ICONS) return 0f
-        return AndroidUtilities.dp((getIconSize() + ICON_GAP).toFloat()).toFloat()
+    fun getTextXOffset(mode: Int): Float {
+        if (mode != InuConfig.FoldersDisplayModeItem.TITLES_AND_ICONS) return 0f
+        return AndroidUtilities.dp((getIconSize(mode) + ICON_GAP).toFloat()).toFloat()
     }
 
     /** draw the folder icon on the tab. call before drawing text. */
     @JvmStatic
     fun drawTabIcon(
+        mode: Int,
         canvas: Canvas,
         icon: Drawable?,
         colorFilter: ColorFilter?,
@@ -294,9 +299,9 @@ object FolderHelper {
         viewWidth: Int,
         viewHeight: Int
     ) {
-        if (icon == null || !needIcons()) return
+        if (icon == null || !needIcons(mode)) return
 
-        val iconPx = AndroidUtilities.dp(getIconSize().toFloat())
+        val iconPx = AndroidUtilities.dp(getIconSize(mode).toFloat())
         icon.colorFilter = colorFilter
         icon.setBounds(0, 0, iconPx, iconPx)
         canvas.withSave {
@@ -307,8 +312,8 @@ object FolderHelper {
 
     /** adjusted tab padding between tabs */
     @JvmStatic
-    fun getTabPadding(): Float {
-        if (isIconsOnly()) return 16f
+    fun getTabPadding(mode: Int): Float {
+        if (isIconsOnly(mode)) return 16f
         return FilterTabsView.TAB_PADDING_WIDTH
     }
 
@@ -358,9 +363,9 @@ object FolderHelper {
 
     /** adjusted tab internal padding (indicator overshoot) */
     @JvmStatic
-    fun getTabInternalPadding(): Float {
-        if (isIconsOnly()) return FilterTabsView.TAB_INTERNAL_PADDING / 2f
-        if (InuConfig.FOLDERS_DISPLAY_MODE.value == InuConfig.FoldersDisplayModeItem.TITLES_AND_ICONS) return 8f
+    fun getTabInternalPadding(mode: Int): Float {
+        if (isIconsOnly(mode)) return FilterTabsView.TAB_INTERNAL_PADDING / 2f
+        if (mode == InuConfig.FoldersDisplayModeItem.TITLES_AND_ICONS) return 8f
         return FilterTabsView.TAB_INTERNAL_PADDING
     }
 }
