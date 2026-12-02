@@ -474,3 +474,4 @@ feature/md3-navbar.patch
 feature/folder-tabs-bottom.patch
 feature/bottom-tabs-hide-on-scroll.patch
 bugfix/star-gift-upgrade-peer.patch
+bugfix/tag-editor-compact-mode.patch

@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Wed, 2 Dec 2026 22:14:17 +0400
+Subject: fix member tag editor preview in compact mode
+
+---
+ .../java/org/telegram/ui/Components/TagEditCell.java   | 10 ++++++++--
+ 1 file changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/TagEditCell.java
+@@ -13,6 +13,7 @@ import android.graphics.Outline;
+ import android.graphics.Paint;
+ import android.graphics.PorterDuff;
+ import android.graphics.PorterDuffColorFilter;
++import android.graphics.drawable.ColorDrawable;
+ import android.graphics.drawable.Drawable;
+ import android.text.Editable;
+ import android.text.SpannableStringBuilder;
+@@ -39,6 +40,7 @@ import org.telegram.messenger.FileLog;
+ import org.telegram.messenger.MessageObject;
+ import org.telegram.messenger.MessagesController;
+ import org.telegram.messenger.R;
++import org.telegram.messenger.SharedConfig;
+ import org.telegram.messenger.UserConfig;
+ import org.telegram.messenger.UserObject;
+ import org.telegram.messenger.Utilities;
+@@ -99,7 +101,8 @@ public class TagEditCell extends LinearLayout {
+                 setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(24) + messageCell.getMeasuredHeight());
+             }
+         };
+-        final Drawable drawable = PreviewView.getBackgroundDrawable(null, currentAccount, dialogId, Theme.isCurrentThemeDark());
++        final boolean compact = SharedConfig.isCompactMode(currentAccount, dialogId);
++        final Drawable drawable = compact ? new ColorDrawable(Theme.getColor(Theme.key_chat_compact_background, resourcesProvider)) : PreviewView.getBackgroundDrawable(null, currentAccount, dialogId, Theme.isCurrentThemeDark());
+         chatView.setBackgroundImage(drawable, false);
+ 
+         messageCell = new ChatMessageCell(context, currentAccount) {
+@@ -119,6 +122,9 @@ public class TagEditCell extends LinearLayout {
+         avatarImageView = new BackupImageView(context);
+         avatarImageView.setRoundRadius(dp(21));
+         chatView.addView(avatarImageView, LayoutHelper.createFrame(42, 42, Gravity.BOTTOM | Gravity.LEFT, 8, 0, 0, 12));
++        if (compact) {
++            avatarImageView.setVisibility(GONE);
++        }
+ 
+         addView(chatView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL));
+ 
+@@ -480,7 +486,7 @@ public class TagEditCell extends LinearLayout {
+                     return super.drawChild(canvas, child, drawingTime);
+                 }
+             };
+-            final Drawable drawable = PreviewView.getBackgroundDrawable(null, currentAccount, dialogId, Theme.isCurrentThemeDark());
++            final Drawable drawable = SharedConfig.isCompactMode(currentAccount, dialogId) ? new ColorDrawable(Theme.getColor(Theme.key_chat_compact_background, resourcesProvider)) : PreviewView.getBackgroundDrawable(null, currentAccount, dialogId, Theme.isCurrentThemeDark());
+             chatView.setBackgroundImage(drawable, false);
+ 
+             chatView.addView(messageCell, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL, 0, 12, 0, 12));
