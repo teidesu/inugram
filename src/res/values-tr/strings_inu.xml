@@ -5,7 +5,6 @@
     <string name="InuSendToDiscussWithoutJoin">Katılmadan tartışma gruplarına yaz</string>
     <string name="InuSendToDiscussWithoutJoinInfo">Tartışma grupları için yalnızca istemci tarafındaki üyelik kontrolünü atlar</string>
     <string name="InuNavigationDrawer">Gezinme menüsü</string>
-    <string name="InuNavigationDrawerInfo">v12.0 öncesi sol yan menüyü geri getirir.</string>
     <string name="InuDrawerBackGesture">Geri hareketiyle yan menüyü aç</string>
     <string name="InuDrawerBackGestureInfo">Sohbet listesinin sol kenarından sağa kaydırmak, uygulamadan çıkmak yerine yan menüyü açar.</string>
     <string name="InuSettings">Inugram Ayarları</string>
@@ -754,7 +753,6 @@
     <string name="InuChatMenuItems">Ögeler</string>
     <string name="InuChatMenuOrderInfo">Sohbetlerdeki üç nokta menüsündeki ögeleri yeniden sıralayın veya gizleyin. Yeniden düzenlemek için tutamağı sürükleyin, gizlemek için anahtarı kapatın.</string>
     <string name="InuChatMenuReset">Varsayılana sıfırla</string>
-    <string name="InuDrawerMenuOrder">Ögeleri özelleştir</string>
     <string name="InuDrawerMenuItems">Ögeler</string>
     <string name="InuDrawerMenuReset">Varsayılana sıfırla</string>
     <string name="InuDrawerMenuMiniApps">Mini uygulamalar</string>

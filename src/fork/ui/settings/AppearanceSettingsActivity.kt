@@ -11,7 +11,6 @@ import desu.inugram.helpers.dialogs.DrawerHelper
 import desu.inugram.helpers.icons.IconPackHelper
 import desu.inugram.helpers.theme.MonetHelper
 import desu.inugram.ui.settings.fonts.FontsSettingsActivity
-import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Cells.NotificationsCheckCell
@@ -82,29 +81,8 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuNavigation)))
-        items.add(
-            mkTwoLineCheckItem(
-                TOGGLE_NAVIGATION_DRAWER,
-                R.string.InuNavigationDrawer,
-                R.string.InuNavigationDrawerInfo,
-                InuConfig.NAVIGATION_DRAWER.value,
-            )
-        )
-        if (InuConfig.NAVIGATION_DRAWER.value) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                items.add(
-                    mkTwoLineCheckItem(
-                        TOGGLE_DRAWER_BACK_GESTURE,
-                        R.string.InuDrawerBackGesture,
-                        R.string.InuDrawerBackGestureInfo,
-                        InuConfig.DRAWER_BACK_GESTURE.value,
-                    )
-                )
-            }
-            items.add(mkSubPageButton(BUTTON_DRAWER_MENU_ORDER, LocaleController.getString(R.string.InuDrawerMenuOrder)))
-            items.add(UItem.asShadow(null))
-        }
-        items.add(mkSplitCheckItem(TOGGLE_BOTTOM_TABS, R.string.InuBottomTabs, R.string.InuBottomTabsInfo, !InuConfig.BOTTOM_TABS_HIDE.value))
+        items.add(mkSplitCheckItem(TOGGLE_NAVIGATION_DRAWER, R.string.InuNavigationDrawer, R.string.InuTapToCustomize, InuConfig.NAVIGATION_DRAWER.value))
+        items.add(mkSplitCheckItem(TOGGLE_BOTTOM_TABS, R.string.InuBottomTabs, R.string.InuTapToCustomize, !InuConfig.BOTTOM_TABS_HIDE.value))
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuInterfaceStyle)))
@@ -196,8 +174,6 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
 
             BUTTON_FONTS -> presentFragment(FontsSettingsActivity())
 
-            BUTTON_DRAWER_MENU_ORDER -> presentFragment(DrawerMenuOrderActivity())
-
             TOGGLE_DISABLE_SCRIM_BLUR -> {
                 val new = InuConfig.DISABLE_SCRIM_BLUR.toggle()
                 (view as? NotificationsCheckCell)?.isChecked = new
@@ -208,29 +184,20 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 (view as? NotificationsCheckCell)?.isChecked = new
             }
 
-            TOGGLE_NAVIGATION_DRAWER -> {
+            TOGGLE_NAVIGATION_DRAWER -> if (isSplitSwitchClick(view, x)) {
                 val new = InuConfig.NAVIGATION_DRAWER.toggle()
                 (view as? NotificationsCheckCell)?.isChecked = new
-                listView.adapter.update(true)
                 if (new) DrawerHelper.ensureSetup(parentLayout) else DrawerHelper.teardown(parentLayout)
                 softRebuild()
                 if (new && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && InuConfig.DRAWER_BACK_GESTURE.value) {
                     showRestartBulletin()
                 }
-            }
-
-            TOGGLE_DRAWER_BACK_GESTURE -> {
-                val new = InuConfig.DRAWER_BACK_GESTURE.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
-                showRestartBulletin()
+            } else {
+                presentFragment(DrawerMenuOrderActivity())
             }
 
             TOGGLE_BOTTOM_TABS -> {
-                val isSwitch = if (LocaleController.isRTL)
-                    x < AndroidUtilities.dp(76f)
-                else
-                    x > view.measuredWidth - AndroidUtilities.dp(76f)
-                if (isSwitch) {
+                if (isSplitSwitchClick(view, x)) {
                     val new = !InuConfig.BOTTOM_TABS_HIDE.toggle()
                     (view as? NotificationsCheckCell)?.isChecked = new
                     softRebuild()
@@ -273,8 +240,6 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
     companion object {
         private val TOGGLE_HIDE_FADE_VIEW = InuUtils.generateId()
         private val TOGGLE_NAVIGATION_DRAWER = InuUtils.generateId()
-        private val TOGGLE_DRAWER_BACK_GESTURE = InuUtils.generateId()
-        private val BUTTON_DRAWER_MENU_ORDER = InuUtils.generateId()
         private val TOGGLE_BOTTOM_TABS = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_FOLDERS_BAR = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_SHARED_MEDIA_TABS = InuUtils.generateId()
@@ -349,8 +314,6 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("font", R.string.InuFonts, BUTTON_FONTS),
                 SearchRegistry.Entry("predictive-back-mode", R.string.InuPredictiveBack, BUTTON_PREDICTIVE_BACK_MODE),
                 SearchRegistry.Entry("navigation-drawer", R.string.InuNavigationDrawer, TOGGLE_NAVIGATION_DRAWER),
-                SearchRegistry.Entry("drawer-back-gesture", R.string.InuDrawerBackGesture, TOGGLE_DRAWER_BACK_GESTURE),
-                SearchRegistry.Entry("drawer-menu-order", R.string.InuDrawerMenuOrder, BUTTON_DRAWER_MENU_ORDER),
                 SearchRegistry.Entry("bottom-tabs-hide", R.string.InuBottomTabs, TOGGLE_BOTTOM_TABS),
                 SearchRegistry.Entry("non-island-folders-bar", R.string.InuNonIslandFoldersBar, TOGGLE_NON_ISLAND_FOLDERS_BAR),
                 SearchRegistry.Entry("non-island-shared-media-tabs", R.string.InuNonIslandSharedMediaTabs, TOGGLE_NON_ISLAND_SHARED_MEDIA_TABS),

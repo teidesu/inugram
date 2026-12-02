@@ -236,6 +236,9 @@ abstract class SettingsPageActivity : UniversalFragment() {
         checked: Boolean,
     ): UItem = mkTwoLineCheckItem(id, textRes, infoRes, checked, split = true)
 
+    protected fun isSplitSwitchClick(view: View, x: Float): Boolean =
+        if (LocaleController.isRTL) x < AndroidUtilities.dp(76f) else x > view.measuredWidth - AndroidUtilities.dp(76f)
+
     class ExperimentalSpan : ReplacementSpan {
         var textPaint: TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)
         var bgPaint: Paint = Paint(Paint.ANTI_ALIAS_FLAG)

@@ -665,7 +665,6 @@
     <string name="InuSendToDiscussWithoutJoin">ディスカッショングループに参加せずに書き込む</string>
     <string name="InuSendToDiscussWithoutJoinInfo">ディスカッショングループのクライアント側メンバーシップチェックをスキップします</string>
     <string name="InuNavigationDrawer">ナビゲーションドロワー</string>
-    <string name="InuNavigationDrawerInfo">12.0 以前のハンバーガーサイドドロワーを復活させます。</string>
     <string name="InuDrawerBackGesture">戻るジェスチャーでドロワーを開く</string>
     <string name="InuDrawerBackGestureInfo">チャットリストの左端から戻るスワイプをすると、アプリを終了せずにドロワーを開きます。</string>
     <string name="InuMaterial3">Material Design 3</string>
@@ -742,7 +741,6 @@
     <string name="InuChatMenuItems">項目</string>
     <string name="InuChatMenuOrderInfo">チャットの 3 点メニューの項目を並べ替えたり非表示にできます。ハンドルをドラッグして並べ替え、スイッチで非表示を切り替えます。</string>
     <string name="InuChatMenuReset">デフォルトに戻す</string>
-    <string name="InuDrawerMenuOrder">項目をカスタマイズ</string>
     <string name="InuDrawerMenuItems">項目</string>
     <string name="InuDrawerMenuReset">デフォルトに戻す</string>
     <string name="InuDrawerMenuMiniApps">ミニアプリ</string>

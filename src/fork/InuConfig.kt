@@ -309,6 +309,12 @@ object InuConfig {
     val DRAWER_BOTTOM_ACCOUNTS = BoolItem("drawer_bottom_accounts", false)
 
     @JvmField
+    val DRAWER_FLOATING = BoolItem("drawer_floating", false)
+
+    @JvmField
+    val DRAWER_ITEMS_AT_BOTTOM = BoolItem("drawer_items_at_bottom", false)
+
+    @JvmField
     val BOTTOM_TABS_HIDE = BoolItem("bottom_tabs_hide", false)
 
     @JvmField

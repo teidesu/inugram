@@ -5,7 +5,6 @@
     <string name="InuSendToDiscussWithoutJoin">Write to discuss groups without joining</string>
     <string name="InuSendToDiscussWithoutJoinInfo">Skip the client-only membership check for discussion groups</string>
     <string name="InuNavigationDrawer">Navigation drawer</string>
-    <string name="InuNavigationDrawerInfo">Brings back the pre-12.0 hamburger side drawer.</string>
     <string name="InuDrawerBackGesture">Open drawer with back gesture</string>
     <string name="InuDrawerBackGestureInfo">Swiping back from the left edge of the chat list opens the drawer instead of leaving the app.</string>
     <string name="InuSettings">Inugram Settings</string>
@@ -118,7 +117,7 @@
     <string name="InuHideRepostToStory">Hide \"Repost to Story\"</string>
     <string name="InuHideTrendingStickers">Hide trending stickers</string>
     <string name="InuBottomTabs">Bottom tabs</string>
-    <string name="InuBottomTabsInfo">Tap to customize</string>
+    <string name="InuTapToCustomize">Tap to customize</string>
     <string name="InuNavigation">Navigation</string>
     <string name="InuBottomTabsHideOnScroll">Hide on scroll</string>
     <string name="InuCompactMode">Compact mode</string>
@@ -754,13 +753,14 @@
     <string name="InuChatMenuItems">Items</string>
     <string name="InuChatMenuOrderInfo">Reorder or hide items in the three-dots menu in chats. Drag the handle to rearrange, toggle the switch to hide.</string>
     <string name="InuChatMenuReset">Reset to default</string>
-    <string name="InuDrawerMenuOrder">Customize items</string>
     <string name="InuDrawerMenuItems">Items</string>
     <string name="InuDrawerMenuReset">Reset to default</string>
     <string name="InuDrawerMenuMiniApps">Mini apps</string>
     <string name="InuDrawerMenuDivider">Divider</string>
     <string name="InuDrawerMenuNightMode">Night Mode</string>
     <string name="InuDrawerBottomAccounts">Bottom account switcher</string>
+    <string name="InuDrawerFloating">Floating drawer</string>
+    <string name="InuDrawerItemsAtBottom">Align to the bottom</string>
     <string name="InuGoToMessage">Go to message</string>
     <string name="InuGoToMessagePrompt">Message ID</string>
     <string name="InuPrivacySecurity">Privacy &amp; Security</string>

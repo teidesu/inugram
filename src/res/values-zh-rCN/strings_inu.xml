@@ -664,7 +664,6 @@
     <string name="InuSendToDiscussWithoutJoin">不加入即在讨论组发言</string>
     <string name="InuSendToDiscussWithoutJoinInfo">跳过讨论组的客户端成员检查</string>
     <string name="InuNavigationDrawer">侧边抽屉</string>
-    <string name="InuNavigationDrawerInfo">恢复 12.0 之前的汉堡侧边抽屉。</string>
     <string name="InuDrawerBackGesture">用返回手势打开抽屉</string>
     <string name="InuDrawerBackGestureInfo">从聊天列表左边缘向内滑动返回时打开抽屉，而不是退出应用。</string>
     <string name="InuMaterial3">Material Design 3</string>
@@ -742,7 +741,6 @@
     <string name="InuChatMenuItems">项目</string>
     <string name="InuChatMenuOrderInfo">重新排序或隐藏聊天中三点菜单的项目。拖动手柄进行排序，使用开关进行隐藏。</string>
     <string name="InuChatMenuReset">重置为默认</string>
-    <string name="InuDrawerMenuOrder">自定义项目</string>
     <string name="InuDrawerMenuItems">项目</string>
     <string name="InuDrawerMenuReset">重置为默认</string>
     <string name="InuDrawerMenuMiniApps">小程序</string>

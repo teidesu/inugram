@@ -9,7 +9,6 @@ import desu.inugram.helpers.ProxyVpnHelper
 import desu.inugram.helpers.ShortcutHelper
 import desu.inugram.helpers.chat.WebPreviewHelper
 import desu.inugram.helpers.maps.MapsHelper
-import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
@@ -315,11 +314,7 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
             }
 
             BUTTON_SELECTION_PROCESS_TEXT -> {
-                val isSwitch = if (LocaleController.isRTL)
-                    x < AndroidUtilities.dp(76f)
-                else
-                    x > view.measuredWidth - AndroidUtilities.dp(76f)
-                if (isSwitch) {
+                if (isSplitSwitchClick(view, x)) {
                     val new = InuConfig.SELECTION_PROCESS_TEXT.toggle()
                     (view as? NotificationsCheckCell)?.isChecked = new
                 } else {

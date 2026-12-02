@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.graphics.ColorUtils
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.SimpleItemAnimator
 import desu.inugram.InuConfig
 // #if PLUGINS
@@ -83,6 +84,7 @@ object DrawerHelper {
     private var accountsView: DrawerAccountsView? = null
     private var themeButton: DrawerThemeButton? = null
     private var drawerColumn: LinearLayout? = null
+    private var drawerCard: FrameLayout? = null
     private var fadeView: ChatActivityFadeView? = null
     private var themeObserver: NotificationCenter.NotificationCenterDelegate? = null
     private var proxyObserver: NotificationCenter.NotificationCenterDelegate? = null
@@ -128,6 +130,7 @@ object DrawerHelper {
         accountsView = null
         themeButton = null
         drawerColumn = null
+        drawerCard = null
         fadeView = null
         updateLayout = null
         menuDrawableRef = null
@@ -153,8 +156,11 @@ object DrawerHelper {
             // the account block handles its own touches; selecting it as a row presses every account inside
             override fun allowSelectChildAtPosition(child: View) = child !is DrawerAccountsView
         }
-        sm.layoutManager = LinearLayoutManager(context)
         val accountsAtBottom = InuConfig.DRAWER_BOTTOM_ACCOUNTS.value
+        val floating = isFloating
+        sm.layoutManager = LinearLayoutManager(context).apply {
+            reverseLayout = accountsAtBottom && InuConfig.DRAWER_ITEMS_AT_BOTTOM.value
+        }
         val accounts = DrawerAccountsView(context, drawerLayoutContainer)
         accountsView = accounts
         val newAdapter = DrawerLayoutAdapter(context, if (accountsAtBottom) null else accounts) { itemId, switchView, checked ->
@@ -169,6 +175,11 @@ object DrawerHelper {
         sm.clipToPadding = false
         sm.setPadding(dp(12f), 0, dp(12f), 0)
         sm.setSelectorRadius(dp(24f))
+        if (accountsAtBottom) {
+            sm.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+                override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) = updateBottomFade()
+            })
+        }
         applySideMenuColors(sm)
 
         sm.setOnItemClickListener { view, position ->
@@ -185,7 +196,19 @@ object DrawerHelper {
         }
         // #endif
 
-        val menuFrame = FrameLayout(context)
+        // sized by the list alone: the fade takes all the height it is offered, which would stretch the floating card
+        val menuFrame = object : FrameLayout(context) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                measureChild(sm, widthMeasureSpec, heightMeasureSpec)
+                val width = resolveSize(sm.measuredWidth, widthMeasureSpec)
+                val height = resolveSize(sm.measuredHeight, heightMeasureSpec)
+                setMeasuredDimension(width, height)
+                for (i in 0 until childCount) {
+                    val child = getChildAt(i)
+                    child.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY))
+                }
+            }
+        }
         menuFrame.addView(sm, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
         val fade = ChatActivityFadeView(context)
         fade.setupColorKey(Theme.key_chats_menuBackground)
@@ -203,8 +226,17 @@ object DrawerHelper {
 
         val container = FrameLayout(context)
         sideMenuContainer = container
-        container.setBackgroundColor(Theme.getColor(Theme.key_chats_menuBackground))
-        container.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        val card = if (floating) FrameLayout(context) else null
+        drawerCard = card
+        if (card != null) {
+            card.clipToOutline = true
+            card.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            container.addView(card, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM))
+            container.setOnClickListener { drawerLayoutContainer.inu_drawer?.closeDrawer(false) }
+        } else {
+            container.addView(column, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
+        applyDrawerBackground()
         if (!accountsAtBottom) {
             val buttonSize = dp(DrawerThemeButton.SIZE_DP.toFloat())
             val button = DrawerThemeButton(context, drawerLayoutContainer)
@@ -225,23 +257,37 @@ object DrawerHelper {
         val lp = FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT)
         val controller = DrawerSwipeController(drawerLayoutContainer)
         drawerLayoutContainer.inu_drawer = controller
-        controller.setDrawerLayout(container, column, lp)
+        controller.setDrawerLayout(container, column, lp, floating)
         controller.setAllowOpenDrawer(true, false)
 
         installThemeObserver()
         installProxyObserver()
-        installUpdateLayout(context as? Activity, container)
+        installUpdateLayout(context as? Activity, card ?: container)
+    }
+
+    private val isFloating: Boolean
+        get() = InuConfig.DRAWER_BOTTOM_ACCOUNTS.value && InuConfig.DRAWER_ITEMS_AT_BOTTOM.value && InuConfig.DRAWER_FLOATING.value
+
+    private fun applyDrawerBackground() {
+        val color = Theme.getColor(Theme.key_chats_menuBackground)
+        val card = drawerCard
+        if (card == null) {
+            sideMenuContainer?.setBackgroundColor(color)
+        } else {
+            sideMenuContainer?.background = null
+            card.background = Theme.createRoundRectDrawable(dp(FLOATING_CORNER_RADIUS_DP), color)
+        }
     }
 
     private fun installUpdateLayout(
         activity: Activity?,
-        container: FrameLayout,
+        parent: FrameLayout,
     ) {
         if (activity == null) return
         // Stock UpdateLayoutWrapper: paints accent across the navbar inset, propagates
         // paddingBottom to the row so centered content stays in the visible 44dp.
         val wrapper = UpdateLayoutWrapper(activity)
-        container.addView(
+        parent.addView(
             wrapper,
             FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -249,15 +295,17 @@ object DrawerHelper {
                 Gravity.BOTTOM,
             ),
         )
-        // UpdateLayoutWrapper.setPadding propagates to children — but only children that exist
-        // at call time. The row is added later by UpdateLayout.createUpdateUI, so always
-        // re-propagate on every inset dispatch instead of guarding by current value.
-        wrapper.setOnApplyWindowInsetsListener { v, insets ->
-            v.setPadding(0, 0, 0, insets.systemWindowInsetBottom)
-            v.requestLayout()
-            insets
+        if (drawerCard == null) {
+            // UpdateLayoutWrapper.setPadding propagates to children — but only children that exist
+            // at call time. The row is added later by UpdateLayout.createUpdateUI, so always
+            // re-propagate on every inset dispatch instead of guarding by current value.
+            wrapper.setOnApplyWindowInsetsListener { v, insets ->
+                v.setPadding(0, 0, 0, insets.systemWindowInsetBottom)
+                v.requestLayout()
+                insets
+            }
+            wrapper.setPadding(0, 0, 0, AndroidUtilities.navigationBarHeight)
         }
-        wrapper.setPadding(0, 0, 0, AndroidUtilities.navigationBarHeight)
 
         // Overwrites any prior UpdateLayout, releasing its Activity ref (Activity.recreate path).
         val ul = ApplicationLoader.applicationLoaderInstance
@@ -349,9 +397,28 @@ object DrawerHelper {
         refreshMenuButton(null, animated)
     }
 
+    private fun updateBottomFade() {
+        val list = sideMenu ?: return
+        fadeView?.setFadeZoneBottom(if (list.canScrollVertically(1)) dp(BOTTOM_ACCOUNTS_FADE_DP) else 0)
+    }
+
     private fun applyInsets() {
-        val bottomInset = AndroidUtilities.navigationBarHeight + if (SharedConfig.isAppUpdateAvailable()) dp(44f) else 0
+        val updateBanner = if (SharedConfig.isAppUpdateAvailable()) dp(UPDATE_BANNER_HEIGHT_DP) else 0
         val statusBar = AndroidUtilities.statusBarHeight
+        if (drawerCard != null) {
+            val gap = dp(FLOATING_GAP_DP)
+            val topPadding = dp(FLOATING_TOP_PADDING_DP)
+            val bottomFade = dp(BOTTOM_ACCOUNTS_FADE_DP)
+            sideMenuContainer?.setPadding(gap, statusBar + gap, 0, AndroidUtilities.navigationBarHeight + gap)
+            sideMenu?.let { it.setPadding(it.paddingLeft, topPadding, it.paddingRight, 0) }
+            fadeView?.setFadeHeightTop(topPadding)
+            fadeView?.setFadeZoneTop(topPadding)
+            fadeView?.setFadeHeightBottom(bottomFade)
+            updateBottomFade()
+            drawerColumn?.setPadding(0, 0, 0, dp(FLOATING_BOTTOM_PADDING_DP) + updateBanner)
+            return
+        }
+        val bottomInset = AndroidUtilities.navigationBarHeight + updateBanner
         val accountsAtBottom = InuConfig.DRAWER_BOTTOM_ACCOUNTS.value
         fadeView?.setFadeZoneTop(statusBar)
         val buttonMargin = dp(THEME_BUTTON_MARGIN_DP)
@@ -361,11 +428,11 @@ object DrawerHelper {
             lp.bottomMargin = bottomInset + buttonMargin
             button.layoutParams = lp
         }
-        val bottomFade = if (accountsAtBottom) dp(32f) else bottomInset + dp(DrawerThemeButton.SIZE_DP.toFloat()) + buttonMargin * 2
+        val bottomFade = if (accountsAtBottom) dp(BOTTOM_ACCOUNTS_FADE_DP) else bottomInset + dp(DrawerThemeButton.SIZE_DP.toFloat()) + buttonMargin * 2
         fadeView?.inu_setFadeHeightBottom(bottomFade, !accountsAtBottom)
-        fadeView?.setFadeZoneBottom(bottomFade)
+        if (accountsAtBottom) updateBottomFade() else fadeView?.setFadeZoneBottom(bottomFade)
         sideMenu?.let {
-            it.setPadding(it.paddingLeft, if (accountsAtBottom) statusBar + dp(8f) else statusBar, it.paddingRight, if (accountsAtBottom) dp(16f) else bottomFade)
+            it.setPadding(it.paddingLeft, if (accountsAtBottom) statusBar + dp(8f) else statusBar, it.paddingRight, if (accountsAtBottom) 0 else bottomFade)
         }
         drawerColumn?.setPadding(0, 0, 0, if (accountsAtBottom) bottomInset else 0)
     }
@@ -461,7 +528,7 @@ object DrawerHelper {
     }
 
     private fun refreshTheme() {
-        sideMenuContainer?.setBackgroundColor(Theme.getColor(Theme.key_chats_menuBackground))
+        applyDrawerBackground()
         sideMenu?.let { applySideMenuColors(it) }
         adapter?.notifyDataSetChanged()
         accountsView?.refresh()
@@ -720,6 +787,14 @@ object DrawerHelper {
     }
 
     private const val THEME_BUTTON_MARGIN_DP = 16f
+    private const val UPDATE_BANNER_HEIGHT_DP = 44f
+    private const val FLOATING_GAP_DP = 8f
+    private const val FLOATING_CORNER_RADIUS_DP = 28f
+    private const val FLOATING_TOP_PADDING_DP = 16f
+    // the bottom switcher's divider brings its own top padding, so the list ends flush and only fades over the last row's blank edge
+    private const val BOTTOM_ACCOUNTS_FADE_DP = 8f
+    // the account switcher's side padding is 12, the card's round corners make an equal gap below look smaller
+    private const val FLOATING_BOTTOM_PADDING_DP = 14f
     private const val ITEM_MY_PROFILE = 16
     private const val ITEM_NEW_GROUP = 2
     private const val ITEM_NEW_MESSAGE = 17

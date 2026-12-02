@@ -6,7 +6,6 @@ import android.view.View
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
-import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Cells.NotificationsCheckCell
@@ -330,11 +329,7 @@ class ChatsSettingsActivity : SettingsPageActivity() {
             TOGGLE_EMOJI_PANEL_KEYWORD_SEARCH -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.EMOJI_PANEL_KEYWORD_SEARCH.toggle()
 
             BUTTON_FORMATTING_POPUP -> {
-                val isSwitch = if (LocaleController.isRTL)
-                    x < AndroidUtilities.dp(76f)
-                else
-                    x > view.measuredWidth - AndroidUtilities.dp(76f)
-                if (isSwitch) {
+                if (isSplitSwitchClick(view, x)) {
                     val new = InuConfig.FORMATTING_POPUP.toggle()
                     (view as? NotificationsCheckCell)?.isChecked = new
                 } else {

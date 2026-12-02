@@ -5,7 +5,6 @@
     <string name="InuSendToDiscussWithoutJoin">Писати в групи обговорення без вступу</string>
     <string name="InuSendToDiscussWithoutJoinInfo">Пропускати клієнтську перевірку членства для груп обговорення</string>
     <string name="InuNavigationDrawer">Бічна панель (Drawer)</string>
-    <string name="InuNavigationDrawerInfo">Повертає бічне гамбургер-меню з версій до 12.0.</string>
     <string name="InuDrawerBackGesture">Відкривати панель жестом «Назад»</string>
     <string name="InuDrawerBackGestureInfo">Свайп назад від лівого краю списку чатів відкриває бічну панель замість виходу з додатка.</string>
     <string name="InuSettings">Налаштування Inugram</string>
@@ -736,7 +735,6 @@
     <string name="InuChatMenuItems">Пункти</string>
     <string name="InuChatMenuOrderInfo">Змінюй порядок або приховуй пункти в меню «три точки» у чатах. Перетягуй за ручку для перестановки, використовуй перемикач щоб приховати.</string>
     <string name="InuChatMenuReset">Скинути за замовчуванням</string>
-    <string name="InuDrawerMenuOrder">Налаштувати пункти</string>
     <string name="InuDrawerMenuItems">Пункти</string>
     <string name="InuDrawerMenuReset">Скинути за замовчуванням</string>
     <string name="InuDrawerMenuMiniApps">Міні-застосунки</string>
