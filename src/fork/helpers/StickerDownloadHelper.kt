@@ -14,10 +14,8 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.tgnet.TLRPC
-import org.telegram.ui.ActionBar.BottomSheet
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.BasePermissionsActivity
-import org.telegram.ui.LaunchActivity
 import org.telegram.ui.Components.BulletinFactory
 
 object StickerDownloadHelper {
@@ -67,19 +65,12 @@ object StickerDownloadHelper {
         resolveFileName(accountId, document) { name ->
             withDownloadedFile(accountId, document, parentObject) { file ->
                 MediaController.saveFile(file.absolutePath, activity, 2, name, document.mime_type) {
-                    createBulletinFactory(resourcesProvider)
-                        ?.createDownloadBulletin(BulletinFactory.FileType.UNKNOWN, 1, resourcesProvider)
-                        ?.show()
+                    BulletinFactory.global()
+                        .createDownloadBulletin(BulletinFactory.FileType.UNKNOWN, 1, resourcesProvider)
+                        .show()
                 }
             }
         }
-    }
-
-    private fun createBulletinFactory(resourcesProvider: Theme.ResourcesProvider?): BulletinFactory? {
-        val fragment = LaunchActivity.getLastFragment() ?: return null
-        val sheetContainer = (fragment.visibleDialog as? BottomSheet)?.container
-        if (sheetContainer != null) return BulletinFactory.of(sheetContainer, resourcesProvider)
-        return BulletinFactory.of(fragment)
     }
 
     @JvmStatic
