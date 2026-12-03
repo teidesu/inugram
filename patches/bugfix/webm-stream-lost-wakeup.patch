@@ -1,11 +1,12 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: alina sireneva <alina@tei.pet>
 Date: Tue, 17 Nov 2026 20:01:58 +0400
-Subject: fix animated sticker stream hanging forever when download finishes during read
+Subject: fix animated sticker stream hanging forever on missed wakeup or cancelled load
 
 ---
- .../messenger/AnimatedFileDrawableStream.java | 25 ++++++++++---------
- 1 file changed, 13 insertions(+), 12 deletions(-)
+ .../messenger/AnimatedFileDrawableStream.java | 27 ++++++++++---------
+ .../telegram/messenger/FileLoadOperation.java |  4 +++
+ 2 files changed, 18 insertions(+), 13 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java b/TMessagesProj/src/main/java/org/telegram/messenger/AnimatedFileDrawableStream.java
 index 0000000..0000000 100644
@@ -29,14 +30,16 @@ index 0000000..0000000 100644
                      long[] result = loadOperation.getDownloadedLengthFromOffset(offset, readLength);
                      availableLength = result[0];
                      if (!finishedLoadingFile && result[1] != 0) {
-@@ -76,7 +78,6 @@ public class AnimatedFileDrawableStream implements FileLoadOperationStream {
+@@ -76,8 +78,7 @@ public class AnimatedFileDrawableStream implements FileLoadOperationStream {
                                  return 0;
                              }
                          }
 -                        countDownLatch = new CountDownLatch(1);
-                         if (loadOperation.isPaused() || lastOffset != offset || preview) {
+-                        if (loadOperation.isPaused() || lastOffset != offset || preview) {
++                        if (loadOperation.isPaused() || loadOperation.inu_isCanceled() || lastOffset != offset || preview) {
                              FileLoadOperation loadOperation = FileLoader.getInstance(currentAccount).loadStreamFile(this, document, location, parentObject, offset, preview, loadingPriority);
                              if (this.loadOperation != loadOperation) {
+                                 this.loadOperation.removeStreamListener(this);
 @@ -95,18 +96,18 @@ public class AnimatedFileDrawableStream implements FileLoadOperationStream {
                          if (!preview) {
                              FileLoader.getInstance(currentAccount).setLoadingVideo(document, false, true);
@@ -76,3 +79,18 @@ index 0000000..0000000 100644
          }
      }
  
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+@@ -1356,6 +1356,10 @@ public class FileLoadOperation {
+         return paused;
+     }
+ 
++    public boolean inu_isCanceled() {
++        return state == stateCanceled || state == stateCancelling;
++    }
++
+     public void setIsPreloadVideoOperation(boolean value) {
+         if (isPreloadVideoOperation == value || value && totalBytesCount <= preloadMaxBytes) {
+             return;
