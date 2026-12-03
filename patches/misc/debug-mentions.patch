@@ -97,7 +97,7 @@ index 0000000..0000000 100644
                  LongSparseIntArray sparseArray = new LongSparseIntArray(1);
                  sparseArray.put(did, old_mentions_count);
                  if (old_mentions_count == 0) {
-@@ -6864,6 +6867,9 @@ public class MessagesStorage extends BaseController {
+@@ -6901,6 +6904,9 @@ public class MessagesStorage extends BaseController {
      }
  
      public void resetMentionsCount(long did, long topicId, int count) {
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
          storageQueue.postRunnable(() -> {
              SQLiteCursor cursor = null;
              try {
-@@ -6875,6 +6881,9 @@ public class MessagesStorage extends BaseController {
+@@ -6912,6 +6918,9 @@ public class MessagesStorage extends BaseController {
                      }
                      cursor.dispose();
                      cursor = null;
@@ -117,7 +117,7 @@ index 0000000..0000000 100644
                      if (prevUnreadCount != 0 || count != 0) {
                          if (count == 0) {
                              database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", did)).stepThis().dispose();
-@@ -7891,6 +7900,9 @@ public class MessagesStorage extends BaseController {
+@@ -7928,6 +7937,9 @@ public class MessagesStorage extends BaseController {
                          while (cursor.next()) {
                              long did = cursor.longValue(0);
                              notFoundMentions.remove((Integer) cursor.intValue(4));
@@ -127,7 +127,7 @@ index 0000000..0000000 100644
                              if (cursor.intValue(1) < 2 && cursor.intValue(2) == 0 && cursor.intValue(3) == 1) {
                                  int unread_count = dialogsToUpdateMentions.get(did, -1);
                                  if (unread_count < 0) {
-@@ -7908,6 +7920,9 @@ public class MessagesStorage extends BaseController {
+@@ -7945,6 +7957,9 @@ public class MessagesStorage extends BaseController {
                              channelId = cursor.longValue(5);
                          }
                          cursor.dispose();
@@ -137,7 +137,7 @@ index 0000000..0000000 100644
                          if (!notFoundMentions.isEmpty() && channelId != 0) {
                              if (!channelMentionsToReload.contains(channelId)) {
                                  channelMentionsToReload.add(channelId);
-@@ -9942,6 +9957,9 @@ public class MessagesStorage extends BaseController {
+@@ -9979,6 +9994,9 @@ public class MessagesStorage extends BaseController {
                  } else {
                      result = 0;
                  }
@@ -147,7 +147,7 @@ index 0000000..0000000 100644
                  cursor.dispose();
                  AndroidUtilities.runOnUIThread(() -> callback.run(result));
              } catch (Exception e) {
-@@ -14060,6 +14078,9 @@ public class MessagesStorage extends BaseController {
+@@ -14098,6 +14116,9 @@ public class MessagesStorage extends BaseController {
                          mentions_count = 0;
                      } else {
                          mentionCounts.put(key, mentions_count + old_mentions_count);
@@ -157,7 +157,7 @@ index 0000000..0000000 100644
                      }
                      int messageId = message != null ? message.id : last_mid;
                      if (message != null) {
-@@ -15350,6 +15371,25 @@ public class MessagesStorage extends BaseController {
+@@ -15388,6 +15409,25 @@ public class MessagesStorage extends BaseController {
          }
      }
  
@@ -183,7 +183,7 @@ index 0000000..0000000 100644
      private void markMessagesAsReadInternal(LongSparseIntArray inbox, LongSparseIntArray outbox, SparseIntArray encryptedMessages) {
          SQLitePreparedStatement state = null;
          try {
-@@ -15359,6 +15399,9 @@ public class MessagesStorage extends BaseController {
+@@ -15397,6 +15437,9 @@ public class MessagesStorage extends BaseController {
                      long key = inbox.keyAt(b);
                      int messageId = inbox.get(key);
                      database.executeFast(String.format(Locale.US, "UPDATE messages_v2" + unreadIndexedBy + " SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 0", key, messageId)).stepThis().dispose();
@@ -193,7 +193,7 @@ index 0000000..0000000 100644
  
                      state.requery();
                      state.bindLong(1, key);
-@@ -15887,6 +15930,9 @@ public class MessagesStorage extends BaseController {
+@@ -15925,6 +15968,9 @@ public class MessagesStorage extends BaseController {
                      state.requery();
                      state.bindInteger(1, Math.max(0, old_unread_count - counts[0]));
                      state.bindInteger(2, Math.max(0, old_mentions_count - counts[1]));
@@ -203,7 +203,7 @@ index 0000000..0000000 100644
                      state.bindLong(3, did);
                      state.step();
                      state.dispose();
-@@ -16503,6 +16549,9 @@ public class MessagesStorage extends BaseController {
+@@ -16541,6 +16587,9 @@ public class MessagesStorage extends BaseController {
                  state.requery();
                  state.bindInteger(1, Math.max(0, old_unread_count - counts[0]));
                  state.bindInteger(2, Math.max(0, old_mentions_count - counts[1]));
@@ -213,7 +213,7 @@ index 0000000..0000000 100644
                  state.bindLong(3, did);
                  state.step();
                  state.dispose();
-@@ -17755,6 +17804,9 @@ public class MessagesStorage extends BaseController {
+@@ -17793,6 +17842,9 @@ public class MessagesStorage extends BaseController {
                      putChatsInternal(messages.chats);
  
                      if (mentionCountUpdate != Integer.MAX_VALUE) {

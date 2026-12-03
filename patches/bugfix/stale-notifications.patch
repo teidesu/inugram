@@ -35,7 +35,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -15559,6 +15559,16 @@ public class MessagesStorage extends BaseController {
+@@ -15597,6 +15597,16 @@ public class MessagesStorage extends BaseController {
          });
      }
  
