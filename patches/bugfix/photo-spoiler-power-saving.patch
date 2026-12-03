@@ -71,7 +71,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayoutPreview.java
-@@ -62,7 +62,11 @@ import org.telegram.ui.ActionBar.Theme;
+@@ -64,7 +64,11 @@ import org.telegram.ui.ActionBar.Theme;
  import org.telegram.ui.ActionBar.ThemeBind;
  import org.telegram.ui.Cells.ChatActionCell;
  import org.telegram.ui.ChatActivity;
@@ -83,7 +83,7 @@ index 0000000..0000000 100644
  import org.telegram.ui.LaunchActivity;
  import org.telegram.ui.PhotoViewer;
  import org.telegram.ui.Stars.StarsIntroActivity;
-@@ -1953,6 +1957,7 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
+@@ -2066,6 +2070,7 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
                  private String videoDurationText = null;
  
                  private SpoilerEffect2 spoilerEffect;
@@ -91,7 +91,7 @@ index 0000000..0000000 100644
                  private Path path = new Path();
                  private float[] radii = new float[8];
  
-@@ -2383,7 +2388,16 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
+@@ -2496,7 +2501,16 @@ public class ChatAttachAlertPhotoLayoutPreview extends ChatAttachAlert.AttachAle
                          if (spoilerEffect == null) {
                              spoilerEffect = SpoilerEffect2.getInstance(PreviewGroupsView.this);
                          }

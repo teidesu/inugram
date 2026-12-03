@@ -50,7 +50,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -422,6 +422,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -441,6 +441,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              resumeCameraPreview();
              AndroidUtilities.runOnUIThread(()-> setCurrentSpoilerVisible(-1, true), 150);
              onSelectedItemsCountChanged(getSelectedCount());
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -1101,6 +1102,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1132,6 +1133,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                      if (parentAlert.isPollAttach) {
                          avatarType = PhotoViewer.SELECT_TYPE_POLL_MEDIA;
                      }
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
                      PhotoViewer.getInstance().openPhotoForSelect(arrayList, finalPosition, avatarType, false, photoViewerProvider, parentAlert.isPollAttach ? null : chatActivity);
                      PhotoViewer.getInstance().setAvatarFor(parentAlert.getAvatarFor());
                      if (parentAlert.isPhotoPicker && !parentAlert.isStickerMode) {
-@@ -3882,6 +3884,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4006,6 +4008,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          // a gallery waiting for the viewer to close must not reach the shared pool from a closed layout
          AndroidUtilities.cancelRunOnUIThread(pendingGalleryRunnable);
          pendingGallery = null;
@@ -74,7 +74,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -4123,6 +4126,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4246,6 +4249,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              checkCamera(true);
          }
          desu.inugram.helpers.chat.AttachCameraHelper.onLayoutShown(this);
@@ -82,7 +82,7 @@ index 0000000..0000000 100644
      }
  
      public void setCheckCameraWhenShown(boolean checkCameraWhenShown) {
-@@ -4341,6 +4345,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4475,6 +4479,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
      @Override
      public void onOpenAnimationEnd() {
          checkCamera(parentAlert != null && parentAlert.baseFragment instanceof ChatActivity && desu.inugram.helpers.chat.AttachCameraHelper.isInstant());
@@ -254,7 +254,7 @@ index 0000000..0000000 100644
                          setCaptionHwLayerEnabled(false);
                          transitionAnimationStartTime = System.currentTimeMillis();
                          AndroidUtilities.runOnUIThread(() -> {
-@@ -18952,6 +19019,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18961,6 +19028,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void destroyPhotoViewer() {
@@ -262,7 +262,7 @@ index 0000000..0000000 100644
          desu.inugram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
          if (parentActivity == null || windowView == null) {
              return;
-@@ -18996,6 +19064,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19005,6 +19073,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private void onPhotoClosed(PlaceProviderObject object) {
@@ -270,7 +270,7 @@ index 0000000..0000000 100644
          desu.inugram.helpers.media.AttachmentPreviewHelper.clearAttachmentPreviews(this);
          if (doneButtonPressed) {
              releasePlayer(true);
-@@ -20765,14 +20834,18 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -20774,14 +20843,18 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (!fancyShadows) {
              return;
          }
@@ -292,7 +292,7 @@ index 0000000..0000000 100644
          if (clipFancyShadows == null) {
              clipFancyShadows = new Path();
              topFancyShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-@@ -22429,6 +22502,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22438,6 +22511,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private final LongSparseArray<RenderNode> matrixRenderNodes = new LongSparseArray<>();
  
      public boolean BLUR_RENDERNODE() {
@@ -303,7 +303,7 @@ index 0000000..0000000 100644
          return !textureViewSkipRender
              && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
              && SharedConfig.useNewBlur
-@@ -22509,7 +22586,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22518,7 +22595,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void drawCaptionBlur(Canvas canvas, BlurringShader.StoryBlurDrawer drawer, int bgColor, int overlayColor, boolean clip, boolean allowTransparent, boolean allowCrossfade, boolean glass) {
@@ -314,7 +314,7 @@ index 0000000..0000000 100644
              bgColor = Theme.multAlpha(bgColor, 0.75f);
          }
          if (BLUR_RENDERNODE()) {
-@@ -22530,7 +22609,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22539,7 +22618,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
              return;
          }
@@ -323,7 +323,7 @@ index 0000000..0000000 100644
  
          drawer.paint.setShader(null);
          if (bgColor != 0) {
-@@ -22539,7 +22618,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22548,7 +22627,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              canvas.drawPaint(drawer.paint);
          }
  
@@ -332,7 +332,7 @@ index 0000000..0000000 100644
              blurAlpha.set(0, true);
              if (overlayColor != 0) {
                  drawer.paint.setColor(overlayColor);
-@@ -23097,6 +23176,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -23106,6 +23185,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (stickerMakerView != null && stickerMakerView.isThanosInProgress) {
              return;
          }
@@ -342,7 +342,7 @@ index 0000000..0000000 100644
          if (!BLUR_RENDERNODE() && !SharedConfig.photoViewerBlurEnabled()) {
              return;
          }
-@@ -24470,6 +24552,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -24479,6 +24561,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              // setMeasuredDimension(widthSize, heightSize);
              ViewGroup.LayoutParams layoutParams = animatingImageView.getLayoutParams();
              animatingImageView.measure(MeasureSpec.makeMeasureSpec(layoutParams.width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(layoutParams.height, MeasureSpec.AT_MOST));

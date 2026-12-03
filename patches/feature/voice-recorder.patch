@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13952,15 +13952,33 @@ public class ChatActivity extends BaseFragment implements
+@@ -13947,15 +13947,33 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void showMediaBannedHint() {
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
          try {
              fragmentView.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP, HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING);
          } catch (Exception e) {
-@@ -13968,16 +13986,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -13963,16 +13981,20 @@ public class ChatActivity extends BaseFragment implements
          }
  
          if (mediaBanTooltip == null) {
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
                  mediaBanTooltip.setText(ChatObject.getRestrictedErrorText(currentChat, ChatObject.ACTION_SEND_ROUND));
              } else {
                  mediaBanTooltip.setText(ChatObject.getRestrictedErrorText(currentChat, ChatObject.ACTION_SEND_VOICE));
-@@ -13990,7 +14012,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13985,7 +14007,7 @@ public class ChatActivity extends BaseFragment implements
              mediaBanTooltip.setText(LocaleController.getString(R.string.GlobalAttachMediaRestricted));
          } else {
              if (currentChat.banned_rights == null) {
@@ -85,7 +85,7 @@ index 0000000..0000000 100644
              }
              if (AndroidUtilities.isBannedForever(currentChat.banned_rights)) {
                  mediaBanTooltip.setText(LocaleController.getString(R.string.AttachMediaRestrictedForever));
-@@ -13998,14 +14020,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13993,14 +14015,7 @@ public class ChatActivity extends BaseFragment implements
                  mediaBanTooltip.setText(LocaleController.formatString("AttachMediaRestricted", R.string.AttachMediaRestricted, LocaleController.formatDateForBan(currentChat.banned_rights.until_date)));
              }
          }
@@ -301,10 +301,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -1118,7 +1118,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
-     private ChatActivityFadeView fadeView;
+@@ -1513,7 +1513,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+     private boolean enterCommentEventSent;
  
-     private View bottomFadeView;
+ 
 -    protected FrameLayout buttonsRecyclerViewWrapper;
 +    public FrameLayout buttonsRecyclerViewWrapper;
      protected RecyclerListView buttonsRecyclerView;

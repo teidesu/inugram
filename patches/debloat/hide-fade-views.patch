@@ -4,34 +4,35 @@ Date: Mon, 13 Apr 2026 03:28:49 +0300
 Subject: hide fade views
 
 ---
- .../org/telegram/ui/Components/ChatAttachAlert.java  |  2 ++
+ .../org/telegram/ui/Components/ChatAttachAlert.java  |  3 ++-
  .../DialogsActivityTopBubblesFadeView.java           |  1 +
  .../java/org/telegram/ui/Components/ShareAlert.java  |  1 +
  .../ui/Components/chat/ChatInputViewsContainer.java  |  1 +
  .../chat/layouts/ChatActivityFadeView.java           |  5 +++++
  .../main/java/org/telegram/ui/MainTabsActivity.java  | 12 +++++++++++-
- 6 files changed, 21 insertions(+), 1 deletion(-)
+ 6 files changed, 21 insertions(+), 2 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -2719,6 +2719,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
- 
+@@ -2503,7 +2503,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              @Override
              public void draw(@NonNull Canvas canvas) {
-+                if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
                  super.draw(canvas);
-                 bottomFadeDrawable.draw(canvas);
-             }
-@@ -7365,6 +7366,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+-                if (topFadeDrawable == null) {
++                if (topFadeDrawable == null || desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) {
+                     return;
+                 }
+                 // a fade is the sheet's content fading: inside its body, never over the dim
+@@ -9275,6 +9275,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
          @Override
          protected void onDraw(@NonNull Canvas canvas) {
 +            if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) return;
+             updateBounds();
              gradientProtectionDrawable.setColor(Theme.multAlpha(Theme.getColor(bgKeyColor, resourcesProvider), 0.5f));
              gradientProtectionDrawable.draw(canvas);
-             gradientProtectionDrawable2.setColor(Theme.multAlpha(Theme.getColor(bgKeyColor, resourcesProvider), 0.95f));
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsActivityTopBubblesFadeView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsActivityTopBubblesFadeView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/DialogsActivityTopBubblesFadeView.java
@@ -48,7 +49,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -1334,6 +1334,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -1333,6 +1333,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          bottomFadeView = new View(context) {
              @Override
              public void draw(@NonNull Canvas canvas) {

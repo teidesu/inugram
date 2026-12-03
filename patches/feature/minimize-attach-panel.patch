@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14456,8 +14456,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14451,8 +14451,11 @@ public class ChatActivity extends BaseFragment implements
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31665,6 +31668,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31660,6 +31663,7 @@ public class ChatActivity extends BaseFragment implements
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
@@ -64,18 +64,18 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -6164,6 +6164,8 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
-     }
- 
-     public void init() {
+@@ -7842,6 +7842,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+             resetForOpen();
+             resetKeyboardMetrics();
+         }
 +        inu_selectionGeneration++;
 +        inu_preservedGeneration = -1;
          writeButton.setEffect(effectId = 0);
          botButtonWasVisible = false;
          botButtonProgressWasVisible = false;
-@@ -7095,6 +7097,24 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
- 
-     private boolean confirmationAlertShown = false;
+@@ -8972,6 +8974,24 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+         scheduleDatePicker = picker != null ? picker.create() : null;
+     }
      protected boolean allowPassConfirmationAlert = false;
 +    private static int inu_selectionGeneration = 0;
 +    private int inu_preservedGeneration = -1;
@@ -98,19 +98,19 @@ index 0000000..0000000 100644
  
      public void dismiss(boolean passConfirmationAlert) {
          if (passConfirmationAlert) {
-@@ -7125,7 +7145,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -9001,7 +9021,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  return;
              }
              confirmationAlertShown = true;
--            AlertDialog dialog =
+-            final AlertDialog dialog =
 +            AlertDialog.Builder builder =
                  new AlertDialog.Builder(baseFragment.getParentActivity(), resourcesProvider)
                      .setTitle(getString(R.string.DiscardSelectionAlertTitle))
                      .setMessage(getString(R.string.DiscardSelectionAlertMessage))
-@@ -7145,8 +7165,16 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
-                     })
-                     .setOnPreDismissListener(di -> {
-                         confirmationAlertShown = false;
+@@ -9017,8 +9037,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+                         if (dismissPrompt == di) {
+                             dismissPrompt = null;
+                         }
 -                    })
 -                    .create();
 +                    });
@@ -122,7 +122,7 @@ index 0000000..0000000 100644
 +                    desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge((ChatActivity) this.baseFragment);
 +                });
 +            }
-+            AlertDialog dialog = builder.create();
++            final AlertDialog dialog = builder.create();
+             dismissPrompt = dialog;
              dialog.show();
              TextView button = (TextView) dialog.getButton(DialogInterface.BUTTON_POSITIVE);
-             if (button != null) {

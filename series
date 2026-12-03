@@ -53,7 +53,6 @@ hooks/profile-menu.patch
 debloat/disable-chat-themes.patch
 bugfix/attach-panel-perf.patch
 feature/remember-all-replies.patch
-bugfix/attach-panel-close.patch
 feature/max-chat-input-lines.patch
 hooks/launch-activity.patch
 feature/monet-theme.patch
@@ -475,4 +474,3 @@ feature/folder-tabs-bottom.patch
 feature/bottom-tabs-hide-on-scroll.patch
 bugfix/star-gift-upgrade-peer.patch
 bugfix/tag-editor-compact-mode.patch
-bugfix/swipe-folders-with-news.patch

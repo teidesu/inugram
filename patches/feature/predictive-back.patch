@@ -7,7 +7,6 @@ Subject: disable predictive back, or opt into material3-style one
  .../ui/ActionBar/ActionBarLayout.java         | 27 ++++++--
  .../telegram/ui/ActionBar/BottomSheet.java    | 63 ++++++++++++++++++-
  .../ui/Components/AudioPlayerAlert.java       |  5 ++
- .../ui/Components/ChatAttachAlert.java        |  7 +++
  .../ui/Components/EmojiPacksAlert.java        |  5 ++
  .../Premium/boosts/BoostPagerBottomSheet.java |  5 ++
  .../telegram/ui/Components/ShareAlert.java    |  5 ++
@@ -21,13 +20,13 @@ Subject: disable predictive back, or opt into material3-style one
  .../recorder/StoryPrivacyBottomSheet.java     |  5 ++
  .../telegram/ui/Wallet/NavBottomSheet.java    |  5 ++
  .../telegram/ui/community/CommunitySheet.java |  5 ++
- 17 files changed, 241 insertions(+), 18 deletions(-)
+ 16 files changed, 234 insertions(+), 18 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -438,6 +438,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -439,6 +439,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
              if ((passivePreview || transitionAnimationPreviewMode) && (ev.getActionMasked() == MotionEvent.ACTION_DOWN || ev.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN)) {
                  return false;
              }
@@ -37,7 +36,7 @@ index 0000000..0000000 100644
              try {
                  return (!passivePreview || this != containerView) && super.dispatchTouchEvent(ev);
              } catch (Throwable e) {
-@@ -1076,7 +1079,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1077,7 +1080,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  progress = value / containerView.getMeasuredWidth();
              }
              final BaseFragment prevFragment = fragmentsStack.get(fragmentsStack.size() - 2);
@@ -48,7 +47,7 @@ index 0000000..0000000 100644
              final BaseFragment currFragment = fragmentsStack.get(fragmentsStack.size() - 1);
              float ratio = MathUtils.clamp(2f * progress, 0f, 1f);
              if (currFragment.isBeginToShow()) {
-@@ -1207,11 +1212,13 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1208,11 +1213,13 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          int clipRight = width + getPaddingLeft();
          int backOffset = 0;
  
@@ -62,7 +61,7 @@ index 0000000..0000000 100644
  
          final int restoreCount2 = canvas.save();
          if (child != bottomSheetTabs && bottomSheetTabsClip != null) {
-@@ -1398,7 +1405,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1399,7 +1406,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          delegate = INavigationLayoutDelegate;
      }
  
@@ -72,7 +71,7 @@ index 0000000..0000000 100644
          if (!backAnimation) {
              if (fragmentsStack.size() < 2) {
                  checkBlackScreen("onSlideAnimationEnd exit");
-@@ -1628,8 +1636,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1629,8 +1637,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          return false;
      }
  
@@ -83,7 +82,7 @@ index 0000000..0000000 100644
      private boolean predictiveBackHasProgress;
      private float predictiveBackY;
      private boolean predictiveBackLeft;
-@@ -1705,6 +1713,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1706,6 +1714,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          return predictiveBackInProgress && predictiveBackHasProgress;
      }
  
@@ -92,7 +91,7 @@ index 0000000..0000000 100644
      private boolean backAnimatorIsBack;
      private AnimatorSet backAnimator;
      private void animateBackEndAnimation(boolean backAnimation) {
-@@ -1945,6 +1955,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1946,6 +1956,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  }
                  lastFrameTime = newTime;
                  float duration = (preview && open ? 190.0f : 150.0f) / desu.inugram.InuConfig.ANIMATION_SPEED.getValue();
@@ -102,7 +101,7 @@ index 0000000..0000000 100644
                  animationProgress += dt / duration;
                  if (animationProgress > 1.0f) {
                      animationProgress = 1.0f;
-@@ -1989,7 +2002,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1990,7 +2003,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  } else {
                      interpolated = decelerateInterpolator.getInterpolation(animationProgress);
                  }
@@ -111,7 +110,7 @@ index 0000000..0000000 100644
                      float clampedInterpolated = MathUtils.clamp(interpolated, 0, 1);
                      containerView.setAlpha(clampedInterpolated);
                      if (preview) {
-@@ -2008,7 +2021,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2009,7 +2022,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                      } else {
                          containerView.setTranslationX(dp(48) * (1.0f - interpolated));
                      }
@@ -120,7 +119,7 @@ index 0000000..0000000 100644
                      float clampedReverseInterpolated = MathUtils.clamp(1f - interpolated, 0, 1);
                      containerViewBack.setAlpha(clampedReverseInterpolated);
                      if (preview) {
-@@ -3322,6 +3335,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -3327,6 +3340,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
              oldFragment = null;
              Runnable endRunnable = onCloseAnimationEndRunnable;
              onCloseAnimationEndRunnable = null;
@@ -128,7 +127,7 @@ index 0000000..0000000 100644
              if (endRunnable != null) {
                  endRunnable.run();
              }
-@@ -3355,6 +3369,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -3360,6 +3374,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
              oldFragment = null;
              Runnable endRunnable = onOpenAnimationEndRunnable;
              onOpenAnimationEndRunnable = null;
@@ -258,24 +257,6 @@ index 0000000..0000000 100644
      @Override
      public void onBackPressed() {
          if (actionBar != null && actionBar.isSearchFieldVisible()) {
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -7016,6 +7016,13 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
-         }
-     }
- 
-+    @Override
-+    public boolean inu_canPredictiveBack() {
-+        return inu_canPredictiveBack(ChatAttachAlert.class) && passcodeView.getVisibility() != View.VISIBLE && !actionBar.isSearchFieldVisible()
-+            && (currentAttachLayout == photoLayout || currentAttachLayout == contactsLayout || currentAttachLayout == audioLayout || currentAttachLayout == locationLayout || currentAttachLayout == colorsLayout || currentAttachLayout == quickRepliesLayout)
-+            && (getCommentView() == null || !getCommentView().isPopupShowing());
-+    }
-+
-     @Override
-     public void onBackPressed() {
-         if (passcodeView.getVisibility() == View.VISIBLE) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
@@ -312,7 +293,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -2656,6 +2656,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2654,6 +2654,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          }
      }
  
@@ -445,7 +426,7 @@ index 0000000..0000000 100644
                      );
                  }
              }
-@@ -19580,6 +19580,30 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19589,6 +19589,30 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          animateTo(newScale, newTx, newTy, isZoom, 250);
      }
  
@@ -476,7 +457,7 @@ index 0000000..0000000 100644
      private void animateTo(float newScale, float newTx, float newTy, boolean isZoom, int duration) {
          if (scale == newScale && translationX == newTx && translationY == newTy) {
              return;
-@@ -19941,8 +19965,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19950,8 +19974,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (videoSizeSet && aspectRatioFrameLayout != null && aspectRatioFrameLayout.getVisibility() == View.VISIBLE) {
              containerHeight = getVideoFitHeight();
          }

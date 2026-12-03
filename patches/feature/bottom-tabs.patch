@@ -60,7 +60,7 @@ index 0000000..0000000 100644
  
  public final class BulletinFactory {
  
-@@ -1109,6 +1110,10 @@ public final class BulletinFactory {
+@@ -1112,6 +1113,10 @@ public final class BulletinFactory {
  
      public Bulletin create(Bulletin.Layout layout, int duration) {
          if (fragment != null) {
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
              return Bulletin.make(fragment, layout, duration);
          } else {
              return Bulletin.make(containerLayout, layout, duration);
-@@ -1189,6 +1194,10 @@ public final class BulletinFactory {
+@@ -1192,6 +1197,10 @@ public final class BulletinFactory {
          }
  
          layout.textView.setText(text);
@@ -86,7 +86,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassT
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -534,6 +534,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -589,6 +589,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
  
      @Override
      public float measureTextWidth() {
@@ -96,7 +96,7 @@ index 0000000..0000000 100644
          return defaultTextPaint.measureText(textView.getText().toString());
      }
  
-@@ -541,6 +544,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -596,6 +599,9 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
  
      @Override
      public float measureTextWidth(float textSizeDp) {
@@ -106,7 +106,7 @@ index 0000000..0000000 100644
          if (scaledTextPaint == null) {
              scaledTextPaint = new TextPaint(defaultTextPaint);
          }
-@@ -698,4 +704,31 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -754,4 +760,31 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
      public void onPreBind() {
  
      }
@@ -167,7 +167,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -283,8 +283,10 @@ import java.util.HashSet;
+@@ -282,8 +282,10 @@ import java.util.HashSet;
  import java.util.List;
  import java.util.concurrent.ConcurrentHashMap;
  
@@ -178,7 +178,7 @@ index 0000000..0000000 100644
  import desu.inugram.helpers.theme.NonIslandHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
-@@ -2872,7 +2874,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2866,7 +2868,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              allowBots = arguments.getBoolean("allowBots", true);
              closeFragment = arguments.getBoolean("closeFragment", true);
              allowGlobalSearch = arguments.getBoolean("allowGlobalSearch", true);
@@ -187,7 +187,7 @@ index 0000000..0000000 100644
  
              byte[] requestPeerTypeBytes = arguments.getByteArray("requestPeerType");
              if (requestPeerTypeBytes != null) {
-@@ -2985,8 +2987,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2979,8 +2981,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          BirthdayController.getInstance(currentAccount).check();
@@ -198,7 +198,7 @@ index 0000000..0000000 100644
  
          return true;
      }
-@@ -3221,6 +3223,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3215,6 +3217,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          wasDrawn = false;
          pacmanAnimation = null;
          filterTabsView = null;
@@ -210,7 +210,7 @@ index 0000000..0000000 100644
          selectedDialogs.clear();
  
          maximumVelocity = ViewConfiguration.get(context).getScaledMaximumFlingVelocity();
-@@ -14091,8 +14098,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14080,8 +14087,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
  
@@ -221,7 +221,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -14479,8 +14488,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14468,8 +14477,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
              final int additionalList = dp(48);

@@ -87,7 +87,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -6551,6 +6551,9 @@ public class MessagesStorage extends BaseController {
+@@ -6729,6 +6729,9 @@ public class MessagesStorage extends BaseController {
                  cursor.dispose();
                  cursor = null;
                  database.executeFast(String.format(Locale.US, "UPDATE dialogs SET unread_count_i = %d WHERE did = %d", old_mentions_count, did)).stepThis().dispose();
@@ -97,7 +97,7 @@ index 0000000..0000000 100644
                  LongSparseIntArray sparseArray = new LongSparseIntArray(1);
                  sparseArray.put(did, old_mentions_count);
                  if (old_mentions_count == 0) {
-@@ -6685,6 +6688,9 @@ public class MessagesStorage extends BaseController {
+@@ -6863,6 +6866,9 @@ public class MessagesStorage extends BaseController {
      }
  
      public void resetMentionsCount(long did, long topicId, int count) {
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
          storageQueue.postRunnable(() -> {
              SQLiteCursor cursor = null;
              try {
-@@ -6696,6 +6702,9 @@ public class MessagesStorage extends BaseController {
+@@ -6874,6 +6880,9 @@ public class MessagesStorage extends BaseController {
                      }
                      cursor.dispose();
                      cursor = null;
@@ -117,7 +117,7 @@ index 0000000..0000000 100644
                      if (prevUnreadCount != 0 || count != 0) {
                          if (count == 0) {
                              database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", did)).stepThis().dispose();
-@@ -7712,6 +7721,9 @@ public class MessagesStorage extends BaseController {
+@@ -7890,6 +7899,9 @@ public class MessagesStorage extends BaseController {
                          while (cursor.next()) {
                              long did = cursor.longValue(0);
                              notFoundMentions.remove((Integer) cursor.intValue(4));
@@ -127,7 +127,7 @@ index 0000000..0000000 100644
                              if (cursor.intValue(1) < 2 && cursor.intValue(2) == 0 && cursor.intValue(3) == 1) {
                                  int unread_count = dialogsToUpdateMentions.get(did, -1);
                                  if (unread_count < 0) {
-@@ -7729,6 +7741,9 @@ public class MessagesStorage extends BaseController {
+@@ -7907,6 +7919,9 @@ public class MessagesStorage extends BaseController {
                              channelId = cursor.longValue(5);
                          }
                          cursor.dispose();
@@ -137,7 +137,7 @@ index 0000000..0000000 100644
                          if (!notFoundMentions.isEmpty() && channelId != 0) {
                              if (!channelMentionsToReload.contains(channelId)) {
                                  channelMentionsToReload.add(channelId);
-@@ -9763,6 +9778,9 @@ public class MessagesStorage extends BaseController {
+@@ -9941,6 +9956,9 @@ public class MessagesStorage extends BaseController {
                  } else {
                      result = 0;
                  }
@@ -147,7 +147,7 @@ index 0000000..0000000 100644
                  cursor.dispose();
                  AndroidUtilities.runOnUIThread(() -> callback.run(result));
              } catch (Exception e) {
-@@ -13881,6 +13899,9 @@ public class MessagesStorage extends BaseController {
+@@ -14059,6 +14077,9 @@ public class MessagesStorage extends BaseController {
                          mentions_count = 0;
                      } else {
                          mentionCounts.put(key, mentions_count + old_mentions_count);
@@ -157,7 +157,7 @@ index 0000000..0000000 100644
                      }
                      int messageId = message != null ? message.id : last_mid;
                      if (message != null) {
-@@ -15171,6 +15192,25 @@ public class MessagesStorage extends BaseController {
+@@ -15349,6 +15370,25 @@ public class MessagesStorage extends BaseController {
          }
      }
  
@@ -183,7 +183,7 @@ index 0000000..0000000 100644
      private void markMessagesAsReadInternal(LongSparseIntArray inbox, LongSparseIntArray outbox, SparseIntArray encryptedMessages) {
          SQLitePreparedStatement state = null;
          try {
-@@ -15180,6 +15220,9 @@ public class MessagesStorage extends BaseController {
+@@ -15358,6 +15398,9 @@ public class MessagesStorage extends BaseController {
                      long key = inbox.keyAt(b);
                      int messageId = inbox.get(key);
                      database.executeFast(String.format(Locale.US, "UPDATE messages_v2" + unreadIndexedBy + " SET read_state = read_state | 1 WHERE uid = %d AND mid > 0 AND mid <= %d AND read_state IN(0,2) AND out = 0", key, messageId)).stepThis().dispose();
@@ -193,7 +193,7 @@ index 0000000..0000000 100644
  
                      state.requery();
                      state.bindLong(1, key);
-@@ -15708,6 +15751,9 @@ public class MessagesStorage extends BaseController {
+@@ -15886,6 +15929,9 @@ public class MessagesStorage extends BaseController {
                      state.requery();
                      state.bindInteger(1, Math.max(0, old_unread_count - counts[0]));
                      state.bindInteger(2, Math.max(0, old_mentions_count - counts[1]));
@@ -203,7 +203,7 @@ index 0000000..0000000 100644
                      state.bindLong(3, did);
                      state.step();
                      state.dispose();
-@@ -16324,6 +16370,9 @@ public class MessagesStorage extends BaseController {
+@@ -16502,6 +16548,9 @@ public class MessagesStorage extends BaseController {
                  state.requery();
                  state.bindInteger(1, Math.max(0, old_unread_count - counts[0]));
                  state.bindInteger(2, Math.max(0, old_mentions_count - counts[1]));
@@ -213,7 +213,7 @@ index 0000000..0000000 100644
                  state.bindLong(3, did);
                  state.step();
                  state.dispose();
-@@ -17576,6 +17625,9 @@ public class MessagesStorage extends BaseController {
+@@ -17754,6 +17803,9 @@ public class MessagesStorage extends BaseController {
                      putChatsInternal(messages.chats);
  
                      if (mentionCountUpdate != Integer.MAX_VALUE) {
@@ -227,7 +227,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -22244,6 +22244,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -22239,6 +22239,9 @@ public class ChatActivity extends BaseFragment implements
          } else if (first) {
              hasAllMentionsLocal = true;
          }
@@ -237,7 +237,7 @@ index 0000000..0000000 100644
          if (load_type == 4) {
              startLoadFromMessageId = loaded_max_id;
  
-@@ -25215,6 +25218,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -25210,6 +25213,9 @@ public class ChatActivity extends BaseFragment implements
                  MessageObject currentMessage = messagesDict[0].get(mid);
                  if (currentMessage != null) {
                      currentMessage.setContentIsRead();
@@ -247,7 +247,7 @@ index 0000000..0000000 100644
                      if (currentMessage.messageOwner.mentioned) {
                          newMentionsCount--;
                          if (newMentionsCount <= 0) {
-@@ -25699,6 +25705,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -25694,6 +25700,9 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (Long) args[1];
              if (dialog_id == dialogId && this.getTopicId() == topicId) {
                  int count = (int) args[2];
@@ -257,7 +257,7 @@ index 0000000..0000000 100644
                  if (newMentionsCount > count) {
                      newMentionsCount = count;
                      if (newMentionsCount <= 0) {
-@@ -27317,6 +27326,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -27312,6 +27321,9 @@ public class ChatActivity extends BaseFragment implements
  
                  if (threadMessageId == 0 || isTopic) {
                      if (obj.messageOwner.mentioned && obj.isContentUnread()) {
@@ -267,7 +267,7 @@ index 0000000..0000000 100644
                          newMentionsCount++;
                      }
                  }
-@@ -27692,6 +27704,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -27687,6 +27699,9 @@ public class ChatActivity extends BaseFragment implements
                  }
                  if (threadMessageId == 0 || isTopic) {
                      if (!obj.isOut() && obj.messageOwner.mentioned && obj.isContentUnread()) {
@@ -277,7 +277,7 @@ index 0000000..0000000 100644
                          newMentionsCount++;
                      }
                  }
-@@ -31602,6 +31617,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -31597,6 +31612,9 @@ public class ChatActivity extends BaseFragment implements
                  }
                  if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!message.isVoice() && !message.isRoundVideo()) {
@@ -287,7 +287,7 @@ index 0000000..0000000 100644
                          newMentionsCount--;
                          if (newMentionsCount <= 0) {
                              newMentionsCount = 0;
-@@ -40197,6 +40215,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -40192,6 +40210,9 @@ public class ChatActivity extends BaseFragment implements
                  if (message != null && message.messageOwner != null && message.messageOwner.media_unread && message.messageOwner.mentioned) {
                      if (!inPreviewMode && chatMode == 0) {
                          if (!message.isVoice() && !message.isRoundVideo()) {
@@ -297,7 +297,7 @@ index 0000000..0000000 100644
                              newMentionsCount--;
                              if (newMentionsCount <= 0) {
                                  newMentionsCount = 0;
-@@ -48683,6 +48704,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -48678,6 +48699,9 @@ public class ChatActivity extends BaseFragment implements
  
      private void loadLastUnreadMention() {
          wasManualScroll = true;
@@ -307,7 +307,7 @@ index 0000000..0000000 100644
          if (hasAllMentionsLocal) {
              getMessagesStorage().getUnreadMention(dialog_id, getTopicId(), newMentionsCount, param -> {
                  if (param == 0) {
-@@ -48704,6 +48728,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -48699,6 +48723,9 @@ public class ChatActivity extends BaseFragment implements
              req.add_offset = newMentionsCount - 1;
              getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
                  TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;

@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -6519,11 +6519,19 @@ public class MessagesStorage extends BaseController {
+@@ -6697,11 +6697,19 @@ public class MessagesStorage extends BaseController {
          storageQueue.postRunnable(() -> {
              SQLiteCursor cursor = null;
              try {
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
                  }
                  cursor.dispose();
                  cursor = null;
-@@ -6553,7 +6561,7 @@ public class MessagesStorage extends BaseController {
+@@ -6731,7 +6739,7 @@ public class MessagesStorage extends BaseController {
                      int topicMentionsCount = 0;
                      cursor = database.queryFinalized(String.format(Locale.US, "SELECT unread_mentions FROM topics WHERE did = %d AND topic_id = %d", did, topicId));
                      if (cursor.next()) {
@@ -42,7 +42,7 @@ index 0000000..0000000 100644
                      }
                      cursor.dispose();
                      cursor = null;
-@@ -6573,6 +6581,84 @@ public class MessagesStorage extends BaseController {
+@@ -6751,6 +6759,84 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -127,7 +127,7 @@ index 0000000..0000000 100644
      public void markMessageAsMention(long dialogId, int mid) {
          storageQueue.postRunnable(() -> {
              try {
-@@ -6930,6 +7016,7 @@ public class MessagesStorage extends BaseController {
+@@ -7108,6 +7194,7 @@ public class MessagesStorage extends BaseController {
                  if (idx1 == 1) {
                      archivedDialogs.put(user.id, true);
                  }
@@ -135,7 +135,7 @@ index 0000000..0000000 100644
                  if (isUserCollapsedInCommunity(chatsDict, user)) {
                      communities[idx1][idx2]++;
                  } else if (user.bot) {
-@@ -6939,6 +7026,7 @@ public class MessagesStorage extends BaseController {
+@@ -7117,6 +7204,7 @@ public class MessagesStorage extends BaseController {
                  } else {
                      nonContacts[idx1][idx2]++;
                  }
@@ -143,7 +143,7 @@ index 0000000..0000000 100644
                  usersDict.put(user.id, user);
              }
          }
-@@ -9645,17 +9733,17 @@ public class MessagesStorage extends BaseController {
+@@ -9823,17 +9911,17 @@ public class MessagesStorage extends BaseController {
          return result[0];
      }
  
@@ -165,7 +165,7 @@ index 0000000..0000000 100644
                      result = cursor.intValue(0);
                  } else {
                      result = 0;
-@@ -13301,6 +13389,7 @@ public class MessagesStorage extends BaseController {
+@@ -13479,6 +13567,7 @@ public class MessagesStorage extends BaseController {
                      }
                  }
  
@@ -173,7 +173,7 @@ index 0000000..0000000 100644
                  if (!messageIdsMap.isEmpty()) {
                      for (int b = 0, N2 = messageIdsMap.size(); b < N2; b++) {
                          long dialogId = messageIdsMap.keyAt(b);
-@@ -13465,7 +13554,12 @@ public class MessagesStorage extends BaseController {
+@@ -13643,7 +13732,12 @@ public class MessagesStorage extends BaseController {
                          if (isTopic) {
                              statement.bindLong(pointer++, topicId);
                          }
@@ -187,7 +187,7 @@ index 0000000..0000000 100644
                          statement.bindInteger(pointer++, message.send_state);
                          statement.bindInteger(pointer++, message.date);
                          statement.bindByteBuffer(pointer++, data);
-@@ -17139,6 +17233,21 @@ public class MessagesStorage extends BaseController {
+@@ -17317,6 +17411,21 @@ public class MessagesStorage extends BaseController {
                                          }
                                      }
                                  }
@@ -213,7 +213,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -48541,7 +48541,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48536,7 +48536,7 @@ public class ChatActivity extends BaseFragment implements
      private void loadLastUnreadMention() {
          wasManualScroll = true;
          if (hasAllMentionsLocal) {

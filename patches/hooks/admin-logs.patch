@@ -34,7 +34,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChannelAdminLogActivity.java
-@@ -169,6 +169,7 @@ import java.util.ArrayList;
+@@ -168,6 +168,7 @@ import java.util.ArrayList;
  import java.util.HashMap;
  import java.util.HashSet;
  
@@ -42,7 +42,7 @@ index 0000000..0000000 100644
  import me.vkryl.core.BitwiseUtils;
  
  public class ChannelAdminLogActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
-@@ -200,7 +201,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -199,7 +200,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
      private TextView bottomOverlayChatText;
      private ChatActivityChannelButtonsLayout bottomOverlayChat2;
      private FrameLayout emptyViewContainer;
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
      private LinearLayout emptyLayoutView;
      private ImageView emptyImageView;
      private TextView emptyView;
-@@ -514,6 +515,34 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -512,6 +513,34 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
          });
      }
  
@@ -86,7 +86,7 @@ index 0000000..0000000 100644
      private void loadMessages(boolean reset) {
          if (loading) {
              return;
-@@ -929,7 +958,9 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -927,7 +956,9 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
              public void onItemClick(final int id) {
                  if (id == -1) {
                      finishFragment();
@@ -96,7 +96,7 @@ index 0000000..0000000 100644
              }
          });
  
-@@ -972,6 +1003,11 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -970,6 +1001,11 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
          });
          searchItem.setSearchFieldHint(getString(R.string.Search));
          searchItem.setSearchPaddingStart(7);
@@ -108,7 +108,7 @@ index 0000000..0000000 100644
          avatarContainer.setEnabled(false);
  
          avatarContainer.setTitle(currentChat.title);
-@@ -1633,7 +1669,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -1631,7 +1667,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
      private final static int OPTION_CALL = 17;
      private final static int OPTION_RESTRICT = 33;
      private final static int OPTION_REPORT_FALSE_POSITIVE = 34;
@@ -117,7 +117,7 @@ index 0000000..0000000 100644
  
      private boolean createMenu(View v) {
          return createMenu(v, 0, 0);
-@@ -1847,6 +1883,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -1845,6 +1881,7 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
                  options.add(OPTION_CALL);
              }
          }
@@ -125,7 +125,7 @@ index 0000000..0000000 100644
  
          boolean callbackSent = false;
  
-@@ -2103,11 +2140,14 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
+@@ -2101,11 +2138,14 @@ public class ChannelAdminLogActivity extends BaseFragment implements Notificatio
          roundVideoContainer.setVisibility(View.INVISIBLE);
      }
  

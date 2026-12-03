@@ -34,7 +34,7 @@ index 0000000..0000000 100644
              backButtonImageView.setColorFilter(new PorterDuffColorFilter(itemsColor, PorterDuff.Mode.SRC_IN));
          }
          if (mAlwaysApplyColorFilterToBackButton) {
-@@ -2005,7 +2007,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2022,7 +2024,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  Drawable drawable = backButtonImageView.getDrawable();
                  if (drawable instanceof BackDrawable) {
                      ((BackDrawable) drawable).setRotatedColor(color);
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
                      backButtonImageView.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
                  }
              }
-@@ -2018,7 +2020,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2035,7 +2037,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                          ((BackDrawable) drawable).setColor(color);
                      } else if (drawable instanceof MenuDrawable) {
                          ((MenuDrawable) drawable).setIconColor(color);

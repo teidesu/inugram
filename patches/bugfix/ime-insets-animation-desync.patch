@@ -4,9 +4,8 @@ Date: Thu, 23 Jul 2026 07:02:27 +0400
 Subject: Fix chat permanently not following keyboard during predictive back
 
 ---
- .../inset/WindowAnimatedInsetsProvider.java   | 76 ++++++++++++++++---
- .../inset/WindowInsetsStateHolder.java        |  2 +-
- 2 files changed, 68 insertions(+), 10 deletions(-)
+ .../inset/WindowAnimatedInsetsProvider.java   | 83 +++++++++++++++----
+ 1 file changed, 69 insertions(+), 14 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
 index 0000000..0000000 100644
@@ -33,7 +32,7 @@ index 0000000..0000000 100644
  
          if (BitwiseUtils.hasFlag(typeMask, WindowInsetsCompat.Type.ime())) {
              dispatchWindowInsetsAnimationChange(insets);
-@@ -46,28 +52,80 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
+@@ -46,32 +52,80 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
          return insets;
      }
  
@@ -115,6 +114,10 @@ index 0000000..0000000 100644
      @Override
      public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
          super.onEnd(animation);
+-        if (activeAnimationsCounter == 0) {
+-            // forgotten by resetActiveAnimations()
+-            return;
+-        }
 -        activeAnimationsCounter--;
 -        if (activeAnimationsCounter == 0) {
 -            dispatchWindowInsetsAnimationFinish();
@@ -122,17 +125,14 @@ index 0000000..0000000 100644
 +        inu_untrackAnimation(animation);
      }
  
+     /**
+@@ -79,7 +133,8 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
+      * from none.
+      */
+     public void resetActiveAnimations() {
+-        activeAnimationsCounter = 0;
++        inu_activeImeAnimations.clear();
++        inu_absentCounts.clear();
+     }
+ 
      private final ReferenceList<Listener> listeners =  new ReferenceList<>();
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowInsetsStateHolder.java
-@@ -319,7 +319,7 @@ public class WindowInsetsStateHolder implements WindowInsetsProvider, WindowInse
-     public void onAnimatedInsetsFinished() {
-         if (animatedInsetsProviderTarget != null) {
-             animatedInsetsProviderTarget.postOnAnimation(() -> {
--                activeAnimations--;
-+                activeAnimations = Math.max(0, activeAnimations - 1);
-                 if (activeAnimations == 0) {
-                     inu_ignoreAnimatedIme = false;
-                     setInsets(WindowAnimatedInsetsProvider.calculateWindowInsets(animatedInsetsProviderTarget), false);
