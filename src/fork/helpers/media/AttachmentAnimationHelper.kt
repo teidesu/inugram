@@ -158,16 +158,9 @@ object AttachmentAnimationHelper {
                 decor.draw(canvas)
                 canvas.save()
                 canvas.translate((sheetOrigin[0] - state.origin[0]).toFloat(), (sheetOrigin[1] - state.origin[1]).toFloat())
-                // Stock uses SRC for a separate translucent window. In a combined snapshot it erases the chat.
-                val dim = alert.backDrawable
-                val dimAlpha = dim.alpha
-                val dimPaint = Paint().apply { color = Color.BLACK; alpha = dimAlpha }
-                canvas.drawRect(dim.bounds, dimPaint)
-                dim.alpha = 0
                 try {
                     sheet.draw(canvas)
                 } finally {
-                    dim.alpha = dimAlpha
                     canvas.restore()
                 }
             }
