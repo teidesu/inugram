@@ -4,11 +4,13 @@ Date: Tue, 19 May 2026 19:38:54 +0400
 Subject: reduce menu motion (disable stagger in some menus, simplify chat context menu animation)
 
 ---
- .../telegram/ui/ActionBar/ActionBarMenuItem.java    |  2 +-
- .../telegram/ui/ActionBar/ActionBarPopupWindow.java | 13 +++++++++++++
- .../src/main/java/org/telegram/ui/ChatActivity.java |  6 +++++-
- .../ui/Components/ReactionsContainerLayout.java     | 10 ++++++++--
- 4 files changed, 27 insertions(+), 4 deletions(-)
+ .../ui/ActionBar/ActionBarMenuItem.java       | 20 +++++++++++++++-
+ .../ui/ActionBar/ActionBarPopupWindow.java    | 13 +++++++++++
+ .../ui/ActionBar/SimpleActionBar.java         | 23 +++++++++++++++++++
+ .../java/org/telegram/ui/ChatActivity.java    |  6 ++++-
+ .../ChatAttachAlertPhotoLayout.java           |  2 +-
+ .../Components/ReactionsContainerLayout.java  | 10 ++++++--
+ 6 files changed, 69 insertions(+), 5 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 index 0000000..0000000 100644
@@ -23,6 +25,38 @@ index 0000000..0000000 100644
              return false;
          }
          layoutLazyItems();
+@@ -1070,6 +1070,13 @@ public class ActionBarMenuItem extends FrameLayout {
+         toggleSubMenu(null, null);
+     }
+ 
++    private View inu_popupAnchor;
++
++    public void inu_toggleSubMenuFrom(View anchor) {
++        inu_popupAnchor = anchor;
++        toggleSubMenu();
++    }
++
+     public void setOnMenuDismiss(Utilities.Callback<Boolean> onMenuDismiss) {
+         if (popupWindow != null) {
+             popupWindow.setOnDismissListener(() -> {
+@@ -2103,6 +2110,17 @@ public class ActionBarMenuItem extends FrameLayout {
+             popupLayout.scrollToTop();
+         }
+         View fromView = showSubMenuFrom == null ? this : showSubMenuFrom;
++        if (inu_popupAnchor != null) {
++            final int x = subMenuOpenSide == 1 ? 0 : inu_popupAnchor.getMeasuredWidth() - popupWindow.getContentView().getMeasuredWidth();
++            final int y = -inu_popupAnchor.getMeasuredHeight();
++            if (show) {
++                popupWindow.showAsDropDown(inu_popupAnchor, x, y);
++            }
++            if (update) {
++                popupWindow.update(inu_popupAnchor, x, y, -1, -1);
++            }
++            return;
++        }
+         if (parentMenu != null) {
+             View parent = parentMenu.parentActionBar;
+             if (subMenuOpenSide == 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarPopupWindow.java
@@ -78,6 +112,47 @@ index 0000000..0000000 100644
              windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
                  @Override
                  public void onAnimationEnd(Animator animation) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
+@@ -410,6 +410,11 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+      */
+     public void openMenu(SimpleActionBarMenuItem item, ActionBarMenuItem owner) {
+         final SimpleActionBarMenuOverlay overlay = getMenuOverlay();
++        if (desu.inugram.helpers.theme.MenuMotionHelper.getEnabled()) {
++            inu_popupOwner = owner;
++            owner.inu_toggleSubMenuFrom(item);
++            return;
++        }
+         if (overlay == null) {
+             owner.toggleSubMenu();
+             return;
+@@ -476,6 +481,24 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+         if (openMenuOverlay != null) {
+             openMenuOverlay.close(animated);
+         }
++        if (inu_popupOwner != null) {
++            inu_popupOwner.closeSubMenu();
++            inu_popupOwner = null;
++        }
++    }
++
++    private ActionBarMenuItem inu_popupOwner;
++
++    public void inu_openTitleMenu(ActionBarMenuItem owner) {
++        if (!desu.inugram.helpers.theme.MenuMotionHelper.getEnabled()) {
++            openTitleMenu(owner.getPopupLayout());
++            return;
++        }
++        if (titleLayout.titleViews[0] == null || getTitlesAlpha() <= 0) {
++            return;
++        }
++        inu_popupOwner = owner;
++        owner.inu_toggleSubMenuFrom(titleLayout.titleViews[0]);
+     }
+ 
+     /** The side padding of the title's pill, see {@link #setTitleClickListener}. */
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
@@ -102,6 +177,19 @@ index 0000000..0000000 100644
                  scrimPopupWindow.setAnimationStyle(R.style.PopupContextAnimation);
              } else {
                  scrimPopupWindow.setAnimationStyle(0);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
+@@ -2001,7 +2001,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+         updateHeaderTitle(false);
+     }
+ 
+-    private final Runnable openAlbums = () -> parentAlert.simpleActionBar.openTitleMenu(dropDownContainer.getPopupLayout());
++    private final Runnable openAlbums = () -> parentAlert.simpleActionBar.inu_openTitleMenu(dropDownContainer);
+ 
+     /** The album shown is the header's title; a tap on it lists the albums, growing out of it (see getHeaderSpec). */
+     private void updateHeaderTitle(boolean animated) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java

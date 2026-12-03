@@ -7,7 +7,7 @@ Subject: non-island ui in various parts of the app
  .../org/telegram/ui/ActionBar/ActionBar.java  |  53 +++--
  .../ui/ActionBar/ActionBarLayout.java         |   2 +-
  .../telegram/ui/ActionBar/BaseFragment.java   |   6 +-
- .../ui/ActionBar/SimpleActionBar.java         |  83 ++++++--
+ .../ui/ActionBar/SimpleActionBar.java         |  87 ++++++--
  .../ui/ActionBar/SimpleActionBarMenu.java     |  14 +-
  .../org/telegram/ui/CacheControlActivity.java |  20 +-
  .../org/telegram/ui/CachedMediaLayout.java    |   2 +-
@@ -19,7 +19,7 @@ Subject: non-island ui in various parts of the app
  .../ui/Components/ChatActivityEnterView.java  | 123 ++++++++---
  ...ChatActivityEnterViewAnimatedIconView.java |  17 +-
  .../ChatActivityTopPanelLayout.java           |  27 ++-
- .../ui/Components/ChatAttachAlert.java        |  30 ++-
+ .../ui/Components/ChatAttachAlert.java        |  48 ++++-
  .../ui/Components/ChatAvatarContainer.java    |   1 +
  .../ui/Components/ChatSearchTabs.java         |   2 +-
  .../DialogsActivityTopPanelLayout.java        |  20 +-
@@ -64,7 +64,7 @@ Subject: non-island ui in various parts of the app
  .../java/org/telegram/ui/iv/RichEditor.java   |   4 +-
  .../utils/glass/BaseFragmentSimpleGlass.java  |   6 +-
  .../utils/glass/GlassCaptureSourceCanvas.java |  52 +++--
- 60 files changed, 1313 insertions(+), 415 deletions(-)
+ 60 files changed, 1336 insertions(+), 414 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 index 0000000..0000000 100644
@@ -257,7 +257,7 @@ index 0000000..0000000 100644
      private boolean animationsAllowed;
      private boolean attached;
  
-@@ -160,6 +162,22 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -160,6 +162,26 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
          addView(backButton, LayoutHelper.createFrame(46, 46, Gravity.TOP | Gravity.LEFT));
      }
  
@@ -277,10 +277,14 @@ index 0000000..0000000 100644
 +        requestLayout();
 +    }
 +
++    public void inu_setTitleBackProgress(float progress) {
++        titleLayout.setTranslationX(inu_classic && hasBackButton() ? (dp(18) - titleLayout.inu_leftInset) * (1f - progress) : 0);
++    }
++
      /* Glass */
  
      public void setupGlass(BlurredBackgroundDrawableViewFactory factory, BlurredBackgroundColorProvider colorProvider) {
-@@ -350,7 +368,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -350,7 +372,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
      }
  
      private boolean isMenuPillInOverlay() {
@@ -289,7 +293,7 @@ index 0000000..0000000 100644
      }
  
      /** The menu of the title (see {@link #openTitleMenu}) is shown: the overlay draws the title meanwhile. */
-@@ -492,7 +510,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -492,7 +514,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
              out.set(getTitlePillLeft(), cy - half, getTitlePillRight(), cy + half);
              return true;
          }
@@ -298,7 +302,7 @@ index 0000000..0000000 100644
              computeMenuPill(out);
              return true;
          }
-@@ -510,7 +528,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -510,7 +532,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
  
          final int p = dp(6);
  
@@ -307,7 +311,7 @@ index 0000000..0000000 100644
              final float cx = backButton.getX() + backButton.getWidth() / 2f, cy = backButton.getY() + backButton.getHeight() / 2f;
              final float hw = backButton.getWidth() / 2f * backButton.getScaleX(), hh = backButton.getHeight() / 2f * backButton.getScaleY();
              glassBack.setBounds((int) (cx - hw) - p, (int) (cy - hh) - p, (int) (cx + hw) + p, (int) (cy + hh) + p);
-@@ -518,7 +536,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -518,7 +540,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
              glassBack.draw(canvas);
          }
  
@@ -316,7 +320,7 @@ index 0000000..0000000 100644
              // the scaled button around its pivot (the centre, or the corner it keeps when compact)
              final float cx = getScaledCenter(doneButton.getX(), doneButton.getWidth(), doneButton.getPivotX(), doneButton.getScaleX()), cy = getScaledCenter(doneButton.getY(), doneButton.getHeight(), doneButton.getPivotY(), doneButton.getScaleY());
              final float hw = doneButton.getWidth() / 2f * doneButton.getScaleX(), hh = doneButton.getHeight() / 2f * doneButton.getScaleY();
-@@ -530,7 +548,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -530,7 +552,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
          // the glass is under a title with a menu: the shown one while it can be tapped, and one fading out with it; when
          // both have it, one pill goes from the old title's width to the new one's
          final float clickable = titleGlassAlpha.set(titleLayout.onClick != null && titleLayout.viewArrows[0] == TITLE_ARROW_MENU);
@@ -325,7 +329,7 @@ index 0000000..0000000 100644
              final float layoutAlpha = titleLayout.getVisibility() == VISIBLE ? titleLayout.getAlpha() : 0;
              float weight = 0, left = 0, right = 0;
              for (int i = 0; i < 2; i++) {
-@@ -556,7 +574,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -556,7 +578,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
              }
          }
  
@@ -334,7 +338,7 @@ index 0000000..0000000 100644
              final float alpha = computeMenuPill(menuPillRect);
              // a menu growing out of the pill takes over its glass
              final boolean pillInOverlay = isMenuPillInOverlay();
-@@ -832,15 +850,17 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -832,15 +854,17 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
          int titleSide = Math.max(hasBack ? dp(64) : dp(18), menuWidth > 0 || doneSpace > 0 ? (int) (menuWidth + doneSpace) + dp(6 + 12) : 0);
          titleSide = Math.max(titleSide, titleMinSideInset);
          titleLayout.setSideInset(titleSide);
@@ -354,7 +358,7 @@ index 0000000..0000000 100644
              actionMode.getLayoutParams().height = rowHeight;
          }
          if (actionModeTitle != null) {
-@@ -933,11 +953,11 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -933,11 +957,11 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
      }
  
      private void resolveColors() {
@@ -370,7 +374,7 @@ index 0000000..0000000 100644
          if (!hasCustomItemsActionModeBackgroundColor) itemsActionModeBackgroundColor = getThemedColor(Theme.key_listSelector);
      }
  
-@@ -2177,6 +2197,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -2177,6 +2201,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
          /** The arrow each title view shows, with {@link #titleViews}: an outgoing title keeps its own. */
          final int[] viewArrows = new int[2];
          private boolean pressed;
@@ -378,7 +382,7 @@ index 0000000..0000000 100644
  
          TitleLayout(Context context) {
              super(context);
-@@ -2254,9 +2275,9 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -2254,9 +2279,9 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
                  return;
              }
              final SimpleTextView view = new SimpleTextView(getContext());
@@ -390,7 +394,7 @@ index 0000000..0000000 100644
              view.setTextColor(titleColor);
              view.setEmojiColor(titleColor);
              view.setDrawablePadding(dp(4));
-@@ -2269,6 +2290,32 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -2269,6 +2294,32 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
              addView(view, 0, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP));
          }
  
@@ -423,7 +427,7 @@ index 0000000..0000000 100644
          void setTitle(CharSequence value) {
              createTitleView(0);
              if (titleViews[1] != null) {
-@@ -2308,7 +2355,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -2308,7 +2359,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
  
          private SimpleTextView createSubtitleView() {
              final SimpleTextView view = new SimpleTextView(getContext());
@@ -432,7 +436,7 @@ index 0000000..0000000 100644
              view.setTextSize(14);
              view.setTextColor(subtitleColor);
              addView(view, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.TOP));
-@@ -2398,7 +2445,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -2398,7 +2449,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
          protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
              final int width = MeasureSpec.getSize(widthMeasureSpec);
              final int height = MeasureSpec.getSize(heightMeasureSpec);
@@ -441,7 +445,7 @@ index 0000000..0000000 100644
              for (SimpleTextView view : titleViews) {
                  if (view != null && view.getVisibility() != GONE) {
                      view.measure(MeasureSpec.makeMeasureSpec(available, MeasureSpec.AT_MOST),
-@@ -2432,7 +2479,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -2432,7 +2483,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
                  final int textTop = hasSubtitle
                      ? (rowHeight / 2 - view.getTextHeight()) / 2 + dp(5)
                      : (rowHeight - view.getTextHeight()) / 2;
@@ -450,7 +454,7 @@ index 0000000..0000000 100644
                  final int t = textTop - view.getPaddingTop();
                  view.layout(l, t, l + view.getMeasuredWidth(), t + view.getMeasuredHeight());
              }
-@@ -2442,7 +2489,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+@@ -2442,7 +2493,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
                          continue;
                      }
                      final int textTop = rowHeight / 2 + (rowHeight / 2 - view.getTextHeight()) / 2 - dp(2);
@@ -2105,18 +2109,44 @@ index 0000000..0000000 100644
          writeButton.setOnClickListener(v -> {
              onWriteButtonPressed();
          });
-@@ -4090,8 +4103,9 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -4090,8 +4103,24 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              .setStrokeWidth(dpf2(1), dpf2(2 / 3f))
              .build();
  
 -        actionBar.setupGlass(iBlur3FactoryLiquidGlass, colorProvider);
--        simpleActionBar.setupGlass(iBlur3FactoryLiquidGlass, colorProvider);
 +        actionBar.inu_nonIsland = NonIslandHelper.chatElements();
 +        actionBar.setupGlass(NonIslandHelper.chatElements() ? iBlur3FactoryFrostedLiquidGlass : iBlur3FactoryLiquidGlass, colorProvider);
-+        simpleActionBar.setupGlass(NonIslandHelper.chatElements() ? iBlur3FactoryFrostedLiquidGlass : iBlur3FactoryLiquidGlass, colorProvider);
+         simpleActionBar.setupGlass(iBlur3FactoryLiquidGlass, colorProvider);
++        if (NonIslandHelper.chatElements()) {
++            simpleActionBar.inu_setClassic(true);
++            final Drawable headerShadow = context.getDrawable(R.drawable.header_shadow).mutate();
++            simpleActionBar.setBackground(new desu.inugram.ui.ClassicBarDrawable(iBlur3FactoryFrostedLiquidGlass, simpleActionBar, resourcesProvider, Theme.key_dialogBackground) {
++                @Override
++                public void draw(@NonNull Canvas canvas) {
++                    super.draw(canvas);
++                    final Rect b = getBounds();
++                    if (b.isEmpty() || getAlpha() == 0) return;
++                    headerShadow.setBounds(b.left, b.bottom, b.right, b.bottom + headerShadow.getIntrinsicHeight());
++                    headerShadow.setAlpha(getAlpha());
++                    headerShadow.draw(canvas);
++                }
++            });
++        }
          // the buttons' glass is the sheet's, the menus are the simple screens' ones
          simpleActionBar.setMenuGlassColorProvider(BlurredBackgroundProviderImpl.simpleActionBar(resourcesProvider));
          if (photoLayout != null) {
+@@ -7338,6 +7367,11 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+             return;
+         }
+         simpleActionBar.setTranslationY(m.headerRowTop - m.insetTop);
++        if (simpleActionBar.getBackground() instanceof desu.inugram.ui.ClassicBarDrawable) {
++            final float viewAlpha = simpleActionBar.getAlpha();
++            simpleActionBar.getBackground().setAlpha(viewAlpha > 0 ? (int) (255 * Math.min(1f, m.pin / viewAlpha)) : 0);
++            simpleActionBar.inu_setTitleBackProgress(m.pin);
++        }
+         final View back = simpleActionBar.getBackButton();
+         if (back != null) {
+             if (back.getAlpha() != m.pin) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
