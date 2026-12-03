@@ -4,14 +4,14 @@ Date: Wed, 28 Oct 2026 18:25:45 +0400
 Subject: remove extra bottom padding under stickers
 
 ---
- .../java/org/telegram/ui/Cells/ChatMessageCell.java  | 12 +++---------
- 1 file changed, 3 insertions(+), 9 deletions(-)
+ .../telegram/ui/Cells/ChatMessageCell.java    | 23 +++++++++++++------
+ 1 file changed, 16 insertions(+), 7 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9874,6 +9874,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9889,6 +9889,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      totalHeight += dp(21);
                      additionalTimeOffsetY = dp(21);
                  }
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
  
                  int additionalTop = 0;
                  if (currentPosition != null && !currentMessageObject.isDocument()) {
-@@ -10185,15 +10188,6 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -10200,13 +10203,19 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      totalHeight -= dp(1);
                  }
              }
@@ -32,8 +32,19 @@ index 0000000..0000000 100644
 -                } else if (messageObject.isAnimatedEmoji()) {
 -                    additionalTimeOffsetY = dp(16);
 -                    totalHeight += dp(16);
--                }
--            }
++            if (messageObject.isAnyKindOfSticker() && messageObject.type != MessageObject.TYPE_EMOJIS && !isSideMenued) {
++                boolean hasForward = drawForwardedName && forwardedNameLayout[0] != null;
++                int sideHeight = 0;
++                if (hasForward) {
++                    sideHeight += dp(4 + 6) + (int) Theme.chat_forwardNamePaint.getTextSize() * desu.inugram.helpers.chat.ChatHelper.getForwardLineCount(messageObject);
++                }
++                if (replyNameLayout != null) {
++                    sideHeight += dp(9 + 3) + (int) (Theme.chat_replyNamePaint.getTextSize() + Math.max(replyTextHeight - dp(3.66f), Theme.chat_replyTextPaint.getTextSize()));
++                }
++                if (sideHeight > 0 && totalHeight < sideHeight + dp(12 + 4)) {
++                    int extraHeight = sideHeight + dp(12 + 4) - totalHeight;
++                    additionalTimeOffsetY += extraHeight;
++                    totalHeight += extraHeight;
+                 }
+             }
              if (!drawPhotoImage) {
-                 photoImage.setImageBitmap((Drawable) null);
-                 clearBlurredImage(blurredPhotoImage);

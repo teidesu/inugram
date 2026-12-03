@@ -13,7 +13,6 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Cells.TextDetailSettingsCell
 import org.telegram.ui.Components.BulletinFactory
@@ -180,33 +179,33 @@ class PrivacySecurityActivity : SettingsPageActivity() {
 
             TOGGLE_RESOLVE_TRACKABLE_REDIRECTS -> {
                 val new = InuConfig.RESOLVE_TRACKABLE_REDIRECTS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_DISABLE_DRAFT_UPLOAD -> {
                 val new = InuConfig.DISABLE_DRAFT_UPLOAD.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_DONT_AUTOPLAY_WIDGETS -> {
                 val new = InuConfig.DONT_AUTOPLAY_WIDGETS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
                 if (new) WidgetMedia.inu_onAutoplayDisabled()
             }
 
             TOGGLE_BIOMETRIC_DELETE_CHAT -> {
                 val new = InuConfig.BIOMETRIC_CONFIRM_DELETE_CHAT.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_BIOMETRIC_LOGOUT -> {
                 val new = InuConfig.BIOMETRIC_CONFIRM_LOGOUT.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_BIOMETRIC_DEVICE_CREDENTIAL -> {
                 val new = InuConfig.BIOMETRIC_ALLOW_DEVICE_CREDENTIAL.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
         }
     }

@@ -83,7 +83,7 @@ object CrashReporter {
             }
             getLogFile().writeText(buildString {
                 append(SystemInfo.build())
-                append("Exited ").append(Instant.ofEpochMilli(exit.timestamp))
+                append("\nExited ").append(Instant.ofEpochMilli(exit.timestamp))
                 append(", importance ").append(exit.importance)
                 append(", pss ").append(exit.pss).append("K, rss ").append(exit.rss).append("K")
                 append("\n\n").append(details)

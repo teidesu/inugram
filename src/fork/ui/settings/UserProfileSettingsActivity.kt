@@ -6,7 +6,6 @@ import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -51,6 +50,12 @@ class UserProfileSettingsActivity : SettingsPageActivity() {
                 LocaleController.getString(R.string.InuShowProfileGiftButton)
             ).setChecked(InuConfig.SHOW_PROFILE_GIFT_BUTTON.value)
         )
+        items.add(
+            UItem.asCheck(
+                TOGGLE_HIDE_PROFILE_BALANCE,
+                LocaleController.getString(R.string.InuHideProfileBalance)
+            ).setChecked(InuConfig.HIDE_PROFILE_BALANCE.value)
+        )
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuUserProfileInformation)))
@@ -87,16 +92,21 @@ class UserProfileSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_DISABLE_PROFILE_SCROLL_SNAP -> {
                 val new = InuConfig.DISABLE_PROFILE_SCROLL_SNAP.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_PROFILE_PREFER_MEDIA_TAB -> {
                 val new = InuConfig.PROFILE_PREFER_MEDIA_TAB.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_SHOW_PROFILE_GIFT_BUTTON -> {
                 val new = InuConfig.SHOW_PROFILE_GIFT_BUTTON.toggle()
+                (view as? TextCheckCell)?.isChecked = new
+            }
+
+            TOGGLE_HIDE_PROFILE_BALANCE -> {
+                val new = InuConfig.HIDE_PROFILE_BALANCE.toggle()
                 (view as? TextCheckCell)?.isChecked = new
             }
 
@@ -125,6 +135,7 @@ class UserProfileSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_DISABLE_PROFILE_SCROLL_SNAP = InuUtils.generateId()
         private val TOGGLE_PROFILE_PREFER_MEDIA_TAB = InuUtils.generateId()
         private val TOGGLE_SHOW_PROFILE_GIFT_BUTTON = InuUtils.generateId()
+        private val TOGGLE_HIDE_PROFILE_BALANCE = InuUtils.generateId()
         private val BUTTON_PROFILE_ID_MODE = InuUtils.generateId()
         private val TOGGLE_DISABLE_CHAT_TITLE_PHONE = InuUtils.generateId()
 
@@ -139,6 +150,7 @@ class UserProfileSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("disable-profile-scroll-snap", R.string.InuDisableProfileScrollSnap, TOGGLE_DISABLE_PROFILE_SCROLL_SNAP),
                 SearchRegistry.Entry("profile-prefer-media-tab", R.string.InuProfilePreferMediaTab, TOGGLE_PROFILE_PREFER_MEDIA_TAB),
                 SearchRegistry.Entry("show-profile-gift-button", R.string.InuShowProfileGiftButton, TOGGLE_SHOW_PROFILE_GIFT_BUTTON),
+                SearchRegistry.Entry("hide-profile-balance", R.string.InuHideProfileBalance, TOGGLE_HIDE_PROFILE_BALANCE),
                 SearchRegistry.Entry("profile-id-mode", R.string.InuProfileIdMode, BUTTON_PROFILE_ID_MODE),
                 SearchRegistry.Entry("disable-chat-title-phone", R.string.InuDisableChatTitlePhone, TOGGLE_DISABLE_CHAT_TITLE_PHONE),
             ),

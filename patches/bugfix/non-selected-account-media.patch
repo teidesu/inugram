@@ -101,7 +101,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -642,6 +642,12 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
+@@ -652,6 +652,12 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
  
      public void setMessageObject(MessageObject messageObject, boolean force) {
          if (messageObject == null) return;
@@ -112,13 +112,13 @@ index 0000000..0000000 100644
 +        }
 +        imageReceiver.setCurrentAccount(currentAccount);
          if (currentMessageObject != messageObject && walletSlidingOffset != 0) setWalletSlidingOffset(0);
-         final boolean walletStateChanged = messageObject.messageOwner != null
-                 && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionGramTransfer
+         // a recycled cell doesn't carry the previous message's loading border over to this one
+         if (currentMessageObject != messageObject) loadingDrawable = null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1892,6 +1892,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1907,6 +1907,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          blurredPhotoImage = new ImageReceiver(this);
          blurredPhotoImage.setAllowLoadingOnAttachedOnly(true);
          blurredPhotoImage.setUseRoundForThumbDrawable(true);
@@ -130,7 +130,7 @@ index 0000000..0000000 100644
          radialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress.setDrawBackground(false);
-@@ -1982,6 +1987,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1997,6 +2002,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          commentAvatarImagesVisible = new boolean[3];
          for (int a = 0; a < commentAvatarImages.length; a++) {
              commentAvatarImages[a] = new ImageReceiver(this);
@@ -187,7 +187,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarCo
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -178,6 +178,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -179,6 +179,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      public ChatAvatarContainer(Context context, BaseFragment baseFragment, boolean needTime, Theme.ResourcesProvider resourcesProvider) {
          super(context);
          this.resourcesProvider = resourcesProvider;
@@ -197,7 +197,7 @@ index 0000000..0000000 100644
          if (baseFragment instanceof ChatActivity) {
              parentFragment = (ChatActivity) baseFragment;
          }
-@@ -265,6 +268,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -266,6 +269,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          }
          avatarImageView.setContentDescription(getString(R.string.AccDescrProfilePicture));
          avatarImageView.setRoundRadius(dp(21));
@@ -233,7 +233,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4737,7 +4737,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4802,7 +4802,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          Theme.createChatResources(activity, false);
          this.resourcesProvider = resourcesProvider;
          this.parentFragment = fragment;

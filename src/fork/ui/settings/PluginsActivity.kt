@@ -20,8 +20,9 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import desu.inugram.InuConfig
-import desu.inugram.helpers.plugins.BootGuard
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.LocaleHelper
+import desu.inugram.helpers.SafeModeHelper
 import desu.inugram.helpers.plugins.Plugin
 import desu.inugram.helpers.plugins.PluginDevServer
 import desu.inugram.helpers.plugins.PluginImportHelper
@@ -38,7 +39,6 @@ import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.ItemOptions
@@ -126,13 +126,8 @@ class PluginsActivity : SettingsPageActivity() {
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
         // the rows below still read as enabled, because they are: safe mode is about this session
         // and nothing else, and a session that ran nothing has to say so somewhere
-        safeModeNotice()?.let { notice ->
-            val banner = safeModeBanner ?: WarningBanner(context, LocaleController.getString(R.string.InuRestartNow), {
-                parentActivity?.let { InuUtils.restartApp(it) }
-            }).also {
-                it.setTitle(LocaleController.getString(R.string.InuPluginsSafeMode))
-                safeModeBanner = it
-            }
+        SafeModeHelper.getNotice()?.let { notice ->
+            val banner = safeModeBanner ?: SafeModeHelper.createBanner(this).also { safeModeBanner = it }
             banner.setText(notice)
             items.add(UItem.asCustomShadow(SAFE_MODE_BANNER, banner))
         }
@@ -195,14 +190,6 @@ class PluginsActivity : SettingsPageActivity() {
         items.add(UItem.asShadow(null))
     }
 
-    private fun safeModeNotice(): CharSequence? = when (PluginManager.safeModeReason) {
-        BootGuard.Reason.FORCED -> LocaleController.getString(R.string.InuPluginsSafeModeForced)
-        BootGuard.Reason.CRASHED -> LocaleController.getString(R.string.InuPluginsSafeModeCrashed)
-        BootGuard.Reason.CRASH_LOOP -> LocaleController.getString(R.string.InuPluginsSafeModeCrashLoop)
-        BootGuard.Reason.HOST_ERROR -> LocaleController.getString(R.string.InuPluginsSafeModeHostError)
-        null -> null
-    }
-
     @SuppressLint("ClickableViewAccessibility")
     private fun buildRow(plugin: Plugin, divider: Boolean): UItem {
         val compact = InuConfig.PLUGINS_COMPACT_LIST.value
@@ -250,12 +237,12 @@ class PluginsActivity : SettingsPageActivity() {
             ENGINE_TOGGLE -> {
                 // the switch has to animate before the rebind below sets it non-animated: an
                 // already-checked Switch ignores the second setChecked, so the animation survives
-                (view as? NotificationsCheckCell)?.isChecked = PluginManager.toggleEngine()
+                (view as? SettingButtonCell)?.isChecked = PluginManager.toggleEngine()
                 listView.adapter.update(true)
             }
             DEV_TOGGLE -> {
                 if (InuConfig.PLUGINS_DEV_MODE.value) {
-                    (view as? NotificationsCheckCell)?.isChecked = false
+                    (view as? SettingButtonCell)?.isChecked = false
                     setDevMode(false)
                 } else {
                     val ctx = context ?: parentActivity ?: return
@@ -320,7 +307,7 @@ class PluginsActivity : SettingsPageActivity() {
             this,
             plugins,
             LocaleController.getString(R.string.InuPluginsRemoveAll),
-            LocaleController.formatPluralString("InuPluginsRemoveAllConfirm", plugins.size),
+            LocaleHelper.formatPluralString(R.plurals.InuPluginsRemoveAllConfirm, plugins.size),
         ) {
             rows.clear()
             listView.adapter.update(true)

@@ -12,7 +12,6 @@ import desu.inugram.helpers.chat.DoubleTapActionHelper
 import desu.inugram.helpers.chat.DoubleTapContext
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -305,22 +304,22 @@ class MessagesSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_REACTION_BAR_BELOW -> {
                 val new = InuConfig.REACTION_BAR_BELOW.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_CHAT_VIEWS_BOTTOM -> {
                 val new = InuConfig.CHAT_VIEWS_BOTTOM.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_HIDE_REACTION_ENTRY -> {
                 val new = InuConfig.HIDE_REACTIONS_ENTRY.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_CONFIRM_REACTION_NON_MEMBER -> {
                 val new = InuConfig.CONFIRM_REACTION_NON_MEMBER.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_CHAT_REMEMBER_ALL_REPLIES -> {
@@ -371,12 +370,12 @@ class MessagesSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_SPOILER_EXTEND_TO_LINE_END -> {
                 val new = InuConfig.SPOILER_EXTEND_TO_LINE_END.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_LINK_PREVIEW_SPOILER -> {
                 val new = InuConfig.LINK_PREVIEW_SPOILER.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             BUTTON_MEDIA_SPOILER_MODE -> RadioItemOptions.show(
@@ -423,7 +422,7 @@ class MessagesSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_BLOCKED_MESSAGES_REPLIES -> {
                 val new = InuConfig.BLOCKED_MESSAGES_HIDE_REPLIES.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
                 BlockedMessagesHelper.notifyChanged(currentAccount)
             }
 

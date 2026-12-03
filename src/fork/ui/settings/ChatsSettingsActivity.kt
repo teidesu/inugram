@@ -6,18 +6,12 @@ import android.view.View
 import desu.inugram.InuConfig
 import desu.inugram.SearchRegistry
 import desu.inugram.helpers.InuUtils
-import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.messenger.MessagesController
-import org.telegram.messenger.SharedConfig
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
 import org.telegram.ui.RoundVideoSettingsActivity
-import org.telegram.ui.Stories.recorder.DualCameraView
-import org.telegram.utils.settings.SharedSettings
 
 class ChatsSettingsActivity : SettingsPageActivity() {
 
@@ -160,14 +154,9 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 InuConfig.ROUND_RECORDER_EXPONENTIAL_ZOOM.value,
             )
         )
-        val newRecorder = SharedSettings.roundVideoCamera2Enabled.get()
-        val dualAvailable = if (newRecorder) {
-            Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
-                context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_CONCURRENT)
-        } else {
-            DualCameraView.roundDualAvailableStatic(context) && SharedConfig.isUsingCamera2(currentAccount)
-        }
-        if (dualAvailable) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R &&
+            context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_CONCURRENT)
+        ) {
             items.add(
                 mkTwoLineCheckItem(
                     TOGGLE_ROUND_RECORDER_DUAL_CAMERA,
@@ -177,32 +166,13 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 )
             )
         }
-        if (newRecorder) {
-            items.add(
-                mkSubPageButton(
-                    BUTTON_ROUND_VIDEO_SETTINGS,
-                    LocaleController.getString(R.string.InuRoundRecorderCamera2Settings),
-                )
-            )
-        }
-        val cameraApi = if (newRecorder) "Camera2" else "Camera1"
-        val otherCameraApi = if (newRecorder) "Camera1" else "Camera2"
-        val cameraApiText = LocaleController.formatString(R.string.InuRoundRecorderCameraApi, cameraApi, otherCameraApi)
         items.add(
-            UItem.asShadow(
-                AndroidUtilities.replaceArrows(
-                    AndroidUtilities.replaceSingleTag(cameraApiText) {
-                        SharedSettings.roundVideoCamera2Enabled.set(!newRecorder)
-                        if (newRecorder) {
-                            SharedConfig.useCamera2Force = null
-                            MessagesController.getGlobalMainSettings().edit().remove("useCamera2Force_2").apply()
-                        }
-                        listView.adapter.update(true)
-                    },
-                    true,
-                )
+            mkSubPageButton(
+                BUTTON_ROUND_VIDEO_SETTINGS,
+                LocaleController.getString(R.string.InuRoundRecorderCamera2Settings),
             )
         )
+        items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuMessageInput)))
         items.add(
@@ -306,8 +276,8 @@ class ChatsSettingsActivity : SettingsPageActivity() {
         when (item.id) {
             TOGGLE_HIDE_KEYBOARD_ON_SCROLL -> (view as? TextCheckCell)?.isChecked = InuConfig.HIDE_KEYBOARD_ON_SCROLL.toggle()
             TOGGLE_DISABLE_PULL_TO_NEXT -> (view as? TextCheckCell)?.isChecked = InuConfig.DISABLE_PULL_TO_NEXT.toggle()
-            TOGGLE_CHAT_ALWAYS_SHOW_DOWN -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.CHAT_ALWAYS_SHOW_DOWN.toggle()
-            TOGGLE_CHAT_TWO_FINGER_SELECT -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.CHAT_TWO_FINGER_SELECT.toggle()
+            TOGGLE_CHAT_ALWAYS_SHOW_DOWN -> (view as? SettingButtonCell)?.isChecked = InuConfig.CHAT_ALWAYS_SHOW_DOWN.toggle()
+            TOGGLE_CHAT_TWO_FINGER_SELECT -> (view as? SettingButtonCell)?.isChecked = InuConfig.CHAT_TWO_FINGER_SELECT.toggle()
             TOGGLE_DISABLE_BOT_DRAFT_TOP -> (view as? TextCheckCell)?.isChecked = InuConfig.DISABLE_BOT_DRAFT_TOP.toggle()
             TOGGLE_SHOW_ALL_RECENT_STICKERS -> (view as? TextCheckCell)?.isChecked = InuConfig.SHOW_ALL_RECENT_STICKERS.toggle()
             BUTTON_ATTACH_CAMERA_MODE -> RadioItemOptions.show(
@@ -324,12 +294,12 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 listView.adapter.update(true)
             }
 
-            TOGGLE_CHAT_VOICE_IN_ATTACH -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.CHAT_VOICE_IN_ATTACH.toggle()
-            TOGGLE_SORT_ALBUMS_BY_SIZE -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.SORT_ALBUMS_BY_SIZE.toggle()
+            TOGGLE_CHAT_VOICE_IN_ATTACH -> (view as? SettingButtonCell)?.isChecked = InuConfig.CHAT_VOICE_IN_ATTACH.toggle()
+            TOGGLE_SORT_ALBUMS_BY_SIZE -> (view as? SettingButtonCell)?.isChecked = InuConfig.SORT_ALBUMS_BY_SIZE.toggle()
             TOGGLE_SIMPLE_ATTACH_POPUP_ANIMATION -> (view as? TextCheckCell)?.isChecked = InuConfig.SIMPLE_ATTACH_POPUP_ANIMATION.toggle()
             TOGGLE_OPTIMIZED_ATTACHMENT_MENU -> {
                 val checked = InuConfig.OPTIMIZED_ATTACHMENT_MENU.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = checked
+                (view as? SettingButtonCell)?.isChecked = checked
             }
             BUTTON_ROUND_DEFAULT_CAMERA -> RadioItemOptions.show(
                 this, view,
@@ -346,31 +316,27 @@ class ChatsSettingsActivity : SettingsPageActivity() {
             TOGGLE_ROUND_RECORDER_ZOOM_SLIDER -> (view as? TextCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_ZOOM_SLIDER.toggle()
             TOGGLE_ROUND_RECORDER_KEEP_ZOOM -> (view as? TextCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_KEEP_ZOOM.toggle()
             TOGGLE_ROUND_RECORDER_EXPONENTIAL_ZOOM ->
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_EXPONENTIAL_ZOOM.toggle()
+                (view as? SettingButtonCell)?.isChecked = InuConfig.ROUND_RECORDER_EXPONENTIAL_ZOOM.toggle()
 
-            TOGGLE_ROUND_RECORDER_DUAL_CAMERA -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.ROUND_RECORDER_DUAL_CAMERA.toggle()
+            TOGGLE_ROUND_RECORDER_DUAL_CAMERA -> (view as? SettingButtonCell)?.isChecked = InuConfig.ROUND_RECORDER_DUAL_CAMERA.toggle()
             BUTTON_ROUND_VIDEO_SETTINGS -> presentFragment(RoundVideoSettingsActivity())
             TOGGLE_BOT_WEBVIEW_BUTTON -> (view as? TextCheckCell)?.isChecked = InuConfig.HIDE_BOT_WEBVIEW_INPUT.toggle()
-            TOGGLE_HIDE_SEND_AS_PICKER -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.HIDE_SEND_AS_PICKER.toggle()
+            TOGGLE_HIDE_SEND_AS_PICKER -> (view as? SettingButtonCell)?.isChecked = InuConfig.HIDE_SEND_AS_PICKER.toggle()
             TOGGLE_SEND_TO_DISCUSS_WITHOUT_JOIN ->
-                (view as? NotificationsCheckCell)?.isChecked = InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN.toggle()
-            TOGGLE_SUGGEST_CUSTOM_EMOJI_AFTER -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.SUGGEST_CUSTOM_EMOJI_AFTER.toggle()
-            TOGGLE_EMOJI_PANEL_KEYWORD_SEARCH -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.EMOJI_PANEL_KEYWORD_SEARCH.toggle()
+                (view as? SettingButtonCell)?.isChecked = InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN.toggle()
+            TOGGLE_SUGGEST_CUSTOM_EMOJI_AFTER -> (view as? SettingButtonCell)?.isChecked = InuConfig.SUGGEST_CUSTOM_EMOJI_AFTER.toggle()
+            TOGGLE_EMOJI_PANEL_KEYWORD_SEARCH -> (view as? SettingButtonCell)?.isChecked = InuConfig.EMOJI_PANEL_KEYWORD_SEARCH.toggle()
 
             BUTTON_FORMATTING_POPUP -> {
-                val isSwitch = if (LocaleController.isRTL)
-                    x < AndroidUtilities.dp(76f)
-                else
-                    x > view.measuredWidth - AndroidUtilities.dp(76f)
-                if (isSwitch) {
+                if (isSplitSwitchClick(view, x)) {
                     val new = InuConfig.FORMATTING_POPUP.toggle()
-                    (view as? NotificationsCheckCell)?.isChecked = new
+                    (view as? SettingButtonCell)?.isChecked = new
                 } else {
                     presentFragment(FormattingPopupActivity())
                 }
             }
 
-            TOGGLE_SEARCH_FROM_GLOBAL -> (view as? NotificationsCheckCell)?.isChecked = InuConfig.SEARCH_FROM_GLOBAL.toggle()
+            TOGGLE_SEARCH_FROM_GLOBAL -> (view as? SettingButtonCell)?.isChecked = InuConfig.SEARCH_FROM_GLOBAL.toggle()
             TOGGLE_HIDE_CALL_ACTION_BUTTON -> (view as? TextCheckCell)?.isChecked = InuConfig.HIDE_CALL_ACTION_BUTTON.toggle()
             BUTTON_CHAT_MENU_ORDER -> presentFragment(ChatMenuOrderActivity())
         }

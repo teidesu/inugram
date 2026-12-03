@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14290,8 +14290,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14439,8 +14439,11 @@ public class ChatActivity extends BaseFragment implements
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -27,19 +27,19 @@ index 0000000..0000000 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31020,6 +31023,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31629,6 +31632,7 @@ public class ChatActivity extends BaseFragment implements
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
 +        desu.inugram.helpers.chat.AttachMinimizeHelper.syncBadge(this);
          activityResumeTime = System.currentTimeMillis();
-         if (openImport && getSendMessagesHelper().getImportingHistory(dialog_id) != null) {
-             ImportingAlert alert = new ImportingAlert(getParentActivity(), null, this, themeDelegate);
+         if (wasPaused && currentUser != null && currentUser.bot && chatMode == MODE_DEFAULT) {
+             // the chat was kept open (back stack, app in background): the bot's description is not pushed by the server
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -642,6 +642,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -733,6 +733,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private LinearLayout attachLayout;
      private ViewPropertyAnimator attachButtonAnimator;
      private ImageView attachButton;
@@ -47,9 +47,9 @@ index 0000000..0000000 100644
      private AiButtonDrawable aiButtonIcon;
      private ImageView aiButton;
      private ImageView richButton;
-@@ -2882,6 +2883,12 @@ public class ChatActivityEnterView extends FrameLayout implements
-                     if (getAlpha() < 0.5f) return false;
-                     return super.dispatchTouchEvent(event);
+@@ -4251,6 +4252,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     }
+                     super.draw(canvas);
                  }
 +
 +                @Override

@@ -8,6 +8,7 @@ import desu.inugram.helpers.chat.DoubleTapActionHelper
 import desu.inugram.helpers.chat.PinnedReactionsHelper
 import desu.inugram.helpers.dialogs.LinkedChatsHelper
 import desu.inugram.helpers.font.FontConfig
+import desu.inugram.helpers.menu.BottomTabsConfig
 import desu.inugram.helpers.menu.ChatMenuConfig
 import desu.inugram.helpers.menu.DrawerMenuConfig
 import desu.inugram.helpers.menu.MessageMenuConfig
@@ -305,10 +306,19 @@ object InuConfig {
     val DRAWER_BACK_GESTURE = BoolItem("drawer_back_gesture", false)
 
     @JvmField
+    val DRAWER_BOTTOM_ACCOUNTS = BoolItem("drawer_bottom_accounts", false)
+
+    @JvmField
+    val DRAWER_FLOATING = BoolItem("drawer_floating", false)
+
+    @JvmField
+    val DRAWER_ITEMS_AT_BOTTOM = BoolItem("drawer_items_at_bottom", false)
+
+    @JvmField
     val BOTTOM_TABS_HIDE = BoolItem("bottom_tabs_hide", false)
 
     @JvmField
-    val BOTTOM_TABS_HIDE_CONTACTS = BoolItem("bottom_tabs_hide_contacts", false)
+    val BOTTOM_TABS_LAYOUT = BottomTabsConfig("bottom_tabs_layout")
 
     @JvmField
     val BOTTOM_TABS_COMPACT_MODE = BoolItem("bottom_tabs_hide_compact_mode", false)
@@ -456,6 +466,9 @@ object InuConfig {
     val SHOW_PROFILE_GIFT_BUTTON = BoolItem("show_profile_gift_button", false)
 
     @JvmField
+    val HIDE_PROFILE_BALANCE = BoolItem("hide_profile_balance", false)
+
+    @JvmField
     val DISABLE_MOTION_PHOTOS = BoolItem("disable_motion_photos", true)
 
     @JvmField
@@ -543,6 +556,9 @@ object InuConfig {
 
     @JvmField
     val FOLDER_TABS_AT_BOTTOM = BoolItem("folder_tabs_at_bottom", false)
+
+    @JvmField
+    val SUGGEST_FOLDER_AFTER_JOIN = BoolItem("suggest_folder_after_join", true)
 
     class CommunityDisplayModeItem : IntItem("community_display_mode", REGULAR) {
         companion object {

@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  import org.telegram.tgnet.TLRPC;
  import org.telegram.tgnet.tl.TL_account;
  import org.telegram.tgnet.tl.TL_keyboard;
-@@ -118,6 +119,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -119,6 +120,7 @@ public class NotificationsController extends BaseController implements Notificat
      private final LongSparseArray<Integer> lastWearNotifiedMessageId = new LongSparseArray<>();
      private final LongSparseArray<Integer> pushDialogsOverrideMention = new LongSparseArray<>();
      private final HashSet<String> pendingVoiceLoads = new HashSet<>();
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
      public final ArrayList<MessageObject> popupMessages = new ArrayList<>();
      public ArrayList<MessageObject> popupReplyMessages = new ArrayList<>();
      private final HashSet<Long> openedInBubbleDialogs = new HashSet<>();
-@@ -255,6 +257,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -256,6 +258,7 @@ public class NotificationsController extends BaseController implements Notificat
  
          AndroidUtilities.runOnUIThread(() -> {
              getNotificationCenter().addObserver(this, NotificationCenter.fileLoaded);
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
          });
      }
  
-@@ -3483,8 +3486,14 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -3491,8 +3494,14 @@ public class NotificationsController extends BaseController implements Notificat
              notificationsQueue.postRunnable(() -> {
                  if (pendingVoiceLoads.remove(path)) {
                      showOrUpdateNotification(true);
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -4889,7 +4898,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4897,7 +4906,7 @@ public class NotificationsController extends BaseController implements Notificat
                      mBuilder.setLargeIcon(img.getBitmap());
                  } else {
                      try {
@@ -59,7 +59,7 @@ index 0000000..0000000 100644
                          if (file.exists()) {
                              float scaleFactor = 160.0f / AndroidUtilities.dp(50);
                              BitmapFactory.Options options = new BitmapFactory.Options();
-@@ -5373,7 +5382,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5381,7 +5390,7 @@ public class NotificationsController extends BaseController implements Notificat
              }
  
              if (photoPath != null) {
@@ -68,7 +68,7 @@ index 0000000..0000000 100644
                  if (Build.VERSION.SDK_INT < 28) {
                      BitmapDrawable img = ImageLoader.getInstance().getImageFromMemory(photoPath, null, "50_50");
                      if (img != null) {
-@@ -5466,7 +5475,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5474,7 +5483,7 @@ public class NotificationsController extends BaseController implements Notificat
                  try {
                      if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
                          Person.Builder personBuilder = new Person.Builder().setName(LocaleController.getString(R.string.FromYou));
@@ -77,7 +77,7 @@ index 0000000..0000000 100644
                          loadRoundAvatar(getUserConfig().getClientUserId(), avatar, personBuilder);
                          selfPerson = personBuilder.build();
                          personCache.put(selfUserId, selfPerson);
-@@ -5619,7 +5628,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5627,7 +5636,7 @@ public class NotificationsController extends BaseController implements Notificat
                                      }
                                  }
                                  if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
@@ -86,7 +86,7 @@ index 0000000..0000000 100644
                                  }
                                  desu.inugram.helpers.NotificationDebugHelper.onAvatarResolved(currentAccount, dialogId, "sender" + fromId, sender, avatar);
                              }
-@@ -5627,12 +5636,12 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5635,12 +5644,12 @@ public class NotificationsController extends BaseController implements Notificat
                                  if (uid >= 0) {
                                      TLRPC.User sender = getMessagesController().getUser(uid);
                                      if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
@@ -101,7 +101,7 @@ index 0000000..0000000 100644
                                      }
                                  }
                              }
-@@ -6075,7 +6084,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6083,7 +6092,7 @@ public class NotificationsController extends BaseController implements Notificat
              if (user1 != null) {
                  username = UserObject.getUserName(user1);
                  if (user1 != null && user1.photo != null && user1.photo.photo_small != null && user1.photo.photo_small.volume_id != 0 && user1.photo.photo_small.local_id != 0) {
@@ -110,7 +110,7 @@ index 0000000..0000000 100644
                      if (!file.exists()) {
                          file = null;
                          if (user1.photo.photo_big != null) {
-@@ -6110,6 +6119,18 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6118,6 +6127,18 @@ public class NotificationsController extends BaseController implements Notificat
          return new Pair<>(storiesCount, hidden);
      }
  

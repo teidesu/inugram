@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.widget.NestedScrollView
+import desu.inugram.helpers.LocaleHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
@@ -52,7 +53,7 @@ class SettingsImportConfirmSheet(
             setTextColor(Theme.getColor(Theme.key_dialogTextGray3))
             setLineSpacing(lineSpacingExtra, lineSpacingMultiplier * 1.1f)
             text = AndroidUtilities.replaceTags(
-                LocaleController.formatPluralString("InuBackupImportSheetChanges", changed)
+                LocaleHelper.formatPluralString(R.plurals.InuBackupImportSheetChanges, changed)
             )
         }
         container.addView(description, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 28, 7, 28, 0))

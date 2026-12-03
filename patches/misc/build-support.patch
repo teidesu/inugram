@@ -5,9 +5,9 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
 
 ---
  .gitmodules                                   |   3 +
- TMessagesProj/build.gradle                    | 196 +++++++++------
+ TMessagesProj/build.gradle                    | 223 ++++++++++++------
  TMessagesProj/google-services.json            |  76 +-----
- TMessagesProj/jni/CMakeLists.txt              |   3 +
+ TMessagesProj/jni/CMakeLists.txt              |   4 +
  TMessagesProj/jni/exports.map                 |   1 +
  TMessagesProj/proguard-rules.pro              |  15 ++
  TMessagesProj/src/main/AndroidManifest.xml    |   7 +
@@ -15,15 +15,16 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
  .../telegram/tgnet/ConnectionsManager.java    |   2 +-
  .../org/telegram/ui/PaymentFormActivity.java  |  28 +--
  .../org/telegram/ui/SettingsActivity.java     |  24 +-
- TMessagesProj_App/build.gradle                | 225 +++++++++++-------
+ TMessagesProj_App/build.gradle                | 215 +++++++++++------
  TMessagesProj_App/google-services.json        |  76 +-----
  TMessagesProj_App/jni/CMakeLists.txt          |  10 +
  TMessagesProj_App/jni/lsplant                 |   1 +
- TMessagesProj_AppTests/build.gradle           |   5 +-
+ TMessagesProj_AppTests/build.gradle           |   4 +-
  build.gradle                                  |  27 ++-
- gradle.properties                             |   3 +-
+ .../telegram/plugin/TelegramBuildAppPlugin.kt |  11 +-
+ gradle.properties                             |   4 +-
  settings.gradle                               |   5 +-
- 19 files changed, 384 insertions(+), 335 deletions(-)
+ 20 files changed, 422 insertions(+), 326 deletions(-)
  create mode 100644 TMessagesProj_App/jni/CMakeLists.txt
  create mode 160000 TMessagesProj_App/jni/lsplant
 
@@ -31,10 +32,10 @@ diff --git a/.gitmodules b/.gitmodules
 index 0000000..0000000 100644
 --- a/.gitmodules
 +++ b/.gitmodules
-@@ -61,3 +61,6 @@
- [submodule "TMessagesProj/jni/twidget/widget-sandbox"]
- 	path = TMessagesProj/jni/twidget/widget-sandbox
- 	url = https://github.com/TelegramMessenger/widget-sandbox.git
+@@ -81,3 +81,6 @@
+ [submodule "TMessagesProj/jni/third_party/sqlite"]
+ 	path = TMessagesProj/jni/third_party/sqlite
+ 	url = https://github.com/sqlite/sqlite.git
 +[submodule "TMessagesProj_App/jni/lsplant"]
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
@@ -42,23 +43,15 @@ diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -26,6 +26,7 @@ idea {
-         ]
-     }
- }
-+apply plugin: 'kotlin-android'
- 
- repositories {
-     mavenCentral()
-@@ -42,6 +43,7 @@ configurations.all {
- }
+@@ -44,6 +44,7 @@ configurations.all {
  
  dependencies {
+     testImplementation 'junit:junit:4.13.2'
 +    implementation project(':InuCore')
      implementation 'androidx.core:core:1.16.0'
-     implementation 'androidx.palette:palette:1.0.0'
-     implementation 'androidx.exifinterface:exifinterface:1.3.6'
-@@ -70,7 +72,7 @@ dependencies {
+     // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
+     // with the runtime one, so the version that ships in the APK has to be declared here.
+@@ -76,7 +77,7 @@ dependencies {
      implementation 'com.google.android.gms:play-services-location:21.0.1'
      implementation 'com.google.android.gms:play-services-wallet:19.1.0'
      implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
@@ -67,17 +60,17 @@ index 0000000..0000000 100644
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -107,11 +109,79 @@ dependencies {
-     api project(":TMessagesProj_Modules:media3:media-lib-session")
-     api project(':jlatexmath')
+@@ -116,22 +117,101 @@ dependencies {
+     api project(':TMessagesProj_Modules:jlatexmath')
+     api project(':TMessagesProj_Modules:webrtc')
  
 +    // inu
 +    implementation 'org.maplibre.gl:android-sdk:13.1.0'
 +    implementation 'com.caverock:androidsvg-aar:1.4'
 +    androidTestImplementation 'androidx.test:runner:1.6.2'
 +    androidTestImplementation 'junit:junit:4.13.2'
-+    androidTestImplementation "org.jetbrains.kotlin:kotlin-test:2.1.20"
-+    androidTestImplementation "org.jetbrains.kotlin:kotlin-test-junit:2.1.20"
++    androidTestImplementation "org.jetbrains.kotlin:kotlin-test:2.2.10"
++    androidTestImplementation "org.jetbrains.kotlin:kotlin-test-junit:2.2.10"
 +    // end inu
 +
  //    implementation 'com.google.mlkit:translate:17.0.3'
@@ -92,10 +85,9 @@ index 0000000..0000000 100644
 +    include '**/*.kt'
 +    if (rootProject.ext.inuPluginless) {
 +        exclude '**/helpers/plugins/**', '**/ui/settings/Plugin*.kt',
-+            '**/ui/settings/GrantPresentations.kt', '**/ui/settings/ButtonCellFactory.kt',
-+            '**/ui/settings/WarningBanner.kt'
++            '**/ui/settings/GrantPresentations.kt'
 +    }
-+}
+ }
 +def inuPluginless = rootProject.ext.inuPluginless
 +def preprocessInuSources = tasks.register('preprocessInuSources') {
 +    inputs.files(inuSources).withPathSensitivity(PathSensitivity.RELATIVE)
@@ -145,15 +137,18 @@ index 0000000..0000000 100644
 +            target.setText(contents, 'UTF-8')
 +        }
 +    }
- }
++}
++
++// the prebuilt sqlite is compiled with hidden visibility; plugins link against stock's copy
++def inuSqliteDir = layout.buildDirectory.dir('inuSqlite').get().asFile
  
  android {
-@@ -119,10 +189,19 @@ android {
+     compileSdk 36
      buildToolsVersion '36.0.0'
      ndkVersion "27.2.12479018"
  
 +    sourceSets.androidTest.kotlin.srcDirs += ['src/androidTest/kotlin']
-+    sourceSets.main.kotlin.srcDir inuGeneratedSources
++    sourceSets.main.kotlin.srcDir inuGeneratedSources.get().asFile
 +    if (rootProject.ext.inuPluginless) {
 +        sourceSets.androidTest.kotlin.setSrcDirs([])
 +        sourceSets.androidTest.assets.setSrcDirs([])
@@ -168,27 +163,23 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -140,23 +219,34 @@ android {
+@@ -148,22 +228,29 @@ android {
      compileOptions {
-         sourceCompatibility JavaVersion.VERSION_1_8
-         targetCompatibility JavaVersion.VERSION_1_8
-+    }
- 
+         sourceCompatibility JavaVersion.VERSION_17
+         targetCompatibility JavaVersion.VERSION_17
+-
 -        coreLibraryDesugaringEnabled true
-+    kotlinOptions {
-+        jvmTarget = "1.8"
      }
  
      defaultConfig {
--        minSdkVersion 23
+-        minSdk 23
+-
+-        vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 +        buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
 +        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 +        testInstrumentationRunnerArguments package: "desu.inugram"
-+        minSdkVersion 26
-         targetSdkVersion 36
++        minSdk 26
  
--        vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
--
 -        multiDexEnabled true
 +        ndk {
 +            abiFilters "arm64-v8a"
@@ -201,7 +192,7 @@ index 0000000..0000000 100644
 +                arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
                  targets 'tmessages.49', 'twidget'
 +                if (!rootProject.ext.inuPluginless) {
-+                    arguments += ['-DINU_EXPORT_SQLITE=ON']
++                    arguments += ['-DINU_EXPORT_SQLITE=ON', "-DINU_SQLITE_DIR=${inuSqliteDir.absolutePath.replace('\\', '/')}"]
 +                }
 +                if (rootProject.ext.ccachePath) {
 +                    arguments += ["-DCMAKE_C_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}", "-DCMAKE_CXX_COMPILER_LAUNCHER=${rootProject.ext.ccachePath}"]
@@ -209,7 +200,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -167,64 +257,13 @@ android {
+@@ -174,64 +261,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -278,7 +269,7 @@ index 0000000..0000000 100644
          }
  
          release {
-@@ -232,12 +271,13 @@ android {
+@@ -239,12 +275,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -295,7 +286,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -255,21 +295,21 @@ def getProps(String propName) {
+@@ -262,21 +299,21 @@ def getProps(String propName) {
          return "";
      }
  }
@@ -322,12 +313,40 @@ index 0000000..0000000 100644
              if (privateBuild.exists()) {
                  privateBuild.delete()
              }
-@@ -277,4 +317,16 @@ task checkVisibility {
+@@ -284,4 +321,44 @@ task checkVisibility {
      }
  }
  
 -preBuild.dependsOn checkVisibility
 +preBuild.dependsOn checkVisibility, preprocessInuSources
++
++if (!rootProject.ext.inuPluginless) {
++    def inuNdkVersion = rootProject.ext.inuNdkVersion
++    def objcopyName = System.getProperty('os.name').startsWith('Windows') ? 'llvm-objcopy.exe' : 'llvm-objcopy'
++    // --set-symbol-visibility needs LLVM 19, newer than the NDK stock builds with
++    def objcopy = androidComponents.sdkComponents.sdkDirectory.map { sdk ->
++        def prebuilt = new File(sdk.asFile, "ndk/$inuNdkVersion/toolchains/llvm/prebuilt").listFiles()?.find { it.isDirectory() }
++        new File(prebuilt, "bin/$objcopyName").absolutePath
++    }
++    def exportInuSqlite = tasks.register('exportInuSqlite')
++    android.defaultConfig.ndk.abiFilters.each { abi ->
++        def input = file("jni/prebuild/lib/$abi/libsqlite.a")
++        def output = new File(inuSqliteDir, "$abi/libsqlite.a")
++        def task = tasks.register("exportInuSqlite${abi.replace('-', '').capitalize()}", Exec) {
++            inputs.file(input).withPathSensitivity(PathSensitivity.RELATIVE)
++            outputs.file(output)
++            doFirst {
++                output.parentFile.mkdirs()
++                executable objcopy.get()
++            }
++            args '--wildcard', '--set-symbol-visibility', 'sqlite3_*=default', input.absolutePath, output.absolutePath
++        }
++        exportInuSqlite.configure { dependsOn task }
++    }
++    tasks.matching { it.name.startsWith('configureCMake') || it.name.startsWith('buildCMake') }.configureEach {
++        dependsOn exportInuSqlite
++    }
++}
 +
 +// the SMAP attribute encodes source line counts, so any kotlin edit changes the class ABI as gradle
 +// fingerprints it and javac recompiles every java dependent
@@ -457,12 +476,13 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -176,6 +176,9 @@ set_target_properties(sqlite PROPERTIES
-         ANDROID_ARM_MODE arm)
- target_compile_definitions(sqlite PUBLIC
+@@ -196,6 +196,10 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
+         -fno-strict-aliasing -Oz)
+ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
 +if(INU_EXPORT_SQLITE)
-+    target_compile_options(sqlite PRIVATE -fvisibility=default)
++    set_target_properties(sqlite PROPERTIES
++            IMPORTED_LOCATION ${INU_SQLITE_DIR}/${ANDROID_ABI}/libsqlite.a)
 +endif()
  
  #breakpad
@@ -484,7 +504,7 @@ diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
 index 0000000..0000000 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -82,6 +82,21 @@
+@@ -83,6 +83,21 @@
  -keep class ru.noties.jlatexmath.** { *; }
  -dontwarn org.scilab.forge.jlatexmath.**
  
@@ -519,7 +539,7 @@ index 0000000..0000000 100644
      <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  
-@@ -610,6 +611,12 @@
+@@ -636,6 +637,12 @@
  
          <receiver android:name=".NotificationDismissReceiver" android:exported="false"/>
  
@@ -568,7 +588,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1092,7 +1092,7 @@ public class ConnectionsManager extends BaseController {
+@@ -1094,7 +1094,7 @@ public class ConnectionsManager extends BaseController {
          if (Build.VERSION.SDK_INT < 19) {
              return USE_IPV4_ONLY;
          }
@@ -663,7 +683,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1038,29 +1038,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1037,29 +1037,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
      }
  
      public String getVersionName() {
@@ -698,14 +718,7 @@ diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj_App/build.gradle
 +++ b/TMessagesProj_App/build.gradle
-@@ -1,5 +1,6 @@
- apply plugin: 'com.android.application'
- apply plugin: 'org.telegram.build-app-plugin'
-+apply plugin: 'kotlin-android'
- 
- repositories {
-     mavenCentral()
-@@ -15,17 +16,25 @@ configurations.all {
+@@ -15,17 +15,25 @@ configurations.all {
      exclude group: 'androidx.recyclerview', module: 'recyclerview'
  }
  
@@ -725,18 +738,18 @@ index 0000000..0000000 100644
  }
  
  android {
-     compileSdkVersion 36
+     compileSdk 36
      buildToolsVersion '36.0.0'
  
 -    defaultConfig.applicationId = APP_PACKAGE
 +    defaultConfig.applicationId = "desu.inugram"
  
  
-     lintOptions {
-@@ -37,25 +46,18 @@ android {
+     lint {
+@@ -35,25 +43,18 @@ android {
      compileOptions {
-         sourceCompatibility JavaVersion.VERSION_1_8
-         targetCompatibility JavaVersion.VERSION_1_8
+         sourceCompatibility JavaVersion.VERSION_17
+         targetCompatibility JavaVersion.VERSION_17
 -
 -        coreLibraryDesugaringEnabled true
      }
@@ -763,7 +776,7 @@ index 0000000..0000000 100644
              storePassword RELEASE_STORE_PASSWORD
              keyAlias RELEASE_KEY_ALIAS
              keyPassword RELEASE_KEY_PASSWORD
-@@ -72,7 +74,7 @@ android {
+@@ -70,7 +71,7 @@ android {
          debug {
              debuggable true
              jniDebuggable true
@@ -772,7 +785,7 @@ index 0000000..0000000 100644
              applicationIdSuffix ".beta"
              minifyEnabled false
              shrinkResources false
-@@ -81,18 +83,6 @@ android {
+@@ -79,18 +80,6 @@ android {
              ndk.debugSymbolLevel = 'FULL'
          }
  
@@ -791,7 +804,7 @@ index 0000000..0000000 100644
          release {
              debuggable false
              jniDebuggable false
-@@ -106,84 +96,50 @@ android {
+@@ -104,64 +93,44 @@ android {
      }
  
      sourceSets.debug {
@@ -807,15 +820,12 @@ index 0000000..0000000 100644
 -        manifest.srcFile '../TMessagesProj/config/release/AndroidManifest.xml'
 -    }
 -
--    flavorDimensions "minApi"
+-    flavorDimensions = ["minApi"]
 -
 -    productFlavors {
 -        bundleAfat {
 -            ndk {
 -                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
--            }
--            ext {
--                abiVersionCode = 1
 -            }
 -            buildConfigField "boolean", "BUNDLE", "true"
 -        }
@@ -832,9 +842,6 @@ index 0000000..0000000 100644
 -            sourceSets.standalone {
 -                manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
 -            }
--            ext {
--                abiVersionCode = 9
--            }
 -            buildConfigField "boolean", "BUNDLE", "false"
 -        }
 +        manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_SDK23.xml'
@@ -843,32 +850,18 @@ index 0000000..0000000 100644
 -    defaultConfig.versionCode = Integer.parseInt(APP_VERSION_CODE)
 +    defaultConfig.versionCode = rootProject.ext.verCode
  
-     applicationVariants.all { variant ->
-         variant.outputs.all { output ->
-             outputFileName = "app.apk"
--            output.versionCodeOverride = defaultConfig.versionCode * 10 + variant.productFlavors.get(0).abiVersionCode
--        }
--    }
--
--    variantFilter { variant ->
--        def names = variant.flavors*.name
--        if (variant.buildType.name != "release" && !names.contains("afat")) {
--            setIgnore(true)
-         }
-     }
- 
      defaultConfig {
--        minSdkVersion 23
+-        minSdk 23
 +        buildConfigField "boolean", "INU_PLUGINLESS", rootProject.ext.inuPluginless.toString()
-+        minSdkVersion 26
-         targetSdkVersion 36
++        minSdk 26
+         targetSdk 36
 -        versionName APP_VERSION_NAME
 -        ndkVersion "27.2.12479018"
--
--        multiDexEnabled true
 +        versionName rootProject.ext.verName
-+        ndkVersion "29.0.14206865"
++        ndkVersion rootProject.ext.inuNdkVersion
  
+-        multiDexEnabled true
+-
 -        vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 +        ndk {
 +            abiFilters "arm64-v8a"
@@ -899,14 +892,7 @@ index 0000000..0000000 100644
      buildFeatures {
          buildConfig = true
      }
-@@ -192,6 +148,109 @@ android {
-     lintOptions {
-         checkReleaseBuilds false
-     }
-+
-+    kotlinOptions {
-+        jvmTarget = "1.8"
-+    }
+@@ -178,3 +147,111 @@ telegramApp {
  }
  
  apply plugin: 'com.google.gms.google-services'
@@ -933,6 +919,7 @@ index 0000000..0000000 100644
 +def rustModuleDir = file("$projectDir/native")
 +def rustJniLibsDir = file("$buildDir/rustJniLibs")
 +def userHome = System.getProperty('user.home')
++def windowsHost = System.getProperty('os.name').startsWith('Windows')
 +def cargoHome = System.getenv('CARGO_HOME') ?: "$userHome/.cargo"
 +def cargoCandidates = [
 +    System.getenv('CARGO'),
@@ -966,24 +953,32 @@ index 0000000..0000000 100644
 +            sqliteLinkDir.mkdirs()
 +            new File(sqliteLinkDir, 'libsqlite3.so').text = "INPUT(${stockLib.absolutePath})\n"
 +        }
-+        environment 'ANDROID_NDK_HOME', android.ndkDirectory.absolutePath
-+        environment 'PATH', (cargoPathDirs + [System.getenv('PATH') ?: '']).join(File.pathSeparator)
-+        def prebuilt = file("${android.ndkDirectory}/toolchains/llvm/prebuilt")
++        environment 'ANDROID_NDK_HOME', androidComponents.sdkComponents.ndkDirectory.get().asFile.absolutePath
++        def prebuilt = file("${androidComponents.sdkComponents.ndkDirectory.get().asFile}/toolchains/llvm/prebuilt")
 +        def ndkHost = prebuilt.listFiles()?.find { it.isDirectory() }
-+        def libclangCandidates = [
-+            project.findProperty('libclang.path'),
-+            ndkHost ? new File(ndkHost, 'lib').absolutePath : null,
-+            ndkHost ? new File(ndkHost, 'lib64').absolutePath : null,
-+            '/Library/Developer/CommandLineTools/usr/lib',
-+            '/opt/homebrew/opt/llvm/lib', '/usr/local/opt/llvm/lib',
-+            '/run/current-system/sw/lib', "${System.getProperty('user.home')}/.nix-profile/lib",
-+            '/usr/lib/llvm/lib', '/usr/lib',
-+        ]
-+        def libclangDir = libclangCandidates.findAll { it }.find { dir ->
-+            def d = file(dir)
-+            d.isDirectory() && d.listFiles()?.any { it.name ==~ /libclang\.(dylib|so)(\..*)?/ }
++        def ndkBin = windowsHost && ndkHost ? new File(ndkHost, 'bin').absolutePath : null
++        def libclangPattern = windowsHost ? ~/(?i)(lib)?clang\.dll/ : ~/libclang\.(dylib|so)(\..*)?/
++        def libclangCandidates = windowsHost
++            ? [project.findProperty('libclang.path'), System.getenv('LIBCLANG_PATH'), ndkBin] +
++                [System.getenv('ProgramW6432'), System.getenv('ProgramFiles')].findAll { it }.collect { new File(it, 'LLVM/bin').absolutePath } +
++                (System.getenv('PATH') ?: '').tokenize(File.pathSeparator)
++            : [
++                project.findProperty('libclang.path'),
++                ndkHost ? new File(ndkHost, 'lib').absolutePath : null,
++                ndkHost ? new File(ndkHost, 'lib64').absolutePath : null,
++                '/Library/Developer/CommandLineTools/usr/lib',
++                '/opt/homebrew/opt/llvm/lib', '/usr/local/opt/llvm/lib',
++                '/run/current-system/sw/lib', "${System.getProperty('user.home')}/.nix-profile/lib",
++                '/usr/lib/llvm/lib', '/usr/lib',
++            ]
++        def libclangDir = libclangCandidates.findAll { it }.findResult { path ->
++            def location = file(path)
++            if (location.isFile() && location.name ==~ libclangPattern) return location.parent
++            location.isDirectory() && location.listFiles()?.any { it.name ==~ libclangPattern } ? location.absolutePath : null
 +        }
 +        if (libclangDir != null) environment 'LIBCLANG_PATH', libclangDir
++        if (windowsHost) environment.keySet().findAll { it.equalsIgnoreCase('PATH') }.each { environment.remove(it) }
++        environment(windowsHost ? 'Path' : 'PATH', ((windowsHost ? [libclangDir] : []) + cargoPathDirs + [ndkBin, System.getenv('PATH')]).findAll { it }.join(File.pathSeparator))
 +        commandLine cargoExe, 'ndk', '-t', 'arm64-v8a', '-o', outputDir.absolutePath, 'build', '--profile', cargoProfile
 +    }
 +
@@ -1149,7 +1144,7 @@ diff --git a/TMessagesProj_AppTests/build.gradle b/TMessagesProj_AppTests/build.
 index 0000000..0000000 100644
 --- a/TMessagesProj_AppTests/build.gradle
 +++ b/TMessagesProj_AppTests/build.gradle
-@@ -35,8 +35,8 @@ dependencies {
+@@ -23,8 +23,8 @@ dependencies {
      androidTestImplementation 'junit:junit:4.13.2'
      androidTestImplementation 'androidx.test.ext:junit:1.1.5'
      androidTestImplementation 'androidx.test:runner:1.5.2'
@@ -1160,25 +1155,11 @@ index 0000000..0000000 100644
      androidTestImplementation "com.appmattus.fixture:fixture:1.2.0"
  }
  
-@@ -179,4 +179,3 @@ android {
-         checkReleaseBuilds false
-     }
- }
--
 diff --git a/build.gradle b/build.gradle
 index 0000000..0000000 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -10,7 +10,7 @@ buildscript {
-         classpath 'com.google.gms:google-services:4.5.0'
-         classpath 'com.huawei.agconnect:agcp:1.9.1.301'
-         classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.8'
--        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.0"
-+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:2.1.20"
-     }
- }
- repositories {
-@@ -52,4 +52,27 @@ subprojects {
+@@ -33,4 +33,29 @@ subprojects {
              }
          }
      }
@@ -1191,6 +1172,7 @@ index 0000000..0000000 100644
 +if (inuBuildFile.exists()) inuBuildFile.withInputStream { inuBuildProperties.load(it) }
 +
 +def commitId = System.getenv('COMMIT_ID')
++def ccacheName = System.getProperty('os.name').startsWith('Windows') ? 'ccache.exe' : 'ccache'
 +
 +abstract class InuBuildDateSource implements ValueSource<String, org.gradle.api.provider.ValueSourceParameters.None> {
 +    @Override
@@ -1202,33 +1184,67 @@ index 0000000..0000000 100644
 +  verName = "${APP_VERSION_NAME}${commitId != null ? "-${commitId.take(7)}" : ''}"
 +  verCode = Integer.parseInt(System.getenv('INU_BUILD') ?: "${1000000 + Integer.parseInt(APP_VERSION_CODE)}")
 +  stockVerCode = Integer.parseInt(APP_VERSION_CODE)
++  inuNdkVersion = '29.0.14206865'
 +  buildDate = providers.of(InuBuildDateSource) {}.get()
-+  ccachePath = providers.exec {
-+    commandLine 'sh', '-c', 'command -v ccache'
-+    ignoreExitValue = true
-+  }.standardOutput.asText.get().trim() ?: null
++  ccachePath = (System.getenv('PATH') ?: '').tokenize(File.pathSeparator).findResult { dir ->
++    def executable = new File(dir, ccacheName)
++    executable.isFile() && executable.canExecute() ? executable.absolutePath : null
++  }
 +}
+diff --git a/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt b/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
+index 0000000..0000000 100644
+--- a/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
++++ b/buildSrc/src/main/kotlin/org/telegram/plugin/TelegramBuildAppPlugin.kt
+@@ -37,20 +37,21 @@ class TelegramBuildAppPlugin : Plugin<Project> {
+         // Only release is built for every flavor; other build types only for afat.
+         androidComponents.beforeVariants { variant ->
+             val flavors = variant.productFlavors.map { it.second }
+-            if (variant.buildType != "release" && "afat" !in flavors) {
++            if (flavors.isNotEmpty() && variant.buildType != "release" && "afat" !in flavors) {
+                 variant.enable = false
+             }
+         }
+ 
+         androidComponents.onVariants { variant ->
+-            val flavor = variant.productFlavors.single { it.first == "minApi" }.second
+-            val abiVersionCode = ABI_VERSION_CODES[flavor]
+-                ?: error("No version code digit for flavor '$flavor' in ${project.path}")
++            val flavor = variant.productFlavors.singleOrNull { it.first == "minApi" }?.second
++            val abiVersionCode = flavor?.let {
++                ABI_VERSION_CODES[it] ?: error("No version code digit for flavor '$it' in ${project.path}")
++            }
+             val baseVersionCode = project.extensions.getByType(ApplicationExtension::class.java)
+                 .defaultConfig.versionCode
+                 ?: error("defaultConfig.versionCode is not set in ${project.path}")
+             (variant as ApplicationVariant).outputs.forEach { output ->
+-                output.versionCode.set(baseVersionCode * 10 + abiVersionCode)
++                if (abiVersionCode != null) output.versionCode.set(baseVersionCode * 10 + abiVersionCode)
+                 if (telegramApp.apkName.isPresent) {
+                     output.outputFileName.set(telegramApp.apkName)
+                 }
 diff --git a/gradle.properties b/gradle.properties
 index 0000000..0000000 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -25,9 +25,10 @@ org.gradle.daemon=true
+@@ -25,10 +25,10 @@ org.gradle.daemon=true
  org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
 -android.enableJetifier=true
+-android.defaults.buildfeatures.buildconfig=true
 +android.enableJetifier=false
- android.defaults.buildfeatures.buildconfig=true
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
  android.enableResourceOptimizations=true
  org.gradle.tooling.parallel=true
+ android.r8.strictFullModeForKeepRules=false
 +org.gradle.configuration-cache=true
 diff --git a/settings.gradle b/settings.gradle
 index 0000000..0000000 100644
 --- a/settings.gradle
 +++ b/settings.gradle
-@@ -1,9 +1,6 @@
+@@ -9,10 +9,7 @@ plugins {
+ 
  include ':TMessagesProj'
  include ':TMessagesProj_App'
 -include ':TMessagesProj_AppHuawei'
@@ -1236,6 +1252,6 @@ index 0000000..0000000 100644
 -include ':TMessagesProj_AppStandalone'
 -include ':TMessagesProj_AppTests'
 +include ':InuCore'
- include ':jlatexmath'
- project(':jlatexmath').projectDir = file('TMessagesProj/lib/jlatexmath/jlatexmath')
- 
+ // Third-party modules, kept in TMessagesProj_Modules (media3 is an included build there, below).
+ include ':TMessagesProj_Modules:webrtc'
+ include ':TMessagesProj_Modules:jlatexmath'

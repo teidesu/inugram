@@ -30,15 +30,15 @@ object SystemInfo {
         append(profileInfo()).append("\n")
         append(permissionsInfo()).append("\n")
         append(storageInfo()).append("\n")
-        append("Battery optimization ").append(batteryOptimizationState()).append("\n")
+        append("Battery optimization ").append(batteryOptimizationState())
         if (XiaomiUtilities.isMIUI()) {
-            append("MIUI ${XiaomiUtilities.getMIUIMajorVersion()}, optimization=")
+            append("\nMIUI ${XiaomiUtilities.getMIUIMajorVersion()}, optimization=")
             append(AndroidUtilities.getSystemProperty("persist.sys.miui_optimization") ?: "<unk>")
         } else {
-            VENDOR_PROPS.forEach { prop ->
-                val value = AndroidUtilities.getSystemProperty(prop)
-                if (!value.isNullOrEmpty()) append("$prop=$value ")
+            val vendor = VENDOR_PROPS.mapNotNull { prop ->
+                AndroidUtilities.getSystemProperty(prop)?.takeIf { it.isNotEmpty() }?.let { "$prop=$it" }
             }
+            if (vendor.isNotEmpty()) append("\n").append(vendor.joinToString(" "))
         }
         // #if PLUGINS
         append("\nplugins: ").append(PluginManager.plugins().filter { it.running }.map { it.describeForLog() })

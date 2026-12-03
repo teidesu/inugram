@@ -6,8 +6,10 @@ import desu.inugram.ui.settings.AnnoyancesSettingsActivity
 import desu.inugram.ui.settings.AppearanceSettingsActivity
 import desu.inugram.ui.settings.BackupSettingsActivity
 import desu.inugram.ui.settings.BehaviorSettingsActivity
+import desu.inugram.ui.settings.BottomTabsOrderActivity
 import desu.inugram.ui.settings.ChatsSettingsActivity
 import desu.inugram.ui.settings.DialogsSettingsActivity
+import desu.inugram.ui.settings.DrawerMenuOrderActivity
 import desu.inugram.ui.settings.InuSettingsActivity
 import desu.inugram.ui.settings.MessagesSettingsActivity
 import desu.inugram.ui.settings.PrivacySecurityActivity
@@ -41,6 +43,8 @@ object SearchRegistry {
         listOf(
             InuSettingsActivity.PAGE,
             AppearanceSettingsActivity.PAGE,
+            BottomTabsOrderActivity.PAGE,
+            DrawerMenuOrderActivity.PAGE,
             FontsSettingsActivity.PAGE,
             FontStackActivity.PAGE,
             ChatsSettingsActivity.PAGE,

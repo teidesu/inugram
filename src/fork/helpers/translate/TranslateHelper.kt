@@ -135,8 +135,9 @@ object TranslateHelper {
 
         val target = group?.captionMessage?.takeIf { !it.messageOwner?.message.isNullOrEmpty() } ?: selected
         val owner = target.messageOwner ?: return false
+        if (target.id < 0) return false
 
-        val hasRichMessage = target.type == MessageObject.TYPE_ARTICLE && owner.rich_message != null && target.id >= 0
+        val hasRichMessage = target.type == MessageObject.TYPE_ARTICLE && owner.rich_message != null
         val hasBody = !hasRichMessage && !owner.message.isNullOrEmpty()
         val webPage = if (InuConfig.TRANSLATE_WEB_PREVIEWS.value) getWebPage(target) else null
         val hasWebPage = webPage != null && (

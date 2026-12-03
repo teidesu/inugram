@@ -4,24 +4,25 @@ Date: Tue, 21 Apr 2026 14:51:40 +0300
 Subject: fix bubble jump when ime height changes while send animation is pending
 
 ---
- .../java/org/telegram/ui/TextMessageEnterTransition.java    | 6 +-----
- 1 file changed, 1 insertion(+), 5 deletions(-)
+ .../java/org/telegram/ui/TextMessageEnterTransition.java   | 7 +------
+ 1 file changed, 1 insertion(+), 6 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TextMessageEnterTransition.java b/TMessagesProj/src/main/java/org/telegram/ui/TextMessageEnterTransition.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TextMessageEnterTransition.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TextMessageEnterTransition.java
-@@ -357,9 +357,6 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
+@@ -361,10 +361,6 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
              drawableFromTop -= dp(46);
          }
  
+-        // the input goes back to its one-line height once the text has left: 44 dp, or taller with a row under the field
 -        listViewTargetBottomPadding = listView.getPaddingBottom()
--            - (chatActivity.getInputIslandHeightTarget() - dp(44));
+-            - (chatActivity.getInputIslandHeightTarget() - chatActivityEnterView.getRestingFieldHeight());
 -
          gradientMatrix = new Matrix();
          gradientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
          gradientPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-@@ -432,7 +429,6 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
+@@ -437,7 +433,6 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
      private final RectF messageReplySelectorRect = new RectF();
      private Path replyRoundRect;
      private float[] roundRectRadii;
@@ -29,12 +30,12 @@ index 0000000..0000000 100644
  
      public void onDraw(Canvas canvas) {
          if (drawBitmaps && !initBitmaps && crossfadeTextBitmap != null && messageView.getTransitionParams().wasDraw) {
-@@ -462,7 +458,7 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
+@@ -467,7 +462,7 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
              messageViewX = messageView.getX() + listView.getX() - container.getX();
              messageViewY = messageView.getTop() + messageView.getPaddingTop() + listView.getTop() - container.getY();
  
 -            messageViewY -= (listViewTargetBottomPadding - listView.getPaddingBottom());
-+            messageViewY += (chatActivity.getInputIslandHeightTarget() - dp(ChatActivityEnterView.DEFAULT_HEIGHT));
++            messageViewY += (chatActivity.getInputIslandHeightTarget() - chatActivity.getChatActivityEnterView().getRestingFieldHeight());
  
              lastMessageX = messageViewX;
              lastMessageY = messageViewY;

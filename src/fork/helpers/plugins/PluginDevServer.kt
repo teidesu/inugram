@@ -7,6 +7,7 @@ import android.content.IntentFilter
 import android.os.Build
 import desu.inugram.InuConfig
 import desu.inugram.core.plugins.PluginManifestParser
+import desu.inugram.helpers.LocaleHelper
 import desu.inugram.helpers.plugins.ui.PluginAppVisibility
 import java.io.File
 import java.util.concurrent.atomic.AtomicBoolean
@@ -146,7 +147,7 @@ object PluginDevServer {
             val res = if (one.optString("action") == "installed") R.string.InuPluginInstalled else R.string.InuPluginUpdated
             LocaleController.formatString(res, name)
         } else {
-            LocaleController.formatPluralString("InuPluginsDevPushed", installed.size)
+            LocaleHelper.formatPluralString(R.plurals.InuPluginsDevPushed, installed.size)
         }
         BulletinFactory.global().createSimpleBulletin(R.raw.info, text).show()
     }

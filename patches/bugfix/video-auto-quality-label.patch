@@ -48,7 +48,7 @@ index 0000000..0000000 100644
                      }
                  }
  
-@@ -2043,6 +2040,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -2051,6 +2048,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
          isStory = true;
      }
  

@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Nika Krasnova <nika@nikableh.moe>
+Date: Fri, 27 Nov 2026 18:52:20 +0100
+Subject: Fix photo viewer back arrow ripple stalling the close animation
+
+---
+ TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -4968,6 +4968,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
+         actionBarBackButton = actionBar.getBackButton();
+         actionBarBackButtonDrawableDeafult = actionBarBackButton.getBackground();
++        if (SharedConfig.getDevicePerformanceClass() < SharedConfig.PERFORMANCE_CLASS_HIGH) {
++            // Android 12+ patterned ripple animates for ~1s on the RenderThread, redrawing the whole viewer layer during the close animation
++            actionBarBackButtonDrawableDeafult = null;
++            actionBarBackButton.setBackground(null);
++        }
+         actionBarBackButtonDrawableGlass = null;
+         actionBarContainer = new PhotoViewerActionBarContainer(activity);
+         actionBar.addView(actionBarContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.FILL));

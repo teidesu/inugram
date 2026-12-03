@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Tue, 1 Dec 2026 22:15:47 +0400
+Subject: fix emoji status and topic chip position on stickers in compact mode
+
+---
+ .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java  | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -18762,7 +18762,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         if ((currentNameStatusDrawable != null || currentNameEmojiStatusDrawable != null || topicButton != null && (drawTopic || transitionParams.animateDrawTopic)) && drawNameLayout && nameLayout != null && (currentPosition == null || currentPosition.minX == 0 && currentPosition.minY == 0) && !(currentMessageObject.deleted && !drawingToBitmap && currentMessagesGroup != null && currentMessagesGroup.messages.size() >= 1)) {
+             int color;
+             float nameX, nameY;
+-            if (currentMessageObject.shouldDrawWithoutBackground()) {
++            if (currentMessageObject.shouldDrawWithoutBackground() && !isCompactIn()) {
+                 color = getThemedColor(Theme.key_chat_stickerNameText);
+                 if (currentMessageObject.isOutOwner()) {
+                     nameX = dp(28);
+@@ -18905,7 +18905,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                     end = backgroundDrawableLeft + backgroundDrawableRight;
+                 }
+             }
+-            if (isCompactIn() && !currentMessageObject.shouldDrawWithoutBackground()) {
++            if (isCompactIn()) {
+                 // the topic chip ends 16dp from the chat edge, matching the time
+                 end = getCompactRight() + dp(11);
+             }

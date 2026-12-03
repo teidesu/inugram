@@ -78,11 +78,10 @@
     <string name="InuHideRepostToStory">「ストーリーに転送」を非表示</string>
     <string name="InuHideTrendingStickers">人気のスタンプを非表示</string>
     <string name="InuBottomTabs">下部タブ</string>
+    <string name="InuTapToCustomize">タップしてカスタマイズ</string>
     <string name="InuNavigation">ナビゲーション</string>
-    <string name="InuHideContactsTab">連絡先タブを非表示</string>
     <string name="InuBottomTabsHideOnScroll">スクロール時に非表示</string>
     <string name="InuCompactMode">コンパクトモード</string>
-    <string name="InuCompactModeInfo">タイトルを非表示にし、タブを小さくします</string>
     <string name="InuMaterial3BottomTabs">下部タブ</string>
     <string name="InuDialogsFab">FAB</string>
     <string name="InuDialogsFabMainAction">メイン動作</string>
@@ -128,6 +127,10 @@
     <string name="InuHideAllChatsTab">「すべてのチャット」タブを非表示</string>
     <string name="InuFolderTabsAtBottom">タブを下部に表示</string>
     <string name="InuFolderTabsAtBottomInfo">クラシックのフォルダーバーを下部に移動できるのは、Material 3 の下部タブ使用時か下部タブが無効の場合のみです。</string>
+    <string name="InuSuggestFolderAfterJoin">参加後にフォルダーを提案</string>
+    <string name="InuSuggestFolderAfterJoinInfo">新しく参加したチャンネルやグループをフォルダーに追加するよう提案します。</string>
+    <string name="InuAddChannelToFolderSuggestion">このチャンネルをフォルダーに追加できます</string>
+    <string name="InuAddGroupToFolderSuggestion">このグループをフォルダーに追加できます</string>
     <string name="InuHideCallActionButton">タイトルの通話ボタンを非表示</string>
     <string name="InuDisableProfileScrollSnap">プロフィールのスクロールスナップを無効化</string>
     <string name="InuDisableProfileScrollSnapInfo">スクロール時にプロフィールヘッダーを固定位置にスナップしない</string>
@@ -135,6 +138,7 @@
     <string name="InuProfilePreferMediaTab">「メディア」タブを優先</string>
     <string name="InuProfilePreferMediaTabInfo">…ギフトや投稿タブの代わりに</string>
     <string name="InuShowProfileGiftButton">「ギフト」アクションボタンを表示</string>
+    <string name="InuHideProfileBalance">ウォレット残高を非表示</string>
     <string name="InuDisableMotionPhotos">モーションフォトを無効化</string>
     <string name="InuDisableMotionPhotosInfo">ピッカーとメッセージでモーションフォトを検出・表示しない</string>
     <string name="InuChatAlwaysShowDown">常に「最下部へ」を表示</string>
@@ -289,7 +293,9 @@
     <string name="InuIconPackInstall">インストール</string>
     <string name="InuIconPackInstalled">アイコンパックをインストールしました</string>
     <string name="InuIconPackByAuthor">作者: %1$s · %2$s</string>
-    <string name="InuIconPackIcons_other">%1$d 個のアイコン</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="other">%1$d 個のアイコン</item>
+    </plurals>
     <string name="InuIconPackDelete">アイコンパックを削除</string>
     <string name="InuIconPackDeleteConfirm">%1$s を削除しますか？</string>
 
@@ -529,9 +535,13 @@
     <string name="InuBackupImportBadFormat">有効な設定バックアップファイルではありません</string>
     <string name="InuBackupImportSheetTitle">これらの設定を適用しますか？</string>
     <string name="InuBackupImportNoChanges">このファイルは現在の設定と一致しています</string>
-    <string name="InuBackupImportSheetChanges_one">**%1$d** 件の変更が現在の設定に適用されます。</string>
-    <string name="InuBackupImportSheetChanges_other">**%1$d** 件の変更が現在の設定に適用されます。</string>
-    <string name="InuFontStyles_other">%1$d 個のスタイル</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">**%1$d** 件の変更が現在の設定に適用されます。</item>
+        <item quantity="other">**%1$d** 件の変更が現在の設定に適用されます。</item>
+    </plurals>
+    <plurals name="InuFontStyles">
+        <item quantity="other">%1$d 個のスタイル</item>
+    </plurals>
     <string name="InuBackupImportSheetApply">はい、適用する</string>
     <string name="InuBackupImportSheetCancel">いいえ、そのままにする</string>
     <string name="InuBackupSettings">バックアップとリセット</string>
@@ -569,7 +579,9 @@
     <string name="InuAutoDisableProxyOnVpn">VPN 使用時はプロキシを無効化</string>
     <string name="InuProxyImportFromClipboard">クリップボードからインポート</string>
     <string name="InuProxyImportNothing">クリップボードに新しいプロキシリンクがありません</string>
-    <string name="InuProxyImported_other">%1$d 件のプロキシをインポートしました</string>
+    <plurals name="InuProxyImported">
+        <item quantity="other">%1$d 件のプロキシをインポートしました</item>
+    </plurals>
     <string name="InuFasterDownloads">ダウンロード高速化</string>
     <string name="InuFasterUploads">アップロード高速化</string>
     <string name="InuFasterTransfersInfo">チャンクサイズと並列リクエスト数を増やします。スループットが上がる場合もあれば、逆に下がる場合もあります (特に Premium 以外のユーザー)</string>
@@ -654,7 +666,6 @@
     <string name="InuSendToDiscussWithoutJoin">ディスカッショングループに参加せずに書き込む</string>
     <string name="InuSendToDiscussWithoutJoinInfo">ディスカッショングループのクライアント側メンバーシップチェックをスキップします</string>
     <string name="InuNavigationDrawer">ナビゲーションドロワー</string>
-    <string name="InuNavigationDrawerInfo">12.0 以前のハンバーガーサイドドロワーを復活させます。</string>
     <string name="InuDrawerBackGesture">戻るジェスチャーでドロワーを開く</string>
     <string name="InuDrawerBackGestureInfo">チャットリストの左端から戻るスワイプをすると、アプリを終了せずにドロワーを開きます。</string>
     <string name="InuMaterial3">Material Design 3</string>
@@ -680,7 +691,6 @@
     <string name="InuRoundRecorderDualCamera">デュアルカメラ</string>
     <string name="InuRoundRecorderDualCameraInfo">フロントとリアのカメラを同時に開き、録画中に瞬時に切り替えできます。電池消費が増えます。</string>
     <string name="InuRoundRecorderCamera2Settings">Camera2 設定</string>
-    <string name="InuRoundRecorderCameraApi">丸メッセージの録画は %1$s API を使用しています。**%2$s に切り替える >**</string>
     <string name="InuHideBottomBarNonJoinedGroups">未参加のグループ</string>
     <string name="InuTextSpoilerMode">テキストスポイラーのスタイル</string>
     <string name="InuTextSpoilerModeDefault">Telegram</string>
@@ -732,11 +742,14 @@
     <string name="InuChatMenuItems">項目</string>
     <string name="InuChatMenuOrderInfo">チャットの 3 点メニューの項目を並べ替えたり非表示にできます。ハンドルをドラッグして並べ替え、スイッチで非表示を切り替えます。</string>
     <string name="InuChatMenuReset">デフォルトに戻す</string>
-    <string name="InuDrawerMenuOrder">項目をカスタマイズ</string>
     <string name="InuDrawerMenuItems">項目</string>
     <string name="InuDrawerMenuReset">デフォルトに戻す</string>
     <string name="InuDrawerMenuMiniApps">ミニアプリ</string>
     <string name="InuDrawerMenuDivider">区切り線</string>
+    <string name="InuDrawerMenuNightMode">夜間モード</string>
+    <string name="InuDrawerBottomAccounts">下部のアカウント切り替え</string>
+    <string name="InuDrawerFloating">フローティングドロワー</string>
+    <string name="InuDrawerItemsAtBottom">下に揃える</string>
     <string name="InuGoToMessage">メッセージへ移動</string>
     <string name="InuGoToMessagePrompt">メッセージ ID</string>
     <string name="InuParanoiaHideFolders">フォルダーを隠す</string>
@@ -744,6 +757,8 @@
     <string name="InuParanoiaHideStars">Telegram Stars を非表示</string>
     <string name="InuParanoiaHideGram">GRAM を非表示</string>
     <string name="InuParanoiaSelectWhitelist">表示するチャット</string>
+    <string name="InuParanoiaEnterAccount">有効化時のアカウント</string>
+    <string name="InuParanoiaEnterAccountCurrent">現在</string>
     <string name="InuParanoiaWhitelist">ホワイトリストモード</string>
 
     <string name="InuBotSettings">ボット設定</string>
@@ -824,11 +839,15 @@
     <string name="InuDeleteOwnMessagesSearching">あなたのメッセージを検索中…</string>
     <string name="InuDeleteOwnMessagesFoundProgress">%1$d / %2$d 件見つかりました</string>
     <string name="InuDeleteOwnMessagesNone">このチャットにあなたのメッセージはありません</string>
-    <string name="InuDeleteOwnMessagesConfirm_one">あなたの %d 件のメッセージを削除しますか？取り消せません。</string>
-    <string name="InuDeleteOwnMessagesConfirm_other">あなたの %d 件のメッセージを削除しますか？取り消せません。</string>
+    <plurals name="InuDeleteOwnMessagesConfirm">
+        <item quantity="one">あなたの %d 件のメッセージを削除しますか？取り消せません。</item>
+        <item quantity="other">あなたの %d 件のメッセージを削除しますか？取り消せません。</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesDeleting">%1$d / %2$d 件削除しました</string>
-    <string name="InuDeleteOwnMessagesDone_one">%d 件のメッセージを削除しました</string>
-    <string name="InuDeleteOwnMessagesDone_other">%d 件のメッセージを削除しました</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">%d 件のメッセージを削除しました</item>
+        <item quantity="other">%d 件のメッセージを削除しました</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesError">エラー: %1$s</string>
     <string name="InuDeleteOwnMessagesFloodWait">レート制限中、%d 秒待機…</string>
     <string name="InuBiometricConfirm">生体認証による確認</string>
@@ -889,14 +908,18 @@
     <string name="InuPluginsReload">再読み込み</string>
     <string name="InuPluginsViewSource">ソースコードを表示</string>
     <string name="InuPluginAssets">同梱ファイル</string>
-    <string name="InuPluginAssetsCount_other">%1$d 個のファイル</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="other">%1$d 個のファイル</item>
+    </plurals>
     <string name="InuPluginsMemoryUsage">メモリ使用量</string>
     <string name="InuPluginSourceTitle">ソースコード</string>
     <string name="InuPluginsRemove">削除</string>
     <string name="InuPluginsRemoveTitle">%s を削除</string>
     <string name="InuPluginsRemoveConfirm">このプラグインとそのすべてのデータを削除しますか？この操作は元に戻せません。</string>
     <string name="InuPluginsRemoveAll">すべてのプラグインを削除</string>
-    <string name="InuPluginsRemoveAllConfirm_other">インストール済みの %d 件のプラグインとそのすべてのデータを削除しますか？この操作は元に戻せません。</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="other">インストール済みの %d 件のプラグインとそのすべてのデータを削除しますか？この操作は元に戻せません。</item>
+    </plurals>
     <string name="InuPluginsByAuthor">%1$s 作</string>
     <string name="InuPluginsPermissions">権限</string>
     <string name="InuPluginsPermissionsNone">このプラグインは権限を要求しません</string>
@@ -961,7 +984,9 @@
     <string name="InuPluginScopeOnUpdate">%1$s を監視</string>
     <string name="InuPluginScopeInterceptUpdate">%1$s をインターセプト</string>
     <string name="InuPluginScopeAllUpdates">すべての更新</string>
-    <string name="InuPluginScopesMore_other">ほか%1$d件</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="other">ほか%1$d件</item>
+    </plurals>
     <string name="InuPluginTrustTitle">信頼できるプラグインのみインストールしてください</string>
     <string name="InuPluginTrustInfo">プラグインはサンドボックス内で動作し、宣言した権限だけを取得します。権限は次の画面に表示されます。\nそれでも権限を付与すると、プラグインは次のことが可能になります:</string>
     <string name="InuPluginTrust1Title">あなたとして操作</string>
@@ -977,7 +1002,9 @@
     <string name="InuPluginsDevModeBanner">このデバイスに adb でアクセスできるものは、確認なしでプラグインをインストールし、任意の権限を付与できます。作業が終わったらオフにしてください。</string>
     <string name="InuPluginsDevModeTurnOff">開発者モードをオフにする</string>
     <string name="InuPluginsDevChip">開発</string>
-    <string name="InuPluginsDevPushed_other">%d 件のプラグインをプッシュしました</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="other">%d 件のプラグインをプッシュしました</item>
+    </plurals>
     <string name="InuPluginsDevModeSheetTitle">開発者モードをオンにしますか？</string>
     <string name="InuPluginsDevModeSheetInfo">プラグイン開発用の機能です。コンピューターから adb 経由でファイルをプッシュすると、アプリがすぐにインストールします。\nオンの間:</string>
     <string name="InuPluginsDevMode1Title">adb にアクセスできるすべてのもの</string>
@@ -992,9 +1019,12 @@
     <string name="InuPluginObfuscatedInfo">このプラグインのコードは意図的に難読化されているようです。難読化は悪意のある動作を隠すためによく使われます。提供元を完全に信頼できる場合のみ、このプラグインを残してください。</string>
     <string name="InuPluginMinifiedTitle">圧縮されたコード</string>
     <string name="InuPluginMinifiedInfo">このプラグインのコードは圧縮されているため、簡単に確認できません。提供元を信頼できる場合のみ、このプラグインを残してください。</string>
-    <string name="InuPluginsSafeMode">セーフモード</string>
-    <string name="InuPluginsSafeModeShortcut">アプリを閉じ、次回はセーフモードで起動</string>
-    <string name="InuPluginsSafeModeForced">このセッションではプラグインが実行されていません。再度実行するにはアプリを再起動してください。</string>
+    <string name="InuSafeMode">セーフモード</string>
+    <string name="InuSafeModeShortcut">アプリを閉じ、次回はセーフモードで起動</string>
+    <string name="InuSafeModeActive">このセッションではカスタムフォントとアイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeActivePlugins">このセッションではプラグイン、カスタムフォント、アイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeFroze">前回の起動時にアプリがフリーズまたはクラッシュしたため、このセッションではカスタムフォントとアイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
+    <string name="InuSafeModeFrozePlugins">前回の起動時にアプリがフリーズまたはクラッシュしたため、このセッションではプラグイン、カスタムフォント、アイコンパックが無効です。再度有効にするにはアプリを再起動してください。</string>
     <string name="InuPluginsSafeModeCrashed">前回プラグインの起動中にアプリが停止したため、このセッションではプラグインが実行されていません。</string>
     <string name="InuPluginsSafeModeHostError">内部エラーにより、このセッションのすべてのプラグインが停止しました。再度実行するにはアプリを再起動してください。</string>
     <string name="InuPluginsSafeModeCrashLoop">プラグイン起動直後にアプリが 2 回連続でクラッシュしたため、このセッションではプラグインが実行されていません。</string>
@@ -1008,7 +1038,9 @@
     <string name="InuPluginUpdatePermissionsNone">この更新は新しい権限を要求しません。</string>
     <string name="InuPluginUpdatePermissionsDropped">要求されなくなった権限</string>
     <string name="InuPluginUpdatePermissionsKeptTitle">付与済み</string>
-    <string name="InuPluginUpdatePermissionsKept_other">付与済みの %1$d 件の権限を確認</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="other">付与済みの %1$d 件の権限を確認</item>
+    </plurals>
     <string name="InuPluginUpdated">%1$s を更新しました</string>
     <string name="InuPluginCrashed">%1$s がクラッシュしたため無効にしました</string>
     <string name="InuPluginAlreadyInstalled">%1$s はインストール済みです</string>

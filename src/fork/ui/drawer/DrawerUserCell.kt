@@ -46,7 +46,7 @@ class DrawerUserCell(context: Context) : FrameLayout(context), NotificationCente
     private val botVerification: AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable
     private val status: AnimatedEmojiDrawable.SwapAnimatedEmojiDrawable
 
-    var accountNumber: Int = 0
+    var accountNumber: Int = -1
         private set
     private val rect = RectF()
 
@@ -144,6 +144,7 @@ class DrawerUserCell(context: Context) : FrameLayout(context), NotificationCente
     }
 
     fun setAccount(account: Int) {
+        val animated = account == accountNumber
         accountNumber = account
         rowBackground.updateColors(account == UserConfig.selectedAccount)
         val user = UserConfig.getInstance(accountNumber).currentUser ?: return
@@ -156,17 +157,17 @@ class DrawerUserCell(context: Context) : FrameLayout(context), NotificationCente
         val emojiStatusId = UserObject.getEmojiStatusDocumentId(user)
         if (emojiStatusId != null) {
             textView.setDrawablePadding(dp(4f))
-            status.set(emojiStatusId, true)
-            status.setParticles(DialogObject.isEmojiStatusCollectible(user.emoji_status), true)
+            status.set(emojiStatusId, animated)
+            status.setParticles(DialogObject.isEmojiStatusCollectible(user.emoji_status), animated)
             textView.setRightDrawableOutside(true)
         } else if (MessagesController.getInstance(account).isPremiumUser(user)) {
             textView.setDrawablePadding(dp(6f))
-            status.set(PremiumGradient.getInstance().premiumStarDrawableMini, true)
-            status.setParticles(false, true)
+            status.set(PremiumGradient.getInstance().premiumStarDrawableMini, animated)
+            status.setParticles(false, animated)
             textView.setRightDrawableOutside(true)
         } else {
-            status.set(null as Drawable?, true)
-            status.setParticles(false, true)
+            status.set(null as Drawable?, animated)
+            status.setParticles(false, animated)
             textView.setRightDrawableOutside(false)
         }
         val botVerificationId = DialogObject.getBotVerificationIcon(user)

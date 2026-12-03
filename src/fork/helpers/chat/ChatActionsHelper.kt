@@ -861,7 +861,7 @@ object ChatActionsHelper {
             overflow.setSubItemShown(ACTION_SEL_PIN, canPin)
             overflow.setSubItemShown(ACTION_SEL_UNPIN, canUnpin)
         }
-        val anyShown = canSave || canForward || canTranslate || canSaveToGallery || canSaveToDownloads || canPin || canUnpin
+        val anyShown = messages.none { it.isSendError } && (canSave || canForward || canTranslate || canSaveToGallery || canSaveToDownloads || canPin || canUnpin)
         overflow.visibility = if (anyShown) View.VISIBLE else View.GONE
         // #if PLUGINS
         updateSelectionPluginItems(menu)
@@ -890,6 +890,7 @@ object ChatActionsHelper {
 
         if (!InuConfig.PLUGINS_ENABLED.value) return
         if (!PluginActions.hasRows(PluginActions.KIND_MESSAGE, state.source.placements)) return
+        if (collectSelected(menu).any { it.isSendError }) return
         val pending = Runnable {
             if (state.generation != generation) return@Runnable
             state.pending = null
@@ -1197,7 +1198,7 @@ object ChatActionsHelper {
         }
     }
 
-    private data class GapInfo(val targetIndex: Int, val minId: Int, val maxId: Int)
+    private data class GapInfo(val targetIndex: Int, val from: Int, val to: Int)
 
     private fun gapInfo(activity: ChatActivity): GapInfo? {
         val a = activity.selectedMessagesIds[0].size()
@@ -1208,15 +1209,16 @@ object ChatActionsHelper {
             else -> return null
         }
         val arr = activity.selectedMessagesIds[targetIndex]
-        var minId = Int.MAX_VALUE
-        var maxId = Int.MIN_VALUE
-        for (i in 0 until arr.size()) {
-            val id = arr.keyAt(i)
-            if (id < minId) minId = id
-            if (id > maxId) maxId = id
+        var from = -1
+        var to = -1
+        activity.messages.forEachIndexed { i, msg ->
+            if ((if (msg.dialogId == activity.dialogId) 0 else 1) == targetIndex && arr.indexOfKey(msg.id) >= 0) {
+                if (from < 0) from = i
+                to = i
+            }
         }
-        if (minId >= maxId) return null
-        return GapInfo(targetIndex, minId, maxId)
+        if (from < 0 || from == to) return null
+        return GapInfo(targetIndex, from, to)
     }
 
     private inline fun forEachGapMessage(
@@ -1225,12 +1227,11 @@ object ChatActionsHelper {
         action: (MessageObject) -> Boolean,
     ) {
         val arr = activity.selectedMessagesIds[info.targetIndex]
-        val dialogId = activity.dialogId
-        for (msg in activity.messages) {
-            val msgIndex = if (msg.dialogId == dialogId) 0 else 1
-            if (msgIndex != info.targetIndex) continue
+        for (i in info.from + 1 until info.to) {
+            val msg = activity.messages[i]
+            if ((if (msg.dialogId == activity.dialogId) 0 else 1) != info.targetIndex) continue
             val id = msg.id
-            if (id <= info.minId || id >= info.maxId) continue
+            if (id == 0 || id < 0 && !msg.isSendError) continue
             if (arr.indexOfKey(id) >= 0) continue
             if (BlockedMessagesHelper.shouldHide(msg)) continue
             if (!action(msg)) return

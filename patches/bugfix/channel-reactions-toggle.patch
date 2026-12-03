@@ -17,7 +17,7 @@ index 0000000..0000000 100644
      private int initialSelectedType;
 +    private boolean initialEnabled;
  
-     private final int maxReactionsCount = getMessagesController().boostsChannelLevelMax;
+     private final int maxReactionsCount = getMessagesController().config.boostsChannelLevelMax.get();
      private boolean emojiKeyboardVisible = false;
 @@ -271,7 +272,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
              if (enableReactionsCell.isChecked() && paidCheckCell != null && paidCheckCell.isChecked()) {

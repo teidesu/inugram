@@ -7,6 +7,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.ui.settings.SheetButtonsView
 import desu.inugram.ui.settings.createSheetButton
@@ -28,8 +29,10 @@ open class ChangelogSheet(
     primaryText: CharSequence,
     onPrimary: () -> Unit,
 ) : BottomSheetWithRecyclerListView(
-    context, null, false, false, false, false, ActionBarType.SLIDING, null,
+    context, null, Params.Builder().edgeToEdge(EdgeToEdge.V2).actionBarType(ActionBarType.SLIDING).build(),
 ) {
+    private val buttons = SheetButtonsView(context, fadeBackground = false)
+
     private lateinit var adapter: UniversalAdapter
 
     // nullable: super() reads both before they are assigned
@@ -79,7 +82,6 @@ open class ChangelogSheet(
             addView(secondaryButton, LinearLayout.LayoutParams(0, LayoutHelper.MATCH_PARENT, 1f).apply { marginEnd = dp(8f) })
             addView(primaryButton, LinearLayout.LayoutParams(0, LayoutHelper.MATCH_PARENT, 1f))
         }
-        val buttons = SheetButtonsView(context, fadeBackground = false)
         buttons.addView(
             row,
             LayoutHelper.createFrameMarginPx(
@@ -106,6 +108,13 @@ open class ChangelogSheet(
     override fun onPreMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         super.onPreMeasure(widthMeasureSpec, heightMeasureSpec)
         containerView.minimumHeight = View.MeasureSpec.getSize(heightMeasureSpec)
+    }
+
+    override fun onApplyWindowInsetsToRoot(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
+        val bars = AndroidUtilities.getDefaultWindowInsets(insets, false)
+        recyclerListView.setPadding(bars.left + backgroundPaddingLeft, 0, bars.right + backgroundPaddingLeft, dp(76f) + bars.bottom)
+        buttons.setPadding(bars.left, buttons.paddingTop, bars.right, bars.bottom)
+        return WindowInsetsCompat.CONSUMED
     }
 
     override fun onActionBarAlpha(alpha: Float) {

@@ -4,14 +4,14 @@ Date: Mon, 9 Nov 2026 22:54:44 +0400
 Subject: drop stale async wallpaper loads that overwrite a newer theme's wallpaper
 
 ---
- .../java/org/telegram/ui/ActionBar/Theme.java | 75 +++++++++++++------
- 1 file changed, 52 insertions(+), 23 deletions(-)
+ .../java/org/telegram/ui/ActionBar/Theme.java | 66 +++++++++++++------
+ 1 file changed, 46 insertions(+), 20 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -2306,6 +2306,8 @@ public class Theme {
+@@ -1994,6 +1994,8 @@ public class Theme {
      public static int currentColor;
      private static Drawable wallpaper;
      private static Drawable themedWallpaper;
@@ -20,10 +20,10 @@ index 0000000..0000000 100644
      private static int themedWallpaperFileOffset;
      private static String themedWallpaperLink;
      private static boolean isWallpaperMotion;
-@@ -9526,13 +9528,16 @@ public class Theme {
-             backgroundGradientDisposable.dispose();
-             backgroundGradientDisposable = null;
-         }
+@@ -9151,13 +9153,16 @@ public class Theme {
+     }
+ 
+     public static void reloadWallpaper(boolean async) {
 -        if (wallpaper instanceof MotionBackgroundDrawable) {
 -            previousPhase = ((MotionBackgroundDrawable) wallpaper).getPhase();
 -        } else {
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
          loadWallpaper(async);
      }
  
-@@ -9554,8 +9559,12 @@ public class Theme {
+@@ -9179,8 +9184,12 @@ public class Theme {
      }
  
      public static void loadWallpaper(boolean async) {
@@ -57,13 +57,13 @@ index 0000000..0000000 100644
 +            generation = ++inu_wallpaperGeneration;
          }
          boolean defaultTheme = currentTheme.firstAccentIsDefault && currentTheme.currentAccentId == DEFALT_THEME_ACCENT_ID;
-         File wallpaperFile;
-@@ -9587,7 +9596,11 @@ public class Theme {
+         String patternSlug;
+@@ -9212,7 +9221,11 @@ public class Theme {
          TLRPC.Document finalWallpaperDocument = wallpaperDocument;
          if (async) {
              Utilities.themeQueue.postRunnable(wallpaperLoadTask = () -> {
--                Drawable drawable = loadWallpaperInternal(overrideWallpaper, wallpaperFile, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme);
-+                BackgroundDrawableSettings settings = loadWallpaperInternal(overrideWallpaper, wallpaperFile, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme, generation);
+-                Drawable drawable = loadWallpaperInternal(overrideWallpaper, patternSlug, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme);
++                BackgroundDrawableSettings settings = loadWallpaperInternal(overrideWallpaper, patternSlug, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme, generation);
 +                if (settings == null) {
 +                    return;
 +                }
@@ -71,12 +71,12 @@ index 0000000..0000000 100644
                  AndroidUtilities.runOnUIThread(() -> {
                      wallpaperLoadTask = null;
                      createCommonChatResources();
-@@ -9599,7 +9612,11 @@ public class Theme {
+@@ -9224,7 +9237,11 @@ public class Theme {
                  });
              });
          } else {
--            Drawable drawable = loadWallpaperInternal(overrideWallpaper, wallpaperFile, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme);
-+            BackgroundDrawableSettings settings = loadWallpaperInternal(overrideWallpaper, wallpaperFile, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme, generation);
+-            Drawable drawable = loadWallpaperInternal(overrideWallpaper, patternSlug, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme);
++            BackgroundDrawableSettings settings = loadWallpaperInternal(overrideWallpaper, patternSlug, intensity, wallpaperMotion, finalWallpaperDocument, defaultTheme, generation);
 +            if (settings == null) {
 +                return;
 +            }
@@ -84,12 +84,12 @@ index 0000000..0000000 100644
              createCommonChatResources();
              if (!disallowChangeServiceMessageColor) {
                  applyChatServiceMessageColor(null, null, drawable);
-@@ -9609,7 +9626,12 @@ public class Theme {
+@@ -9234,7 +9251,12 @@ public class Theme {
          }
      }
  
--    private static Drawable loadWallpaperInternal(OverrideWallpaperInfo overrideWallpaper, File wallpaperFile, int intensity, boolean wallpaperMotion, TLRPC.Document finalWallpaperDocument, boolean defaultTheme) {
-+    private static BackgroundDrawableSettings loadWallpaperInternal(OverrideWallpaperInfo overrideWallpaper, File wallpaperFile, int intensity, boolean wallpaperMotion, TLRPC.Document finalWallpaperDocument, boolean defaultTheme, int generation) {
+-    private static Drawable loadWallpaperInternal(OverrideWallpaperInfo overrideWallpaper, String patternSlug, int intensity, boolean wallpaperMotion, TLRPC.Document finalWallpaperDocument, boolean defaultTheme) {
++    private static BackgroundDrawableSettings loadWallpaperInternal(OverrideWallpaperInfo overrideWallpaper, String patternSlug, int intensity, boolean wallpaperMotion, TLRPC.Document finalWallpaperDocument, boolean defaultTheme, int generation) {
 +        synchronized (inu_wallpaperLock) {
 +            if (generation != inu_wallpaperGeneration) {
 +                return null;
@@ -98,12 +98,9 @@ index 0000000..0000000 100644
          BackgroundDrawableSettings settings = createBackgroundDrawable(
                  currentTheme,
                  overrideWallpaper,
-@@ -9624,17 +9646,21 @@ public class Theme {
-                 isApplyingAccent,
-                 wallpaperMotion,
+@@ -9251,15 +9273,19 @@ public class Theme {
                  finalWallpaperDocument,
--                false
-+                true
+                 false
          );
 -        isWallpaperMotion = settings.isWallpaperMotion != null ? settings.isWallpaperMotion : isWallpaperMotion;
 -        isPatternWallpaper = settings.isPatternWallpaper != null ? settings.isPatternWallpaper : isPatternWallpaper;
@@ -130,17 +127,3 @@ index 0000000..0000000 100644
      }
  
  
-@@ -9800,8 +9826,11 @@ public class Theme {
-                     }
-                     Bitmap bitmap = loadScreenSizedBitmap(new FileInputStream(file), themedWallpaperFileOffset);
-                     if (bitmap != null) {
--                        settings.wallpaper = settings.themedWallpaper = wallpaper = new BitmapDrawable(bitmap);
--                        wallpaper.setFilterBitmap(true);
-+                        settings.wallpaper = settings.themedWallpaper = new BitmapDrawable(bitmap);
-+                        settings.wallpaper.setFilterBitmap(true);
-+                        if (!local) {
-+                            wallpaper = settings.wallpaper;
-+                        }
-                         settings.isCustomTheme = true;
-                     }
-                 } catch (Throwable e) {

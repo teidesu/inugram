@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -916,7 +916,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -919,7 +919,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
              if (!inu_topBarsBlurDrawn && (child == filterTabsView || child == actionBar || child == fragmentSearchField || child == topPanelLayout)) {
                  inu_topBarsBlurDrawn = true;
@@ -22,7 +22,7 @@ index 0000000..0000000 100644
              }
              boolean result;
              if (child == viewPages[0] || (viewPages.length > 1 && child == viewPages[1]) || child == topPanelLayout || child == filterTabsView) {
-@@ -935,6 +935,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -938,6 +938,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          canvas.scale(s, s, 0, -getY() + scrollYOffset + getActionBarFullHeight());
                      }
                  }
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
                  result = super.drawChild(canvas, child, drawingTime);
                  canvas.restore();
              } else if (child == actionBar && slideFragmentProgress != 1f) {
-@@ -1082,7 +1086,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1087,7 +1091,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  if (dialogStoriesCellVisible) {
                      storiesAlpha = 1f - Utilities.clamp(rightSlidingProgress / 0.5f, 1f, 0f);
                  }
@@ -42,7 +42,7 @@ index 0000000..0000000 100644
                      tabsYOffset -= (1f - animatorFilterTabsVisible.getFloatValue()) * filterTabsView.getMeasuredHeight();
                  }
                  if (fragmentSearchField != null && !NonIslandHelper.globalSearch()) {
-@@ -1120,7 +1124,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1125,7 +1129,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              updateContextViewPosition();
              updateStoriesViewAlpha(storiesAlpha);
              super.dispatchDraw(canvas);
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
                  drawHeaderShadow(canvas, top + actionBarHeight
                      + (NonIslandHelper.foldersBar() && topPanelLayout != null ? (int) topPanelLayout.getAnimatedHeightWithPadding(0) : 0));
              }
-@@ -1343,7 +1347,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1348,7 +1352,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      childTop = actionBar.getMeasuredHeight();
                  } else if (child instanceof ViewPage) {
                      childTop = 0;
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
                      childTop += actionBar.getMeasuredHeight();
                      childTop += NonIslandHelper.globalSearch() ? 0 : dp(SEARCH_FIELD_HEIGHT);
                  } else if (dialogStoriesCell != null && dialogStoriesCell.getPremiumHint() == child) {
-@@ -2098,7 +2102,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2111,7 +2115,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
  
              ignoreLayout = true;
@@ -69,7 +69,7 @@ index 0000000..0000000 100644
  
              final int b = calculateListViewPaddingBottom();
              if (t != topPadding || b != getPaddingBottom()) {
-@@ -3578,6 +3582,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3605,6 +3609,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      }
                  }
              };
@@ -78,7 +78,7 @@ index 0000000..0000000 100644
              filterTabsView.setVisibility(View.GONE);
              canShowFilterTabsView = false;
              animatorFilterTabsVisible.setValue(false, false);
-@@ -4074,7 +4080,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4114,7 +4120,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          viewPage.listView.dispatchDraw(canvas);
                          canvas.restore();
                      } else {
@@ -90,7 +90,7 @@ index 0000000..0000000 100644
                      }
                  }
              }
-@@ -4949,6 +4959,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4995,6 +5005,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  @Override
                  protected void onChangedIslandTotalHeight(float h) {
                      chatInputViewsContainer.setInputBubbleHeight(h);
@@ -100,18 +100,19 @@ index 0000000..0000000 100644
                      checkUi_chatListViewPaddingsBottom();
                      checkUi_fadeView();
                  }
-@@ -5202,13 +5215,23 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -5248,7 +5261,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          if (filterTabsView != null) {
--            BlurredBackgroundDrawable filterTabsViewBackground = iBlur3FactoryLiquidGlass.create(filterTabsView, BlurredBackgroundProviderImpl.topPanel(resourceProvider));
+-            BlurredBackgroundDrawable filterTabsViewBackground = iBlur3FactoryLiquidGlass.create(filterTabsView, BlurredBackgroundProviderImpl.topPanelTabs(resourceProvider));
 +            final boolean inu_aboveMaterialTabs = inu_filterTabsAtBottom && hasMainTabs && MainTabsHelper.isMaterial();
-+            BlurredBackgroundDrawable filterTabsViewBackground = iBlur3FactoryLiquidGlass.create(filterTabsView, inu_aboveMaterialTabs ? BlurredBackgroundProviderImpl.mainTabs(resourceProvider) : BlurredBackgroundProviderImpl.topPanel(resourceProvider));
++            BlurredBackgroundDrawable filterTabsViewBackground = iBlur3FactoryLiquidGlass.create(filterTabsView, inu_aboveMaterialTabs ? BlurredBackgroundProviderImpl.mainTabs(resourceProvider) : BlurredBackgroundProviderImpl.topPanelTabs(resourceProvider));
              filterTabsViewBackground.setRadius(dp(18));
              filterTabsViewBackground.setPadding(dp(6.666f));
              filterTabsView.setPadding(0, dp(7), 0, dp(7));
-             filterTabsView.setBlurredBackground(filterTabsViewBackground);
-             contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 36 + 7 + 7, Gravity.TOP, 4, 0, 4, 0));
+@@ -5268,6 +5282,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             });
+             contentView.addView(filterTabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP, 4, 0, 4, 0));
              NonIslandHelper.applyFilterTabBar(filterTabsView, iBlur3FactoryBlur, resourceProvider);
 +            if (inu_filterTabsAtBottom) {
 +                NonIslandHelper.moveFilterTabBarToBottom(filterTabsView, inu_aboveMaterialTabs);
@@ -125,7 +126,7 @@ index 0000000..0000000 100644
          }
  
          if (fragmentSearchField != null) {
-@@ -6667,7 +6690,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6726,7 +6749,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          float topPanelsVisibility = 0;
          float fadeViewT = totalOffset;
  
@@ -139,8 +140,8 @@ index 0000000..0000000 100644
 +        } else if (filterTabsView != null) {
              filterTabsView.setTranslationY(totalOffset - (NonIslandHelper.globalSearch() ? 0 : searchOffset) - (NonIslandHelper.foldersBar() ? NonIslandHelper.getFoldersBarOverlap() * getFilterTabsVisibilityFactor(false) : 0));
              filtersTabVisibility = filterTabsView.getAlpha();
-             filtersTabHeight = (NonIslandHelper.foldersBar() ? NonIslandHelper.getFoldersBarVisibleHeight() : dp(36 + 7)) * filtersTabVisibility;
-@@ -6678,7 +6707,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             filtersTabHeight = ((NonIslandHelper.foldersBar() ? NonIslandHelper.getFoldersBarVisibleHeight() : dp(36 + 7)) + filterTabsView.getUnreadOnlyBannerHeight()) * filtersTabVisibility;
+@@ -6737,7 +6766,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              if (NonIslandHelper.globalSearch()) {
                  topPanelLayout.setTranslationY(
                      scrollYOffset + storiesHeight + tabsYOffset + storiesOverscroll
@@ -149,7 +150,7 @@ index 0000000..0000000 100644
                  );
              } else {
                  topPanelLayout.setTranslationY(lerp(
-@@ -7313,7 +7342,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7425,7 +7454,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  if (undoView[0] != null && undoView[0].getVisibility() == View.VISIBLE) {
                      return;
                  }
@@ -158,7 +159,7 @@ index 0000000..0000000 100644
                  updateFloatingButtonOffset();
              }
  
-@@ -7328,7 +7357,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7440,7 +7469,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              public int getTopOffset(int tag) {
                  return (
                      (actionBar != null ? actionBar.getMeasuredHeight() : 0) +
@@ -167,7 +168,7 @@ index 0000000..0000000 100644
                      (topPanelLayout != null ? topPanelLayout.getHeight() : 0) +
                      (dialogStoriesCell != null && dialogStoriesCellVisible ? (int) ((1f - dialogStoriesCell.getCollapsedProgress()) * dp(DialogStoriesCell.HEIGHT_IN_DP)) : 0) +
                      (NonIslandHelper.globalSearch() ? 0 : dp(SEARCH_FIELD_HEIGHT) - (int) MathUtils.clamp(-scrollYOffset - getMaxScrollYOffsetWithoutSearch(), 0, dp(SEARCH_FIELD_HEIGHT)))
-@@ -9036,7 +9065,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9166,7 +9195,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private void updateFloatingButtonOffset() {
@@ -176,7 +177,7 @@ index 0000000..0000000 100644
          final float baseTranslationY = top
              - floatingButtonPanOffset;
  
-@@ -10432,7 +10461,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10714,7 +10743,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              };
  
              FrameLayout.LayoutParams lp = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.LEFT, 8, 0, 8, 8);
@@ -185,7 +186,7 @@ index 0000000..0000000 100644
              ((ContentView) fragmentView).addView(undoView[a], ++undoViewIndex, lp);
          }
      }
-@@ -13502,7 +13531,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13806,7 +13835,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  .setText(text)
                  .setJoint(1, -40)
                  .setBgColor(getThemedColor(Theme.key_undo_background));
@@ -194,7 +195,7 @@ index 0000000..0000000 100644
              ((ViewGroup) fragmentView).addView(storyPremiumHint, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 240, Gravity.BOTTOM | Gravity.FILL_HORIZONTAL, 12, 0, 68, 40));
              storyPremiumHint.show();
              return;
-@@ -13820,10 +13849,23 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14131,10 +14160,23 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          updateFloatingButtonOffset();
  
@@ -219,7 +220,7 @@ index 0000000..0000000 100644
                  lp = (ViewGroup.MarginLayoutParams) undoView.getLayoutParams();
                  if (lp != null && lp.bottomMargin != bottomMargin) {
                      lp.bottomMargin = bottomMargin;
-@@ -13831,12 +13873,44 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14142,12 +14184,44 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
              }
          }
@@ -267,7 +268,7 @@ index 0000000..0000000 100644
      }
  
  
-@@ -13968,6 +14042,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14279,6 +14353,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              chatInputViewsContainer.getFadeView().setAlpha(factor);
              chatInputViewsContainer.getFadeView().setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
          }
@@ -278,7 +279,7 @@ index 0000000..0000000 100644
      }
  
      private void checkUi_topPanelVisible() {
-@@ -14001,7 +14079,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14312,7 +14390,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final float factor1 = includeSearch ? (1f - animatorSearchVisible.getFloatValue()) : 1f;
          final float factor2 = 1f - getRightSlidingProgress();
          final float factor3 = animatorFilterTabsVisible.getFloatValue();
@@ -287,7 +288,7 @@ index 0000000..0000000 100644
      }
  
      private void checkUi_filterTabsVisible() {
-@@ -14014,10 +14092,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14325,10 +14403,21 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              filterTabsView.setScaleX(s);
              filterTabsView.setScaleY(s);
              filterTabsView.setVisibility(factor > 0 ? View.VISIBLE : View.GONE);
@@ -309,7 +310,7 @@ index 0000000..0000000 100644
          }
          updateContextViewPosition();
      }
-@@ -14169,12 +14258,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14480,12 +14569,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
              final int additionalList = dp(48);
              final int mainTabBottom = fragmentView.getMeasuredHeight() - MainTabsHelper.getMainTabsBottomOffset(navigationBarHeight);
@@ -326,7 +327,7 @@ index 0000000..0000000 100644
                  + (topPanelLayout != null && topPanelLayout.getVisibility() == View.VISIBLE ? topPanelLayout.getSumHeightOfAllVisibleChild() : 0)
                  + ((int) scrollYOffset);
  
-@@ -14196,9 +14287,20 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14507,9 +14598,20 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      fragmentView.getMeasuredWidth(), fragmentView.getMeasuredHeight());
                  iBlur3PositionMainTabs.inset(0, LiteMode.isEnabled(LiteMode.FLAG_LIQUID_GLASS) ? 0 : -dp(48));
  
@@ -347,7 +348,7 @@ index 0000000..0000000 100644
              scrollableViewNoiseSuppressor.setupRenderNodes(iBlur3Positions, hasBottomBlur ? 2 : 1);
          }
          scrollableViewNoiseSuppressor.invalidateResultRenderNodes(iBlur3Capture, fragmentView.getMeasuredWidth(), fragmentView.getMeasuredHeight());
-@@ -14206,11 +14308,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14517,11 +14619,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      private int calculateListViewPaddingBottom() {
          if (commentView != null) {
@@ -361,7 +362,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -14254,6 +14356,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14565,6 +14667,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (chatInputViewsContainer != null) {
              chatInputViewsContainer.checkInsets();
          }
@@ -375,7 +376,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -301,8 +301,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -329,8 +329,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          Bulletin.Delegate delegate = new Bulletin.Delegate() {
              @Override
              public int getBottomOffset(int tag) {
@@ -388,7 +389,7 @@ index 0000000..0000000 100644
              }
          };
  
-@@ -420,7 +422,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -454,7 +456,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabsViewBackground.setRadius(dp(MainTabsHelper.getMainTabsHeight() / 2f));
          tabsViewBackground.setPadding(dp(mainTabsMargin - 0.334f));
          M3MainTabsHelper.applyTabsBackground(tabsViewBackground);
@@ -397,7 +398,7 @@ index 0000000..0000000 100644
  
          BlurredBackgroundDrawableViewFactory iBlur3FactoryFade = new BlurredBackgroundDrawableViewFactory(iBlur3SourceColor);
          iBlur3FactoryFade.setSourceRootView(viewPositionWatcher, contentView);
-@@ -1121,7 +1123,30 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1231,7 +1233,30 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
      }
  
@@ -428,7 +429,7 @@ index 0000000..0000000 100644
          if (viewPager == null || fadeView == null || MainTabsHelper.isHidden()) {
              return;
          }
-@@ -1188,6 +1213,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1291,6 +1316,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          public void setTabsVisible(boolean visible) {
              animatorTabsVisible.setValue(visible, true);
          }

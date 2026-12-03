@@ -9,12 +9,10 @@ import desu.inugram.helpers.ProxyVpnHelper
 import desu.inugram.helpers.ShortcutHelper
 import desu.inugram.helpers.chat.WebPreviewHelper
 import desu.inugram.helpers.maps.MapsHelper
-import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Components.UItem
@@ -259,12 +257,12 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_HD_BLUETOOTH_CALL_AUDIO -> {
                 val new = InuConfig.HD_BLUETOOTH_CALL_AUDIO.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_CONFIRM_INTERNAL_LINKS -> {
                 val new = InuConfig.CONFIRM_INTERNAL_LINKS.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_DISABLE_BROWSER_SWIPE_COLLAPSE -> {
@@ -274,17 +272,17 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_KEEP_CHATS_IN_STACK -> {
                 val new = InuConfig.KEEP_CHATS_IN_STACK.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_GIF_SEEKBAR -> {
                 val new = InuConfig.GIF_SEEKBAR.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_SEND_MP4_DOCUMENT_AS_VIDEO -> {
                 val new = InuConfig.SEND_MP4_DOCUMENT_AS_VIDEO.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             TOGGLE_AUTO_DISABLE_PROXY_ON_VPN -> {
@@ -310,18 +308,14 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_ACCOUNT_SWITCH_SHORTCUT -> {
                 val new = InuConfig.ACCOUNT_SWITCH_SHORTCUT.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
                 parentActivity?.let { ShortcutHelper.sync(it) }
             }
 
             BUTTON_SELECTION_PROCESS_TEXT -> {
-                val isSwitch = if (LocaleController.isRTL)
-                    x < AndroidUtilities.dp(76f)
-                else
-                    x > view.measuredWidth - AndroidUtilities.dp(76f)
-                if (isSwitch) {
+                if (isSplitSwitchClick(view, x)) {
                     val new = InuConfig.SELECTION_PROCESS_TEXT.toggle()
-                    (view as? NotificationsCheckCell)?.isChecked = new
+                    (view as? SettingButtonCell)?.isChecked = new
                 } else {
                     presentFragment(ProcessTextActivity())
                 }
@@ -329,7 +323,7 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_DISABLE_ROUNDING -> {
                 val new = InuConfig.DISABLE_ROUNDING.toggle()
-                (view as? NotificationsCheckCell)?.isChecked = new
+                (view as? SettingButtonCell)?.isChecked = new
             }
 
             BUTTON_MAP_PROVIDER -> RadioItemOptions.show(

@@ -5,7 +5,6 @@
     <string name="InuSendToDiscussWithoutJoin">Katılmadan tartışma gruplarına yaz</string>
     <string name="InuSendToDiscussWithoutJoinInfo">Tartışma grupları için yalnızca istemci tarafındaki üyelik kontrolünü atlar</string>
     <string name="InuNavigationDrawer">Gezinme menüsü</string>
-    <string name="InuNavigationDrawerInfo">v12.0 öncesi sol yan menüyü geri getirir.</string>
     <string name="InuDrawerBackGesture">Geri hareketiyle yan menüyü aç</string>
     <string name="InuDrawerBackGestureInfo">Sohbet listesinin sol kenarından sağa kaydırmak, uygulamadan çıkmak yerine yan menüyü açar.</string>
     <string name="InuSettings">Inugram Ayarları</string>
@@ -84,7 +83,6 @@
     <string name="InuRoundRecorderDualCamera">Çift kamera</string>
     <string name="InuRoundRecorderDualCameraInfo">Kayıt sırasında anında geçiş yapmak için hem ön hem de arka kamerayı aynı anda açar. Daha fazla pil tüketir.</string>
     <string name="InuRoundRecorderCamera2Settings">Camera2 ayarları</string>
-    <string name="InuRoundRecorderCameraApi">Yuvarlak kaydedici %1$s API\'sini kullanıyor. **%2$s API\'sine geç >**</string>
     <string name="InuShowAllRecentStickers">Tüm son çıkartmaları göster</string>
     <string name="InuHideKeyboardOnScroll">Kaydırırken klavyeyi gizle</string>
     <string name="InuDisablePullToNext">Sonraki kanala geçmek için çekmeyi devre dışı bırak</string>
@@ -119,11 +117,10 @@
     <string name="InuHideRepostToStory">\"Hikayede Yeniden Paylaş\"ı gizle</string>
     <string name="InuHideTrendingStickers">Trend çıkartmaları gizle</string>
     <string name="InuBottomTabs">Alt sekmeler</string>
+    <string name="InuTapToCustomize">Özelleştirmek için dokunun</string>
     <string name="InuNavigation">Gezinme</string>
-    <string name="InuHideContactsTab">Kişiler sekmesini gizle</string>
     <string name="InuBottomTabsHideOnScroll">Kaydırırken gizle</string>
     <string name="InuCompactMode">Kompakt mod</string>
-    <string name="InuCompactModeInfo">Başlıkları gizler ve sekmeleri küçültür</string>
     <string name="InuMaterial3BottomTabs">Alt sekmeler</string>
     <string name="InuDialogsFab">Yüzen Eylem Düğmesi (FAB)</string>
     <string name="InuDialogsFabMainAction">Birincil eylem</string>
@@ -196,6 +193,7 @@
     <string name="InuProfilePreferMediaTab">\"Medya\" sekmesini tercih et</string>
     <string name="InuProfilePreferMediaTabInfo">…Hediyeler ve Gönderiler sekmeleri yerine</string>
     <string name="InuShowProfileGiftButton">\"Hediye\" eylem düğmesini göster</string>
+    <string name="InuHideProfileBalance">Cüzdan bakiyesini gizle</string>
     <string name="InuDisableMotionPhotos">Hareketli fotoğrafları devre dışı bırak</string>
     <string name="InuDisableMotionPhotosInfo">Seçicide ve mesajlarda hareketli fotoğrafları algılamaz veya oynatmaz</string>
     <string name="InuDisableVolumePlayVideo">Ses tuşlarının videoları oynatmasını devre dışı bırak</string>
@@ -227,6 +225,10 @@
     <string name="InuHideAllChatsTab">\"Tüm Sohbetler\" sekmesini gizle</string>
     <string name="InuFolderTabsAtBottom">Sekmeleri altta göster</string>
     <string name="InuFolderTabsAtBottomInfo">Klasik klasörler çubuğu yalnızca Material 3 alt sekmeleriyle veya alt sekmeler kapalıyken alta taşınabilir.</string>
+    <string name="InuSuggestFolderAfterJoin">Katıldıktan sonra klasör öner</string>
+    <string name="InuSuggestFolderAfterJoinInfo">Yeni katıldığınız kanalları ve grupları bir klasöre eklemeyi önerir.</string>
+    <string name="InuAddChannelToFolderSuggestion">Kanalı klasörünüze ekleyebilirsiniz</string>
+    <string name="InuAddGroupToFolderSuggestion">Grubu klasörünüze ekleyebilirsiniz</string>
     <string name="InuCommunityDisplayMode">Topluluklar</string>
     <string name="InuCommunityDisplayModeRegular">Normal</string>
     <string name="InuCommunityDisplayModeLongTap">Uzun basınca aç</string>
@@ -372,8 +374,10 @@
     <string name="InuIconPackInstall">Yükle</string>
     <string name="InuIconPackInstalled">Simge paketi yüklendi</string>
     <string name="InuIconPackByAuthor">%1$s · %2$s</string>
-    <string name="InuIconPackIcons_one">%1$d simge</string>
-    <string name="InuIconPackIcons_other">%1$d simge</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="one">%1$d simge</item>
+        <item quantity="other">%1$d simge</item>
+    </plurals>
     <string name="InuIconPackDelete">Simge paketini sil</string>
     <string name="InuIconPackDeleteConfirm">%1$s silinsin mi?</string>
 
@@ -642,10 +646,14 @@
     <string name="InuBackupImportBadFormat">Dosya geçerli bir ayar yedeği değil</string>
     <string name="InuBackupImportSheetTitle">Bu ayarları uygulamak istediğinizden emin misiniz?</string>
     <string name="InuBackupImportNoChanges">Bu dosya mevcut ayarlarınızla birebir aynı</string>
-    <string name="InuBackupImportSheetChanges_one">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</string>
-    <string name="InuBackupImportSheetChanges_other">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</string>
-    <string name="InuFontStyles_one">%1$d stil</string>
-    <string name="InuFontStyles_other">%1$d stil</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</item>
+        <item quantity="other">Mevcut ayarlara **%1$d** değişiklik uygulanacak.</item>
+    </plurals>
+    <plurals name="InuFontStyles">
+        <item quantity="one">%1$d stil</item>
+        <item quantity="other">%1$d stil</item>
+    </plurals>
     <string name="InuBackupImportSheetApply">Evet, uygula</string>
     <string name="InuBackupImportSheetCancel">Hayır, olduğu gibi bırak</string>
     <string name="InuBackupSettings">Yedekle ve sıfırla</string>
@@ -683,8 +691,10 @@
     <string name="InuAutoDisableProxyOnVpn">VPN etkin olduğunda proxy\'yi devre dışı bırak</string>
     <string name="InuProxyImportFromClipboard">Panodan içe aktar</string>
     <string name="InuProxyImportNothing">Panoda yeni proxy bağlantısı bulunamadı</string>
-    <string name="InuProxyImported_one">%1$d proxy içe aktarıldı</string>
-    <string name="InuProxyImported_other">%1$d proxy içe aktarıldı</string>
+    <plurals name="InuProxyImported">
+        <item quantity="one">%1$d proxy içe aktarıldı</item>
+        <item quantity="other">%1$d proxy içe aktarıldı</item>
+    </plurals>
     <string name="InuFasterDownloads">Daha hızlı indirmeler</string>
     <string name="InuFasterUploads">Daha hızlı yüklemeler</string>
     <string name="InuFasterTransfersInfo">Parça boyutunu ve eşzamanlı istek sayısını artırır. Aktarım hızını artırabilir ancak olumsuz bir etkiye de yol açabilir (özellikle Premium olmayan kullanıcılar için)</string>
@@ -744,11 +754,14 @@
     <string name="InuChatMenuItems">Ögeler</string>
     <string name="InuChatMenuOrderInfo">Sohbetlerdeki üç nokta menüsündeki ögeleri yeniden sıralayın veya gizleyin. Yeniden düzenlemek için tutamağı sürükleyin, gizlemek için anahtarı kapatın.</string>
     <string name="InuChatMenuReset">Varsayılana sıfırla</string>
-    <string name="InuDrawerMenuOrder">Ögeleri özelleştir</string>
     <string name="InuDrawerMenuItems">Ögeler</string>
     <string name="InuDrawerMenuReset">Varsayılana sıfırla</string>
     <string name="InuDrawerMenuMiniApps">Mini uygulamalar</string>
     <string name="InuDrawerMenuDivider">Ayırıcı</string>
+    <string name="InuDrawerMenuNightMode">Gece modu</string>
+    <string name="InuDrawerBottomAccounts">Altta hesap değiştirici</string>
+    <string name="InuDrawerFloating">Yüzen menü</string>
+    <string name="InuDrawerItemsAtBottom">Alta hizala</string>
     <string name="InuGoToMessage">Mesaja git</string>
     <string name="InuGoToMessagePrompt">Mesaj Kimliği (ID)</string>
     <string name="InuPrivacySecurity">Gizlilik &amp; Güvenlik</string>
@@ -770,6 +783,8 @@
     <string name="InuParanoiaSelect">Gizlenecek sohbetler</string>
     <string name="InuParanoiaSelectWhitelist">Gösterilecek sohbetler</string>
     <string name="InuParanoiaSelectInfo">Gizli sohbetler her zaman gizlenir. Servis bildirimleri görünür kalır.</string>
+    <string name="InuParanoiaEnterAccount">Girişteki hesap</string>
+    <string name="InuParanoiaEnterAccountCurrent">Geçerli</string>
     <string name="InuParanoiaWhitelist">Güvenli liste modu</string>
     <string name="InuParanoiaCount">%1$d sohbet</string>
     <string name="InuParanoiaExitCode">Çıkış kodu</string>
@@ -825,11 +840,15 @@
     <string name="InuDeleteOwnMessagesSearching">Mesajlarınız aranıyor…</string>
     <string name="InuDeleteOwnMessagesFoundProgress">Bulunan: %1$d / %2$d</string>
     <string name="InuDeleteOwnMessagesNone">Bu sohbette sizden gelen mesaj bulunamadı</string>
-    <string name="InuDeleteOwnMessagesConfirm_one">Kendi gönderdiğiniz %d mesaj silinsin mi? Bu işlem geri alınamaz.</string>
-    <string name="InuDeleteOwnMessagesConfirm_other">Kendi gönderdiğiniz %d mesaj silinsin mi? Bu işlem geri alınamaz.</string>
+    <plurals name="InuDeleteOwnMessagesConfirm">
+        <item quantity="one">Kendi gönderdiğiniz %d mesaj silinsin mi? Bu işlem geri alınamaz.</item>
+        <item quantity="other">Kendi gönderdiğiniz %d mesaj silinsin mi? Bu işlem geri alınamaz.</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesDeleting">Silinen: %1$d / %2$d</string>
-    <string name="InuDeleteOwnMessagesDone_one">%d mesaj silindi</string>
-    <string name="InuDeleteOwnMessagesDone_other">%d mesaj silindi</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">%d mesaj silindi</item>
+        <item quantity="other">%d mesaj silindi</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesError">Hata: %1$s</string>
     <string name="InuDeleteOwnMessagesFloodWait">İstek sınırı aşıldı, %d saniye bekleniyor…</string>
     <string name="InuBiometricConfirm">Biyometrik doğrulama</string>
@@ -890,16 +909,20 @@
     <string name="InuPluginsReload">Yeniden yükle</string>
     <string name="InuPluginsViewSource">Kaynak kodunu görüntüle</string>
     <string name="InuPluginAssets">Paketlenmiş dosyalar</string>
-    <string name="InuPluginAssetsCount_one">%1$d dosya</string>
-    <string name="InuPluginAssetsCount_other">%1$d dosya</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="one">%1$d dosya</item>
+        <item quantity="other">%1$d dosya</item>
+    </plurals>
     <string name="InuPluginsMemoryUsage">Bellek kullanımı</string>
     <string name="InuPluginSourceTitle">Kaynak kodu</string>
     <string name="InuPluginsRemove">Kaldır</string>
     <string name="InuPluginsRemoveTitle">%s eklentisini kaldır</string>
     <string name="InuPluginsRemoveConfirm">Bu eklenti tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</string>
     <string name="InuPluginsRemoveAll">Tüm eklentileri kaldır</string>
-    <string name="InuPluginsRemoveAllConfirm_one">Yüklü %d eklenti tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</string>
-    <string name="InuPluginsRemoveAllConfirm_other">Yüklü %d eklentinin tümü, tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="one">Yüklü %d eklenti tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</item>
+        <item quantity="other">Yüklü %d eklentinin tümü, tüm verileriyle birlikte kaldırılsın mı? Bu işlem geri alınamaz.</item>
+    </plurals>
     <string name="InuPluginsByAuthor">%1$s tarafından</string>
     <string name="InuPluginsPermissions">İzinler</string>
     <string name="InuPluginsPermissionsNone">Bu eklenti herhangi bir izin istemiyor</string>
@@ -964,8 +987,10 @@
     <string name="InuPluginScopeOnUpdate">%1$s izleme</string>
     <string name="InuPluginScopeInterceptUpdate">%1$s yakalama</string>
     <string name="InuPluginScopeAllUpdates">tüm güncellemeler</string>
-    <string name="InuPluginScopesMore_one">ve %1$d tane daha</string>
-    <string name="InuPluginScopesMore_other">ve %1$d tane daha</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="one">ve %1$d tane daha</item>
+        <item quantity="other">ve %1$d tane daha</item>
+    </plurals>
     <string name="InuPluginTrustTitle">Yalnızca güvendiğiniz eklentileri yükleyin</string>
     <string name="InuPluginTrustInfo">Eklentiler korumalı alanda çalışır ve yalnızca beyan ettikleri, sonraki ekranda listelenen izinleri alır.\nBunları vermek yine de eklentinin şunları yapmasına izin verir:</string>
     <string name="InuPluginTrust1Title">Sizin adınıza hareket etme</string>
@@ -981,8 +1006,10 @@
     <string name="InuPluginsDevModeBanner">Bu cihaza adb erişimi olan her şey bir eklenti yükleyip ona sorulmadan herhangi bir izin verebilir. İşiniz bitince bunu kapatın.</string>
     <string name="InuPluginsDevModeTurnOff">Geliştirici modunu kapat</string>
     <string name="InuPluginsDevChip">geliştirici</string>
-    <string name="InuPluginsDevPushed_one">%d eklenti gönderildi</string>
-    <string name="InuPluginsDevPushed_other">%d eklenti gönderildi</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="one">%d eklenti gönderildi</item>
+        <item quantity="other">%d eklenti gönderildi</item>
+    </plurals>
     <string name="InuPluginsDevModeSheetTitle">Geliştirici modu açılsın mı?</string>
     <string name="InuPluginsDevModeSheetInfo">Eklenti geliştirmek içindir: bilgisayarınız adb üzerinden bir dosya gönderir ve uygulama bunu hemen yükler.\nAçıkken:</string>
     <string name="InuPluginsDevMode1Title">adb erişimi olan her şey</string>
@@ -997,9 +1024,12 @@
     <string name="InuPluginObfuscatedInfo">Bu eklentinin kodu kasıtlı olarak karmaşıklaştırılmış görünüyor. Karmaşıklaştırma genellikle kötü amaçlı davranışları gizlemek için kullanılır — bu eklentiyi yalnızca kaynağına tamamen güveniyorsanız tutun.</string>
     <string name="InuPluginMinifiedTitle">Küçültülmüş kod</string>
     <string name="InuPluginMinifiedInfo">Bu eklentinin kodu küçültülmüş görünüyor, bu yüzden kolayca incelenemez. Bu eklentiyi yalnızca kaynağına güveniyorsanız tutun.</string>
-    <string name="InuPluginsSafeMode">Güvenli mod</string>
-    <string name="InuPluginsSafeModeShortcut">Uygulamayı kapat; sonraki başlangıç güvenli modda</string>
-    <string name="InuPluginsSafeModeForced">Bu oturumda hiçbir eklenti çalışmıyor. Yeniden çalıştırmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeMode">Güvenli mod</string>
+    <string name="InuSafeModeShortcut">Uygulamayı kapat; sonraki başlangıç güvenli modda</string>
+    <string name="InuSafeModeActive">Bu oturumda özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeModeActivePlugins">Bu oturumda eklentiler, özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeModeFroze">Uygulama son başlatmada dondu veya çöktü, bu yüzden bu oturumda özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
+    <string name="InuSafeModeFrozePlugins">Uygulama son başlatmada dondu veya çöktü, bu yüzden bu oturumda eklentiler, özel yazı tipleri ve simge paketleri kapalı. Yeniden açmak için uygulamayı yeniden başlatın.</string>
     <string name="InuPluginsSafeModeCrashed">Bir eklenti başlatılırken uygulama son seferinde durduğundan bu oturumda hiçbir eklenti çalışmıyor.</string>
     <string name="InuPluginsSafeModeHostError">Dahili bir hata bu oturumdaki tüm eklentileri durdurdu. Yeniden çalıştırmak için uygulamayı yeniden başlatın.</string>
     <string name="InuPluginsSafeModeCrashLoop">Eklentiler başladıktan kısa süre sonra uygulama art arda iki kez çöktüğünden bu oturumda hiçbir eklenti çalışmıyor.</string>
@@ -1013,8 +1043,10 @@
     <string name="InuPluginUpdatePermissionsNone">Bu güncelleme yeni izin istemiyor.</string>
     <string name="InuPluginUpdatePermissionsDropped">Artık istenmiyor</string>
     <string name="InuPluginUpdatePermissionsKeptTitle">Zaten verildi</string>
-    <string name="InuPluginUpdatePermissionsKept_one">Zaten verilmiş %1$d izni incele</string>
-    <string name="InuPluginUpdatePermissionsKept_other">Zaten verilmiş %1$d izni incele</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="one">Zaten verilmiş %1$d izni incele</item>
+        <item quantity="other">Zaten verilmiş %1$d izni incele</item>
+    </plurals>
     <string name="InuPluginUpdated">%1$s güncellendi</string>
     <string name="InuPluginCrashed">%1$s çöktü ve kapatıldı</string>
     <string name="InuPluginAlreadyInstalled">%1$s zaten yüklü</string>

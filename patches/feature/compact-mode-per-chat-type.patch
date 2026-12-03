@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -1392,7 +1392,8 @@ public class SharedConfig {
+@@ -1386,7 +1386,8 @@ public class SharedConfig {
  
      /** Compact mode of a dialog: the app's setting, and agent bot chats are always compact. */
      public static boolean isCompactMode(int currentAccount, long dialogId) {
@@ -26,12 +26,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3149,7 +3149,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3204,7 +3204,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
  
--        agentBotChat = dialog_id > 0 && getMessagesController().config.agentBotIds.contains(dialog_id);
-+        agentBotChat = dialog_id > 0 && getMessagesController().config.agentBotIds.contains(dialog_id) || desu.inugram.helpers.chat.CompactModeHelper.isEnabledFor(currentAccount, dialog_id);
+-        agentBotChat = dialog_id > 0 && AppGlobalConfig.getInstance(currentAccount).agentBotIds.contains(dialog_id);
++        agentBotChat = dialog_id > 0 && AppGlobalConfig.getInstance(currentAccount).agentBotIds.contains(dialog_id) || desu.inugram.helpers.chat.CompactModeHelper.isEnabledFor(currentAccount, dialog_id);
          themeDelegate = parentThemeDelegate != null ? parentThemeDelegate : new ThemeDelegate();
          if (themeDelegate.isThemeChangeAvailable(false)) {
              observersGroup.addGlobal(NotificationCenter.needSetDayNightTheme);

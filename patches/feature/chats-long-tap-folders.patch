@@ -4,15 +4,15 @@ Date: Wed, 29 Apr 2026 16:53:25 +0300
 Subject: show folders as a menu when long-tapping the "Chats" tab in the main page
 
 ---
- .../main/java/org/telegram/ui/DialogsActivity.java  |  9 +++++++++
- .../main/java/org/telegram/ui/MainTabsActivity.java | 13 +++++++++++--
- 2 files changed, 20 insertions(+), 2 deletions(-)
+ .../main/java/org/telegram/ui/DialogsActivity.java   |  9 +++++++++
+ .../main/java/org/telegram/ui/MainTabsActivity.java  | 12 +++++++++++-
+ 2 files changed, 20 insertions(+), 1 deletion(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6803,6 +6803,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6834,6 +6834,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -32,7 +32,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -356,16 +356,15 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -361,10 +361,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          tabs[INDEX_SETTINGS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.SETTINGS, R.string.Settings);
          tabs[INDEX_CALLS] = GlassTabView.createMainTab(context, resourceProvider, GlassTabView.TabAnimation.CALLS, R.string.MainTabsCalls);
          tabs[INDEX_PROFILE] = GlassTabView.createAvatar(context, resourceProvider, currentAccount, R.string.MainTabsProfile);
@@ -43,14 +43,8 @@ index 0000000..0000000 100644
 +        desu.inugram.helpers.LongPressDragMenuHelper.attach(tabs[INDEX_CHATS], v -> desu.inugram.helpers.dialogs.MainTabsHelper.openChatsLongPressMenu(this, v));
  
          tabsView.addTabToIgnoreClick(tabs[INDEX_CHATS]);
-         tabsView.addTabToIgnoreClick(tabs[INDEX_CONTACTS]);
-         tabsView.addTabToIgnoreClick(tabs[INDEX_PROFILE]);
-         tabsView.addTabToIgnoreClick(tabs[INDEX_CALLS]);
--
-         for (GlassTabView tab : tabs) {
-             tab.setMainTabsCompact(compact);
-         }
-@@ -910,6 +909,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         tabsView.addTabToIgnoreClick(tabs[INDEX_NEWS]);
+@@ -901,6 +901,16 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          }
      }
  

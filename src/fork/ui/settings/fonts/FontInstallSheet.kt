@@ -9,6 +9,7 @@ import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.widget.NestedScrollView
+import desu.inugram.helpers.LocaleHelper
 import desu.inugram.helpers.font.FontLibrary
 import desu.inugram.helpers.font.SfntParser
 import desu.inugram.ui.settings.createSheetButton
@@ -72,7 +73,7 @@ class FontInstallSheet(
             text = if (info.faceCount == 1) {
                 styleName(info.faces[0])
             } else {
-                LocaleController.formatPluralString("InuFontStyles", info.faceCount)
+                LocaleHelper.formatPluralString(R.plurals.InuFontStyles, info.faceCount)
             }
         }
         container.addView(meta, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 20, 0, 20, 16))

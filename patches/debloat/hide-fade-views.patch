@@ -8,9 +8,9 @@ Subject: hide fade views
  .../DialogsActivityTopBubblesFadeView.java           |  1 +
  .../java/org/telegram/ui/Components/ShareAlert.java  |  1 +
  .../ui/Components/chat/ChatInputViewsContainer.java  |  1 +
- .../chat/layouts/ChatActivityFadeView.java           |  1 +
+ .../chat/layouts/ChatActivityFadeView.java           |  5 +++++
  .../main/java/org/telegram/ui/MainTabsActivity.java  | 12 +++++++++++-
- 6 files changed, 17 insertions(+), 1 deletion(-)
+ 6 files changed, 21 insertions(+), 1 deletion(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 index 0000000..0000000 100644
@@ -72,7 +72,18 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/chat/layouts/ChatActivityFadeView.java
-@@ -164,6 +164,7 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+@@ -70,6 +70,10 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
+         fadeDrawableBottom.setFadeHeight(height, true);
+     }
+ 
++    public void inu_setFadeHeightBottom(int height, boolean opacity) {
++        fadeDrawableBottom.setFadeHeight(height, opacity);
++    }
++
+     @Override
+     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
+         super.onSizeChanged(w, h, oldw, oldh);
+@@ -164,6 +168,7 @@ public class ChatActivityFadeView extends View implements Theme.Colorable {
  
      @Override
      protected void onDraw(@NonNull Canvas canvas) {
@@ -84,7 +95,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -425,7 +425,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -426,7 +426,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
  
@@ -97,10 +108,10 @@ index 0000000..0000000 100644
 +            }
 +        };
          tabsViewWrapper.setOnClickListener(v -> {});
-         tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, MainTabsHelper.getMainTabsHeightWithMargins(), Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+         tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          tabsViewWrapper.setClipToPadding(false);
-@@ -1112,6 +1118,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
-         if (viewPager == null || fadeView == null || MainTabsHelper.isHidden()) {
+@@ -1167,6 +1173,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         if (viewPager == null || fadeView == null) {
              return;
          }
 +        if (desu.inugram.helpers.chat.ChatHelper.shouldHideFadeView()) {
@@ -109,4 +120,4 @@ index 0000000..0000000 100644
 +        }
  
          final float animatedPosition = viewPager.getPositionAnimated();
-         final float isProfile = 1f - MathUtils.clamp(Math.abs(MainTabsHelper.positionOffset(POSITION_PROFILE) - animatedPosition), 0, 1);
+         final float isProfile = 1f - MathUtils.clamp(Math.abs(POSITION_PROFILE - animatedPosition), 0, 1);

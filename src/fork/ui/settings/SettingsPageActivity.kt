@@ -33,7 +33,6 @@ import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.ActionBar
 import org.telegram.ui.ActionBar.SimpleTextView
 import org.telegram.ui.ActionBar.Theme
-import org.telegram.ui.Cells.NotificationsCheckCell
 import org.telegram.ui.Cells.TextCell
 import org.telegram.ui.Components.Bulletin
 import org.telegram.ui.Components.BulletinFactory
@@ -204,14 +203,7 @@ abstract class SettingsPageActivity : UniversalFragment() {
         val rawText = LocaleController.getString(textRes)
         val text = if (experimental) addExperimentalSpan(rawText) else rawText
         val subtext = if (infoRes == 0) null else LocaleController.getString(infoRes)
-        return UItem.asButtonCheck(id, text, subtext).also {
-            it.checked = checked
-            it.bind = Utilities.Callback { view ->
-                if (view !is NotificationsCheckCell) return@Callback
-                view.setTextAndValueAndCheck(text, subtext, checked, 0, subtext != null, view.needDivider)
-                view.setDrawLine(split)
-            }
-        }
+        return CheckCellFactory.of(id, text, subtext, null, checked, null, multiline = true, split = split)
     }
 
     protected fun mkSubPageButton(id: Int, text: CharSequence): UItem {
@@ -235,6 +227,8 @@ abstract class SettingsPageActivity : UniversalFragment() {
         infoRes: Int,
         checked: Boolean,
     ): UItem = mkTwoLineCheckItem(id, textRes, infoRes, checked, split = true)
+
+    protected fun isSplitSwitchClick(view: View, x: Float): Boolean = (view as? SettingButtonCell)?.isOnSwitch(x) == true
 
     class ExperimentalSpan : ReplacementSpan {
         var textPaint: TextPaint = TextPaint(Paint.ANTI_ALIAS_FLAG)

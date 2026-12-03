@@ -19,6 +19,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import desu.inugram.core.plugins.PluginAsset
 import desu.inugram.core.plugins.PluginAssetsParser
+import desu.inugram.helpers.LocaleHelper
 import java.io.File
 import java.io.IOException
 import org.telegram.messenger.AndroidUtilities
@@ -181,7 +182,7 @@ class PluginAssetsSheet(context: Context, private val source: String, private va
         }
 
         fun describeAssets(assets: List<PluginAsset>): String =
-            "${LocaleController.formatPluralString("InuPluginAssetsCount", assets.size)} · " +
+            "${LocaleHelper.formatPluralString(R.plurals.InuPluginAssetsCount, assets.size)} · " +
                 AndroidUtilities.formatFileSize(assets.sumOf { it.size })
 
         private fun getAssetIcon(mime: String): Int = when {

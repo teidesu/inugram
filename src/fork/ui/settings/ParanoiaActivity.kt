@@ -2,13 +2,19 @@ package desu.inugram.ui.settings
 
 import android.content.Context
 import android.os.Bundle
+import android.view.Gravity
 import android.view.View
 import desu.inugram.helpers.InuUtils
 import desu.inugram.helpers.ShortcutHelper
+import desu.inugram.helpers.dialogs.AccountOrderHelper
 import desu.inugram.helpers.security.ParanoiaHelper
+import desu.inugram.helpers.security.PasscodeHelper
+import desu.inugram.ui.createAccountPopup
 import desu.inugram.ui.showInputDialog
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.messenger.UserConfig
+import org.telegram.messenger.UserObject
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.BulletinFactory
@@ -44,15 +50,19 @@ class ParanoiaActivity : SettingsPageActivity() {
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuParanoiaExitCodeInfo)))
 
         items.add(
-            UItem.asCheck(
+            CheckCellFactory.of(
                 TOGGLE_WHITELIST,
-                LocaleController.getString(R.string.InuParanoiaWhitelist)
-            ).setChecked(whitelist)
+                LocaleController.getString(R.string.InuParanoiaWhitelist),
+                null,
+                R.drawable.outline_shield_check,
+                whitelist,
+                null,
+            )
         )
         items.add(
             UItem.asButton(
                 SELECT_CHATS,
-                R.drawable.menu_hide_gift,
+                if (whitelist) R.drawable.msg2_chats_add else R.drawable.msg_chats_remove,
                 LocaleController.getString(
                     if (whitelist) R.string.InuParanoiaSelectWhitelist
                     else R.string.InuParanoiaSelect
@@ -62,11 +72,29 @@ class ParanoiaActivity : SettingsPageActivity() {
         )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuParanoiaSelectInfo)))
 
+        if (getSelectableAccounts().size >= 2) {
+            val enterAccount = ParanoiaHelper.getEnterAccount()
+            items.add(
+                UItem.asButton(
+                    SELECT_ENTER_ACCOUNT,
+                    R.drawable.msg_openprofile,
+                    LocaleController.getString(R.string.InuParanoiaEnterAccount),
+                    if (enterAccount == null) LocaleController.getString(R.string.InuParanoiaEnterAccountCurrent)
+                    else UserObject.getUserName(UserConfig.getInstance(enterAccount).currentUser)
+                )
+            )
+            items.add(UItem.asShadow(null))
+        }
+
         items.add(
-            UItem.asCheck(
+            CheckCellFactory.of(
                 TOGGLE_LAUNCHER_SHORTCUT,
-                LocaleController.getString(R.string.InuParanoiaLauncherShortcut)
-            ).setChecked(ParanoiaHelper.launcherShortcut)
+                LocaleController.getString(R.string.InuParanoiaLauncherShortcut),
+                null,
+                R.drawable.msg_home,
+                ParanoiaHelper.launcherShortcut,
+                null,
+            )
         )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuParanoiaLauncherShortcutInfo)))
 
@@ -125,19 +153,21 @@ class ParanoiaActivity : SettingsPageActivity() {
         when (item.id) {
             SELECT_CHATS -> openPicker()
             SET_CODE -> showCodeDialog()
+            SELECT_ENTER_ACCOUNT -> showEnterAccountPopup(view)
             TOGGLE_WHITELIST -> {
-                toggleCheck(view, ParanoiaHelper.whitelist) { ParanoiaHelper.whitelist = it }
+                ParanoiaHelper.whitelist = !ParanoiaHelper.whitelist
                 listView.adapter.update(true)
             }
 
             TOGGLE_LAUNCHER_SHORTCUT -> {
-                if (!ParanoiaHelper.launcherShortcut && !ParanoiaHelper.canUseLauncherShortcut()) {
+                if (!ParanoiaHelper.launcherShortcut && !ParanoiaHelper.canEnterParanoia()) {
                     BulletinFactory.of(this)
                         .createErrorBulletin(LocaleController.getString(R.string.InuParanoiaNeedSetup))
                         .show()
                     return
                 }
-                toggleCheck(view, ParanoiaHelper.launcherShortcut) { ParanoiaHelper.launcherShortcut = it }
+                ParanoiaHelper.launcherShortcut = !ParanoiaHelper.launcherShortcut
+                listView.adapter.update(true)
                 syncShortcut()
             }
 
@@ -184,6 +214,26 @@ class ParanoiaActivity : SettingsPageActivity() {
         presentFragment(fragment)
     }
 
+    private fun getSelectableAccounts(): List<Int> =
+        (0 until UserConfig.MAX_ACCOUNT_COUNT)
+            .filterTo(ArrayList()) { UserConfig.getInstance(it).isClientActivated && !PasscodeHelper.isAccountHidden(it) }
+            .also { AccountOrderHelper.sort(it) }
+
+    private fun showEnterAccountPopup(anchor: View) {
+        val enterAccount = ParanoiaHelper.getEnterAccount()
+        createAccountPopup(this, anchor, getSelectableAccounts(), enterAccount ?: -1) { account ->
+            ParanoiaHelper.enterAccountUserId = UserConfig.getInstance(account).clientUserId
+            listView.adapter.update(true)
+        }
+            .addGap()
+            .addChecked(enterAccount == null, LocaleController.getString(R.string.InuParanoiaEnterAccountCurrent)) {
+                ParanoiaHelper.enterAccountUserId = 0L
+                listView.adapter.update(true)
+            }
+            .setGravity(Gravity.RIGHT)
+            .show()
+    }
+
     private fun showCodeDialog() {
         showInputDialog(
             fragment = this,
@@ -207,7 +257,7 @@ class ParanoiaActivity : SettingsPageActivity() {
     }
 
     private fun tryEnableParanoia() {
-        if (!ParanoiaHelper.hasExitCode() || ParanoiaHelper.getHidden(currentAccount).isEmpty()) {
+        if (!ParanoiaHelper.canEnterParanoia()) {
             BulletinFactory.of(this)
                 .createErrorBulletin(LocaleController.getString(R.string.InuParanoiaNeedSetup))
                 .show()
@@ -228,6 +278,7 @@ class ParanoiaActivity : SettingsPageActivity() {
     companion object {
         private val SELECT_CHATS = InuUtils.generateId()
         private val SET_CODE = InuUtils.generateId()
+        private val SELECT_ENTER_ACCOUNT = InuUtils.generateId()
         private val TOGGLE_WHITELIST = InuUtils.generateId()
         private val TOGGLE_LAUNCHER_SHORTCUT = InuUtils.generateId()
         private val TOGGLE_DISGUISE = InuUtils.generateId()

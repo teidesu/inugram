@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Fri, 27 Nov 2026 18:39:06 +0400
+Subject: re-check network on default network callback so accounts don't stay waiting for network
+
+---
+ .../telegram/messenger/ApplicationLoader.java | 20 +++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ApplicationLoader.java
+@@ -56,6 +56,7 @@ public class ApplicationLoader extends Application {
+     @SuppressLint("StaticFieldLeak")
+     public static volatile Context applicationContext;
+     public static volatile NetworkInfo currentNetworkInfo;
++    private static volatile boolean inu_lastNetworkOnline = true;
+     public static volatile Handler applicationHandler;
+ 
+     private static ConnectivityManager connectivityManager;
+@@ -211,6 +212,7 @@ public class ApplicationLoader extends Application {
+                     } catch (Throwable ignore) {
+ 
+                     }
++                    inu_lastNetworkOnline = isNetworkOnline();
+ 
+                     boolean isSlow = isConnectionSlow();
+                     for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+@@ -221,6 +223,24 @@ public class ApplicationLoader extends Application {
+             };
+             IntentFilter filter = new IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION);
+             ApplicationLoader.applicationContext.registerReceiver(networkStateReceiver, filter);
++            // the last CONNECTIVITY_ACTION can arrive before getActiveNetworkInfo reports the network as usable,
++            // e.g. a vpn default network only regains its underlying network after the broadcast
++            connectivityManager.registerDefaultNetworkCallback(new ConnectivityManager.NetworkCallback() {
++                @Override
++                public void onBlockedStatusChanged(@NonNull Network network, boolean blocked) {
++                    AndroidUtilities.runOnUIThread(() -> networkStateReceiver.onReceive(applicationContext, null));
++                }
++
++                // is called when the app default network or the vpn's underlying network changes.
++                // may be called frequently (e.g. for bandwidth estimates on mobile data), so only recheck
++                // when we think we're offline
++                @Override
++                public void onCapabilitiesChanged(@NonNull Network network, @NonNull NetworkCapabilities networkCapabilities) {
++                    if (!inu_lastNetworkOnline) {
++                        AndroidUtilities.runOnUIThread(() -> networkStateReceiver.onReceive(applicationContext, null));
++                    }
++                }
++            });
+         } catch (Exception e) {
+             e.printStackTrace();
+         }

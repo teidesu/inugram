@@ -36,7 +36,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -7176,7 +7176,7 @@ public class MessageObject {
+@@ -7205,7 +7205,7 @@ public class MessageObject {
      public static boolean canPreviewDocument(TLRPC.Document document) {
          if (document != null && document.mime_type != null) {
              String mime = document.mime_type;
@@ -49,7 +49,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -941,7 +941,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -944,7 +944,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          return delegate != null ? delegate.getDraftMessageMeasureController() : null;
      }
  

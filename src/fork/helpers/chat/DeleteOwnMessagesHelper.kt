@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.LocaleHelper
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ChatObject
 import org.telegram.messenger.LocaleController
@@ -244,7 +245,7 @@ object DeleteOwnMessagesHelper {
             val theme = activity.resourceProvider
             val dlg = AlertDialog.Builder(ctx, theme)
                 .setTitle(LocaleController.getString(R.string.InuDeleteOwnMessages))
-                .setMessage(LocaleController.formatPluralString("InuDeleteOwnMessagesConfirm", total))
+                .setMessage(LocaleHelper.formatPluralString(R.plurals.InuDeleteOwnMessagesConfirm, total))
                 .setPositiveButton(LocaleController.getString(R.string.Delete)) { _, _ -> startDelete() }
                 .setNegativeButton(LocaleController.getString(R.string.Cancel)) { _, _ -> cancelled = true }
                 .setOnCancelListener { cancelled = true }
@@ -349,7 +350,7 @@ object DeleteOwnMessagesHelper {
             BulletinFactory.of(activity)
                 .createSimpleBulletin(
                     R.raw.ic_delete,
-                    LocaleController.formatPluralString("InuDeleteOwnMessagesDone", deletedSoFar),
+                    LocaleHelper.formatPluralString(R.plurals.InuDeleteOwnMessagesDone, deletedSoFar),
                 ).show()
         }
 

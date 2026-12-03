@@ -76,7 +76,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1548,6 +1548,11 @@ public class ConnectionsManager extends BaseController {
+@@ -1550,6 +1550,11 @@ public class ConnectionsManager extends BaseController {
          }
      }
  

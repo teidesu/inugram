@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Mon, 30 Nov 2026 19:50:08 +0400
+Subject: fix extra bottom space in chat preview on first open
+
+---
+ .../main/java/org/telegram/ui/ActionBar/ActionBarLayout.java    | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
+@@ -2159,8 +2159,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+         }
+ 
+         View wrappedView = fragmentView;
+-        containerViewBack.addView(wrappedView);
+         containerViewBack.setShouldHandleBottomInsets(!preview ? edgeToEdgeSupportMode : EdgeToEdgeSupportMode.NONE);
++        containerViewBack.addView(wrappedView);
+         containerViewBack.setDrawNavigationBar(!preview && drawNavigationBar);
+         int menuHeight = 0;
+         if (menu != null) {

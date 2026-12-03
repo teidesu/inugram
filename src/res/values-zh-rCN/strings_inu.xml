@@ -78,11 +78,10 @@
     <string name="InuHideRepostToStory">隐藏「转发到快拍」</string>
     <string name="InuHideTrendingStickers">隐藏热门贴纸</string>
     <string name="InuBottomTabs">底部标签</string>
+    <string name="InuTapToCustomize">点按以自定义</string>
     <string name="InuNavigation">导航</string>
-    <string name="InuHideContactsTab">隐藏联系人标签</string>
     <string name="InuBottomTabsHideOnScroll">滚动时隐藏</string>
     <string name="InuCompactMode">紧凑模式</string>
-    <string name="InuCompactModeInfo">隐藏标题并缩小标签</string>
     <string name="InuMaterial3BottomTabs">底部标签</string>
     <string name="InuDialogsFab">悬浮按钮</string>
     <string name="InuDialogsFabMainAction">主要操作</string>
@@ -128,6 +127,10 @@
     <string name="InuHideAllChatsTab">隐藏「所有聊天」标签</string>
     <string name="InuFolderTabsAtBottom">在底部显示标签</string>
     <string name="InuFolderTabsAtBottomInfo">仅在使用 Material 3 底部标签或禁用底部标签时，才能将经典文件夹栏移至底部。</string>
+    <string name="InuSuggestFolderAfterJoin">加入后建议添加到文件夹</string>
+    <string name="InuSuggestFolderAfterJoinInfo">建议将新加入的频道和群组添加到文件夹。</string>
+    <string name="InuAddChannelToFolderSuggestion">你可以将该频道添加到文件夹</string>
+    <string name="InuAddGroupToFolderSuggestion">你可以将该群组添加到文件夹</string>
     <string name="InuHideCallActionButton">隐藏标题中的通话按钮</string>
     <string name="InuDisableProfileScrollSnap">禁用资料滚动吸附</string>
     <string name="InuDisableProfileScrollSnapInfo">滚动时不让资料头部吸附到固定位置</string>
@@ -135,6 +138,7 @@
     <string name="InuProfilePreferMediaTab">优先「媒体」标签</string>
     <string name="InuProfilePreferMediaTabInfo">…而不是「礼物」和「帖子」标签</string>
     <string name="InuShowProfileGiftButton">显示「礼物」操作按钮</string>
+    <string name="InuHideProfileBalance">隐藏钱包余额</string>
     <string name="InuDisableMotionPhotos">禁用动态照片</string>
     <string name="InuDisableMotionPhotosInfo">不在选择器和消息中检测或渲染动态照片</string>
     <string name="InuChatAlwaysShowDown">始终显示「跳到底部」</string>
@@ -288,7 +292,9 @@
     <string name="InuIconPackInstall">安装</string>
     <string name="InuIconPackInstalled">图标包已安装</string>
     <string name="InuIconPackByAuthor">作者 %1$s · %2$s</string>
-    <string name="InuIconPackIcons_other">%1$d 个图标</string>
+    <plurals name="InuIconPackIcons">
+        <item quantity="other">%1$d 个图标</item>
+    </plurals>
     <string name="InuIconPackDelete">删除图标包</string>
     <string name="InuIconPackDeleteConfirm">删除 %1$s？</string>
 
@@ -528,9 +534,13 @@
     <string name="InuBackupImportBadFormat">文件不是有效的设置备份</string>
     <string name="InuBackupImportSheetTitle">确定要应用这些设置吗？</string>
     <string name="InuBackupImportNoChanges">该文件与当前设置一致</string>
-    <string name="InuBackupImportSheetChanges_one">将对当前设置应用 **%1$d** 项更改。</string>
-    <string name="InuBackupImportSheetChanges_other">将对当前设置应用 **%1$d** 项更改。</string>
-    <string name="InuFontStyles_other">%1$d 种样式</string>
+    <plurals name="InuBackupImportSheetChanges">
+        <item quantity="one">将对当前设置应用 **%1$d** 项更改。</item>
+        <item quantity="other">将对当前设置应用 **%1$d** 项更改。</item>
+    </plurals>
+    <plurals name="InuFontStyles">
+        <item quantity="other">%1$d 种样式</item>
+    </plurals>
     <string name="InuBackupImportSheetApply">是，应用</string>
     <string name="InuBackupImportSheetCancel">否，保持不变</string>
     <string name="InuBackupSettings">备份与重置</string>
@@ -568,7 +578,9 @@
     <string name="InuAutoDisableProxyOnVpn">VPN 激活时禁用代理</string>
     <string name="InuProxyImportFromClipboard">从剪贴板导入</string>
     <string name="InuProxyImportNothing">剪贴板中没有新的代理链接</string>
-    <string name="InuProxyImported_other">已导入 %1$d 个代理</string>
+    <plurals name="InuProxyImported">
+        <item quantity="other">已导入 %1$d 个代理</item>
+    </plurals>
     <string name="InuFasterDownloads">加速下载</string>
     <string name="InuFasterUploads">加速上传</string>
     <string name="InuFasterTransfersInfo">提高分块大小和并行请求数。可能提升吞吐，也可能产生反效果 (尤其对非 Premium 用户)</string>
@@ -653,7 +665,6 @@
     <string name="InuSendToDiscussWithoutJoin">不加入即在讨论组发言</string>
     <string name="InuSendToDiscussWithoutJoinInfo">跳过讨论组的客户端成员检查</string>
     <string name="InuNavigationDrawer">侧边抽屉</string>
-    <string name="InuNavigationDrawerInfo">恢复 12.0 之前的汉堡侧边抽屉。</string>
     <string name="InuDrawerBackGesture">用返回手势打开抽屉</string>
     <string name="InuDrawerBackGestureInfo">从聊天列表左边缘向内滑动返回时打开抽屉，而不是退出应用。</string>
     <string name="InuMaterial3">Material Design 3</string>
@@ -679,7 +690,6 @@
     <string name="InuRoundRecorderDualCamera">双摄像头</string>
     <string name="InuRoundRecorderDualCameraInfo">同时打开前后摄像头，可在录制中即时切换。耗电更多。</string>
     <string name="InuRoundRecorderCamera2Settings">Camera2 设置</string>
-    <string name="InuRoundRecorderCameraApi">圆形录制使用 %1$s API。**切换到 %2$s >**</string>
     <string name="InuHideBottomBarNonJoinedGroups">未加入的群组</string>
     <string name="InuTextSpoilerMode">文本剧透样式</string>
     <string name="InuTextSpoilerModeDefault">Telegram</string>
@@ -732,11 +742,14 @@
     <string name="InuChatMenuItems">项目</string>
     <string name="InuChatMenuOrderInfo">重新排序或隐藏聊天中三点菜单的项目。拖动手柄进行排序，使用开关进行隐藏。</string>
     <string name="InuChatMenuReset">重置为默认</string>
-    <string name="InuDrawerMenuOrder">自定义项目</string>
     <string name="InuDrawerMenuItems">项目</string>
     <string name="InuDrawerMenuReset">重置为默认</string>
     <string name="InuDrawerMenuMiniApps">小程序</string>
     <string name="InuDrawerMenuDivider">分隔线</string>
+    <string name="InuDrawerMenuNightMode">夜间模式</string>
+    <string name="InuDrawerBottomAccounts">底部账号切换</string>
+    <string name="InuDrawerFloating">浮动抽屉</string>
+    <string name="InuDrawerItemsAtBottom">底部对齐</string>
     <string name="InuGoToMessage">跳到消息</string>
     <string name="InuGoToMessagePrompt">消息 ID</string>
     <string name="InuParanoiaHideFolders">隐藏文件夹</string>
@@ -744,6 +757,8 @@
     <string name="InuParanoiaHideStars">隐藏 Telegram Stars</string>
     <string name="InuParanoiaHideGram">隐藏 GRAM</string>
     <string name="InuParanoiaSelectWhitelist">要显示的聊天</string>
+    <string name="InuParanoiaEnterAccount">进入时的账号</string>
+    <string name="InuParanoiaEnterAccountCurrent">当前</string>
     <string name="InuParanoiaWhitelist">白名单模式</string>
 
     <string name="InuBotSettings">机器人设置</string>
@@ -824,11 +839,15 @@
     <string name="InuDeleteOwnMessagesSearching">正在查找你的消息…</string>
     <string name="InuDeleteOwnMessagesFoundProgress">找到 %1$d / %2$d</string>
     <string name="InuDeleteOwnMessagesNone">此聊天中没有你的消息</string>
-    <string name="InuDeleteOwnMessagesConfirm_one">删除你的 %d 条消息？此操作无法撤销。</string>
-    <string name="InuDeleteOwnMessagesConfirm_other">删除你的 %d 条消息？此操作无法撤销。</string>
+    <plurals name="InuDeleteOwnMessagesConfirm">
+        <item quantity="one">删除你的 %d 条消息？此操作无法撤销。</item>
+        <item quantity="other">删除你的 %d 条消息？此操作无法撤销。</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesDeleting">已删除 %1$d / %2$d</string>
-    <string name="InuDeleteOwnMessagesDone_one">已删除 %d 条消息</string>
-    <string name="InuDeleteOwnMessagesDone_other">已删除 %d 条消息</string>
+    <plurals name="InuDeleteOwnMessagesDone">
+        <item quantity="one">已删除 %d 条消息</item>
+        <item quantity="other">已删除 %d 条消息</item>
+    </plurals>
     <string name="InuDeleteOwnMessagesError">错误: %1$s</string>
     <string name="InuDeleteOwnMessagesFloodWait">速率受限，等待 %d 秒…</string>
     <string name="InuBiometricConfirm">生物识别确认</string>
@@ -889,14 +908,18 @@
     <string name="InuPluginsReload">重新加载</string>
     <string name="InuPluginsViewSource">查看源代码</string>
     <string name="InuPluginAssets">附带文件</string>
-    <string name="InuPluginAssetsCount_other">%1$d 个文件</string>
+    <plurals name="InuPluginAssetsCount">
+        <item quantity="other">%1$d 个文件</item>
+    </plurals>
     <string name="InuPluginsMemoryUsage">内存占用</string>
     <string name="InuPluginSourceTitle">源代码</string>
     <string name="InuPluginsRemove">移除</string>
     <string name="InuPluginsRemoveTitle">移除 %s</string>
     <string name="InuPluginsRemoveConfirm">移除此插件及其所有数据？此操作无法撤销。</string>
     <string name="InuPluginsRemoveAll">移除所有插件</string>
-    <string name="InuPluginsRemoveAllConfirm_other">移除全部 %d 个已安装的插件及其所有数据？此操作无法撤销。</string>
+    <plurals name="InuPluginsRemoveAllConfirm">
+        <item quantity="other">移除全部 %d 个已安装的插件及其所有数据？此操作无法撤销。</item>
+    </plurals>
     <string name="InuPluginsByAuthor">作者：%1$s</string>
     <string name="InuPluginsPermissions">权限</string>
     <string name="InuPluginsPermissionsNone">此插件不请求任何权限</string>
@@ -961,7 +984,9 @@
     <string name="InuPluginScopeOnUpdate">监视 %1$s</string>
     <string name="InuPluginScopeInterceptUpdate">拦截 %1$s</string>
     <string name="InuPluginScopeAllUpdates">所有更新</string>
-    <string name="InuPluginScopesMore_other">以及另外 %1$d 项</string>
+    <plurals name="InuPluginScopesMore">
+        <item quantity="other">以及另外 %1$d 项</item>
+    </plurals>
     <string name="InuPluginTrustTitle">只安装你信任的插件</string>
     <string name="InuPluginTrustInfo">插件在沙盒中运行，并且只会获得它声明的权限，这些权限会列在下一个页面中。\n但授予这些权限仍会让插件能够：</string>
     <string name="InuPluginTrust1Title">以你的身份操作</string>
@@ -977,7 +1002,9 @@
     <string name="InuPluginsDevModeBanner">任何能通过 adb 访问此设备的程序都可以安装插件并授予其任意权限，无需询问。完成后请将其关闭。</string>
     <string name="InuPluginsDevModeTurnOff">关闭开发者模式</string>
     <string name="InuPluginsDevChip">开发</string>
-    <string name="InuPluginsDevPushed_other">已推送 %d 个插件</string>
+    <plurals name="InuPluginsDevPushed">
+        <item quantity="other">已推送 %d 个插件</item>
+    </plurals>
     <string name="InuPluginsDevModeSheetTitle">开启开发者模式？</string>
     <string name="InuPluginsDevModeSheetInfo">此功能用于开发插件：电脑通过 adb 推送文件后，应用会立即安装。\n开启期间：</string>
     <string name="InuPluginsDevMode1Title">任何能访问 adb 的程序</string>
@@ -992,9 +1019,12 @@
     <string name="InuPluginObfuscatedInfo">此插件的代码似乎被刻意混淆。代码混淆常用于隐藏恶意行为——只有在你完全信任其来源时才保留此插件。</string>
     <string name="InuPluginMinifiedTitle">压缩代码</string>
     <string name="InuPluginMinifiedInfo">此插件的代码似乎经过压缩，因此难以审核。只有在你信任其来源时才保留此插件。</string>
-    <string name="InuPluginsSafeMode">安全模式</string>
-    <string name="InuPluginsSafeModeShortcut">关闭应用，下次以安全模式启动</string>
-    <string name="InuPluginsSafeModeForced">本次会话中没有插件运行。重启应用即可再次运行插件。</string>
+    <string name="InuSafeMode">安全模式</string>
+    <string name="InuSafeModeShortcut">关闭应用，下次以安全模式启动</string>
+    <string name="InuSafeModeActive">本次会话中自定义字体和图标包已关闭。重启应用即可重新启用。</string>
+    <string name="InuSafeModeActivePlugins">本次会话中插件、自定义字体和图标包已关闭。重启应用即可重新启用。</string>
+    <string name="InuSafeModeFroze">上次启动时应用卡死或崩溃，因此本次会话中自定义字体和图标包已关闭。重启应用即可重新启用。</string>
+    <string name="InuSafeModeFrozePlugins">上次启动时应用卡死或崩溃，因此本次会话中插件、自定义字体和图标包已关闭。重启应用即可重新启用。</string>
     <string name="InuPluginsSafeModeCrashed">上次启动插件时应用停止，因此本次会话中没有插件运行。</string>
     <string name="InuPluginsSafeModeHostError">内部错误已停止本次会话中的所有插件。重启应用即可再次运行插件。</string>
     <string name="InuPluginsSafeModeCrashLoop">插件启动后不久，应用连续崩溃两次，因此本次会话中没有插件运行。</string>
@@ -1008,7 +1038,9 @@
     <string name="InuPluginUpdatePermissionsNone">此更新不请求任何新权限。</string>
     <string name="InuPluginUpdatePermissionsDropped">不再请求</string>
     <string name="InuPluginUpdatePermissionsKeptTitle">已授予</string>
-    <string name="InuPluginUpdatePermissionsKept_other">检查已授予的 %1$d 项权限</string>
+    <plurals name="InuPluginUpdatePermissionsKept">
+        <item quantity="other">检查已授予的 %1$d 项权限</item>
+    </plurals>
     <string name="InuPluginUpdated">已更新 %1$s</string>
     <string name="InuPluginCrashed">%1$s 已崩溃并被关闭</string>
     <string name="InuPluginAlreadyInstalled">%1$s 已安装</string>

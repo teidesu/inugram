@@ -2,6 +2,7 @@ package desu.inugram.helpers
 
 import android.content.res.Configuration
 import android.content.res.Resources
+import androidx.annotation.PluralsRes
 import org.telegram.messenger.ApplicationLoader
 import org.telegram.messenger.LocaleController
 import java.util.Locale
@@ -36,7 +37,14 @@ object LocaleHelper {
         val ctx = ApplicationLoader.applicationContext ?: return null
         val id = if (res != 0) res else ctx.resources.getIdentifier(name, "string", ctx.packageName)
         if (id == 0) return null
-        return resolve(id) ?: getResourceString(id, null)
+        return resolve { it.getString(id) } ?: getResourceString(id, null)
+    }
+
+    @JvmStatic
+    fun formatPluralString(@PluralsRes res: Int, count: Int, vararg args: Any?): String {
+        val format = resolve { it.getQuantityString(res, count) }
+            ?: ApplicationLoader.applicationContext.resources.getQuantityString(res, count)
+        return String.format(LocaleController.getInstance().currentLocale ?: Locale.getDefault(), format, count, *args)
     }
 
     @JvmStatic
@@ -78,16 +86,16 @@ object LocaleHelper {
         }
     }
 
-    private fun resolve(res: Int): String? {
+    private fun resolve(get: (Resources) -> String): String? {
         if (!ensureCache()) return null
         val def = try {
-            cachedDefault!!.getString(res)
+            get(cachedDefault!!)
         } catch (_: Exception) {
             return null
         }
         for (r in cachedCandidates) {
             val v = try {
-                r.getString(res)
+                get(r)
             } catch (_: Exception) {
                 continue
             }
@@ -126,7 +134,7 @@ object LocaleHelper {
         }
     }
 
-    private fun candidatesFor(info: LocaleController.LocaleInfo): List<Locale> {
+    fun candidatesFor(info: LocaleController.LocaleInfo): List<Locale> {
         val out = LinkedHashSet<Locale>()
         addFromRaw(out, info.pluralLangCode)
         addFromRaw(out, info.baseLangCode)

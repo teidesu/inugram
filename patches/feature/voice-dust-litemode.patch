@@ -1,0 +1,192 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Mon, 30 Nov 2026 18:26:59 +0400
+Subject: respect lite mode dust deletion effect in voice recorder
+
+---
+ .../ui/Components/ChatActivityEnterView.java  | 53 +++++++++++++------
+ .../Components/RecordedAudioPlayerView.java   | 14 +++--
+ 2 files changed, 47 insertions(+), 20 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -1252,10 +1252,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+             int background = getThemedColor(Theme.key_chat_messagePanelBackground);
+             int greyColor = getThemedColor(Theme.key_chat_messagePanelVoiceDelete);
+             redDotPaint.setColor(dotColor);
++            inu_stockDelete = !LiteMode.isEnabled(LiteMode.FLAG_CHAT_THANOS);
+             drawable.beginApplyLayerColors();
+             // [DICTATION] no red bin: the red recording dot cross-fades into a grey bin (see onDraw)
+-            drawable.setLayerColor("Cup Red", greyColor);
+-            drawable.setLayerColor("Box Red", greyColor);
++            drawable.setLayerColor("Cup Red", inu_stockDelete ? dotColor : greyColor);
++            drawable.setLayerColor("Box Red", inu_stockDelete ? dotColor : greyColor);
+             drawable.setLayerColor("Cup Grey", greyColor);
+             drawable.setLayerColor("Box Grey", greyColor);
+             drawable.setLayerColor("Box_Grey 2", greyColor);
+@@ -1270,9 +1271,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+             // background-coloured line cut-outs stay background)
+             final android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix();
+             cm.setSaturation(0f);
+-            drawable.setColorFilter(new android.graphics.ColorMatrixColorFilter(cm));
++            drawable.setColorFilter(inu_stockDelete ? null : new android.graphics.ColorMatrixColorFilter(cm));
+         }
+ 
++        private boolean inu_stockDelete;
++
+         public void resetAlpha() {
+             redDotPaint.setColor(getThemedColor(Theme.key_chat_recordedVoiceDot));
+             alpha = 1.0f;
+@@ -1458,6 +1461,16 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 alpha = enterAnimation || playing ? 1f : dotPulse(now - pulseStartMs);
+                 lastUpdateTime = now;
+             }
++            if (playing && inu_stockDelete) {
++                drawable.setAlpha(255);
++                drawable.draw(canvas);
++                if (!drawable.hasBitmap()) {
++                    redDotPaint.setAlpha(255);
++                    canvas.drawCircle(getMeasuredWidth() / 2f, getMeasuredHeight() / 2f, dp(5), redDotPaint);
++                }
++                if (!externalFrameClock) invalidate();
++                return;
++            }
+             // [DICTATION] delete: the grey bin fades in over the first 160 ms while the red dot shrinks and fades out
+             final float binK = playing ? Math.min(1f, (android.os.SystemClock.uptimeMillis() - playStartMs) / 160f) : 0f;
+             if (playing) {
+@@ -1495,6 +1508,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+         private long playStartMs;
+ 
+         public void playDeleteAnimation() {
++            updateColors();
+             playing = true;
+             playStartMs = android.os.SystemClock.uptimeMillis();
+             drawable.setProgress(0);
+@@ -5643,6 +5657,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+             if (on) {
+                 setVoiceTextMode(false, false);
+                 setNewVoiceIslands(false, animated);
++                inu_updateRecordDeleteBin(true);
+                 AndroidUtilities.cancelRunOnUIThread(startVoiceTranscriptionRunnable);
+                 AndroidUtilities.runOnUIThread(startVoiceTranscriptionRunnable, 700);
+             }
+@@ -5670,17 +5685,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+             FrameLayout.LayoutParams dlp = (FrameLayout.LayoutParams) recordDeleteImageView.getLayoutParams();
+             dlp.gravity = on ? Gravity.BOTTOM | Gravity.LEFT : Gravity.TOP | Gravity.LEFT;
+             recordDeleteImageView.setLayoutParams(dlp);
+-            // [VOICE-TRASH] the new voice preview's bin = the grey outline bin whose lid opens for the stardust (frame 0 =
+-            // the closed bin); set up here, well before a delete, so its first frame is decoded and shown without a blank
+-            final RLottieDrawable want = on ? outlineBinDrawable() : binStock;
+-            if (want != null && recordDeleteImageView.getAnimatedDrawable() != want) {
+-                recordDeleteImageView.setAnimation(want);
+-                // the outline bin keeps showing its last frame while the next one decodes (invalidate-on-set blanked the
+-                // button at each lid move); the stock bin keeps its stock setting
+-                want.setInvalidateOnProgressSet(want != binOutline);
+-                updateRecordedDeleteIconColors();
+-                recordDeleteImageView.setProgress(0f);
+-            }
++            inu_updateRecordDeleteBin(on);
+         }
+         recordedAudioPanel.setClipChildren(!on);
+         FrameLayout.LayoutParams plp = (FrameLayout.LayoutParams) recordedAudioPanel.getLayoutParams();
+@@ -6123,7 +6128,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+ 
+     /** builds the dust + the sequence animator; null when it can't run (then the stock cancel plays) */
+     private Animator createRecordCancelDust() {
+-        if (recordDot == null || recordCircle == null || dictCancelling || !LiteMode.isEnabled(LiteMode.FLAGS_CHAT)
++        if (recordDot == null || recordCircle == null || dictCancelling || !LiteMode.isEnabled(LiteMode.FLAG_CHAT_THANOS)
+             || !recordCircle.isShown() || recordCircle.skipDraw || recordCircle.getWidth() <= 0) {
+             return null;
+         }
+@@ -6379,6 +6384,21 @@ public class ChatActivityEnterView extends FrameLayout implements
+         if (vtDust != null && vtDust.draw(canvas, 1f)) host.invalidate();
+     }
+ 
++    private void inu_updateRecordDeleteBin(boolean newVoice) {
++        if (recordDeleteImageView == null) return;
++        // [VOICE-TRASH] the new voice preview's bin = the grey outline bin whose lid opens for the stardust (frame 0 =
++        // the closed bin); set up here, well before a delete, so its first frame is decoded and shown without a blank
++        final RLottieDrawable want = newVoice && LiteMode.isEnabled(LiteMode.FLAG_CHAT_THANOS) ? outlineBinDrawable() : binStock;
++        if (want != null && recordDeleteImageView.getAnimatedDrawable() != want) {
++            recordDeleteImageView.setAnimation(want);
++            // the outline bin keeps showing its last frame while the next one decodes (invalidate-on-set blanked the
++            // button at each lid move); the stock bin keeps its stock setting
++            want.setInvalidateOnProgressSet(want != binOutline);
++            updateRecordedDeleteIconColors();
++            recordDeleteImageView.setProgress(0f);
++        }
++    }
++
+     private RLottieDrawable outlineBinDrawable() {
+         if (binOutline == null) {
+             binOutline = new RLottieDrawable(R.raw.chat_audio_record_delete_outline, dp(28), dp(28), false, null);
+@@ -6390,7 +6410,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+     /** Trash tap in the new voice preview: pieces of the preview get sucked into the can, then the stock delete runs. */
+     private boolean startNewVoiceDeleteVacuum() {
+         if (!newVoiceActive || voiceTextMode || audioTimelineView == null || audioToSend == null
+-            || audioTimelineView.getVisibility() != VISIBLE || audioTimelineView.getWidth() <= 0 || recordDeleteImageView == null) {
++            || audioTimelineView.getVisibility() != VISIBLE || audioTimelineView.getWidth() <= 0 || recordDeleteImageView == null
++            || recordDeleteImageView.getAnimatedDrawable() != binOutline) {
+             return false;
+         }
+         if (audioTimelineView.isVacuuming()) return true;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecordedAudioPlayerView.java
+@@ -21,6 +21,7 @@ import android.view.View;
+ import androidx.annotation.NonNull;
+ 
+ import org.telegram.messenger.AndroidUtilities;
++import org.telegram.messenger.LiteMode;
+ import org.telegram.messenger.LocaleController;
+ import org.telegram.ui.ActionBar.Theme;
+ 
+@@ -715,6 +716,7 @@ public class RecordedAudioPlayerView extends View {
+         final int accent = accentColor();
+         final int handleColor = handleColorFor(accent);
+         final int barColor = androidx.core.graphics.ColorUtils.blendARGB(accent, 0xFFFFFFFF, 0.46f);
++        final boolean dustEnabled = LiteMode.isEnabled(LiteMode.FLAG_CHAT_THANOS);
+         trimT.set(trimming);
+         final float press = playPressT.set(playPressed);
+         final float handlePress = handlePressT.set(trimming);
+@@ -791,7 +793,7 @@ public class RecordedAudioPlayerView extends View {
+             if (target > 0) anyCut = true;
+             if (was <= 0f && t > 0f) {
+                 initBarDust(i);
+-                if (target > 0) {
++                if (target > 0 && dustEnabled) {
+                     // [DICTATION] the cut bar turns into stardust: grains fill the bar's own column (its height), so for
+                     // a moment the cut waveform reads as dust, then it floats up / outward and fades
+                     final float bh = lerp(minH, maxH, barNorm[i]);
+@@ -810,13 +812,17 @@ public class RecordedAudioPlayerView extends View {
+                     }
+                 }
+             }
+-            if (t >= 1f) continue;
++            if (t >= 1f && dustEnabled) continue;
+             final float h = lerp(minH, maxH, barNorm[i]);
+             final float x = waveA + i * pitch + (pitch - barW) / 2f;
+             final int baseColor = fc <= played && !(fc < left) ? androidx.core.graphics.ColorUtils.blendARGB(barColor, 0xFFFFFFFF, playedVisible) : barColor;
+             float hs, a;
+             int color;
+-            if (target > 0) {
++            if (!dustEnabled) {
++                hs = 1f;
++                a = lerp(1f, .35f, t);
++                color = baseColor;
++            } else if (target > 0) {
+                 final float te = CubicBezierInterpolator.EASE_OUT.getInterpolation(t);
+                 hs = lerp(1f, 0.55f, te);
+                 a = (1f - te) * (1f - te); // the stardust takes over at once
+@@ -847,7 +853,7 @@ public class RecordedAudioPlayerView extends View {
+         dustPaint.setStrokeCap(Paint.Cap.ROUND);
+         for (int i = 0; i < count; i++) {
+             final float t = barCutT[i];
+-            if (t <= 0f) continue;
++            if (t <= 0f || !dustEnabled) continue;
+             final float fc = (i + 0.5f) / count;
+             final boolean forming = !(fc < left || fc > right);
+             final float h = lerp(minH, maxH, barNorm[i]);

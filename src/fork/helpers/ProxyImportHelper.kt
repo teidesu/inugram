@@ -37,7 +37,7 @@ object ProxyImportHelper {
         NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.proxySettingsChanged)
         BulletinFactory.of(fragment).createSimpleBulletin(
             R.raw.contact_check,
-            LocaleController.formatPluralString("InuProxyImported", imported.size)
+            LocaleHelper.formatPluralString(R.plurals.InuProxyImported, imported.size)
         ).show()
     }
 }

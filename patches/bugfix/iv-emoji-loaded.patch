@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Mon, 30 Nov 2026 20:04:20 +0400
+Subject: fix emoji staying as placeholders in instant view
+
+---
+ .../src/main/java/org/telegram/ui/ArticleViewer.java        | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
+@@ -4153,7 +4153,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingDidReset);
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingDidStart);
+-        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.emojiLoaded);
++        NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.emojiLoaded);
+         if (parentActivity == activity || parentActivity != null && isSheet && sheet != null && sheet.dialog != null) {
+             updatePaintColors(this);
+             refreshThemeColors();
+@@ -6055,7 +6055,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidReset);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidStart);
+-        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.emojiLoaded);
++        NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.emojiLoaded);
+ 
+         if (activityVisibilityController != null) {
+             activityVisibilityController.destroy();
+@@ -16060,7 +16060,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+             NotificationCenter.getInstance(currentAccount).removeObserver(ArticleViewer.this, NotificationCenter.messagePlayingDidReset);
+             NotificationCenter.getInstance(currentAccount).removeObserver(ArticleViewer.this, NotificationCenter.messagePlayingPlayStateChanged);
+             NotificationCenter.getInstance(currentAccount).removeObserver(ArticleViewer.this, NotificationCenter.messagePlayingDidStart);
+-            NotificationCenter.getInstance(currentAccount).removeObserver(ArticleViewer.this, NotificationCenter.emojiLoaded);
++            NotificationCenter.getGlobalInstance().removeObserver(ArticleViewer.this, NotificationCenter.emojiLoaded);
+             if (activityVisibilityController != null) {
+                 activityVisibilityController.destroy();
+                 activityVisibilityController = null;

@@ -29,6 +29,7 @@ import desu.inugram.core.plugins.PluginManifest
 import desu.inugram.core.plugins.PluginPermissions
 import desu.inugram.core.plugins.SourceObfuscation
 import desu.inugram.helpers.InuUtils
+import desu.inugram.helpers.LocaleHelper
 import desu.inugram.helpers.plugins.EngineDispatch
 import desu.inugram.helpers.plugins.Plugin
 import desu.inugram.helpers.plugins.PluginFailure
@@ -216,9 +217,19 @@ class PluginInfoActivity(private val plugin: Plugin) : SettingsPageActivity() {
 /** gradient (top, bottom) of the tier's icon badge; the top color doubles as its flat accent */
 internal fun tierColors(tier: GrantTier?): Pair<Int, Int> = when (tier) {
     GrantTier.DANGEROUS -> IconBackgroundColors.RED.top to IconBackgroundColors.RED.bottom
-    GrantTier.CAUTION -> 0xFFF38B31.toInt() to 0xFFE26314.toInt()
+    GrantTier.CAUTION -> WarningBanner.CAUTION_ORANGE to 0xFFE26314.toInt()
     GrantTier.NEUTRAL -> IconBackgroundColors.BLUE.top to IconBackgroundColors.BLUE.bottom
     null -> 0xFFB6BEC8.toInt() to 0xFF98A2AD.toInt()
+}
+
+/** the one wording for a source the detector flagged, wherever a plugin's source is shown */
+internal fun WarningBanner.setObfuscation(kind: SourceObfuscation) {
+    val (titleRes, infoRes) = when (kind) {
+        SourceObfuscation.OBFUSCATED -> R.string.InuPluginObfuscatedTitle to R.string.InuPluginObfuscatedInfo
+        SourceObfuscation.MINIFIED -> R.string.InuPluginMinifiedTitle to R.string.InuPluginMinifiedInfo
+    }
+    setTitle(LocaleController.getString(titleRes))
+    setText(LocaleController.getString(infoRes))
 }
 
 /** worst tier among the grants we recognize, or null when nothing rises above neutral */
@@ -327,7 +338,7 @@ private fun grantSubtitle(
         val text = shown.joinToString(", ") { scope -> labels[scope]?.let(LocaleController::getString) ?: scope }
         val remaining = values.size - shown.size
         if (remaining == 0) return text
-        moreText = LocaleController.formatPluralString("InuPluginScopesMore", remaining).replace(' ', '\u00a0')
+        moreText = LocaleHelper.formatPluralString(R.plurals.InuPluginScopesMore, remaining).replace(' ', '\u00a0')
         return "$text, $moreText"
     }
 

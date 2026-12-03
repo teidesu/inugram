@@ -12,9 +12,9 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3353,6 +3353,7 @@ public class ChatActivity extends BaseFragment implements
-     @Override
-     public void onFragmentDestroy() {
+@@ -3407,6 +3407,7 @@ public class ChatActivity extends BaseFragment implements
+         TranscribeButton.stopLocal(dialog_id); // [DICTATION] on-device transcriptions of this chat's voice messages
+         getMessagesController().setSkipPeerDialogOnLoad(classGuid, false);
          super.onFragmentDestroy();
 +        ReactionsEffectOverlay.dismissByFragment(this);
          if (messageMetricsView != null) {

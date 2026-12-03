@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3177,7 +3177,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3183,7 +3183,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
      }
      
      // saved music lists are stored top to bottom, while chat playlists are stored oldest first

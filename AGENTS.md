@@ -110,7 +110,6 @@ The worktree is full of untracked, git-excluded fork symlinks and generated file
 Stage only explicit paths of tracked files (`git add -f <file>` after resolving a
 conflict); never `git add -A`/`git add .` or a directory. Never `stg undo --hard`,
 `stg reset --hard` or `git checkout -- <dir>`: they delete those untracked files.
-If a refresh goes wrong, stop and ask the user instead of undoing it.
 
 ## Config, database, and settings
 
@@ -206,6 +205,8 @@ only through `pnpm run gradle [--pluginless] <tasks>`: it serializes builds so t
 
 - Fork strings: `src/res/values/strings_inu.xml`, keys prefixed `Inu`; explanatory
   strings use the `Info` suffix. Read with `LocaleController.getString(R.string.InuXxx)`.
+  Plurals are `<plurals>`, read with `LocaleHelper.formatPluralString(R.plurals.InuXxx, n)`;
+  never look fork strings up by name, release resource shrinking strips them.
 - Assets live in `src/res/drawable`, `drawable-xxhdpi`, and `assets`. Register new
   directories in `forkSyncFiles`. Tabler selection lives in `ICON_SELECTION`;
   `pnpm run setup` generates `inu_tabler_*`. Removing a selection does not remove

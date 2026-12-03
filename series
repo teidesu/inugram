@@ -8,7 +8,6 @@ debloat/hide-trending-stickers.patch
 feature/show-seconds.patch
 debloat/disable-rounding.patch
 feature/all-recent-stickers.patch
-feature/bottom-tabs.patch
 feature/minimize-sticker-creator.patch
 debloat/hide-ai-features.patch
 feature/stickers.patch
@@ -182,7 +181,6 @@ bugfix/photo-crop-not-applied-on-send.patch
 bugfix/media-cancel-race.patch
 debloat/keep-bot-drafts-at-bottom.patch
 bugfix/channel-history-stuck-forward.patch
-bugfix/instant-camera-cancel-race.patch
 bugfix/zoom-reset-on-edit.patch
 bugfix/pip-empty-snapshot.patch
 bugfix/search-list-background-blur.patch
@@ -277,7 +275,6 @@ bugfix/stale-emoji-suggestions.patch
 bugfix/recycler-stale-longpress-position.patch
 bugfix/message-drawable-oom-cache.patch
 feature/switch-account-shortcut.patch
-feature/md3-navbar.patch
 bugfix/native-byte-buffer-pool.patch
 bugfix/chat-reply-line-leak.patch
 bugfix/bot-location-context.patch
@@ -314,6 +311,7 @@ feature/md3-sliders.patch
 feature/explicit-biometric-confirmation.patch
 feature/cross-account-forward.patch
 feature/edit-pending-messages.patch
+feature/select-failed-messages.patch
 feature/plugins.patch
 bugfix/settings-activity-bulletin.patch
 bugfix/table-spans.patch
@@ -428,8 +426,6 @@ bugfix/inline-restriction-check.patch
 feature/inline-send-without-via.patch
 feature/send-sticker-without-pack.patch
 feature/send-server-error-bulletin.patch
-feature/folder-tabs-bottom.patch
-feature/bottom-tabs-hide-on-scroll.patch
 bugfix/video-auto-quality.patch
 bugfix/video-auto-quality-label.patch
 bugfix/video-quality-menu-check-color.patch
@@ -437,7 +433,6 @@ bugfix/glass-lite-mode-blur.patch
 feature/dont-autoplay-widgets.patch
 feature/compact-mode-per-chat-type.patch
 bugfix/ipv6-proxy.patch
-bugfix/bitmaps-cache-recycled-shared-bitmaps.patch
 bugfix/profile-media-undock-rows-hidden.patch
 bugfix/widget-resize-at-chat-bottom.patch
 bugfix/stale-wallpaper-load.patch
@@ -446,7 +441,6 @@ bugfix/non-selected-account-media.patch
 hooks/fragment-lifecycle.patch
 feature/cross-account-chats.patch
 bugfix/bottom-bar-ripple-origin.patch
-bugfix/twidget-security-bump.patch
 bugfix/share-alert-keyboard.patch
 bugfix/ime-insets-animation-count.patch
 feature/qr_scan_from_gallery.patch
@@ -458,3 +452,26 @@ bugfix/dialogs-switch-account-after-search.patch
 bugfix/album-caption-quotes.patch
 bugfix/widget-png-bounds.patch
 bugfix/zalgo-cap.patch
+bugfix/paste-image-caption.patch
+bugfix/network-state-latch.patch
+bugfix/search-unread-counter.patch
+bugfix/rich-audio-layout.patch
+bugfix/scrim-double-service.patch
+bugfix/forward-ripple-hotspot.patch
+bugfix/about-link-collapsed-ripple.patch
+bugfix/unsent-message-date-cursor.patch
+feature/suggest-folder-after-join.patch
+bugfix/photo-viewer-close-ripple.patch
+feature/voice-dust-litemode.patch
+bugfix/preview-stale-insets.patch
+bugfix/spoiler-emoji-reveal.patch
+bugfix/iv-emoji-loaded.patch
+bugfix/folder-limit-config.patch
+debloat/hide-profile-balance.patch
+bugfix/compact-sticker-name-status.patch
+feature/bottom-tabs.patch
+feature/md3-navbar.patch
+feature/folder-tabs-bottom.patch
+feature/bottom-tabs-hide-on-scroll.patch
+bugfix/star-gift-upgrade-peer.patch
+bugfix/tag-editor-compact-mode.patch
