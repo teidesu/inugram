@@ -475,3 +475,4 @@ feature/bottom-tabs-hide-on-scroll.patch
 bugfix/star-gift-upgrade-peer.patch
 bugfix/tag-editor-compact-mode.patch
 bugfix/call-background-rotation-gap.patch
+bugfix/reconnect-on-foreground.patch

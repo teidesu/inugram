@@ -1,0 +1,135 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Thu, 3 Dec 2026 21:05:29 +0400
+Subject: fix long connecting state after returning to the app
+
+---
+ TMessagesProj/jni/tgnet/Connection.cpp         | 15 ++++++++++++++-
+ TMessagesProj/jni/tgnet/Connection.h           |  2 ++
+ TMessagesProj/jni/tgnet/ConnectionsManager.cpp |  3 +++
+ TMessagesProj/jni/tgnet/Datacenter.cpp         | 18 ++++++++++++++++++
+ TMessagesProj/jni/tgnet/Datacenter.h           |  1 +
+ 5 files changed, 38 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/jni/tgnet/Connection.cpp b/TMessagesProj/jni/tgnet/Connection.cpp
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/tgnet/Connection.cpp
++++ b/TMessagesProj/jni/tgnet/Connection.cpp
+@@ -9,6 +9,7 @@
+ #include <openssl/rand.h>
+ #include <stdlib.h>
+ #include <cstring>
++#include <cerrno>
+ #include <openssl/sha.h>
+ #include <algorithm>
+ #include "Connection.h"
+@@ -292,6 +293,7 @@ void Connection::connect() {
+     }
+     connectionInProcess = true;
+     connectionState = TcpConnectionStageConnecting;
++    inu_connectStartedWhilePaused = ConnectionsManager::getInstance(currentDatacenter->instanceNum).lastPauseTime != 0;
+     isMediaConnection = false;
+     uint8_t strategy = ConnectionsManager::getInstance(currentDatacenter->instanceNum).getIpStratagy();
+     uint32_t ipv6;
+@@ -417,6 +419,15 @@ bool Connection::isSuspended() {
+     return connectionState == TcpConnectionStageSuspended;
+ }
+ 
++void Connection::inu_restartConnectStartedWhilePaused() {
++    if (connectionState != TcpConnectionStageConnecting || !inu_connectStartedWhilePaused) {
++        return;
++    }
++    if (LOGS_ENABLED) DEBUG_D("connection(%p, account%u, dc%u, type %d) restart connect started while paused", this, currentDatacenter->instanceNum, currentDatacenter->getDatacenterId(), connectionType);
++    suspendConnection(false);
++    connect();
++}
++
+ bool Connection::isMediaConnectionType(ConnectionType type) {
+     return (type & ConnectionTypeGenericMedia) != 0 || (type & ConnectionTypeDownload) != 0;
+ }
+@@ -679,7 +690,9 @@ void Connection::onDisconnectedInternal(int32_t reason, int32_t error) {
+     receivedDataAmount = 0;
+     wasConnected = false;
+     if (connectionState != TcpConnectionStageSuspended && connectionState != TcpConnectionStageIdle) {
+-        connectionState = TcpConnectionStageIdle;
++        // Android aborts the sockets of a backgrounded app and drops its packets until it is resumed
++        bool abortedWhilePaused = reason == 1 && error == ECONNABORTED && ConnectionsManager::getInstance(currentDatacenter->instanceNum).lastPauseTime != 0;
++        connectionState = abortedWhilePaused ? TcpConnectionStageSuspended : TcpConnectionStageIdle;
+     }
+     ConnectionsManager::getInstance(currentDatacenter->instanceNum).onConnectionClosed(this, reason);
+     connectionToken = 0;
+diff --git a/TMessagesProj/jni/tgnet/Connection.h b/TMessagesProj/jni/tgnet/Connection.h
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/tgnet/Connection.h
++++ b/TMessagesProj/jni/tgnet/Connection.h
+@@ -41,6 +41,7 @@ public:
+     int8_t getConnectionNum();
+     Datacenter *getDatacenter();
+     bool isSuspended();
++    void inu_restartConnectStartedWhilePaused();
+     static bool isMediaConnectionType(ConnectionType type);
+ 
+ protected:
+@@ -102,6 +103,7 @@ private:
+     uint32_t currentTimeout = 4;
+     uint32_t receivedDataAmount = 0;
+     uint32_t generation = 0;
++    bool inu_connectStartedWhilePaused = false;
+ 
+     uint8_t temp[64];
+ 
+diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
++++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
+@@ -4069,6 +4069,9 @@ void ConnectionsManager::resumeNetwork(bool partial) {
+             lastSystemPauseTime = 0;
+             networkPaused = false;
+             if (LOGS_ENABLED) DEBUG_D("wakeup network account%u", instanceNum);
++            for (auto & datacenter : datacenters) {
++                datacenter.second->inu_restartConnectsStartedWhilePaused();
++            }
+         }
+         if (engineMode) {
+             engineSetOnline(lastPauseTime == 0);
+diff --git a/TMessagesProj/jni/tgnet/Datacenter.cpp b/TMessagesProj/jni/tgnet/Datacenter.cpp
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/tgnet/Datacenter.cpp
++++ b/TMessagesProj/jni/tgnet/Datacenter.cpp
+@@ -779,6 +779,24 @@ void Datacenter::suspendConnections(bool suspendPush) {
+     }
+ }
+ 
++void Datacenter::inu_restartConnectsStartedWhilePaused() {
++    for (Connection *connection : {genericConnection, genericMediaConnection, tempConnection, pushConnection}) {
++        if (connection != nullptr) {
++            connection->inu_restartConnectStartedWhilePaused();
++        }
++    }
++    for (auto & a : uploadConnection) {
++        if (a != nullptr) {
++            a->inu_restartConnectStartedWhilePaused();
++        }
++    }
++    for (auto & a : downloadConnection) {
++        if (a != nullptr) {
++            a->inu_restartConnectStartedWhilePaused();
++        }
++    }
++}
++
+ void Datacenter::getSessions(std::vector<int64_t> &sessions) {
+     if (genericConnection != nullptr) {
+         sessions.push_back(genericConnection->getSessionId());
+diff --git a/TMessagesProj/jni/tgnet/Datacenter.h b/TMessagesProj/jni/tgnet/Datacenter.h
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/tgnet/Datacenter.h
++++ b/TMessagesProj/jni/tgnet/Datacenter.h
+@@ -46,6 +46,7 @@ public:
+     void addServerSalt(std::unique_ptr<TL_future_salt> &serverSalt, bool media);
+     bool containsServerSalt(int64_t value, bool media);
+     void suspendConnections(bool suspendPush);
++    void inu_restartConnectsStartedWhilePaused();
+     void getSessions(std::vector<int64_t> &sessions);
+     void recreateSessions(HandshakeType type);
+     void resetAddressAndPortNum();
