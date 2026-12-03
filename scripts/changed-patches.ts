@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs'
-import { join } from 'node:path'
 import { $, chalk } from 'zx'
 import { rootDir } from './config.js'
 
@@ -33,15 +31,17 @@ function extractChanges(patch: string) {
 
 const git = $({ cwd: rootDir })
 
-const names = (await git`git diff --name-only -- patches/*.patch`).stdout.split('\n').filter(Boolean)
+const ref = process.argv[2]
+const range = ref ? [`${ref}^`, ref] : ['HEAD']
+const names = (await git`git diff --name-only --diff-filter=da ${range} -- patches/*.patch`).stdout.split('\n').filter(Boolean)
+const readCurrent = (name: string) => ref ? git`git show ${`${ref}:${name}`}` : git`cat ${name}`
 
 const contentChanged: string[] = []
 const contextMoved: string[] = []
 for (const name of names) {
-  if (!existsSync(join(rootDir, name))) continue // skip deleted
   const [current, old] = await Promise.all([
-    git`cat ${name}`,
-    git`git show HEAD:${name}`,
+    readCurrent(name),
+    git`git show ${`${range[0]}:${name}`}`,
   ])
 
   if (normalize(old.stdout) === normalize(current.stdout)) continue
