@@ -52,7 +52,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3951,12 +3951,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -3960,12 +3960,12 @@ public class ChatActivity extends BaseFragment implements
                          if (getThreadId() != 0) {
                              final TLRPC.User user = getMessagesController().getUser(getThreadId());
                              if (user != null) {
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
                              }
                          }
                          return;
-@@ -3967,6 +3967,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -3976,6 +3976,7 @@ public class ChatActivity extends BaseFragment implements
                          AlertsCreator.createClearDaysDialogAlert(ChatActivity.this, -1, currentUser, currentChat, canDeleteHistory, new MessagesStorage.BooleanCallback() {
                              @Override
                              public void run(boolean revoke) {
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
                                  if (revoke && (currentUser != null || canDeleteHistory)) {
                                      getMessagesStorage().getMessagesCount(dialog_id, (count) -> {
                                          if (count >= 50) {
-@@ -3978,11 +3979,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -3987,11 +3988,12 @@ public class ChatActivity extends BaseFragment implements
                                  } else {
                                      performHistoryClear(revoke, canDeleteHistory);
                                  }
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
                          if (id == clear_history && ChatObject.isChannel(currentChat) && (!currentChat.megagroup || ChatObject.isPublic(currentChat))) {
                              getMessagesController().deleteDialog(dialog_id, 2, param);
                          } else {
-@@ -3995,7 +3997,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -4004,7 +4006,7 @@ public class ChatActivity extends BaseFragment implements
                                  performHistoryClear(param, canDeleteHistory);
                              }
                          }
@@ -98,7 +98,7 @@ index 0000000..0000000 100644
                  } else if (id == share_contact) {
                      if (currentUser == null || getParentActivity() == null) {
                          return;
-@@ -8859,12 +8861,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -8875,12 +8877,12 @@ public class ChatActivity extends BaseFragment implements
                      }
                  } else {
                      boolean canDeleteHistory = chatInfo != null && chatInfo.can_delete_channel;
@@ -161,7 +161,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaL
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -12993,7 +12993,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -12998,7 +12998,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
              });
              o.add(R.drawable.msg_delete, getString(R.string.DeleteAll), false, true, () -> {
                  TLRPC.User currentUser = profileActivity.getUserConfig().getCurrentUser();
@@ -170,7 +170,7 @@ index 0000000..0000000 100644
                      profileActivity.finishFragment();
                      if (profileActivity instanceof NotificationCenter.NotificationCenterDelegate) {
                          profileActivity.getNotificationCenter().removeObserver((NotificationCenter.NotificationCenterDelegate) profileActivity, NotificationCenter.closeChats);
-@@ -13001,7 +13001,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -13006,7 +13006,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                      profileActivity.getNotificationCenter().postNotificationName(NotificationCenter.closeChats);
                      profileActivity.getNotificationCenter().postNotificationName(NotificationCenter.needDeleteDialog, dialog_id, currentUser, null, param);
                      profileActivity.getMessagesController().setSavedViewAs(false);
@@ -201,7 +201,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -9666,7 +9666,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9671,7 +9671,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
              }
  
@@ -210,7 +210,7 @@ index 0000000..0000000 100644
                      if (selectedDialogs.isEmpty()) {
                          return;
                      }
-@@ -9690,7 +9690,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9695,7 +9695,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          }, null);
                      }
                      hideActionMode(action == clear);
@@ -219,7 +219,7 @@ index 0000000..0000000 100644
              return;
          } else if (action == block && alert) {
              TLRPC.User user;
-@@ -9700,7 +9700,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9705,7 +9705,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
                  user = null;
              }
@@ -228,7 +228,7 @@ index 0000000..0000000 100644
                  for (int a = 0, N = selectedDialogs.size(); a < N; a++) {
                      long did = selectedDialogs.get(a);
                      if (report) {
-@@ -9713,7 +9713,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9718,7 +9718,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      getMessagesController().blockPeer(did);
                  }
                  hideActionMode(false);
@@ -237,7 +237,7 @@ index 0000000..0000000 100644
              return;
          }
          int minPinnedNum = Integer.MAX_VALUE;
-@@ -9797,7 +9797,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9802,7 +9802,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          builder.setNegativeButton(LocaleController.getString(R.string.Cancel), null);
                          showDialog(builder.create());
                      } else {
@@ -246,7 +246,7 @@ index 0000000..0000000 100644
                              hideActionMode(false);
                              if (action == clear && ChatObject.isChannel(chat) && (!chat.megagroup || ChatObject.isPublic(chat))) {
                                  getMessagesController().deleteDialog(selectedDialog, 2, param);
-@@ -9845,7 +9845,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9850,7 +9850,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                      }
                                  }
                              }

@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -1703,10 +1703,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1708,10 +1708,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
          public boolean updateDialogsOnNextDraw;
          private boolean firstLayout = true;
          private boolean ignoreLayout;
-@@ -1746,7 +1745,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1751,7 +1750,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          public void setViewsOffset(float viewOffset) {
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
              int n = getChildCount();
              for (int i = 0; i < n; i++) {
                  getChildAt(i).setTranslationY(viewOffset);
-@@ -2063,7 +2062,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2068,7 +2067,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (holder != null) {
                      int top = holder.itemView.getTop();
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
                          pos = Math.max(1, pos);
                      }
                      ignoreLayout = true;
-@@ -9096,11 +9095,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9101,11 +9100,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              public void onAnimationEnd(Animator animation) {
                  super.onAnimationEnd(animation);
                  actionBarColorAnimator = null;
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
                  viewPages[0].setTranslationY(0);
                  for (int i = 0; i < viewPages.length; i++) {
                      if (viewPages[i] != null) {
-@@ -10266,8 +10269,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10271,8 +10274,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      super.onAnimationEnd(animation);
                      actionBarColorAnimator = null;
                      actionModeAdditionalHeight = 0;

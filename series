@@ -475,3 +475,4 @@ feature/folder-tabs-bottom.patch
 feature/bottom-tabs-hide-on-scroll.patch
 bugfix/star-gift-upgrade-peer.patch
 bugfix/tag-editor-compact-mode.patch
+bugfix/swipe-folders-with-news.patch

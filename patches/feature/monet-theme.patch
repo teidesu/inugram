@@ -24,7 +24,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -9241,7 +9241,7 @@ public class MessageObject {
+@@ -9242,7 +9242,7 @@ public class MessageObject {
                  if (block.code && !block.quote && textLayout.getText() instanceof Spannable) {
                      SpannableString sb;
                      if (!TextUtils.isEmpty(range.language)) {
@@ -33,7 +33,7 @@ index 0000000..0000000 100644
                      } else {
                          sb = new SpannableString(blockText.toString());
                      }
-@@ -9281,7 +9281,7 @@ public class MessageObject {
+@@ -9282,7 +9282,7 @@ public class MessageObject {
                  try {
                      SpannableString sb;
                      if (block.code && !block.quote) {
@@ -42,7 +42,7 @@ index 0000000..0000000 100644
                      } else {
                          sb = SpannableString.valueOf(blockText);
                      }
-@@ -9712,7 +9712,7 @@ public class MessageObject {
+@@ -9713,7 +9713,7 @@ public class MessageObject {
                      if (block.code && !block.quote && textLayout.getText() instanceof Spannable) {
                          SpannableString sb;
                          if (!TextUtils.isEmpty(range.language)) {
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
                          } else {
                              sb = new SpannableString(text.subSequence(range.start, range.end));
                          }
-@@ -9739,7 +9739,7 @@ public class MessageObject {
+@@ -9740,7 +9740,7 @@ public class MessageObject {
                      try {
                          SpannableString sb;
                          if (block.code && !block.quote) {
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
                          } else {
                              sb = SpannableString.valueOf(text.subSequence(startCharacter, endCharacter));
                          }
-@@ -9755,7 +9755,7 @@ public class MessageObject {
+@@ -9756,7 +9756,7 @@ public class MessageObject {
                  }
  
                  if (block.code && block.textLayout.getText() instanceof Spannable && TextUtils.isEmpty(range.language)) {
@@ -73,7 +73,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -3179,43 +3179,43 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -3198,43 +3198,43 @@ public class MessagesController extends BaseController implements NotificationCe
                  return Theme.getColor(Theme.keys_avatar_nameInMessage[id], resourcesProvider);
              }
              final boolean isDark = resourcesProvider != null ? resourcesProvider.isDark() : Theme.isCurrentThemeDark();
@@ -133,7 +133,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayou
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -6023,7 +6023,7 @@ public class RichMessageLayout {
+@@ -6077,7 +6077,7 @@ public class RichMessageLayout {
                      }
                  }
                  if (!TextUtils.isEmpty(block.language)) {
@@ -355,7 +355,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -21790,7 +21790,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -21791,7 +21791,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              if (currentMessageObject != null && currentMessageObject.sendPreview) {
                  alpha *= effectDrawable == null ? 0f : effectDrawable.isNotEmpty();
              }
@@ -364,7 +364,7 @@ index 0000000..0000000 100644
  
              int r;
              if (widgetTimeOver()) {
-@@ -21837,7 +21837,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -21838,7 +21838,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      canvas.restore();
                      Paint dimPaint = getThemedPaint(Theme.key_paint_chatTimeBackground);
                      int oldAlpha2 = dimPaint.getAlpha();
@@ -478,7 +478,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2710,6 +2710,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2715,6 +2715,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      public DialogsActivity(Bundle args) {
          super(args);
  
@@ -486,7 +486,7 @@ index 0000000..0000000 100644
          iBlur3SourceColor = glassEngine.createThemedColorSource(() -> getThemedColor(Theme.key_windowBackgroundWhite));
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
              scrollableViewNoiseSuppressor = new DownscaleScrollableNoiseSuppressor();
-@@ -3975,6 +3976,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3980,6 +3981,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          ContentView contentView = new ContentView(context);
          fragmentView = contentView;
@@ -494,7 +494,7 @@ index 0000000..0000000 100644
  
          final PointF tmpPoint = new PointF();
          iBlur3Capture = (canvas, position) -> {
-@@ -4660,7 +4662,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4665,7 +4667,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          topBubblesFadeView = new DialogsActivityTopBubblesFadeView(context);
@@ -503,7 +503,7 @@ index 0000000..0000000 100644
          contentView.addView(topBubblesFadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 100, Gravity.TOP));
  
          searchViewPagerIndex = contentView.getChildCount();
-@@ -12488,6 +12490,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -12493,6 +12495,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              SimpleThemeDescription.add(arrayList, activeGiftAuctionsHintCell::updateColors, Theme.key_windowBackgroundWhite, Theme.key_windowBackgroundWhiteBlackText, Theme.key_windowBackgroundWhiteGrayText, Theme.key_windowBackgroundWhiteValueText, Theme.key_text_RedBold);
          }
  
@@ -513,7 +513,7 @@ index 0000000..0000000 100644
          return arrayList;
      }
  
-@@ -13584,6 +13589,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13593,6 +13598,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private void showItemOptions() {
          ItemOptions io = ItemOptions.makeOptions(this, optionsItem);
          io.setColors(getThemedColor(Theme.key_actionBarDefaultTitle), getThemedColor(Theme.key_actionBarDefaultTitle));
@@ -524,7 +524,7 @@ index 0000000..0000000 100644
          io.setDimAlpha(0x08);
  
          final Activity activity = getParentActivity();
-@@ -14561,7 +14570,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14570,7 +14579,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          topPanelLayout.updateColors();
                      }
                      if (topBubblesFadeView != null) {
@@ -537,13 +537,13 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -264,7 +264,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -283,7 +283,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
      private int getEstBackgroundColor() {
          return ColorUtils.blendARGB(
                  getThemedColor(Theme.key_windowBackgroundGray),
 -                getThemedColor(Theme.key_windowBackgroundWhite),
 +                (dialogsActivity != null ? dialogsActivity : this).getThemedColor(Theme.key_windowBackgroundWhite),
-                 viewPager != null ? viewPager.getPositionVisibility(0) : 1);
+                 viewPager != null ? viewPager.getPositionVisibility(positionChats()) : 1);
      }
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/utils/code/highlight/CodeHighlighting.java b/TMessagesProj/src/main/java/org/telegram/utils/code/highlight/CodeHighlighting.java

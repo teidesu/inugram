@@ -56,7 +56,7 @@ index 0000000..0000000 100644
          switchCameraButton = new FlashViews.ImageViewInvertable(context);
          switchCameraButton.setScaleType(ImageView.ScaleType.CENTER);
          switchCameraButton.setContentDescription(
-@@ -763,6 +769,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -764,6 +770,9 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              if (info.isPreviewPlaying() && getWindowVisibility() != VISIBLE) {
                  AndroidUtilities.runOnUIThread(InstantCameraView2.this::pauseForHiddenWindow);
              }
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -774,6 +783,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -775,6 +784,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                  SharedSettings.roundVideoLastCamera.set(cameraCapabilities.getActiveFacing());
              }
              updateButtons();
@@ -74,7 +74,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -1078,7 +1088,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1079,7 +1089,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
              zoomPointerId2 = event.getPointerId(1);
              pinchStartDistance = pointerDistance(event, 0, 1);
              pinchZoomActive = pinchStartDistance > 0f;
@@ -83,7 +83,7 @@ index 0000000..0000000 100644
              return true;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_MOVE && pinchZoomActive) {
-@@ -1089,19 +1099,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1090,19 +1100,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
                  return true;
              }
              float scale = pointerDistance(event, index1, index2) / pinchStartDistance;
@@ -104,7 +104,7 @@ index 0000000..0000000 100644
              return true;
          }
          if (event.getActionMasked() == MotionEvent.ACTION_POINTER_UP && pinchZoomActive) {
-@@ -1131,9 +1129,26 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1132,9 +1130,26 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
          pinchZoomActive = false;
          zoomPointerId1 = -1;
          zoomPointerId2 = -1;
@@ -131,7 +131,7 @@ index 0000000..0000000 100644
      private void animateZoomReset() {
          if (session == null) return;
          if (zoomResetAnimator != null) zoomResetAnimator.cancel();
-@@ -1142,6 +1157,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
+@@ -1143,6 +1158,7 @@ public final class InstantCameraView2 extends InstantCameraViewBase {
          zoomResetAnimator.addUpdateListener(animation -> {
              zoomProgress = (float) animation.getAnimatedValue();
              if (session != null) session.setZoom(zoomProgress);

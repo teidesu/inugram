@@ -4,22 +4,23 @@ Date: Tue, 3 Nov 2026 18:33:11 +0400
 Subject: build patched wallet-engine from source
 
 ---
- TMessagesProj/build.gradle                    | 38 +++++++++++++++++++
+ TMessagesProj/build.gradle                    | 41 +++++++++++++++++++
  TMessagesProj/jni/CMakeLists.txt              |  4 +-
- .../jni/prebuild/build_wallet_engine.sh       | 16 ++++----
- TMessagesProj/jni/prebuild/common.sh          | 27 +++++++++++++
- 4 files changed, 76 insertions(+), 9 deletions(-)
+ .../jni/prebuild/build_rust_bundle.sh         | 12 +++---
+ .../jni/prebuild/build_wallet_engine.sh       |  9 ++--
+ TMessagesProj/jni/prebuild/common.sh          | 27 ++++++++++++
+ 5 files changed, 81 insertions(+), 12 deletions(-)
 
 diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -188,6 +188,43 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
+@@ -188,6 +188,46 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
      }
  }
  
-+// wallet-engine carries patches-native, so its committed prebuilt archive and bindings are stale
-+def inuWalletEngineDir = layout.buildDirectory.dir('inuWalletEngine').get().asFile
++// wallet-engine carries patches-native, so the committed prebuilt libtgrust.a and wallet bindings are stale
++def inuRustBundleDir = layout.buildDirectory.dir('inuRustBundle').get().asFile
 +def inuWindowsHost = System.getProperty('os.name').startsWith('Windows')
 +// Bare bash on Windows can resolve to the WSL launcher, which cannot run this Windows checkout
 +def inuWindowsPath = (System.getenv('PATH') ?: '').tokenize(File.pathSeparator)
@@ -27,13 +28,14 @@ index 0000000..0000000 100644
 +    inuWindowsPath.findAll { new File(it, 'git.exe').isFile() }.collect { new File(it, '../bin/bash.exe').canonicalPath } +
 +    inuWindowsPath.findAll { !(new File(it).name.toLowerCase() in ['windowsapps', 'system32']) }.collect { new File(it, 'bash.exe').path })
 +    .find { new File(it).isFile() }
-+def buildInuWalletEngine = tasks.register('buildInuWalletEngine', Exec) {
++def buildInuRustBundle = tasks.register('buildInuRustBundle', Exec) {
 +    def abis = android.defaultConfig.ndk.abiFilters.join(' ')
-+    inputs.files(fileTree('jni/wallet-engine') { exclude '**/target/**', '.git' }, fileTree('jni/gram-wallet') { exclude 'target/**' },
-+        'jni/prebuild/build_wallet_engine.sh', 'jni/prebuild/common.sh').withPathSensitivity(PathSensitivity.RELATIVE)
++    inputs.files(['wallet-engine', 'gram-wallet', 'tlottie', 'tinyasr', 'tinylid', 'mtproto-engine', 'rust-bundle'].collect { dir ->
++        fileTree("jni/$dir") { exclude '**/target/**', '.git' }
++    } + ['jni/prebuild/build_rust_bundle.sh', 'jni/prebuild/build_wallet_engine.sh', 'jni/prebuild/common.sh']).withPathSensitivity(PathSensitivity.RELATIVE)
 +    inputs.property('abis', abis)
 +    inputs.property('ndk', android.ndkVersion)
-+    outputs.dirs(new File(inuWalletEngineDir, 'lib'), new File(inuWalletEngineDir, 'include'))
++    outputs.dirs(new File(inuRustBundleDir, 'lib'), new File(inuRustBundleDir, 'include'))
 +    outputs.cacheIf { true }
 +    def userHome = System.getProperty('user.home')
 +    // MSYS2's usr\bin\bash.exe, unlike Git's bin\bash.exe launcher, does not put its coreutils on PATH
@@ -42,27 +44,29 @@ index 0000000..0000000 100644
 +    environment 'PATH', [bashDir, System.getenv('CARGO_HOME') ? "${System.getenv('CARGO_HOME')}/bin" : null, "$userHome/.cargo/bin", System.getenv('PATH')].findAll { it }.join(File.pathSeparator)
 +    environment 'ANDROID_NDK_HOME', androidComponents.sdkComponents.ndkDirectory.get().asFile.absolutePath
 +    environment 'ABIS', abis
-+    environment 'LIB_DIR', new File(inuWalletEngineDir, 'lib').absolutePath
-+    environment 'INCLUDE_DIR', new File(inuWalletEngineDir, 'include').absolutePath
-+    environment 'WALLET_ENGINE_BUILD_DIR', new File(inuWalletEngineDir, 'cargo').absolutePath
-+    def script = file('jni/prebuild/build_wallet_engine.sh').absolutePath
++    environment 'LIB_DIR', new File(inuRustBundleDir, 'lib').absolutePath
++    environment 'INCLUDE_DIR', new File(inuRustBundleDir, 'include').absolutePath
++    environment 'WALLET_ENGINE_BUILD_DIR', new File(inuRustBundleDir, 'wallet-engine').absolutePath
++    environment 'CARGO_TARGET_DIR', new File(inuRustBundleDir, 'cargo').absolutePath
++    def bindingsScript = file('jni/prebuild/build_wallet_engine.sh').absolutePath
++    def bundleScript = file('jni/prebuild/build_rust_bundle.sh').absolutePath
 +    doFirst {
-+        if (!inuBash) throw new GradleException('wallet-engine needs an MSYS2 bash such as Git for Windows; pass its bash.exe with -Pbash.path')
-+        commandLine inuBash, script
++        if (!inuBash) throw new GradleException('the Rust bundle needs an MSYS2 bash such as Git for Windows; pass its bash.exe with -Pbash.path')
++        commandLine inuBash, '-c', 'bash "$0" && bash "$1"', bindingsScript, bundleScript
 +    }
 +}
 +tasks.matching { it.name.startsWith('configureCMake') || it.name.startsWith('buildCMake') }.configureEach {
-+    dependsOn buildInuWalletEngine
++    dependsOn buildInuRustBundle
 +}
 +
  // the prebuilt sqlite is compiled with hidden visibility; plugins link against stock's copy
  def inuSqliteDir = layout.buildDirectory.dir('inuSqlite').get().asFile
  
-@@ -241,6 +278,7 @@ android {
+@@ -241,6 +281,7 @@ android {
              cmake {
                  version '3.22.1'
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
-+                arguments += ["-DINU_WALLET_ENGINE_DIR=${inuWalletEngineDir.absolutePath.replace('\\', '/')}"]
++                arguments += ["-DINU_RUST_BUNDLE_DIR=${inuRustBundleDir.absolutePath.replace('\\', '/')}"]
                  targets 'tmessages.49', 'twidget'
                  if (!rootProject.ext.inuPluginless) {
                      arguments += ['-DINU_EXPORT_SQLITE=ON', "-DINU_SQLITE_DIR=${inuSqliteDir.absolutePath.replace('\\', '/')}"]
@@ -70,24 +74,59 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -163,10 +163,10 @@ set_target_properties(tlottie PROPERTIES
-         IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtlottie.a)
+@@ -152,13 +152,13 @@ target_include_directories(tgnet PUBLIC
+ # tgnet's sessions in engine mode (tgnet/EngineHost.h), chosen by the debug switch SharedConfig.mtprotoRustEngine.
+ add_library(tgrust STATIC IMPORTED)
+ set_target_properties(tgrust PROPERTIES
+-        IMPORTED_LOCATION ${CMAKE_HOME_DIRECTORY}/prebuild/lib/${ANDROID_ABI}/libtgrust.a)
++        IMPORTED_LOCATION ${INU_RUST_BUNDLE_DIR}/lib/${ANDROID_ABI}/libtgrust.a)
+ target_link_libraries(tgnet
+         crypto
+         tgrust)
  
- # Wallet Engine: matching Rust archive and generated UniFFI C++20 wrapper.
+ # Wallet Engine: the generated UniFFI C++20 wrapper over its scaffolding in tgrust.
 -set(WALLET_ENGINE_INCLUDE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/prebuild/include/wallet-engine)
-+set(WALLET_ENGINE_INCLUDE_DIR ${INU_WALLET_ENGINE_DIR}/include/wallet-engine)
- add_library(wallet_engine STATIC IMPORTED)
- set_target_properties(wallet_engine PROPERTIES
--        IMPORTED_LOCATION ${CMAKE_CURRENT_SOURCE_DIR}/prebuild/lib/${ANDROID_ABI}/libwallet_engine.a)
-+        IMPORTED_LOCATION ${INU_WALLET_ENGINE_DIR}/lib/${ANDROID_ABI}/libwallet_engine.a)
++set(WALLET_ENGINE_INCLUDE_DIR ${INU_RUST_BUNDLE_DIR}/include/wallet-engine)
  
  add_library(wallet_engine_cpp STATIC
          ${WALLET_ENGINE_INCLUDE_DIR}/wallet_engine.cpp
+diff --git a/TMessagesProj/jni/prebuild/build_rust_bundle.sh b/TMessagesProj/jni/prebuild/build_rust_bundle.sh
+index 0000000..0000000 100755
+--- a/TMessagesProj/jni/prebuild/build_rust_bundle.sh
++++ b/TMessagesProj/jni/prebuild/build_rust_bundle.sh
+@@ -110,10 +110,10 @@ for abi in $ABIS; do
+     fi
+     CARGO_ENCODED_RUSTFLAGS="$CARGO_ENCODED_RUSTFLAGS$1"
+   }
+-  append_rustflag "--remap-path-prefix=$jni_dir=/jni"
+-  append_rustflag "--remap-path-prefix=$target_dir=/rust-bundle-target"
++  append_rustflag "--remap-path-prefix=$(native_path "$jni_dir")=/jni"
++  append_rustflag "--remap-path-prefix=$(native_path "$target_dir")=/rust-bundle-target"
+   append_rustflag "--remap-path-prefix=$rust_sysroot=/rust-sysroot"
+-  append_rustflag "--remap-path-prefix=$rust_cargo_home=/cargo-home"
++  append_rustflag "--remap-path-prefix=$(native_path "$rust_cargo_home")=/cargo-home"
+   append_rustflag "-Cdebuginfo=0"
+   # The Rust code keeps its unwind tables (.eh_frame): panics abort, so nothing unwinds through it, but crash reports
+   # and profilers walk the stack with them. RUST_UNWIND_TABLES=no drops them (about 340 KB on arm64) at the cost
+@@ -135,10 +135,10 @@ for abi in $ABIS; do
+   clang="$NDK_TOOLCHAIN/bin/${clang_triple}${API}-clang"
+   target_env=$(printf '%s' "$rust_target" | tr '-' '_')
+   target_key=$(printf '%s' "$rust_target" | tr '[:lower:]-' '[:upper:]_')
+-  export "CC_$target_env=$clang"
+-  export "CXX_$target_env=$clang++"
++  export "CC_$target_env=$clang$NDK_CLANG_SUFFIX"
++  export "CXX_$target_env=$clang++$NDK_CLANG_SUFFIX"
+   export "AR_$target_env=$ar"
+-  export "CARGO_TARGET_${target_key}_LINKER=$clang"
++  export "CARGO_TARGET_${target_key}_LINKER=$clang$NDK_CLANG_SUFFIX"
+ 
+   echo "Building $abi ($rust_target)"
+   cargo build --lib --locked --profile "$profile" --target "$rust_target"
 diff --git a/TMessagesProj/jni/prebuild/build_wallet_engine.sh b/TMessagesProj/jni/prebuild/build_wallet_engine.sh
 index 0000000..0000000 100755
 --- a/TMessagesProj/jni/prebuild/build_wallet_engine.sh
 +++ b/TMessagesProj/jni/prebuild/build_wallet_engine.sh
-@@ -63,11 +63,11 @@ fi
+@@ -35,11 +35,11 @@ export CARGO_INCREMENTAL=0
  rust_sysroot="$(rustc --print sysroot)"
  rust_cargo_home="${CARGO_HOME:-$HOME/.cargo}"
  rustflags=(
@@ -103,7 +142,7 @@ index 0000000..0000000 100755
      "-Cdebuginfo=0"
      "-Crelocation-model=pic"
  )
-@@ -80,6 +80,7 @@ export CARGO_ENCODED_RUSTFLAGS
+@@ -52,6 +52,7 @@ export CARGO_ENCODED_RUSTFLAGS
  case "$host_os" in
      Darwin) host_library=libgram_wallet.dylib ;;
      Linux) host_library=libgram_wallet.so ;;
@@ -111,27 +150,6 @@ index 0000000..0000000 100755
  esac
  echo "Generating Wallet Engine C++ bindings with $(rustc --version)"
  cargo rustc --manifest-path "$ADAPTER_DIR/Cargo.toml" \
-@@ -102,8 +103,9 @@ for abi in $ABIS; do
-         armeabi-v7a) clang_prefix=armv7a-linux-androideabi ;;
-         *) clang_prefix="$target" ;;
-     esac
--    linker="$NDK_TOOLCHAIN/bin/${clang_prefix}${API}-clang"
--    if [[ ! -x "$linker" ]]; then
-+    compiler="$NDK_TOOLCHAIN/bin/${clang_prefix}${API}-clang"
-+    linker="$compiler$NDK_CLANG_SUFFIX"
-+    if [[ ! -f "$linker" ]]; then
-         echo "ERROR: Android compiler not found: $linker" >&2
-         exit 1
-     fi
-@@ -113,7 +115,7 @@ for abi in $ABIS; do
-     echo "Building Wallet Engine: $abi (API $API)"
-     env "CARGO_TARGET_${target_key}_LINKER=$linker" \
-         "CC_${cc_key}=$linker" \
--        "CXX_${cc_key}=${linker}++" \
-+        "CXX_${cc_key}=${compiler}++$NDK_CLANG_SUFFIX" \
-         "AR_${cc_key}=$NDK_TOOLCHAIN/bin/llvm-ar" \
-         cargo rustc --manifest-path "$ADAPTER_DIR/Cargo.toml" \
-         --target-dir "$BUILD_DIR/android" --locked --release --lib \
 diff --git a/TMessagesProj/jni/prebuild/common.sh b/TMessagesProj/jni/prebuild/common.sh
 index 0000000..0000000 100755
 --- a/TMessagesProj/jni/prebuild/common.sh

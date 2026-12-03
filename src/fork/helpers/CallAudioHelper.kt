@@ -7,7 +7,6 @@ import android.os.Build
 import desu.inugram.InuConfig
 import org.telegram.messenger.voip.VoIPService
 import org.webrtc.audio.JavaAudioDeviceModule
-import org.webrtc.voiceengine.WebRtcAudioTrack
 
 object CallAudioHelper {
     @JvmStatic
@@ -92,7 +91,6 @@ object CallAudioHelper {
     }
 
     private fun setPreferredDevice(device: AudioDeviceInfo?) {
-        WebRtcAudioTrack.inu_setPreferredDevice(device)
         JavaAudioDeviceModule.inu_setPreferredOutputDevice(device)
     }
 }

@@ -68,7 +68,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -15885,6 +15885,32 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15905,6 +15905,32 @@ public class MessagesController extends BaseController implements NotificationCe
          }
      }
  
@@ -101,7 +101,7 @@ index 0000000..0000000 100644
      public static long getUpdateChannelId(TLRPC.Update update) {
          if (update instanceof TL_update.TL_updateNewChannelMessage) {
              return ((TL_update.TL_updateNewChannelMessage) update).message.peer_id.channel_id;
-@@ -16225,6 +16251,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16245,6 +16271,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
              if (!needGetDiff) {
                  getMessagesStorage().putUsersAndChats(updates.users, updates.chats, true, true);
@@ -109,7 +109,7 @@ index 0000000..0000000 100644
                  Collections.sort(updates.updates, updatesComparator);
                  for (int a = 0; a < updates.updates.size(); a++) {
                      TLRPC.Update update = updates.updates.get(a);
-@@ -16520,6 +16547,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -16540,6 +16567,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
              return true;
          }
@@ -133,7 +133,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -34643,6 +34643,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34679,6 +34679,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          ReactionsEffectOverlay.removeCurrent(false);

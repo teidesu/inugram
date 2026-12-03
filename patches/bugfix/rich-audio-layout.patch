@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayou
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -7729,18 +7729,22 @@ public class RichMessageLayout {
+@@ -7783,18 +7783,22 @@ public class RichMessageLayout {
  
          private final RadialProgress2 radialProgress;
          private final SeekBar seekBar;
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
          private int layoutWidth = -1;
          private boolean layoutHasOptions;
          private final RectF optionsHit = new RectF();
-@@ -7756,17 +7760,44 @@ public class RichMessageLayout {
+@@ -7810,17 +7814,44 @@ public class RichMessageLayout {
              this.currentMessageObject = root.audioBlocks.get(block);
              this.currentDocument = currentMessageObject != null ? currentMessageObject.getDocument() : null;
              this.observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
@@ -91,7 +91,7 @@ index 0000000..0000000 100644
              });
  
              layoutInner();
-@@ -7776,39 +7807,22 @@ public class RichMessageLayout {
+@@ -7830,39 +7861,22 @@ public class RichMessageLayout {
          private void layoutInner() {
              layoutWidth = this.maxWidth + root.padLeft + root.padRight;
              layoutHasOptions = canShowOptions();
@@ -141,7 +141,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -7841,26 +7855,12 @@ public class RichMessageLayout {
+@@ -7895,26 +7909,12 @@ public class RichMessageLayout {
              if (!seekBar.isDragging()) {
                  seekBar.setProgress(currentMessageObject.audioProgress);
              }
@@ -173,7 +173,7 @@ index 0000000..0000000 100644
              if (view != null) view.invalidate();
          }
  
-@@ -7957,21 +7957,54 @@ public class RichMessageLayout {
+@@ -8011,21 +8011,54 @@ public class RichMessageLayout {
                  root.getThemedColor(root.isOut() ? Theme.key_chat_outAudioSeekbarSelected : Theme.key_chat_inAudioSeekbarSelected)
              );
  
@@ -238,7 +238,7 @@ index 0000000..0000000 100644
                  canvas.restore();
              }
  
-@@ -8026,7 +8059,8 @@ public class RichMessageLayout {
+@@ -8080,7 +8113,8 @@ public class RichMessageLayout {
                  }
              }
  
@@ -248,7 +248,7 @@ index 0000000..0000000 100644
              if (seekHandled) {
                  if (act == MotionEvent.ACTION_DOWN) requestDisallowParentIntercept(true);
                  if (act == MotionEvent.ACTION_UP || act == MotionEvent.ACTION_CANCEL) requestDisallowParentIntercept(false);
-@@ -8060,6 +8094,7 @@ public class RichMessageLayout {
+@@ -8114,6 +8148,7 @@ public class RichMessageLayout {
                  radialProgress.setParent(view);
                  seekBar.setParent(view);
              }
@@ -256,7 +256,7 @@ index 0000000..0000000 100644
              updateButtonState(false);
              NotificationCenter.getInstance(root.currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingDidStart);
              NotificationCenter.getInstance(root.currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingDidReset);
-@@ -8069,6 +8104,7 @@ public class RichMessageLayout {
+@@ -8123,6 +8158,7 @@ public class RichMessageLayout {
  
          @Override
          protected void onDetachedFromWindow() {

@@ -64,7 +64,7 @@ index 0000000..0000000 100644
      private String currentImageFaceKey;
      private PaintingOverlay paintingOverlay;
      private PaintingOverlay leftPaintingOverlay;
-@@ -5175,6 +5177,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -5184,6 +5186,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          dialog.setTextColor(getThemedColor(Theme.key_voipgroup_actionBarItems));
                      }
                  } else if (id == gallery_menu_chromecast) {
@@ -81,7 +81,7 @@ index 0000000..0000000 100644
                      ChromecastController.getInstance().setCurrentMediaAndCastIfNeeded(getCurrentChromecastMedia());
                      castItemButton.performClick();
                  } else if (id == gallery_menu_showall) {
-@@ -5911,20 +5923,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -5920,20 +5932,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  }
              }
          };
@@ -106,7 +106,7 @@ index 0000000..0000000 100644
  
          videoItem.redrawPopup(0xf9222222);
          videoItem.setOnMenuDismiss(byClick -> checkProgress(0, false, false));
-@@ -7806,7 +7809,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7815,7 +7818,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      return;
                  }
              }
@@ -124,7 +124,7 @@ index 0000000..0000000 100644
          });
          tuneItem.setContentDescription(getString("AccDescrPhotoAdjust", R.string.AccDescrPhotoAdjust));
  
-@@ -7892,7 +7904,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7901,7 +7913,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (paintingOverlay.getVisibility() == View.VISIBLE) {
                      containerView.requestLayout();
                  }
@@ -132,7 +132,7 @@ index 0000000..0000000 100644
              }
              if (imageReceiver == centerImage && set && placeProvider != null && placeProvider.scaleToFill() && !ignoreDidSetImage && sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER) {
                  if (!wasLayout) {
-@@ -11950,6 +11961,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11959,6 +11970,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
      }
  
@@ -147,7 +147,7 @@ index 0000000..0000000 100644
      private void detectFaces() {
          if (centerImage.getAnimation() != null || imagesArrLocals.isEmpty() || sendPhotoType == SELECT_TYPE_AVATAR) {
              return;
-@@ -11983,6 +12002,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -11992,6 +12011,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          if (key.equals(imageKey)) {
                              currentImageHasFace = hasFaces ? 1 : 0;
                              currentImageFaceKey = key;
@@ -158,7 +158,7 @@ index 0000000..0000000 100644
                          }
                      });
                  } else {
-@@ -11996,6 +12019,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12005,6 +12028,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                              currentImageHasFace = 2;
                              currentImageFaceKey = key;
                          }
@@ -166,7 +166,7 @@ index 0000000..0000000 100644
                      });
                  }
              } catch (Exception e) {
-@@ -16193,7 +16217,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -16207,7 +16231,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  videoFrameBitmap = null;
              }
          }

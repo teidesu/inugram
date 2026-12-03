@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  import org.telegram.ui.community.CommunityUtils;
  import org.telegram.ui.web.BotWebViewContainer;
  import org.telegram.utils.code.highlight.CodeHighlighting;
-@@ -6716,6 +6717,15 @@ public class MessageObject {
+@@ -6717,6 +6718,15 @@ public class MessageObject {
                      return out;
                  }
              }

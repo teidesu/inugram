@@ -24,7 +24,7 @@ index 0000000..0000000 100644
                      } catch (Throwable e) {
                          messageText = messageOwner.message;
                      }
-@@ -7994,7 +7990,7 @@ public class MessageObject {
+@@ -7995,7 +7991,7 @@ public class MessageObject {
              captionTranslated = false;
          }
          if (!isMediaEmpty() && !(getMedia(messageOwner) instanceof TLRPC.TL_messageMediaGame) && !TextUtils.isEmpty(text)) {

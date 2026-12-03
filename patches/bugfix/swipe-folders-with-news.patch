@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Thu, 3 Dec 2026 14:47:52 +0400
+Subject: keep folder swiping when the news tab is shown
+
+---
+ .../src/main/java/org/telegram/ui/DialogsActivity.java          | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -369,7 +369,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+ 
+     /** [NEWS-FIRST] With the News tab, folders switch by a tap only: horizontal swipes walk the main tabs. */
+     private boolean foldersTapOnly() {
+-        return hasMainTabs && getMessagesController().newsFeedAllowed();
++        return false;
+     }
+ 
+     public MessagesStorage.TopicKey getOpenedDialogId() {

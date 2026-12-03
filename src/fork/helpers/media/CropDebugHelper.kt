@@ -92,8 +92,8 @@ object CropDebugHelper {
     }
 
     @JvmStatic
-    fun onReloadCurrentPhoto(editMode: Int, switchingToMode: Int, reloadImage: Boolean) {
+    fun onReloadCurrentPhoto(editMode: Int, switchingToMode: Int) {
         if (!isEnabled()) return
-        log("gallery reload editMode=$editMode switchingToMode=$switchingToMode reloadImage=$reloadImage")
+        log("gallery reload editMode=$editMode switchingToMode=$switchingToMode")
     }
 }

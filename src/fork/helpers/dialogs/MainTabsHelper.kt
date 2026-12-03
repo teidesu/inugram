@@ -96,12 +96,12 @@ object MainTabsHelper {
     @JvmStatic
     fun getStockTabs(account: Int): IntArray {
         val controller = MessagesController.getInstance(account)
-        return intArrayOf(
-            MainTabsActivity.INDEX_CHATS,
-            if (controller.newsFeedAllowed()) MainTabsActivity.INDEX_NEWS else MainTabsActivity.INDEX_CONTACTS,
-            if (controller.callsTabShown()) MainTabsActivity.INDEX_CALLS else MainTabsActivity.INDEX_SETTINGS,
-            MainTabsActivity.INDEX_PROFILE,
-        )
+        val calls = if (controller.callsTabShown()) MainTabsActivity.INDEX_CALLS else MainTabsActivity.INDEX_SETTINGS
+        return if (controller.newsFeedAllowed()) {
+            intArrayOf(MainTabsActivity.INDEX_NEWS, MainTabsActivity.INDEX_CHATS, calls, MainTabsActivity.INDEX_PROFILE)
+        } else {
+            intArrayOf(MainTabsActivity.INDEX_CHATS, MainTabsActivity.INDEX_CONTACTS, calls, MainTabsActivity.INDEX_PROFILE)
+        }
     }
 
     @JvmStatic

@@ -24,7 +24,7 @@ index 0000000..0000000 100644
                  super.draw(canvas);
                  bottomFadeDrawable.draw(canvas);
              }
-@@ -7371,6 +7372,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
+@@ -7365,6 +7366,7 @@ public class ChatAttachAlert extends BottomSheet implements NotificationCenter.N
  
          @Override
          protected void onDraw(@NonNull Canvas canvas) {
@@ -95,7 +95,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -426,7 +426,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -446,7 +446,13 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          contentView.addView(fadeView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.BOTTOM));
  
@@ -110,7 +110,7 @@ index 0000000..0000000 100644
          tabsViewWrapper.setOnClickListener(v -> {});
          tabsViewWrapper.addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          tabsViewWrapper.setClipToPadding(false);
-@@ -1167,6 +1173,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1217,6 +1223,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          if (viewPager == null || fadeView == null) {
              return;
          }

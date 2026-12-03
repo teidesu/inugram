@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -13327,7 +13327,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -13344,7 +13344,7 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -22,7 +22,7 @@ index 0000000..0000000 100644
          if (getParentActivity() == null || getContext() == null) {
              return;
          }
-@@ -21813,6 +21813,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21830,6 +21830,7 @@ public class ChatActivity extends BaseFragment implements
                  ((ChatAttachAlertRichLayout) chatAttachAlert.getCurrentAttachLayout()).onExternalDocumentPicked(data);
                  return;
              } else if (requestCode == 1) {
@@ -47,7 +47,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -186,8 +186,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -195,8 +195,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
      private TextView tooltipTextView;
      private ImageView switchCameraButton;
      private boolean takingPhoto;
@@ -59,7 +59,7 @@ index 0000000..0000000 100644
      public static HashMap<Object, Object> selectedPhotos = new HashMap<>();
      public static ArrayList<Object> selectedPhotosOrder = new ArrayList<>();
      public static int lastImageId = -1;
-@@ -2067,7 +2068,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2103,7 +2104,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          AndroidUtilities.unlockOrientation(AndroidUtilities.findActivity(getContext()));
      }
  
@@ -70,7 +70,7 @@ index 0000000..0000000 100644
          if (entry != null) {
              cameraPhotos.add(entry);
              selectedPhotos.put(entry.imageId, entry);
-@@ -2132,6 +2135,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2168,6 +2171,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              arrayList = getAllPhotosArray();
              index = cameraPhotos.size() - 1;
          }
@@ -80,7 +80,7 @@ index 0000000..0000000 100644
          if (parentAlert.getAvatarFor() != null && entry != null) {
              parentAlert.getAvatarFor().isVideo = entry.isVideo;
          }
-@@ -3404,6 +3410,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3585,6 +3591,9 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                  parentAlert.getPhotoPreviewLayout().invalidateGroupsView();
              }
          } else if (id == open_in) {

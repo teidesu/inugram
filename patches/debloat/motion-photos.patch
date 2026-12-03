@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -640,6 +640,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -647,6 +647,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          @Override
          public boolean isLivePhoto() {
              if (parsedXmp) return isLivePhoto;
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
              synchronized (this) {
                  if (!parsedXmp) {
                      if (!isVideo) {
-@@ -652,7 +653,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -659,7 +660,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          }
  
          public boolean isLivePhotoLoaded() {
@@ -33,7 +33,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -11020,6 +11020,9 @@ public class MessageObject {
+@@ -11021,6 +11021,9 @@ public class MessageObject {
          if (getMedia(message) instanceof TLRPC.TL_messageMediaWebPage) {
              return isVideoDocument(getMedia(message).webpage.document);
          }
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
          return getMedia(message) != null && isVideoDocument(getMedia(message).document);
      }
  
-@@ -11544,7 +11547,8 @@ public class MessageObject {
+@@ -11545,7 +11548,8 @@ public class MessageObject {
      }
  
      public boolean isDocument() {
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
      }
  
      public boolean isVoice() {
-@@ -11564,6 +11568,7 @@ public class MessageObject {
+@@ -11565,6 +11569,7 @@ public class MessageObject {
      }
  
      public boolean isLivePhoto() {

@@ -101,7 +101,7 @@ index 0000000..0000000 100644
          isPart = false;
  
          richMessage = null;
-@@ -7636,6 +7640,7 @@ public class RichMessageLayout {
+@@ -7690,6 +7694,7 @@ public class RichMessageLayout {
              this.currentMessageObject = root.audioBlocks.get(block);
              this.currentDocument = currentMessageObject != null ? currentMessageObject.getDocument() : null;
              this.observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
@@ -109,7 +109,7 @@ index 0000000..0000000 100644
  
              radialProgress = new RadialProgress2(null);
              radialProgress.setCircleRadius(dp(24));
-@@ -8021,6 +8026,7 @@ public class RichMessageLayout {
+@@ -8075,6 +8080,7 @@ public class RichMessageLayout {
              this.previewX = root.padLeft + dp(10);
              this.hasPreview = MessageObject.isDocumentHasThumb(document);
              observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();

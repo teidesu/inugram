@@ -233,7 +233,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4802,7 +4802,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4811,7 +4811,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          Theme.createChatResources(activity, false);
          this.resourcesProvider = resourcesProvider;
          this.parentFragment = fragment;

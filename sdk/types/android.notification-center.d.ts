@@ -404,9 +404,6 @@ declare namespace inu {
 
       screenshotTook(): void
 
-      /** Global. `mediaAlbumsSorted`: `ArrayList<MediaController.AlbumEntry>`, `photoAlbumsSorted`: `ArrayList<MediaController.AlbumEntry>` */
-      albumsDidLoad(guid: number, mediaAlbumsSorted: JavaObject, photoAlbumsSorted: JavaObject, cameraAlbumId: number | null): void
-
       /** `audio`: `TLRPC.TL_document | VideoEditedInfo`, `keyframesOrFromDraft`: `ArrayList<Bitmap>` */
       audioDidSent(guid: number, audio: JavaObject | null, filePath: string | null, keyframesOrFromDraft?: boolean | JavaObject, draftLeft?: number, draftRight?: number): void
 
@@ -625,6 +622,8 @@ declare namespace inu {
 
       /** `transactions`: `GramWallet.TransactionsList`, `wallet`: `GramWallet` */
       walletTransactionsUpdate(transactions: JavaObject, wallet: JavaObject): void
+
+      walletStakingUpdate(): void
 
       /** Global. */
       activeAccountChanged(account: number): void

@@ -41,7 +41,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayou
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -10258,7 +10258,7 @@ public class RichMessageLayout {
+@@ -10319,7 +10319,7 @@ public class RichMessageLayout {
              @Override
              public PreviewView createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
                  final PreviewView cell = new PreviewView(context, currentAccount, resourcesProvider);
@@ -538,7 +538,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -1444,6 +1444,13 @@ public class ItemOptions {
+@@ -1495,6 +1495,13 @@ public class ItemOptions {
              scrimBlur3SourceBitmap = new GlassSourceBitmap();
          }
  
@@ -552,7 +552,7 @@ index 0000000..0000000 100644
          ViewGroup container = pointContainer = this.container == null ? fragment.getParentLayout().getOverlayContainerView() : this.container;
  
          if (context == null || container == null) {
-@@ -2492,6 +2499,7 @@ public class ItemOptions {
+@@ -2593,6 +2600,7 @@ public class ItemOptions {
                      } else {
                          canvas.save();
                      }

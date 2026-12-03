@@ -4,9 +4,9 @@ Date: Sat, 17 Oct 2026 22:26:33 +0200
 Subject: fix sqlite picking slow plans on some storage queries
 
 ---
- .../messenger/MediaDataController.java        |  2 +-
- .../telegram/messenger/MessagesStorage.java   | 23 +++++++++----------
- 2 files changed, 12 insertions(+), 13 deletions(-)
+ .../telegram/messenger/MediaDataController.java |  2 +-
+ .../org/telegram/messenger/MessagesStorage.java | 17 ++++++++---------
+ 2 files changed, 9 insertions(+), 10 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 index 0000000..0000000 100644
@@ -16,7 +16,7 @@ index 0000000..0000000 100644
              try {
                  int lastTime = 0;
                  int lastMid = 0;
--                SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT MAX(mid), MAX(date) FROM messages_v2 WHERE uid = %d AND out = 1", dialogId));
+-                SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT (SELECT mid FROM messages_v2 WHERE uid = %1$d AND out = 1 ORDER BY mid DESC LIMIT 1), (SELECT MAX(+date) FROM messages_v2 WHERE uid = %1$d AND out = 1)", dialogId));
 +                SQLiteCursor cursor = getMessagesStorage().getDatabase().queryFinalized(String.format(Locale.US, "SELECT mid, date FROM messages_v2 INDEXED BY uid_mid_read_out_idx_messages_v2 WHERE uid = %d AND out = 1 ORDER BY mid DESC LIMIT 1", dialogId));
                  if (cursor.next()) {
                      lastMid = cursor.intValue(0);
@@ -25,33 +25,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -4175,7 +4175,7 @@ public class MessagesStorage extends BaseController {
-                             if (chat != null && (ChatObject.isNotInChat(chat) || chat.min || chat.migrated_to != null)) {
-                                 long did = -chat.id;
-                                 database.executeFast("UPDATE dialogs SET unread_count = 0 WHERE did = " + did).stepThis().dispose();
--                                database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = 3 WHERE uid = %d AND mid > 0 AND read_state IN(0,2) AND out = 0", did)).stepThis().dispose();
-+                                database.executeFast(String.format(Locale.US, "UPDATE messages_v2 INDEXED BY task_idx_messages_v2 SET read_state = 3 WHERE uid = %d AND mid > 0 AND read_state IN(0,2) AND out = 0", did)).stepThis().dispose();
-                                 chats.remove(a);
-                                 a--;
-                                 pushDialogs.remove(did);
-@@ -9335,9 +9335,9 @@ public class MessagesStorage extends BaseController {
-             try {
-                 int result;
-                 if (topicId != 0) {
--                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(mid), COUNT(mid) FROM messages_topics WHERE uid = %d AND topic_id = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id, topicId));
-+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(mid), COUNT(mid) FROM messages_topics INDEXED BY uid_mention_idx_messages_topics WHERE uid = %d AND topic_id = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id, topicId));
-                 } else {
--                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(mid), COUNT(mid) FROM messages_v2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id));
-+                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT MIN(mid), COUNT(mid) FROM messages_v2 INDEXED BY uid_mention_idx_messages_v2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", dialog_id));
-                 }
-                 if (cursor.next() && cursor.intValue(1) == expectedCount) {
-                     result = cursor.intValue(0);
-@@ -15257,25 +15257,25 @@ public class MessagesStorage extends BaseController {
+@@ -15691,25 +15691,25 @@ public class MessagesStorage extends BaseController {
                  for (int i = 0; i < 5; i++) {
                      if (i == 0) {
                          if (dialogId != 0) {
--                            state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 SET replydata = ? WHERE reply_to_message_id IN(?) AND uid = ?");
-+                            state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 INDEXED BY idx_to_reply_messages_v2 SET replydata = ? WHERE reply_to_message_id IN(" + ids + ") AND uid = ?");
+-                            state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 SET replydata = ? WHERE reply_to_message_id IN(?) AND +uid = ?");
++                            state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 SET replydata = ? WHERE reply_to_message_id IN(" + ids + ") AND +uid = ?");
                          } else {
 -                            state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 SET replydata = ? WHERE reply_to_message_id IN(?) AND is_channel = 0");
 +                            state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_v2 SET replydata = ? WHERE reply_to_message_id IN(" + ids + ") AND is_channel = 0");
@@ -74,12 +53,12 @@ index 0000000..0000000 100644
                          if (dialogId == 0) {
                              continue;
                          }
--                        state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_topics SET replydata = ? WHERE reply_to_message_id IN(?) AND uid = ?");
-+                        state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_topics INDEXED BY idx_to_reply_messages_topics SET replydata = ? WHERE reply_to_message_id IN(" + ids + ") AND uid = ?");
+-                        state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_topics SET replydata = ? WHERE reply_to_message_id IN(?) AND +uid = ?");
++                        state = getMessagesStorage().getDatabase().executeFast("UPDATE messages_topics SET replydata = ? WHERE reply_to_message_id IN(" + ids + ") AND +uid = ?");
                      }
                      TLRPC.TL_messageEmpty emptyMessage = new TLRPC.TL_messageEmpty();
                      NativeByteBuffer data = new NativeByteBuffer(emptyMessage.getObjectSize());
-@@ -15283,9 +15283,8 @@ public class MessagesStorage extends BaseController {
+@@ -15717,9 +15717,8 @@ public class MessagesStorage extends BaseController {
  
                      state.requery();
                      state.bindByteBuffer(1, data);

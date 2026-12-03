@@ -79,7 +79,7 @@ index 0000000..0000000 100644
                          if (messageObject.type == MessageObject.TYPE_EMOJIS) {
                              namesOffset += dp(8);
                          }
-@@ -17683,7 +17685,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17684,7 +17686,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      replyStartX = backgroundDrawableLeft + backgroundDrawableRight + dp(17);
                  }
                  if (drawForwardedName) {
@@ -88,7 +88,7 @@ index 0000000..0000000 100644
                      replyStartY = forwardNameY + forwardHeight + dp(6);
                  } else {
                      replyStartY = dp(12);
-@@ -17704,7 +17706,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -17705,7 +17707,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  if (currentMessageObject.type == MessageObject.TYPE_EMOJIS) {
                      replyStartX -= dp(7);
                  }
@@ -97,7 +97,7 @@ index 0000000..0000000 100644
                  replyStartY = dp(12) + (int) (drawNameLayout && nameLayout != null ? getNameHeightAnimated() + dp(1) : 0) + (drawForwardedName && forwardedNameLayout[0] != null ? dp(4) + forwardHeight : 0);
              }
              replyStartY += dp(.66f);
-@@ -19918,7 +19920,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -19919,7 +19921,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      forwardNameXLocal -= dp(78) * (isPlayingRound ? transitionParams.animateChangeProgress : (1f - transitionParams.animateChangeProgress));
                  }
                  forwardNameY = dp(12);
@@ -106,7 +106,7 @@ index 0000000..0000000 100644
  
                  int backWidth = forwardedNameWidthLocal + dp(14);
                  if (hasReply) {
-@@ -19977,7 +19979,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -19978,7 +19980,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  if (!drawNameLayout && currentMessageObject.type == MessageObject.TYPE_TEXT && !drawPinnedTop) {
                      forwardNameY += dp(2);
                  }

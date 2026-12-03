@@ -193,7 +193,7 @@ index 0000000..0000000 100644
                          AndroidUtilities.runOnUIThread(() -> {
                              final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
                              if (lastFragment == null) return;
-@@ -1195,6 +1201,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -1215,6 +1221,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
          public TL_wallet.sendTransfer transfer;
          public SecretPhrase newSecretPhrase;
          public byte[] newPublicKey;
@@ -201,7 +201,7 @@ index 0000000..0000000 100644
  
          @Override public void close() {
              if (newSecretPhrase != null) newSecretPhrase.close();
-@@ -1323,6 +1330,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -1343,6 +1350,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                  pending.msg_hash = sentTransfer.msg_hash;
                  pending.publicKey = prepared.newPublicKey;
                  pending.secretPhrase = replacement;
@@ -209,7 +209,7 @@ index 0000000..0000000 100644
  //                pending.publicKey = publicKey;
  //                pending.secretPhrase = currentPhrase;
                  if (sentTransfer.transaction != null) {
-@@ -1423,6 +1431,11 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -1443,6 +1451,11 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                      whenDone.run(error);
                  };
                  log("enable backup: got secret phrase");
@@ -221,7 +221,7 @@ index 0000000..0000000 100644
                  final byte[] public_key;
                  try {
                      public_key = WalletEngine2.secretPhraseToPublicKey(phrase);
-@@ -2551,6 +2564,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -2590,6 +2603,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
              return;
          }
          final SecretPhrase owned = phrase.copy();
@@ -229,7 +229,7 @@ index 0000000..0000000 100644
          log("import wallet: requesting proof challenge");
          PasswordRequest.<TL_wallet.WalletState>open(currentAccount, (password, send) -> {
              proveChallenge(owned, true, (proof, err2) -> {
-@@ -2578,6 +2592,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -2617,6 +2631,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                  return;
              }
              updateState(state);

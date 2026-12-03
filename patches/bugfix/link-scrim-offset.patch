@@ -28,7 +28,7 @@ index 0000000..0000000 100644
                  scrimDrawableTy1 = 0f;
              }
  
-@@ -785,6 +786,7 @@ public class ScrimOptions extends Dialog {
+@@ -913,6 +914,7 @@ public class ScrimOptions extends Dialog {
                  scrimDrawableTy2 -= (top + pathBounds.height()) - (AndroidUtilities.displaySize.y - AndroidUtilities.statusBarHeight - AndroidUtilities.navigationBarHeight - dp(8));
              }
              if (realPathBounds != null) {

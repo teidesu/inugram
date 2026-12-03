@@ -22,9 +22,9 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
  TMessagesProj_AppTests/build.gradle           |   4 +-
  build.gradle                                  |  27 ++-
  .../telegram/plugin/TelegramBuildAppPlugin.kt |  11 +-
- gradle.properties                             |   4 +-
+ gradle.properties                             |   3 +-
  settings.gradle                               |   5 +-
- 20 files changed, 422 insertions(+), 326 deletions(-)
+ 20 files changed, 422 insertions(+), 325 deletions(-)
  create mode 100644 TMessagesProj_App/jni/CMakeLists.txt
  create mode 160000 TMessagesProj_App/jni/lsplant
 
@@ -32,10 +32,10 @@ diff --git a/.gitmodules b/.gitmodules
 index 0000000..0000000 100644
 --- a/.gitmodules
 +++ b/.gitmodules
-@@ -81,3 +81,6 @@
- [submodule "TMessagesProj/jni/third_party/sqlite"]
- 	path = TMessagesProj/jni/third_party/sqlite
- 	url = https://github.com/sqlite/sqlite.git
+@@ -84,3 +84,6 @@
+ [submodule "TMessagesProj/jni/mtproto-engine"]
+ 	path = TMessagesProj/jni/mtproto-engine
+ 	url = https://github.com/TelegramMessenger/mtproto-engine.git
 +[submodule "TMessagesProj_App/jni/lsplant"]
 +	path = TMessagesProj_App/jni/lsplant
 +	url = https://github.com/LSPosed/LSPlant.git
@@ -476,7 +476,7 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -196,6 +196,10 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
+@@ -188,6 +188,10 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
          -fno-strict-aliasing -Oz)
  set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
@@ -504,7 +504,7 @@ diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
 index 0000000..0000000 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -83,6 +83,21 @@
+@@ -94,6 +94,21 @@
  -keep class ru.noties.jlatexmath.** { *; }
  -dontwarn org.scilab.forge.jlatexmath.**
  
@@ -588,7 +588,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1094,7 +1094,7 @@ public class ConnectionsManager extends BaseController {
+@@ -1098,7 +1098,7 @@ public class ConnectionsManager extends BaseController {
          if (Build.VERSION.SDK_INT < 19) {
              return USE_IPV4_ONLY;
          }
@@ -1226,12 +1226,11 @@ diff --git a/gradle.properties b/gradle.properties
 index 0000000..0000000 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -25,10 +25,10 @@ org.gradle.daemon=true
+@@ -25,9 +25,10 @@ org.gradle.daemon=true
  org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
 -android.enableJetifier=true
--android.defaults.buildfeatures.buildconfig=true
 +android.enableJetifier=false
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true

@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -19147,6 +19147,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -19164,6 +19164,9 @@ public class ChatActivity extends BaseFragment implements
                      canvas.restore();
                  }
              }

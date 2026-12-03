@@ -4,12 +4,11 @@ Date: Thu, 13 Aug 2026 03:02:26 +0400
 Subject: Play call audio as media on Bluetooth to avoid the low-quality HFP profile
 
 ---
- .../telegram/messenger/voip/VoIPService.java  | 41 +++++++++++++++----
+ .../telegram/messenger/voip/VoIPService.java  | 39 +++++++++++++++----
  .../java/org/telegram/ui/VoIPFragment.java    |  4 +-
- .../webrtc/voiceengine/WebRtcAudioTrack.java  | 32 +++++++++++++++
  .../webrtc/audio/JavaAudioDeviceModule.java   |  5 +++
- .../org/webrtc/audio/WebRtcAudioTrack.java    | 34 +++++++++++++++
- 5 files changed, 106 insertions(+), 10 deletions(-)
+ .../org/webrtc/audio/WebRtcAudioTrack.java    | 34 ++++++++++++++++
+ 4 files changed, 73 insertions(+), 9 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java b/TMessagesProj/src/main/java/org/telegram/messenger/voip/VoIPService.java
 index 0000000..0000000 100755
@@ -80,7 +79,7 @@ index 0000000..0000000 100755
  			spConnectingId = soundPool.load(this, R.raw.voip_connecting, 1);
  			spRingbackID = soundPool.load(this, R.raw.voip_ringback, 1);
  			spFailedID = soundPool.load(this, R.raw.voip_failed, 1);
-@@ -5142,10 +5157,11 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5142,9 +5157,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  		if (BuildVars.LOGS_ENABLED) {
  			FileLog.d("configureDeviceForCall, route to set = " + audioRouteToSet);
  		}
@@ -88,13 +87,11 @@ index 0000000..0000000 100755
  
  		if (Build.VERSION.SDK_INT >= 21) {
 -			CallAudioDevice.setPlayoutUsage(hasRtmpStream() ? AudioAttributes.USAGE_MEDIA : AudioAttributes.USAGE_VOICE_COMMUNICATION);
--			CallAudioDevice.setPlayoutStreamType(hasRtmpStream() ? AudioManager.USE_DEFAULT_STREAM_TYPE : AudioManager.STREAM_VOICE_CALL);
 +			CallAudioDevice.setPlayoutUsage(hasRtmpStream() || inu_mediaAudio ? AudioAttributes.USAGE_MEDIA : AudioAttributes.USAGE_VOICE_COMMUNICATION);
-+			CallAudioDevice.setPlayoutStreamType(hasRtmpStream() || inu_mediaAudio ? AudioManager.USE_DEFAULT_STREAM_TYPE : AudioManager.STREAM_VOICE_CALL);
  		}
  
  		needPlayEndSound = true;
-@@ -5164,7 +5180,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5163,7 +5179,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  						return;
  					}
  
@@ -103,7 +100,7 @@ index 0000000..0000000 100755
  				} catch (Exception e) {
  					FileLog.e(e);
  				}
-@@ -5172,7 +5188,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5171,7 +5187,10 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  					int focusResult = am.requestAudioFocus(VoIPService.this, AudioManager.STREAM_VOICE_CALL, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT);
  					hasAudioFocus = focusResult == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
  					final VoipAudioManager vam = VoipAudioManager.get();
@@ -115,7 +112,7 @@ index 0000000..0000000 100755
  						switch (audioRouteToSet) {
  							case AUDIO_ROUTE_BLUETOOTH:
  								if (!bluetoothScoActive) {
-@@ -5293,6 +5312,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5292,6 +5311,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  	}
  
  	public boolean isBluetoothHeadsetConnected() {
@@ -125,7 +122,7 @@ index 0000000..0000000 100755
  		if (USE_CONNECTION_SERVICE && systemCallConnection != null && systemCallConnection.getCallAudioState() != null) {
  			return (systemCallConnection.getCallAudioState().getSupportedRouteMask() & CallAudioState.ROUTE_BLUETOOTH) != 0;
  		}
-@@ -5322,7 +5344,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5321,7 +5343,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				if (BuildVars.LOGS_ENABLED) {
  					FileLog.d("SCO already active, setting audio routing");
  				}
@@ -134,7 +131,7 @@ index 0000000..0000000 100755
  					am.setSpeakerphoneOn(false);
  					vam.setBluetoothOn(true);
  				}
-@@ -5330,7 +5352,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5329,7 +5351,7 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  				if (BuildVars.LOGS_ENABLED) {
  					FileLog.d("startBluetoothSco");
  				}
@@ -143,7 +140,7 @@ index 0000000..0000000 100755
  					needSwitchToBluetoothAfterScoActivates = true;
  					AndroidUtilities.runOnUIThread(() -> {
  						try {
-@@ -5822,6 +5844,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
+@@ -5821,6 +5843,9 @@ public class VoIPService extends Service implements SensorEventListener, AudioMa
  	}
  
  	public boolean isBluetoothOn() {
@@ -175,66 +172,6 @@ index 0000000..0000000 100644
              selectedSpeaker = 0;
              bottomButton.setType(VoIpSwitchLayout.Type.SPEAKER, true);
          } else {
-diff --git a/TMessagesProj/src/main/java/org/webrtc/voiceengine/WebRtcAudioTrack.java b/TMessagesProj/src/main/java/org/webrtc/voiceengine/WebRtcAudioTrack.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/webrtc/voiceengine/WebRtcAudioTrack.java
-+++ b/TMessagesProj/src/main/java/org/webrtc/voiceengine/WebRtcAudioTrack.java
-@@ -13,6 +13,7 @@ package org.webrtc.voiceengine;
- import android.annotation.TargetApi;
- import android.content.Context;
- import android.media.AudioAttributes;
-+import android.media.AudioDeviceInfo;
- import android.media.AudioFormat;
- import android.media.AudioManager;
- import android.media.AudioTrack;
-@@ -326,6 +327,7 @@ public class WebRtcAudioTrack {
-       releaseAudioResources();
-       return -1;
-     }
-+    inu_onAudioTrackCreated(audioTrack);
-     logMainParameters();
-     logMainParametersExtended();
-     return minBufferSizeInBytes;
-@@ -543,9 +545,39 @@ public class WebRtcAudioTrack {
-     return speakerMute;
-   }
- 
-+  private static @Nullable AudioDeviceInfo inu_preferredDevice;
-+  private static @Nullable AudioTrack inu_currentTrack;
-+
-+  public static synchronized void inu_setPreferredDevice(@Nullable AudioDeviceInfo device) {
-+    inu_preferredDevice = device;
-+    if (Build.VERSION.SDK_INT >= 23 && inu_currentTrack != null) {
-+      try {
-+        inu_currentTrack.setPreferredDevice(device);
-+      } catch (Throwable e) {
-+        Logging.e(TAG, "inu_setPreferredDevice failed", e);
-+      }
-+    }
-+  }
-+
-+  private static synchronized void inu_onAudioTrackCreated(AudioTrack track) {
-+    inu_currentTrack = track;
-+    if (Build.VERSION.SDK_INT >= 23 && inu_preferredDevice != null) {
-+      try {
-+        track.setPreferredDevice(inu_preferredDevice);
-+      } catch (Throwable e) {
-+        Logging.e(TAG, "inu_setPreferredDevice failed", e);
-+      }
-+    }
-+  }
-+
-+  private static synchronized void inu_onAudioTrackReleased() {
-+    inu_currentTrack = null;
-+  }
-+
-   // Releases the native AudioTrack resources.
-   private void releaseAudioResources() {
-     Logging.e(TAG, "releaseAudioResources", new Exception());
-+    inu_onAudioTrackReleased();
-     if (audioTrack != null) {
-       AudioTrack track = audioTrack;
-       audioTrack = null;
 diff --git a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/JavaAudioDeviceModule.java b/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/JavaAudioDeviceModule.java
 index 0000000..0000000 100644
 --- a/TMessagesProj_Modules/webrtc/src/main/java/org/webrtc/audio/JavaAudioDeviceModule.java
