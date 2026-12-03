@@ -1,6 +1,7 @@
 package desu.inugram.helpers.theme
 
 import android.os.Build
+import android.view.ViewGroup
 import android.window.BackEvent
 import android.window.OnBackAnimationCallback
 import android.window.OnBackInvokedCallback
@@ -9,6 +10,22 @@ import desu.inugram.InuConfig
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.LaunchActivity
 import org.telegram.ui.ViewPagerActivity
+
+interface PredictiveBackSheet {
+    fun inu_canPredictiveBack(): Boolean
+
+    fun inu_setBackScale(scale: Float)
+
+    fun inu_setBackDismissDuration(duration: Long)
+
+    fun getContainerView(): ViewGroup?
+
+    fun getBackgroundPaddingLeft(): Int
+
+    fun isDismissed(): Boolean
+
+    fun onBackPressed()
+}
 
 interface PredictiveBackTarget {
     fun inu_canPredictiveBack(): Boolean

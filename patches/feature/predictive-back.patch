@@ -4,23 +4,25 @@ Date: Thu, 9 Apr 2026 04:17:49 +0300
 Subject: disable predictive back, or opt into material3-style one
 
 ---
- .../ui/ActionBar/ActionBarLayout.java         | 27 ++++++--
- .../telegram/ui/ActionBar/BottomSheet.java    | 63 ++++++++++++++++++-
+ .../ui/ActionBar/ActionBarLayout.java         | 27 +++++--
+ .../telegram/ui/ActionBar/BottomSheet.java    | 72 +++++++++++++++++-
+ .../ui/Components/AttachSheetDialog.java      | 76 ++++++++++++++++++-
  .../ui/Components/AudioPlayerAlert.java       |  5 ++
+ .../ui/Components/ChatAttachAlert.java        |  8 ++
  .../ui/Components/EmojiPacksAlert.java        |  5 ++
  .../Premium/boosts/BoostPagerBottomSheet.java |  5 ++
  .../telegram/ui/Components/ShareAlert.java    |  5 ++
  .../telegram/ui/Components/StickersAlert.java |  5 ++
  .../ui/Gifts/GiftMessageBottomSheet.java      |  5 ++
  .../org/telegram/ui/Gifts/SendGiftSheet.java  |  5 ++
- .../java/org/telegram/ui/LaunchActivity.java  | 24 ++++++-
- .../java/org/telegram/ui/PhotoViewer.java     | 37 +++++++++--
+ .../java/org/telegram/ui/LaunchActivity.java  | 24 +++++-
+ .../java/org/telegram/ui/PhotoViewer.java     | 37 ++++++++-
  .../org/telegram/ui/ReportBottomSheet.java    |  5 ++
- .../org/telegram/ui/Stories/StoryViewer.java  | 46 +++++++++++++-
+ .../org/telegram/ui/Stories/StoryViewer.java  | 46 ++++++++++-
  .../recorder/StoryPrivacyBottomSheet.java     |  5 ++
  .../telegram/ui/Wallet/NavBottomSheet.java    |  5 ++
  .../telegram/ui/community/CommunitySheet.java |  5 ++
- 16 files changed, 234 insertions(+), 18 deletions(-)
+ 18 files changed, 322 insertions(+), 23 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 index 0000000..0000000 100644
@@ -139,6 +141,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
+@@ -86,7 +86,7 @@ import org.telegram.utils.glass.GlassEngine;
+ import java.util.ArrayList;
+ import java.util.HashSet;
+ 
+-public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
++public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, desu.inugram.helpers.theme.PredictiveBackSheet {
+     private final static boolean AVOID_SYSTEM_CUTOUT_FULLSCREEN = false;
+ 
+     protected int currentAccount = UserConfig.selectedAccount;
 @@ -169,9 +169,11 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
              if (boundsWithInsets.isEmpty() || getAlpha() == 0 || AndroidUtilities.makingGlobalBlurBitmap) {
                  return;
@@ -183,7 +194,7 @@ index 0000000..0000000 100644
          public void drawNavigationBar(Canvas canvas, float alpha) {
              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                  if (navBarColorKey >= 0) {
-@@ -1693,6 +1710,46 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
+@@ -1693,6 +1710,53 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
      @Override
      protected void onStart() {
          super.onStart();
@@ -202,7 +213,7 @@ index 0000000..0000000 100644
 +    }
 +
 +    private Object inu_backCallback;
-+    public long inu_backDismissDuration;
++    private long inu_backDismissDuration;
 +    private boolean inu_cancelable = true;
 +
 +    @Override
@@ -213,12 +224,19 @@ index 0000000..0000000 100644
 +
 +    private float inu_backScale = 1f;
 +
++    @Override
++    public void inu_setBackDismissDuration(long duration) {
++        inu_backDismissDuration = duration;
++    }
++
++    @Override
 +    public void inu_setBackScale(float scale) {
 +        inu_backScale = scale;
 +        backDrawable.inu_ignoreInsets = scale != 1f;
 +        container.invalidate();
 +    }
 +
++    @Override
 +    public boolean inu_canPredictiveBack() {
 +        return inu_canPredictiveBack(BottomSheet.class);
 +    }
@@ -230,7 +248,7 @@ index 0000000..0000000 100644
      }
  
      public void setUseLightStatusBar(boolean value) {
-@@ -2258,8 +2315,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
+@@ -2258,8 +2322,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                      currentSheetAnimation.setDuration(200);
                      currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
                  } else {
@@ -241,6 +259,129 @@ index 0000000..0000000 100644
                  }
                  currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
                      @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AttachSheetDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AttachSheetDialog.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AttachSheetDialog.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AttachSheetDialog.java
+@@ -78,7 +78,7 @@ import java.util.ArrayList;
+  * keyboard only moves what sits at the sheet's bottom, never the sheet itself. The root dims what is behind the sheet, closes the sheet on a tap
+  * outside of it or when a list inside drags it down far enough, and runs the default close animations.
+  */
+-public abstract class AttachSheetDialog extends Dialog {
++public abstract class AttachSheetDialog extends Dialog implements desu.inugram.helpers.theme.PredictiveBackSheet {
+ 
+     protected int currentAccount = UserConfig.selectedAccount;
+     protected final Theme.ResourcesProvider resourcesProvider;
+@@ -1293,6 +1293,15 @@ public abstract class AttachSheetDialog extends Dialog {
+             if (containerView == null) {
+                 return;
+             }
++            if (inu_backScale != 1f) {
++                final int alpha = backDrawable.getAlpha();
++                if (alpha > 0) {
++                    dimPaint.setColor(0xFF000000);
++                    dimPaint.setAlpha(alpha);
++                    canvas.drawRect(0, 0, getMeasuredWidth(), getMeasuredHeight(), dimPaint);
++                }
++                return;
++            }
+             final float left = containerView.getLeft() + backgroundPaddingLeft;
+             final float right = containerView.getRight() - backgroundPaddingLeft;
+             if (left > 0) {
+@@ -1305,7 +1314,14 @@ public abstract class AttachSheetDialog extends Dialog {
+ 
+         @Override
+         protected void dispatchDraw(Canvas canvas) {
++            final int inu_saveCount = inu_backScale != 1f && containerView != null ? canvas.save() : -1;
++            if (inu_saveCount >= 0) {
++                canvas.scale(inu_backScale, inu_backScale, containerView.getLeft() + containerView.getWidth() / 2f, getHeight());
++            }
+             super.dispatchDraw(canvas);
++            if (inu_saveCount >= 0) {
++                canvas.restoreToCount(inu_saveCount);
++            }
+             if (containerView == null) {
+                 return;
+             }
+@@ -1368,7 +1384,7 @@ public abstract class AttachSheetDialog extends Dialog {
+     /** Draws the dim (black with the animated alpha) over {@code l, t, r, b} of {@code canvas}. */
+     protected final void drawDim(@NonNull Canvas canvas, float l, float t, float r, float b) {
+         final int alpha = backDrawable.getAlpha();
+-        if (alpha <= 0 || r <= l || b <= t || AndroidUtilities.makingGlobalBlurBitmap) {
++        if (alpha <= 0 || r <= l || b <= t || AndroidUtilities.makingGlobalBlurBitmap || inu_backScale != 1f) {
+             return;
+         }
+         dimPaint.setColor(0xFF000000);
+@@ -1604,8 +1620,8 @@ public abstract class AttachSheetDialog extends Dialog {
+             }
+             animators.add(ObjectAnimator.ofInt(backDrawable, AnimationProperties.COLOR_DRAWABLE_ALPHA, 0));
+             currentSheetAnimation.playTogether(animators);
+-            currentSheetAnimation.setDuration(duration = 250);
+-            currentSheetAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT);
++            currentSheetAnimation.setDuration(duration = inu_backDismissDuration > 0 ? inu_backDismissDuration : 250);
++            currentSheetAnimation.setInterpolator(inu_backDismissDuration > 0 ? new androidx.interpolator.view.animation.FastOutSlowInInterpolator() : CubicBezierInterpolator.EASE_OUT);
+             currentSheetAnimation.addListener(new AnimatorListenerAdapter() {
+                 @Override
+                 public void onAnimationEnd(Animator animation) {
+@@ -1750,6 +1766,58 @@ public abstract class AttachSheetDialog extends Dialog {
+         return dismissed;
+     }
+ 
++    @Override
++    protected void onStart() {
++        super.onStart();
++        if (Build.VERSION.SDK_INT >= 34 && inu_backCallback == null) {
++            inu_backCallback = desu.inugram.helpers.theme.BottomSheetPredictiveBack.register(this);
++        }
++    }
++
++    @Override
++    protected void onStop() {
++        super.onStop();
++        if (Build.VERSION.SDK_INT >= 34 && inu_backCallback != null) {
++            desu.inugram.helpers.theme.BottomSheetPredictiveBack.unregister(this, inu_backCallback);
++            inu_backCallback = null;
++        }
++    }
++
++    private Object inu_backCallback;
++    private long inu_backDismissDuration;
++    private boolean inu_cancelable = true;
++    private float inu_backScale = 1f;
++
++    @Override
++    public void setCancelable(boolean flag) {
++        super.setCancelable(flag);
++        inu_cancelable = flag;
++    }
++
++    @Override
++    public void inu_setBackDismissDuration(long duration) {
++        inu_backDismissDuration = duration;
++    }
++
++    @Override
++    public void inu_setBackScale(float scale) {
++        inu_backScale = scale;
++        container.invalidate();
++        if (containerView != null) {
++            containerView.invalidate();
++        }
++    }
++
++    @Override
++    public boolean inu_canPredictiveBack() {
++        return inu_canPredictiveBack(Dialog.class);
++    }
++
++    protected boolean inu_canPredictiveBack(Class<?> onBackPressedOwner) {
++        return Build.VERSION.SDK_INT >= 34 && inu_cancelable && !dismissed && currentSheetAnimation == null && containerView != null
++            && desu.inugram.helpers.theme.BottomSheetPredictiveBack.isOnBackPressedOwnedBy(this, onBackPressedOwner);
++    }
++
+     @Override
+     public boolean dispatchTouchEvent(@NonNull MotionEvent ev) {
+         if (dismissed) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
@@ -257,6 +398,25 @@ index 0000000..0000000 100644
      @Override
      public void onBackPressed() {
          if (actionBar != null && actionBar.isSearchFieldVisible()) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
+@@ -8842,6 +8842,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+         }
+     }
+ 
++    @Override
++    public boolean inu_canPredictiveBack() {
++        return inu_canPredictiveBack(ChatAttachAlert.class) && passcodeView.getVisibility() != View.VISIBLE && nextAttachLayout == null
++            && !actionBar.isSearchFieldVisible() && (simpleActionBar == null || !simpleActionBar.isSearchFieldVisible() && !simpleActionBar.isMenuOverlayOpened())
++            && (currentAttachLayout == photoLayout || currentAttachLayout == contactsLayout || currentAttachLayout == audioLayout || currentAttachLayout == locationLayout || currentAttachLayout == colorsLayout || currentAttachLayout == quickRepliesLayout)
++            && (getCommentView() == null || !getCommentView().isPopupShowing());
++    }
++
+     @Override
+     public void onBackPressed() {
+         if (passcodeView.getVisibility() == View.VISIBLE) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
