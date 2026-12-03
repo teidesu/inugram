@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Thu, 3 Dec 2026 18:11:22 +0400
+Subject: fix black corners showing while the call background rotates
+
+---
+ .../org/telegram/ui/Components/voip/VoIpGradientLayout.java     | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIpGradientLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIpGradientLayout.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIpGradientLayout.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIpGradientLayout.java
+@@ -352,7 +352,7 @@ public class VoIpGradientLayout extends FrameLayout {
+         float halfWidth = getWidth() / 2f;
+         float halfHeight = getHeight() / 2f;
+         canvas.save();
+-        final float scale = (float) Math.sqrt(halfWidth * halfWidth + halfHeight * halfWidth) / Math.min(halfHeight, halfWidth);
++        final float scale = (float) Math.sqrt(halfWidth * halfWidth + halfHeight * halfHeight) / Math.min(halfHeight, halfWidth);
+         canvas.scale(scale, scale, halfWidth, halfHeight);
+         canvas.rotate(backgroundProvider.getDegree(), halfWidth, halfHeight);
+ 
