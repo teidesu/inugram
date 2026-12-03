@@ -4,10 +4,10 @@ Date: Mon, 31 Aug 2026 22:47:32 +0400
 Subject: allow minimizing the attach panel without discarding the selection
 
 ---
- .../java/org/telegram/ui/ChatActivity.java    |  8 +++--
+ .../java/org/telegram/ui/ChatActivity.java    |  8 +++-
  .../ui/Components/ChatActivityEnterView.java  |  7 ++++
- .../ui/Components/ChatAttachAlert.java        | 34 +++++++++++++++++--
- 3 files changed, 44 insertions(+), 5 deletions(-)
+ .../ui/Components/ChatAttachAlert.java        | 38 +++++++++++++++++--
+ 3 files changed, 48 insertions(+), 5 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
          writeButton.setEffect(effectId = 0);
          botButtonWasVisible = false;
          botButtonProgressWasVisible = false;
-@@ -9000,6 +9002,24 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9000,6 +9002,28 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          scheduleDatePicker = picker != null ? picker.create() : null;
      }
      protected boolean allowPassConfirmationAlert = false;
@@ -93,12 +93,16 @@ index 0000000..0000000 100644
 +            return false;
 +        }
 +        inu_preservedGeneration = -1;
++        if (!isShowing()) {
++            resetForOpen();
++            resetKeyboardMetrics();
++        }
 +        return true;
 +    }
  
      public void dismiss(boolean passConfirmationAlert) {
          if (passConfirmationAlert) {
-@@ -9029,7 +9049,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9029,7 +9053,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  return;
              }
              confirmationAlertShown = true;
@@ -107,7 +111,7 @@ index 0000000..0000000 100644
                  new AlertDialog.Builder(baseFragment.getParentActivity(), resourcesProvider)
                      .setTitle(getString(R.string.DiscardSelectionAlertTitle))
                      .setMessage(getString(R.string.DiscardSelectionAlertMessage))
-@@ -9045,8 +9065,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9045,8 +9069,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                          if (dismissPrompt == di) {
                              dismissPrompt = null;
                          }
