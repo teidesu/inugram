@@ -10,11 +10,12 @@ Subject: bottom tabs tweaks: compact mode, custom tab order and set, hiding it c
  .../org/telegram/ui/ContactsActivity.java     |   5 +-
  .../java/org/telegram/ui/DialogsActivity.java |  19 +-
  .../org/telegram/ui/MainTabsActivity.java     | 217 +++++++++++-------
+ .../java/org/telegram/ui/NewsActivity.java    |  12 +-
  .../java/org/telegram/ui/ProfileActivity.java |   5 +-
  .../org/telegram/ui/SettingsActivity.java     |   4 +-
  .../java/org/telegram/ui/TopicsFragment.java  |   9 +-
  .../org/telegram/ui/ViewPagerActivity.java    |   4 +-
- 10 files changed, 207 insertions(+), 107 deletions(-)
+ 11 files changed, 214 insertions(+), 112 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java
 index 0000000..0000000 100644
@@ -703,6 +704,64 @@ index 0000000..0000000 100644
  
          for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
              final BaseFragment fragment = fragmentsArr.valueAt(a).fragment;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -118,6 +118,8 @@ import java.util.IdentityHashMap;
+ import java.util.Iterator;
+ import java.util.List;
+ 
++import desu.inugram.helpers.dialogs.MainTabsHelper;
++
+ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
+ 
+     private GlassSourceColor saveInterestsBlurSource;
+@@ -488,7 +490,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         loadCategories();
+         Bulletin.addDelegate(this, new Bulletin.Delegate() {
+             @Override public int getBottomOffset(int tag) {
+-                return navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS + (isInterestsButtonVisible() ? 60 : 0));
++                return navigationBarHeight + dp(MainTabsHelper.getMainTabsHeightWithMargins() + (isInterestsButtonVisible() ? 60 : 0));
+             }
+         });
+         return root;
+@@ -1214,7 +1216,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     }
+ 
+     private int getListBottomPadding(int page) {
+-        int padding = navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS + (isInterestsButtonVisible() ? 60 : 0));
++        int padding = navigationBarHeight + dp(MainTabsHelper.getMainTabsHeightWithMargins() + (isInterestsButtonVisible() ? 60 : 0));
+         return page == SEARCH ? Math.max(padding, imeHeight) : padding;
+     }
+ 
+@@ -1259,7 +1261,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             saveInterestsButton.setCount(selectedCategories.size(), animated);
+             saveInterestsPill.setContentDescription(getString(R.string.NewsSaveInterests) + ", " + selectedCategories.size());
+             FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) saveInterestsPill.getLayoutParams();
+-            params.bottomMargin = navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
++            params.bottomMargin = navigationBarHeight + dp(MainTabsHelper.getMainTabsHeightWithMargins());
+             saveInterestsPill.setLayoutParams(params);
+         }
+         for (int i = 0; i < feeds.length; i++) {
+@@ -1540,7 +1542,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         int[] location = new int[2];
+         fragmentView.getLocationInWindow(location);
+         int insetTop = location[1] + getHeaderHeight();
+-        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
++        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(MainTabsHelper.getMainTabsHeightWithMargins());
+         int available = fragmentView.getRootView().getHeight() - insetTop - insetBottom;
+         int width = cell.getWidth(), height = cell.getHeight();
+         float scale = Math.min((width - dp(16)) / (float) width, (available - menuHeight - dp(16)) / (float) height); // [NEWS-PREVIEW] the most of the screen: 8dp margins
+@@ -1987,7 +1989,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         int[] location = new int[2];
+         fragmentView.getLocationInWindow(location);
+         int insetTop = location[1] + getHeaderHeight();
+-        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(DialogsActivity.MAIN_TABS_HEIGHT_WITH_MARGINS);
++        int insetBottom = fragmentView.getRootView().getHeight() - location[1] - fragmentView.getHeight() + navigationBarHeight + dp(MainTabsHelper.getMainTabsHeightWithMargins());
+         int available = fragmentView.getRootView().getHeight() - insetTop - insetBottom;
+         int width = cell.getWidth(), height = cell.getHeight();
+         float scale = Math.min((width - dp(16)) / (float) width, (available - menuHeight - dp(16)) / (float) height); // [NEWS-PREVIEW] the most of the screen: 8dp margins
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
