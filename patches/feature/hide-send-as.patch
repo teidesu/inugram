@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  
      private ValueAnimator searchAnimator;
      private float searchToOpenProgress;
-@@ -4131,6 +4132,13 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4133,6 +4134,13 @@ public class ChatActivityEnterView extends FrameLayout implements
                  }
              }
          });
@@ -33,8 +33,8 @@ index 0000000..0000000 100644
          messageEditTextContainer.addView(emojiButton, LayoutHelper.createFrame(DEFAULT_HEIGHT, DEFAULT_HEIGHT, Gravity.BOTTOM | Gravity.LEFT, 2, 0, 0, 0));
          setEmojiButtonImage(false, false);
  
-@@ -15995,7 +16003,8 @@ public class ChatActivityEnterView extends FrameLayout implements
-             && !isEditingMessage() && !isRecordingAudioVideo()
+@@ -16016,7 +16024,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+             && (runningAnimationAudio == null || !runningAnimationAudio.isRunning() || vtSendAsBack) // the trash animation plays where the avatar is
              && (recordedAudioPanel == null || recordedAudioPanel.getVisibility() != View.VISIBLE)
              && (isLiveComment || (!ChatObject.isChannelAndNotMegaGroup(chat) || ChatObject.canSendAsPeers(chat)) && !ChatObject.isMonoForum(chat))
 -            && (parentFragment == null || parentFragment.getChatMode() != ChatActivity.MODE_WELCOME_MESSAGES);

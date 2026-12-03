@@ -108,7 +108,7 @@ index 0000000..0000000 100755
    append_rustflag "-Cdebuginfo=0"
    # The Rust code keeps its unwind tables (.eh_frame): panics abort, so nothing unwinds through it, but crash reports
    # and profilers walk the stack with them. RUST_UNWIND_TABLES=no drops them (about 340 KB on arm64) at the cost
-@@ -135,10 +135,10 @@ for abi in $ABIS; do
+@@ -138,10 +138,10 @@ for abi in $ABIS; do
    clang="$NDK_TOOLCHAIN/bin/${clang_triple}${API}-clang"
    target_env=$(printf '%s' "$rust_target" | tr '-' '_')
    target_key=$(printf '%s' "$rust_target" | tr '[:lower:]-' '[:upper:]_')

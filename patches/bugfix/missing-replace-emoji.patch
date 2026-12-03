@@ -377,7 +377,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -11993,7 +11993,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -11994,7 +11994,7 @@ public class ChatActivity extends BaseFragment implements
          String from = LocaleController.getString(R.string.SearchFrom);
          Spannable spannable = new SpannableString(from + " " + name);
          spannable.setSpan(new ForegroundColorSpanThemable(Theme.key_actionBarDefaultSubtitle, getResourceProvider()), from.length() + 1, spannable.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
@@ -386,7 +386,7 @@ index 0000000..0000000 100644
          mentionContainer.getAdapter().searchUsernameOrHashtag(null, 0, null, false, true);
          searchItem.setSearchFieldHint(null);
          searchItem.clearSearchText();
-@@ -16314,11 +16314,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -16315,11 +16315,11 @@ public class ChatActivity extends BaseFragment implements
                              }
                          }
                          if (userNamesCount == 1) {
@@ -400,7 +400,7 @@ index 0000000..0000000 100644
                      }
                  }
                  replyObjectHintTextView.setText(LocaleController.getString(R.string.TapForForwardingOptions));
-@@ -16350,20 +16350,20 @@ public class ChatActivity extends BaseFragment implements
+@@ -16351,20 +16351,20 @@ public class ChatActivity extends BaseFragment implements
                      replyObjectTextView.setText(pendingLinkSearchString);
                  } else {
                      if (webPage.site_name != null) {
@@ -427,7 +427,7 @@ index 0000000..0000000 100644
                      }
                      chatActivityEnterView.setWebPage(webPage, true);
                  }
-@@ -23363,6 +23363,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -23360,6 +23360,10 @@ public class ChatActivity extends BaseFragment implements
              if (chatListView != null) {
                  chatListView.invalidateViews();
              }
@@ -438,7 +438,7 @@ index 0000000..0000000 100644
              if (alertTextView != null) {
                  alertTextView.invalidate();
              }
-@@ -30291,6 +30295,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30288,6 +30292,7 @@ public class ChatActivity extends BaseFragment implements
                  pinnedMessageObject.updateTranslation(false);
                  if (pinnedMessageObject.type == MessageObject.TYPE_MUSIC) {
                      pinnedText = String.format("%s - %s", pinnedMessageObject.getMusicAuthor(), pinnedMessageObject.getMusicTitle());
@@ -446,7 +446,7 @@ index 0000000..0000000 100644
                  } else if (pinnedMessageObject.type == MessageObject.TYPE_POLL) {
                      if (pinnedMessageObject.messageOwner.media instanceof TLRPC.TL_messageMediaPoll) {
                          TLRPC.TL_messageMediaPoll poll = (TLRPC.TL_messageMediaPoll) pinnedMessageObject.messageOwner.media;
-@@ -42334,15 +42339,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -42331,15 +42336,16 @@ public class ChatActivity extends BaseFragment implements
                  userButton.addView(imageView, LayoutHelper.createFrame(34, 34, Gravity.LEFT | Gravity.CENTER_VERTICAL, 13, 0, 0, 0));
  
                  final TextView titleText = new TextView(getContext());
@@ -560,7 +560,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePrevi
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MessagePreviewView.java
-@@ -47,6 +47,7 @@ import org.telegram.messenger.BuildVars;
+@@ -48,6 +48,7 @@ import org.telegram.messenger.BuildVars;
  import org.telegram.messenger.ChatMessageSharedResources;
  import org.telegram.messenger.ChatObject;
  import org.telegram.messenger.ContactsController;
@@ -568,7 +568,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.FileLog;
  import org.telegram.messenger.MessagePreviewParams;
  import org.telegram.messenger.LocaleController;
-@@ -2303,6 +2304,7 @@ public class MessagePreviewView extends FrameLayout {
+@@ -2304,6 +2305,7 @@ public class MessagePreviewView extends FrameLayout {
              subtitle.setEllipsizeByGradient(!LocaleController.isRTL);
              subtitle.setCallback(this);
              subtitle.setOverrideFullWidth(AndroidUtilities.displaySize.x);
@@ -576,7 +576,7 @@ index 0000000..0000000 100644
          }
  
          public void setAnimationForward(boolean forward) {
-@@ -2315,7 +2317,7 @@ public class MessagePreviewView extends FrameLayout {
+@@ -2316,7 +2318,7 @@ public class MessagePreviewView extends FrameLayout {
          }
  
          public void setSubtitle(CharSequence text, boolean animated) {

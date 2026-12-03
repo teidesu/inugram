@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -136,6 +136,7 @@ public class ImageLoader {
+@@ -137,6 +137,7 @@ public class ImageLoader {
      private HashMap<String, Integer> forceLoadingImages = new HashMap<>();
      private static ThreadLocal<byte[]> bytesLocal = new ThreadLocal<>();
      private static ThreadLocal<byte[]> bytesThumbLocal = new ThreadLocal<>();
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
      private int currentHttpTasksCount = 0;
      private int currentArtworkTasksCount = 0;
      private boolean canForce8888;
-@@ -170,6 +171,23 @@ public class ImageLoader {
+@@ -171,6 +172,23 @@ public class ImageLoader {
          return false;
      }
  
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
      private static final android.util.LruCache<Integer, BitmapDrawable> inu_strippedCache = new android.util.LruCache<>(64);
  
      public static Drawable createStripedBitmap(ArrayList<TLRPC.PhotoSize> thumbs) {
-@@ -1269,12 +1287,7 @@ public class ImageLoader {
+@@ -1303,12 +1321,7 @@ public class ImageLoader {
                                  if (secureDocumentKey != null) {
                                      RandomAccessFile f = new RandomAccessFile(cacheFileFinal, "r");
                                      int len = (int) f.length();
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
                                      f.readFully(data, 0, len);
                                      f.close();
                                      EncryptedFileInputStream.decryptBytesWithKeyFile(data, 0, len, secureDocumentKey);
-@@ -1367,12 +1380,7 @@ public class ImageLoader {
+@@ -1401,12 +1414,7 @@ public class ImageLoader {
                              RandomAccessFile f = new RandomAccessFile(cacheFileFinal, "r");
                              int len = (int) f.length();
                              int offset = 0;
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
                              f.readFully(data, 0, len);
                              f.close();
                              boolean error = false;
-@@ -1475,20 +1483,23 @@ public class ImageLoader {
+@@ -1509,20 +1517,23 @@ public class ImageLoader {
                          }
  
                          opts.inDither = false;
@@ -99,7 +99,7 @@ index 0000000..0000000 100644
                              if (image == null) {
                                  FileInputStream is;
                                  if (secureDocumentKey != null) {
-@@ -1522,12 +1533,7 @@ public class ImageLoader {
+@@ -1556,12 +1567,7 @@ public class ImageLoader {
                                      RandomAccessFile f = new RandomAccessFile(cacheFileFinal, "r");
                                      int len = (int) f.length();
                                      int offset = 0;
@@ -113,7 +113,7 @@ index 0000000..0000000 100644
                                      f.readFully(data, 0, len);
                                      f.close();
                                      boolean error = false;
-@@ -1672,6 +1678,15 @@ public class ImageLoader {
+@@ -1706,6 +1712,15 @@ public class ImageLoader {
              return finalBitmap;
          }
  
@@ -129,7 +129,7 @@ index 0000000..0000000 100644
          private void loadLastFrame(RLottieDrawable lottieDrawable, int w, int h, boolean lastFrame, boolean reaction) {
              Bitmap bitmap;
              Canvas canvas;
-@@ -1823,12 +1838,7 @@ public class ImageLoader {
+@@ -1857,12 +1872,7 @@ public class ImageLoader {
  
          try {
              int len = photoBytes.length - 3 + Bitmaps.header.length + Bitmaps.footer.length;

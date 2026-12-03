@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -1252,10 +1252,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -1254,10 +1254,11 @@ public class ChatActivityEnterView extends FrameLayout implements
              int background = getThemedColor(Theme.key_chat_messagePanelBackground);
              int greyColor = getThemedColor(Theme.key_chat_messagePanelVoiceDelete);
              redDotPaint.setColor(dotColor);
@@ -26,7 +26,7 @@ index 0000000..0000000 100644
              drawable.setLayerColor("Cup Grey", greyColor);
              drawable.setLayerColor("Box Grey", greyColor);
              drawable.setLayerColor("Box_Grey 2", greyColor);
-@@ -1270,9 +1271,11 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -1272,9 +1273,11 @@ public class ChatActivityEnterView extends FrameLayout implements
              // background-coloured line cut-outs stay background)
              final android.graphics.ColorMatrix cm = new android.graphics.ColorMatrix();
              cm.setSaturation(0f);
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
          public void resetAlpha() {
              redDotPaint.setColor(getThemedColor(Theme.key_chat_recordedVoiceDot));
              alpha = 1.0f;
-@@ -1458,6 +1461,16 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -1460,6 +1463,16 @@ public class ChatActivityEnterView extends FrameLayout implements
                  alpha = enterAnimation || playing ? 1f : dotPulse(now - pulseStartMs);
                  lastUpdateTime = now;
              }
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
              // [DICTATION] delete: the grey bin fades in over the first 160 ms while the red dot shrinks and fades out
              final float binK = playing ? Math.min(1f, (android.os.SystemClock.uptimeMillis() - playStartMs) / 160f) : 0f;
              if (playing) {
-@@ -1495,6 +1508,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -1497,6 +1510,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          private long playStartMs;
  
          public void playDeleteAnimation() {
@@ -64,7 +64,7 @@ index 0000000..0000000 100644
              playing = true;
              playStartMs = android.os.SystemClock.uptimeMillis();
              drawable.setProgress(0);
-@@ -5643,6 +5657,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -5645,6 +5659,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              if (on) {
                  setVoiceTextMode(false, false);
                  setNewVoiceIslands(false, animated);
@@ -72,7 +72,7 @@ index 0000000..0000000 100644
                  AndroidUtilities.cancelRunOnUIThread(startVoiceTranscriptionRunnable);
                  AndroidUtilities.runOnUIThread(startVoiceTranscriptionRunnable, 700);
              }
-@@ -5670,17 +5685,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -5672,17 +5687,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              FrameLayout.LayoutParams dlp = (FrameLayout.LayoutParams) recordDeleteImageView.getLayoutParams();
              dlp.gravity = on ? Gravity.BOTTOM | Gravity.LEFT : Gravity.TOP | Gravity.LEFT;
              recordDeleteImageView.setLayoutParams(dlp);
@@ -91,16 +91,16 @@ index 0000000..0000000 100644
          }
          recordedAudioPanel.setClipChildren(!on);
          FrameLayout.LayoutParams plp = (FrameLayout.LayoutParams) recordedAudioPanel.getLayoutParams();
-@@ -6123,7 +6128,7 @@ public class ChatActivityEnterView extends FrameLayout implements
- 
+@@ -6126,7 +6131,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      /** builds the dust + the sequence animator; null when it can't run (then the stock cancel plays) */
      private Animator createRecordCancelDust() {
+         vtSendAsBack = false;
 -        if (recordDot == null || recordCircle == null || dictCancelling || !LiteMode.isEnabled(LiteMode.FLAGS_CHAT)
 +        if (recordDot == null || recordCircle == null || dictCancelling || !LiteMode.isEnabled(LiteMode.FLAG_CHAT_THANOS)
              || !recordCircle.isShown() || recordCircle.skipDraw || recordCircle.getWidth() <= 0) {
              return null;
          }
-@@ -6379,6 +6384,21 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -6386,6 +6391,21 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (vtDust != null && vtDust.draw(canvas, 1f)) host.invalidate();
      }
  
@@ -122,7 +122,7 @@ index 0000000..0000000 100644
      private RLottieDrawable outlineBinDrawable() {
          if (binOutline == null) {
              binOutline = new RLottieDrawable(R.raw.chat_audio_record_delete_outline, dp(28), dp(28), false, null);
-@@ -6390,7 +6410,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -6397,7 +6417,8 @@ public class ChatActivityEnterView extends FrameLayout implements
      /** Trash tap in the new voice preview: pieces of the preview get sucked into the can, then the stock delete runs. */
      private boolean startNewVoiceDeleteVacuum() {
          if (!newVoiceActive || voiceTextMode || audioTimelineView == null || audioToSend == null

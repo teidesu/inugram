@@ -127,7 +127,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12101,7 +12101,7 @@ public class MessageObject {
+@@ -12106,7 +12106,7 @@ public class MessageObject {
          if (chat != null && (chat.left || chat.kicked) && (!chat.megagroup || !chat.has_link)) {
              return false;
          }
@@ -224,7 +224,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35045,7 +35045,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35042,7 +35042,7 @@ public class ChatActivity extends BaseFragment implements
          updatePinnedMessageView(true);
          updateVisibleRows();
  
@@ -233,7 +233,7 @@ index 0000000..0000000 100644
              TLRPC.TL_messages_getMessageEditData req = new TLRPC.TL_messages_getMessageEditData();
              req.peer = getMessagesController().getInputPeer(dialog_id);
              req.id = messageObject.getId();
-@@ -47663,6 +47663,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -47660,6 +47660,11 @@ public class ChatActivity extends BaseFragment implements
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
              }

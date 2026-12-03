@@ -53,7 +53,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PasscodeView.java
-@@ -1110,7 +1110,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
+@@ -1111,7 +1111,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
                  onPasscodeError();
                  return;
              }
@@ -62,7 +62,7 @@ index 0000000..0000000 100644
                  SharedConfig.increaseBadPasscodeTries();
                  if (SharedConfig.passcodeRetryInMs > 0) {
                      checkRetryTextView();
-@@ -1383,7 +1383,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
+@@ -1384,7 +1384,7 @@ public class PasscodeView extends FrameLayout implements NotificationCenter.Noti
  
      protected void checkFingerprint() {
          if (dismissing) return;

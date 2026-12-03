@@ -232,7 +232,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/Round
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
 +++ b/TMessagesProj/src/main/java/org/telegram/utils/recorder/round/RoundVideoSession.java
-@@ -33,6 +33,7 @@ public final class RoundVideoSession {
+@@ -34,6 +34,7 @@ public final class RoundVideoSession {
  
      /** Square resolution written by the video encoder. */
      public enum OutputResolution {

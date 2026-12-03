@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8211,6 +8211,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8218,6 +8218,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                      ArrayList<Object> entries = new ArrayList<>();
                      entries.add(photoEntry);
                      AndroidUtilities.runOnUIThread(() -> {
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
                          openPhotoViewerForEdit(entries, file);
                      });
                  } catch (Throwable e) {
-@@ -8269,11 +8270,19 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8276,11 +8277,19 @@ public class ChatActivityEnterView extends FrameLayout implements
                      sending = true;
                      boolean updateStickersOrder = SendMessagesHelper.checkUpdateStickersOrder(info.caption);
                      SendMessagesHelper.prepareSendingMedia(accountInstance, photos, dialog_id, replyingMessageObject, getThreadMessage(), null, replyingQuote, false, false, editingMessageObject, notify, scheduleDate, scheduleRepeatPeriod, parentFragment == null ? 0 : parentFragment.getChatMode(), updateStickersOrder, null, parentFragment != null ? parentFragment.getMessageChatSendParams() : null, 0, false, 0, getSendMonoForumPeerId(), parentFragment != null ? parentFragment.messageSuggestionParams : null);

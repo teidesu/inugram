@@ -34,7 +34,7 @@ index 0000000..0000000 100644
  import static org.telegram.messenger.AndroidUtilities.dp;
  import static org.telegram.messenger.AndroidUtilities.dpf2;
  import static org.telegram.messenger.AndroidUtilities.lerp;
-@@ -16056,7 +16058,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -16077,7 +16079,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      public boolean hasBotWebView() {
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
      }
  
      private void updateBotButton(boolean animated) {
-@@ -16067,7 +16069,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -16088,7 +16090,8 @@ public class ChatActivityEnterView extends FrameLayout implements
              animated = false;
          }
          boolean hasBotWebView = hasBotWebView();
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
          boolean wasVisible = botButton != null && botButton.getVisibility() == VISIBLE;
          if (hasBotWebView || hasBotCommands || hasQuickReplies || botReplyMarkup != null) {
              if (botReplyMarkup != null) {
-@@ -16085,7 +16088,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -16106,7 +16109,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                      botButton.setContentDescription(getString("AccDescrBotKeyboard", R.string.AccDescrBotKeyboard));
                  }
              } else {

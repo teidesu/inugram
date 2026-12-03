@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  
              bottomButtonContainer = new FrameLayout[2];
              bottomButton = new ButtonWithCounterView[2];
-@@ -6317,7 +6318,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6314,7 +6315,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          } else {
              buttonsTranslationY = dp(72);
          }

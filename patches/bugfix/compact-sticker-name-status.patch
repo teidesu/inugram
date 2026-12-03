@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -18763,7 +18763,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -18829,7 +18829,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if ((currentNameStatusDrawable != null || currentNameEmojiStatusDrawable != null || topicButton != null && (drawTopic || transitionParams.animateDrawTopic)) && drawNameLayout && nameLayout != null && (currentPosition == null || currentPosition.minX == 0 && currentPosition.minY == 0) && !(currentMessageObject.deleted && !drawingToBitmap && currentMessagesGroup != null && currentMessagesGroup.messages.size() >= 1)) {
              int color;
              float nameX, nameY;
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                  color = getThemedColor(Theme.key_chat_stickerNameText);
                  if (currentMessageObject.isOutOwner()) {
                      nameX = dp(28);
-@@ -18906,7 +18906,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -18972,7 +18972,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      end = backgroundDrawableLeft + backgroundDrawableRight;
                  }
              }

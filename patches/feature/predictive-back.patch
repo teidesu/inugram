@@ -325,7 +325,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottom
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
-@@ -512,6 +512,11 @@ public class GiftMessageBottomSheet extends BottomSheet {
+@@ -509,6 +509,11 @@ public class GiftMessageBottomSheet extends BottomSheet {
          return false;
      }
  

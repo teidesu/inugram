@@ -58,7 +58,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -631,7 +631,7 @@ public class SharedConfig {
+@@ -629,7 +629,7 @@ public class SharedConfig {
              streamAllVideo = preferences.getBoolean("streamAllVideo", BuildVars.DEBUG_VERSION);
              streamMkv = preferences.getBoolean("streamMkv", false);
              suggestStickers = preferences.getInt("suggestStickers", 0);
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
              overrideDevicePerformanceClass = preferences.getInt("overrideDevicePerformanceClass", -1);
              devicePerformanceClass = preferences.getInt("devicePerformanceClass", -1);
              sortContactsByName = preferences.getBoolean("sortContactsByName", false);
-@@ -681,7 +681,7 @@ public class SharedConfig {
+@@ -679,7 +679,7 @@ public class SharedConfig {
              callEncryptionHintDisplayedCount = preferences.getInt("callEncryptionHintDisplayedCount", 0);
              debugVideoQualities = preferences.getBoolean("debugVideoQualities", false);
              debugViewMetrics = preferences.getBoolean("debugViewMetrics", false);

@@ -46,7 +46,7 @@ index 0000000..0000000 100644
                  }
                  onMemberClick(participant, false, view);
              } else if (position == addMemberRow) {
-@@ -5063,8 +5063,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5060,8 +5060,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      return true;
                  } else if (position >= membersStartRow && position < membersEndRow) {
                      final TLRPC.ChatParticipant participant;

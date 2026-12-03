@@ -4,8 +4,8 @@ Date: Fri, 13 Nov 2026 23:24:30 +0400
 Subject: fix chat not following keyboard after a cancelled ime animation on android 17
 
 ---
- .../inset/WindowAnimatedInsetsProvider.java    | 18 ++++++++++++++++++
- 1 file changed, 18 insertions(+)
+ .../inset/WindowAnimatedInsetsProvider.java   | 20 +++++++++++++++++++
+ 1 file changed, 20 insertions(+)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/inset/WindowAnimatedInsetsProvider.java
 index 0000000..0000000 100644
@@ -59,3 +59,12 @@ index 0000000..0000000 100644
          inu_untrackAnimation(animation);
      }
  
+@@ -135,6 +153,8 @@ public class WindowAnimatedInsetsProvider extends WindowInsetsAnimationCompat.Ca
+     public void resetActiveAnimations() {
+         inu_activeImeAnimations.clear();
+         inu_absentCounts.clear();
++        inu_unstartedAnimations.clear();
++        inu_startedAnimations = 0;
+     }
+ 
+     private final ReferenceList<Listener> listeners =  new ReferenceList<>();

@@ -55,7 +55,7 @@ index 0000000..0000000 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -11817,7 +11818,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11820,7 +11821,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          mediaCount = 0;
                      }
                      mediaCount++;
@@ -64,7 +64,7 @@ index 0000000..0000000 100644
                      handleError(error, accountInstance);
                  }
              }
-@@ -12363,7 +12364,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12366,7 +12367,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                  });
              } else {

@@ -28,7 +28,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
-@@ -2039,6 +2039,9 @@ public class ImageLoader {
+@@ -2073,6 +2073,9 @@ public class ImageLoader {
              if (image != null) {
                  final ArrayList<ImageReceiver> finalImageReceiverArray = new ArrayList<>(imageReceiverArray);
                  final ArrayList<Integer> finalImageReceiverGuidsArray = new ArrayList<>(imageReceiverGuidsArray);
@@ -38,7 +38,7 @@ index 0000000..0000000 100644
                  AndroidUtilities.runOnUIThread(() -> {
                      if (image instanceof AnimatedFileDrawable && !((AnimatedFileDrawable) image).isWebmSticker) {
                          boolean imageSet = false;
-@@ -3469,6 +3472,7 @@ public class ImageLoader {
+@@ -3503,6 +3506,7 @@ public class ImageLoader {
              }
              if (drawable != null) {
                  cancelLoadingForImageReceiver(imageReceiver, true);
