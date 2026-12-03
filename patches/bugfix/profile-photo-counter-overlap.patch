@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Thu, 3 Dec 2026 21:17:36 +0400
+Subject: fix photo counter overlapping the edit button in the expanded profile photo
+
+---
+ .../src/main/java/org/telegram/ui/ProfileActivity.java     | 7 ++++++-
+ 1 file changed, 6 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -2061,7 +2061,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             }
+             overlaysView.invalidate();
+             final float textWidth = textPaint.measureText(getCurrentTitle());
+-            indicatorRect.right = getMeasuredWidth() - dp(54f);
++            final SimpleActionBarMenu inu_menu = simpleActionBar != null ? simpleActionBar.getMenu() : null;
++            final float inu_extraItemsWidth = inu_menu != null ? Math.max(0, inu_menu.getTargetPillWidth() - dp(48 + 8)) : 0;
++            indicatorRect.right = getMeasuredWidth() - dp(54f) - inu_extraItemsWidth;
+             indicatorRect.left = indicatorRect.right - (textWidth + dpf2(16f));
+             indicatorRect.top = (actionBar != null && actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) + dp(15f);
+             indicatorRect.bottom = indicatorRect.top + dp(26);
+@@ -8211,6 +8213,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         if (sharedMediaLayout != null) {
+             sharedMediaLayout.setSimpleMenuItemsAllowed(mediaHeaderVisible, animated, animated && !optionsSwap);
+         }
++        if (avatarsViewPagerIndicatorView != null) {
++            avatarsViewPagerIndicatorView.invalidateIndicatorRect(false);
++        }
+     }
+ 
+     /** The color of the status by its kind (a theme key in its tag), over the colored header. */
