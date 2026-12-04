@@ -43,17 +43,17 @@ index 0000000..0000000 100644
          return getMedia(message) != null && isVideoDocument(getMedia(message).document);
      }
  
-@@ -11550,7 +11553,8 @@ public class MessageObject {
+@@ -11551,7 +11554,8 @@ public class MessageObject {
      }
  
      public boolean isDocument() {
--        return getDocument() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker();
-+        return getDocument() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker()
+-        return getDocumentFast() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker();
++        return getDocumentFast() != null && !isVideo() && !isMusic() && !isVoice() && !isAnyKindOfSticker()
 +            && !(desu.inugram.InuConfig.DISABLE_MOTION_PHOTOS.getValue() && getMedia(this) != null && getMedia(this).live_photo);
      }
  
      public boolean isVoice() {
-@@ -11570,6 +11574,7 @@ public class MessageObject {
+@@ -11571,6 +11575,7 @@ public class MessageObject {
      }
  
      public boolean isLivePhoto() {

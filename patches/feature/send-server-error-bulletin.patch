@@ -50,7 +50,7 @@ diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -1264,6 +1264,9 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
+@@ -1265,6 +1265,9 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
                              request->minStartTime = request->startTime + (request->serverFailureCount > 10 ? 10 : request->serverFailureCount);
                          }
                          request->serverFailureCount++;
@@ -76,7 +76,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1554,6 +1554,11 @@ public class ConnectionsManager extends BaseController {
+@@ -1558,6 +1558,11 @@ public class ConnectionsManager extends BaseController {
          }
      }
  

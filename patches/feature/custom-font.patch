@@ -43,7 +43,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -2499,7 +2499,13 @@ public class AndroidUtilities {
+@@ -2519,7 +2519,13 @@ public class AndroidUtilities {
      }
  
      public static Typeface getTypeface(String assetPath) {

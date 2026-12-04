@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -1127,12 +1127,13 @@ public class AndroidUtilities {
+@@ -1144,12 +1144,13 @@ public class AndroidUtilities {
      }
  
      @RequiresApi(api = Build.VERSION_CODES.N)

@@ -149,7 +149,7 @@ index 0000000..0000000 100644
  
      private final Runnable uiRunnableNoFrame = this::uiRunnableNoFrameImpl;
  
-@@ -385,6 +386,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -393,6 +394,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
              } catch (Exception e) {
                  FileLog.e(e);
              }
@@ -158,7 +158,7 @@ index 0000000..0000000 100644
          } else {
              result = ptrToUse.getFrame(currentFrame, bitmap, needClearBitmap);
          }
-@@ -643,7 +646,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -651,7 +654,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          args = new NativePtrArgs();
          args.colorReplacement = colorReplacement == null ? null : colorReplacement.clone();
  
@@ -168,7 +168,7 @@ index 0000000..0000000 100644
          if (found != ResLottieMeta.NOT_FOUND) {
              pendingNativeInit = true;
              args.resId = rawRes;
-@@ -654,11 +658,11 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -662,11 +666,11 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          } else {
              isSingleChannel = false;
  
@@ -182,7 +182,7 @@ index 0000000..0000000 100644
              if (TextUtils.isEmpty(jsonString)) {
                  args = null;
                  return;
-@@ -667,6 +671,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -675,6 +679,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
              nativePtr = RLottieNative.createFromRawJson(jsonString, metaData, args.colorReplacement, layerColors);
          }
  
@@ -193,7 +193,7 @@ index 0000000..0000000 100644
          if (isSingleChannel) {
              setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
          }
-@@ -676,6 +684,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -684,6 +692,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          }
      }
  

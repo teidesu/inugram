@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIpGra
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIpGradientLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/voip/VoIpGradientLayout.java
-@@ -352,7 +352,7 @@ public class VoIpGradientLayout extends FrameLayout {
+@@ -364,7 +364,7 @@ public class VoIpGradientLayout extends FrameLayout {
          float halfWidth = getWidth() / 2f;
          float halfHeight = getHeight() / 2f;
          canvas.save();

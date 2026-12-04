@@ -62,7 +62,7 @@ diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -2329,6 +2329,28 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
+@@ -2320,6 +2320,28 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
      });
  }
  
@@ -91,7 +91,7 @@ index 0000000..0000000 100644
  void ConnectionsManager::receivedIntegrityCheckClassic(int32_t requestToken, std::string nonce, std::string token) {
      scheduleTask([&, requestToken, nonce, token] {
          for (auto iter = runningRequests.begin(); iter != runningRequests.end(); iter++) {
-@@ -3115,6 +3137,7 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t
+@@ -3108,6 +3130,7 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t
          if (!hasPendingRequestsForConnection(connection)) {
              connection->resetLastEventTime();
          }
@@ -115,7 +115,7 @@ diff --git a/TMessagesProj/jni/tgnet/Request.h b/TMessagesProj/jni/tgnet/Request
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/Request.h
 +++ b/TMessagesProj/jni/tgnet/Request.h
-@@ -53,6 +53,7 @@ public:
+@@ -55,6 +55,7 @@ public:
      int32_t minStartTime = 0;
      int32_t lastResendTime = 0;
      bool isResending = false;
@@ -127,7 +127,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12106,7 +12106,7 @@ public class MessageObject {
+@@ -12107,7 +12107,7 @@ public class MessageObject {
          if (chat != null && (chat.left || chat.kicked) && (!chat.megagroup || !chat.has_link)) {
              return false;
          }
@@ -212,7 +212,7 @@ index 0000000..0000000 100644
      private static class ResolvedDomain {
  
          public ArrayList<String> addresses;
-@@ -1065,6 +1091,7 @@ public class ConnectionsManager extends BaseController {
+@@ -1069,6 +1095,7 @@ public class ConnectionsManager extends BaseController {
      public static native void native_onHostNameResolved(String host, long address, String ip);
      public static native void native_discardConnection(int currentAccount, int datacenterId, int connectionType);
      public static native void native_failNotRunningRequest(int currentAccount, int token);
@@ -224,7 +224,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35042,7 +35042,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35055,7 +35055,7 @@ public class ChatActivity extends BaseFragment implements
          updatePinnedMessageView(true);
          updateVisibleRows();
  
@@ -233,7 +233,7 @@ index 0000000..0000000 100644
              TLRPC.TL_messages_getMessageEditData req = new TLRPC.TL_messages_getMessageEditData();
              req.peer = getMessagesController().getInputPeer(dialog_id);
              req.id = messageObject.getId();
-@@ -47660,6 +47660,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -47673,6 +47673,11 @@ public class ChatActivity extends BaseFragment implements
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
              }

@@ -74,7 +74,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14985,6 +14985,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -14998,6 +14998,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {
@@ -96,7 +96,7 @@ index 0000000..0000000 100644
          messageEditText.setDelegate(() -> {
              messageEditText.invalidateEffects();
              if (delegate != null) {
-@@ -11962,6 +11963,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -11972,6 +11973,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  sendRichDraft(notify, scheduleDate, scheduleRepeatPeriod, payStars);
                  return;
              }
@@ -106,7 +106,7 @@ index 0000000..0000000 100644
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();
              if (parentFragment != null) {
                  TLRPC.Chat chat = parentFragment.getCurrentChat();
-@@ -12224,6 +12228,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12234,6 +12238,9 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (editingMessageObject == null) {
              return;
          }

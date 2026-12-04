@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -29840,7 +29840,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -29853,7 +29853,11 @@ public class ChatActivity extends BaseFragment implements
                      sentBotStart = true;
                  }
              } else {

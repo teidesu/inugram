@@ -80,7 +80,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/Spo
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
-@@ -110,6 +110,8 @@ public class SpoilerEffect extends Drawable {
+@@ -109,6 +109,8 @@ public class SpoilerEffect extends Drawable {
  
      public boolean insideQuote;
  
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
      private static int measureParticlesPerCharacter() {
          switch (SharedConfig.getDevicePerformanceClass()) {
              default:
-@@ -308,6 +310,9 @@ public class SpoilerEffect extends Drawable {
+@@ -307,6 +309,9 @@ public class SpoilerEffect extends Drawable {
      @Override
      public void draw(@NonNull Canvas canvas) {
          final Rect bounds = getBounds();
@@ -99,7 +99,7 @@ index 0000000..0000000 100644
          if (bounds.isEmpty()) {
              return;
          }
-@@ -694,6 +699,7 @@ public class SpoilerEffect extends Drawable {
+@@ -683,6 +688,7 @@ public class SpoilerEffect extends Drawable {
                  addSpoilerRangesInternal(v, textLayout, left, right, start, end, spoilersPool, spoilers, quoteBlocks);
              }
          }
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
          if (v instanceof TextView && spoilersPool != null) {
              spoilersPool.clear();
          }
-@@ -710,6 +716,13 @@ public class SpoilerEffect extends Drawable {
+@@ -699,6 +705,13 @@ public class SpoilerEffect extends Drawable {
  
      private static void addSpoilerRangeInternal(@Nullable View v, @NonNull Layout textLayout, float left, float top, float right, float bottom, @Nullable Stack<SpoilerEffect> spoilersPool, List<SpoilerEffect> spoilers, int mostleft, int mostright, ArrayList<QuoteSpan.Block> quote) {
          SpoilerEffect spoilerEffect = spoilersPool == null || spoilersPool.isEmpty() ? new SpoilerEffect() : spoilersPool.remove(0);
@@ -121,7 +121,7 @@ index 0000000..0000000 100644
          spoilerEffect.insideQuote = false;
          if (quote != null) {
              final float cy = (top + bottom) / 2f;
-@@ -828,7 +841,7 @@ public class SpoilerEffect extends Drawable {
+@@ -817,7 +830,7 @@ public class SpoilerEffect extends Drawable {
                              sb.removeSpan(e);
                          }
  
@@ -130,7 +130,7 @@ index 0000000..0000000 100644
                          sb.removeSpan(ss);
                      }
                  }
-@@ -955,7 +968,7 @@ public class SpoilerEffect extends Drawable {
+@@ -944,7 +957,7 @@ public class SpoilerEffect extends Drawable {
                              }, sp.getSpanStart(e), sp.getSpanEnd(e), sp.getSpanFlags(ss));
                              sb.removeSpan(e);
                          }

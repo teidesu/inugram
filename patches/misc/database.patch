@@ -19,7 +19,7 @@ index 0000000..0000000 100644
              databaseCreated = true;
          } catch (Exception e) {
              FileLog.e(e);
-@@ -1234,9 +1235,12 @@ public class MessagesStorage extends BaseController {
+@@ -1238,9 +1239,12 @@ public class MessagesStorage extends BaseController {
          buildDeferredIndexesDuringMigration();
  
          FileLog.d("MessagesStorage db migration finished to varsion " + version + " in " + (System.currentTimeMillis() - migrationStart) + "ms");

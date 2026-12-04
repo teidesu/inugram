@@ -163,7 +163,7 @@ index 0000000..0000000 100644
  
      private boolean useSharedQueue;
      private boolean invalidatePath = true;
-@@ -310,7 +310,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -314,7 +314,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
          }
      }
  
@@ -172,7 +172,7 @@ index 0000000..0000000 100644
      private final int MAX_TRIES = 15;
      private final Runnable loadFrameRunnable = this::loadFrameRunnableImpl;
  
-@@ -331,6 +331,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -335,6 +335,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
              adaptRenderingSize();
              updateScaleFactor();
              decoderCreated = !isWebmSticker || mDecoder != null || (decoderTryCount++) > MAX_TRIES;
@@ -180,7 +180,7 @@ index 0000000..0000000 100644
              AndroidUtilities.runOnUIThread(AnimatedFileDrawable.this::checkChoreographerInternal);
          }
          try {
-@@ -676,6 +677,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -680,6 +681,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
              recycleWithSecond = true;
              return;
          }

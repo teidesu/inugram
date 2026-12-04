@@ -26,7 +26,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -4294,7 +4294,7 @@ public class AndroidUtilities {
+@@ -4314,7 +4314,7 @@ public class AndroidUtilities {
              f = new File(message.messageOwner.attachPath);
          }
          if (f == null || f != null && !f.exists()) {

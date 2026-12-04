@@ -186,7 +186,6 @@ bugfix/search-list-background-blur.patch
 bugfix/photo-viewer-keyboard-dismiss.patch
 bugfix/owner-admin-check-npe.patch
 bugfix/restore-comments-thread.patch
-bugfix/spoiler-tile-blink.patch
 bugfix/deeplink-album-member-anchor.patch
 feature/biometric-confirmation.patch
 feature/painter-text.patch

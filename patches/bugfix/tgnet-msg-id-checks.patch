@@ -191,8 +191,8 @@ index 0000000..0000000 100644
 +                if (inu_shouldProcessUpdate(connection, messageId) && delegate != nullptr) {
                      delegate->onUnparsedMessageReceived(messageId, data, connection->getConnectionType(), instanceNum);
                  }
-             }
-@@ -1512,42 +1505,25 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+                 connection->addProcessedMessageId(messageId);
+@@ -1513,42 +1506,25 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
          auto response = (TL_msg_container *) message;
          size_t count = response->messages.size();
          if (LOGS_ENABLED) DEBUG_D("received container with %d items", (int32_t) count);
@@ -240,7 +240,7 @@ index 0000000..0000000 100644
          }
      } else if (typeInfo == typeid(TL_pong)) {
          if (connection->getConnectionType() == ConnectionTypePush) {
-@@ -1846,7 +1822,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+@@ -1837,7 +1813,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
              delete object;
          } else {
              if (LOGS_ENABLED) DEBUG_D("connection(%p, account%u, dc%u, type %d) received unparsed from gzip object on 0x%" PRIx64, connection, instanceNum, datacenter->getDatacenterId(), connection->getConnectionType(), messageId);
@@ -249,7 +249,7 @@ index 0000000..0000000 100644
                  delegate->onUnparsedMessageReceived(messageId, data, connection->getConnectionType(), instanceNum);
              }
          }
-@@ -1866,7 +1842,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+@@ -1857,7 +1833,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
                  delegate->onInternalPushReceived(instanceNum);
              }
          } else {
@@ -258,7 +258,7 @@ index 0000000..0000000 100644
                  NativeByteBuffer *data = BuffersStorage::getInstance().getFreeBuffer(message->getObjectSize());
                  message->serializeToStream(data);
                  data->position(0);
-@@ -1877,6 +1853,30 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+@@ -1868,6 +1844,30 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
      }
  }
  

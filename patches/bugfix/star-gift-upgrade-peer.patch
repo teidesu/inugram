@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
-@@ -8397,13 +8397,13 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
+@@ -8406,13 +8406,13 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
                  return inputSavedStarGiftSlug;
              }
              return stargift;

@@ -485,8 +485,8 @@ index 0000000..0000000 100644
 +            IMPORTED_LOCATION ${INU_SQLITE_DIR}/${ANDROID_ABI}/libsqlite.a)
 +endif()
  
- #breakpad
- add_library(breakpad STATIC
+ #voip
+ include(${CMAKE_HOME_DIRECTORY}/voip/CMakeLists.txt)
 diff --git a/TMessagesProj/jni/exports.map b/TMessagesProj/jni/exports.map
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/exports.map
@@ -588,7 +588,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1098,7 +1098,7 @@ public class ConnectionsManager extends BaseController {
+@@ -1102,7 +1102,7 @@ public class ConnectionsManager extends BaseController {
          if (Build.VERSION.SDK_INT < 19) {
              return USE_IPV4_ONLY;
          }

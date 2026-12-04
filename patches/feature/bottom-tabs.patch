@@ -199,7 +199,7 @@ index 0000000..0000000 100644
  
          return true;
      }
-@@ -3215,6 +3217,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3227,6 +3229,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          wasDrawn = false;
          pacmanAnimation = null;
          filterTabsView = null;
@@ -211,7 +211,7 @@ index 0000000..0000000 100644
          selectedDialogs.clear();
  
          maximumVelocity = ViewConfiguration.get(context).getScaledMaximumFlingVelocity();
-@@ -14077,8 +14084,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14090,8 +14097,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
  
@@ -222,7 +222,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -14465,8 +14474,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14486,8 +14495,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
              final int additionalList = dp(48);
@@ -766,7 +766,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -354,6 +354,7 @@ import java.util.zip.ZipEntry;
+@@ -356,6 +356,7 @@ import java.util.zip.ZipEntry;
  import java.util.zip.ZipOutputStream;
  
  import me.vkryl.android.animator.FactorAnimator;
@@ -774,7 +774,7 @@ index 0000000..0000000 100644
  import desu.inugram.helpers.profile.ProfileHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.core.reference.ReferenceList;
-@@ -2322,8 +2323,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2324,8 +2325,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          setActionsMode();
  

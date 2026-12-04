@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -5606,6 +5606,7 @@ public class AndroidUtilities {
+@@ -5626,6 +5626,7 @@ public class AndroidUtilities {
  
      public static boolean shouldShowUrlInAlert(String url) {
          try {
