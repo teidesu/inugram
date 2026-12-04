@@ -64,7 +64,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 
 ## dialogs list / main page
 
-- bottom tabs: 🐶 compact mode, reorder and pick tabs (news, contacts, calls, settings, profile), hide bar entirely, hide on scroll
+- bottom tabs: 🐶 compact mode, reorder and pick tabs (news, contacts, calls, settings, profile), hide bar entirely, hide on scroll (chats, news)
 - bottom tabs: material design 3 style with a pill indicator behind the selected icon
 - double-tap account tab to switch to next account
 - long-tap "chats" tab to pick folder from menu

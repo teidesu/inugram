@@ -1,0 +1,159 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Fri, 4 Dec 2026 21:32:23 +0400
+Subject: feat: hide bottom tabs on news feed scroll
+
+---
+ .../java/org/telegram/ui/DialogsActivity.java |  2 ++
+ .../org/telegram/ui/MainTabsActivity.java     | 32 +++++++++++++++----
+ .../java/org/telegram/ui/NewsActivity.java    | 19 +++++++++++
+ 3 files changed, 47 insertions(+), 6 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -14236,10 +14236,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE;
+     }
+ 
++    @Override
+     public void inu_setMainTabsScrollHidden(boolean hidden) {
+         inu_animatorMainTabsScrollHidden.setValue(hidden && hasMainTabs && MainTabsHelper.isHideOnScroll(), true);
+     }
+ 
++    @Override
+     public float inu_getMainTabsScrollHiddenFactor() {
+         return inu_animatorMainTabsScrollHidden.getFloatValue();
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -808,8 +808,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+             if (currentPosition != profile) {
+                 dropFragmentAtPosition(profile);
+             }
+-            if (currentPosition != positionChats() && dialogsActivity != null) {
+-                dialogsActivity.inu_setMainTabsScrollHidden(false);
++            for (int i = 0; i < fragmentsArr.size(); i++) {
++                if (fragmentsArr.keyAt(i) != currentPosition && fragmentsArr.valueAt(i).fragment instanceof TabFragmentDelegate) {
++                    ((TabFragmentDelegate) fragmentsArr.valueAt(i).fragment).inu_setMainTabsScrollHidden(false);
++                }
+             }
+             if (pendingFolderId != null && currentPosition == positionChats() && dialogsActivity != null) {
+                 dialogsActivity.scrollToFolder(pendingFolderId);
+@@ -982,6 +984,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+         default GlassSourceRenderNode getFrostedGlassSource() {
+             return null;
+         }
++
++        default float inu_getMainTabsScrollHiddenFactor() {
++            return 0f;
++        }
++
++        default void inu_setMainTabsScrollHidden(boolean hidden) {
++
++        }
+     }
+ 
+     @Override
+@@ -1288,10 +1298,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+ 
+     private float inu_getTabsVisibleFactor() {
+         final float visible = animatorTabsVisible.getFloatValue();
+-        if (dialogsActivity == null || viewPager == null) {
++        if (viewPager == null) {
+             return visible;
+         }
+-        return visible * (1f - dialogsActivity.inu_getMainTabsScrollHiddenFactor() * viewPager.getPositionVisibility(POSITION_CHATS));
++        float hidden = 0f;
++        for (int i = 0; i < fragmentsArr.size(); i++) {
++            if (fragmentsArr.valueAt(i).fragment instanceof TabFragmentDelegate) {
++                hidden += ((TabFragmentDelegate) fragmentsArr.valueAt(i).fragment).inu_getMainTabsScrollHiddenFactor() * viewPager.getPositionVisibility(fragmentsArr.keyAt(i));
++            }
++        }
++        return visible * (1f - hidden);
++    }
++
++    public void inu_onTabsScrollHiddenChanged() {
++        checkUi_tabsPosition();
++        checkUi_fadeView();
+     }
+ 
+     private void inu_checkUi_tabsDivider() {
+@@ -1372,8 +1393,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+ 
+         @Override
+         public void inu_onTabsScrollHiddenChanged() {
+-            checkUi_tabsPosition();
+-            checkUi_fadeView();
++            MainTabsActivity.this.inu_onTabsScrollHiddenChanged();
+         }
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -194,6 +194,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     public boolean inu_standalone;
+     private java.util.Map<TLRPC.Message, MessageObject> inu_prebuilt;
+     private int lastSelectedPage = -1;
++    private final me.vkryl.android.animator.BoolAnimator inu_animatorMainTabsScrollHidden = new me.vkryl.android.animator.BoolAnimator(0, (id, factor, fraction, callee) -> {
++        if (getParentLayout() == null) return;
++        for (BaseFragment f : getParentLayout().getFragmentStack()) {
++            if (f instanceof MainTabsActivity) ((MainTabsActivity) f).inu_onTabsScrollHiddenChanged();
++        }
++    }, CubicBezierInterpolator.EASE_OUT_QUINT, 350);
+ 
+     private static class FeedState {
+         final ArrayList<Object> items = new ArrayList<>();
+@@ -365,6 +371,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+                 if (current != lastSelectedPage) {
+                     lastSelectedPage = current;
+                     desu.inugram.InuConfig.NEWS_FEED_PAGE.setValue(current);
++                    inu_setMainTabsScrollHidden(false);
+                     maybeRefreshOnOpen(current);
+                     trackNewPostsSeen(current);
+                     updateNewPostsPill(current, true);
+@@ -605,6 +612,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             }
+             @Override public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+                 if (page != SEARCH) {
++                    if (!recyclerView.canScrollVertically(-1)) inu_setMainTabsScrollHidden(false);
++                    else if (recyclerView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE && Math.abs(dy) > 1) inu_setMainTabsScrollHidden(dy > 0);
+                     updateSearchField();
+                     trackNewPostsSeen(page);
+                     updateNewPostsPill(page, true);
+@@ -673,6 +682,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     private void setSearching(boolean value) {
+         if (searching == value) return;
+         searching = value;
++        inu_setMainTabsScrollHidden(false);
+         if (!value) search("");
+         animateSearchField(value);
+         updateNewPostsPill(0, true);
+@@ -1248,6 +1258,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         updateInterestsButton(true);
+     }
+ 
++    @Override public void inu_setMainTabsScrollHidden(boolean hidden) {
++        inu_animatorMainTabsScrollHidden.setValue(hidden && !searching && !inu_standalone && !isInterestsButtonVisible() && MainTabsHelper.isHideOnScroll(), true);
++    }
++
++    @Override public float inu_getMainTabsScrollHiddenFactor() {
++        return inu_animatorMainTabsScrollHidden.getFloatValue();
++    }
++
+     private int inu_getMainTabsHeightWithMargins() {
+         return inu_standalone ? 0 : MainTabsHelper.getMainTabsHeightWithMargins();
+     }
+@@ -1264,6 +1282,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+ 
+     private void updateInterestsButton(boolean animated) {
+         boolean visible = isInterestsButtonVisible();
++        if (visible) inu_setMainTabsScrollHidden(false);
+         if (saveInterestsPill != null) {
+             boolean stateChanged = saveInterestsPillVisible == null || saveInterestsPillVisible != visible;
+             if (stateChanged || !animated && saveInterestsPill.getVisibility() != (visible ? View.VISIBLE : View.GONE)) {
