@@ -88,7 +88,7 @@ index 0000000..0000000 100644
              checkCanWrite = arguments.getBoolean("checkCanWrite", true);
              afterSignup = arguments.getBoolean("afterSignup", false);
              folderId = arguments.getInt("folderId", 0);
-@@ -14584,6 +14591,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14581,6 +14588,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      o.dismiss();
  
                      if (getParentActivity() == null) return;

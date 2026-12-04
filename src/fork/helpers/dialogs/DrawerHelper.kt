@@ -75,6 +75,8 @@ import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.Stars.StarGiftSheet
 import org.telegram.ui.Stars.StarsController
 import org.telegram.ui.UpdateLayoutWrapper
+import java.util.Collections
+import java.util.WeakHashMap
 
 @SuppressLint("StaticFieldLeak")
 object DrawerHelper {
@@ -91,7 +93,7 @@ object DrawerHelper {
     private var proxyObserver: NotificationCenter.NotificationCenterDelegate? = null
     private var updateLayout: IUpdateLayout? = null
     private var updateObserver: NotificationCenter.NotificationCenterDelegate? = null
-    private var menuDrawableRef: MenuDrawable? = null
+    private val menuDrawables = Collections.newSetFromMap(WeakHashMap<MenuDrawable, Boolean>())
     private var statusPopup: SelectAnimatedEmojiDialog.SelectAnimatedEmojiDialogWindow? = null
 
     /** Root fragment on startup: stock `addFragmentToStack` + navigation drawer wiring. */
@@ -134,7 +136,7 @@ object DrawerHelper {
         drawerCard = null
         fadeView = null
         updateLayout = null
-        menuDrawableRef = null
+        menuDrawables.clear()
     }
 
     fun refreshUpdateState() {
@@ -381,18 +383,21 @@ object DrawerHelper {
         refreshMenuButton(false)
     }
 
-    /**
-     * Updates the menu drawable used as a back-button in the drawer-mode DialogsActivity to reflect
-     * the current pending-update state: exclamation when available, circular progress while
-     * downloading. Mirrors stock Telegram 11.4.2's `updateMenuButton`.
-     */
+    /** Drawer-mode menu button that shows the pending update state. Mirrors stock Telegram 11.4.2's `updateMenuButton`. */
     @JvmStatic
-    fun refreshMenuButton(drawable: MenuDrawable?, animated: Boolean) {
-        // The patch seeds with a non-null drawable on DialogsActivity creation; we cache the
-        // reference so notification observers can update the icon even when DialogsActivity
-        // isn't the top fragment (e.g. user is in AboutActivity when the check completes).
-        if (drawable != null) menuDrawableRef = drawable
-        val d = drawable ?: menuDrawableRef ?: return
+    fun createMenuDrawable(): MenuDrawable {
+        val drawable = MenuDrawable()
+        drawable.setRoundCap()
+        menuDrawables.add(drawable)
+        refreshMenuButton(drawable, false)
+        return drawable
+    }
+
+    private fun refreshMenuButton(animated: Boolean) {
+        for (drawable in menuDrawables.toList()) refreshMenuButton(drawable, animated)
+    }
+
+    private fun refreshMenuButton(d: MenuDrawable, animated: Boolean) {
         val type: Int
         val downloadProgress: Float
         if (SharedConfig.isAppUpdateAvailable()) {
@@ -411,10 +416,6 @@ object DrawerHelper {
         }
         d.setType(type, animated)
         d.setUpdateDownloadProgress(downloadProgress, animated)
-    }
-
-    private fun refreshMenuButton(animated: Boolean) {
-        refreshMenuButton(null, animated)
     }
 
     private fun updateBottomFade() {

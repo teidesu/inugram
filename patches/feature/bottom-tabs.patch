@@ -211,7 +211,7 @@ index 0000000..0000000 100644
          selectedDialogs.clear();
  
          maximumVelocity = ViewConfiguration.get(context).getScaledMaximumFlingVelocity();
-@@ -14080,8 +14087,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14077,8 +14084,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
  
@@ -222,7 +222,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -14468,8 +14477,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14465,8 +14474,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
              final int additionalList = dp(48);
