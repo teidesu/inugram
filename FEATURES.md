@@ -69,6 +69,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - double-tap account tab to switch to next account
 - long-tap "chats" tab to pick folder from menu
 - 🐶 news tab remembers the last selected feed (for you / added)
+- 🐶 news: interactive reactions bar and comments button under expanded posts
 - cross-account chats (experimental, off by default): add a chat to another account's chat list, then open it and send messages from there without switching accounts
 - 🐶 cross-account forwards: switch account in the forward picker to forward messages from one account to a chat of another (relayed through the private chat between the two accounts, then cleaned up)
 - folder display modes: titles / titles+icons / icons-only

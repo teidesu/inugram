@@ -1,0 +1,216 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Fri, 4 Dec 2026 23:01:45 +0400
+Subject: feat: reactions and comments under expanded news posts
+
+---
+ .../org/telegram/ui/Cells/FeedItemCell.java   | 45 ++++++++++++++++++-
+ .../java/org/telegram/ui/NewsActivity.java    | 18 +++++++-
+ 2 files changed, 61 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
+@@ -58,6 +58,7 @@ import org.telegram.ui.Components.BackupImageView;
+ import org.telegram.ui.Components.ItemOptions;
+ import org.telegram.ui.Components.LinkSpanDrawable;
+ import org.telegram.ui.Components.QuoteSpan;
++import org.telegram.ui.Components.Reactions.ReactionsLayoutInBubble;
+ import org.telegram.ui.Components.RecyclerListView;
+ import org.telegram.ui.Components.ForegroundColorSpanThemable;
+ import org.telegram.ui.Components.TextStyleSpan;
+@@ -73,7 +74,7 @@ import java.util.ArrayList;
+  * {@link #setProgress} interpolates every frame between them (0 compact, 1 expanded), so a mode
+  * switch morphs the row in place. All dimensions are in the design's logical pixels (dp).
+  */
+-public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
++public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView, IMessageCell {
+     /** Leading of the compact preview: the chat list's 15sp message with its 1dp extra spacing, rounded. */
+     private static final int PREVIEW_LINE = 19;
+     public static final int HEIGHT = 42 + PREVIEW_LINE * 3;
+@@ -96,6 +97,8 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         void onLinkLongPress(LinkSpanDrawable.LinksTextView body, MessageObject message, ArrayList<MessageObject> album, ClickableSpan span);
+         /** [NEWS-RICH] A tap on monospace text copies it, unless the channel forbids copying. */
+         void copyMono(MessageObject message, URLSpanMono span);
++        default void inu_onReaction(FeedItemCell cell, MessageObject message, TLRPC.ReactionCount reaction, boolean longpress) {}
++        default void inu_onComments(FeedItemCell cell, MessageObject message) {}
+     }
+ 
+     private final int currentAccount;
+@@ -113,6 +116,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+     private final ArrayList<TextView> galleryDurations = new ArrayList<>();
+     /** Album messages with a picture, in order; the gallery shows all of them, the compact row the first three. */
+     private final ArrayList<MessageObject> media = new ArrayList<>();
++    public final desu.inugram.helpers.news.FeedPostFooter inu_footer;
+     private Host host;
+     private MessageObject message;
+     /** The post's messages (an album's, or the message alone), for what its links act on (a reminder forwards them all). */
+@@ -271,6 +275,11 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+             TextView duration = durations[i] = durationLabel(context);
+             addView(duration);
+         }
++        inu_footer = new desu.inugram.helpers.news.FeedPostFooter(this, resourcesProvider);
++        inu_footer.getComments().setOnClickListener(v -> {
++            if (host != null && progress >= 1f && inu_footer.getMessage() != null) host.inu_onComments(this, inu_footer.getMessage());
++        });
++        addView(inu_footer.getComments());
+         swipeTextPaint.setTextSize(dp(12));
+         swipeTextPaint.setTypeface(AndroidUtilities.bold());
+         swipeTextPaint.setColor(0xffffffff);
+@@ -776,6 +785,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         }
+         bindGallery();
+         setContentDescription(name + ", " + date.getText() + ", " + preview.getText());
++        inu_footer.bind(message, album);
+         if (host != null) {
+             progress = Math.max(0f, Math.min(1f, host.getExpandProgress(message)));
+             moreProgress = Math.max(0f, Math.min(1f, host.getShowMoreProgress(message)));
+@@ -945,11 +955,13 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+     @Override protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
+         if (galleryLoaded) tickVideos();
++        inu_footer.getReactions().onAttachToWindow();
+     }
+ 
+     @Override protected void onDetachedFromWindow() {
+         super.onDetachedFromWindow();
+         AndroidUtilities.cancelRunOnUIThread(videoTicker);
++        inu_footer.getReactions().onDetachFromWindow();
+     }
+ 
+     /**
+@@ -1123,6 +1135,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         gallery.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(galleryHeight, MeasureSpec.EXACTLY));
+         int contentBottom = expandedBodyTop + (hasBody ? bodyVisible + moreHeight : 0);
+         if (galleryHeight > 0) contentBottom = galleryTop(bodyVisible + moreHeight) + galleryHeight;
++        contentBottom += inu_footer.measure(column);
+         expandedHeight = Math.max(dp(12 + expandedAvatarDp() + 12), contentBottom + dp(12));
+ 
+         // [NEWS-MORPH] The avatar keeps its expanded box and only scales (compact size at p=0): a size measured in whole
+@@ -1223,6 +1236,8 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         int moreHeight = cut ? Math.round((Math.max(dp(20), more.getMeasuredHeight()) + dp(4)) * (1f - moreProgress)) : 0;
+         int galleryTop = galleryTop(bodyClip.getMeasuredHeight() + moreHeight);
+         gallery.layout(0, galleryTop, width, galleryTop + gallery.getMeasuredHeight());
++        int footerTop = galleryHeight > 0 ? galleryTop + galleryHeight : expandedBodyTop + (hasBody ? bodyClip.getMeasuredHeight() + moreHeight : 0);
++        inu_footer.layout(footerTop, expColumn, width);
+         boolean galleryVisible = p > 0 && !media.isEmpty();
+         gallery.setVisibility(galleryVisible ? VISIBLE : INVISIBLE);
+         // Back in compact the thumbnails keep the gallery's pictures: reloading the small ones would flash a blur.
+@@ -1281,6 +1296,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         float offset = swipeOffset;
+         if (offset == 0) {
+             super.dispatchDraw(canvas);
++            inu_footer.draw(canvas);
+             drawDivider(canvas);
+             return;
+         }
+@@ -1315,10 +1331,37 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         swipePaint.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider));
+         canvas.drawRect(0, 0, width, height, swipePaint);
+         super.dispatchDraw(canvas);
++        inu_footer.draw(canvas);
+         drawDivider(canvas);
+         canvas.restore();
+     }
+ 
++    @Override
++    public boolean onTouchEvent(MotionEvent event) {
++        if (inu_footer.onTouchEvent(event)) return true;
++        return super.onTouchEvent(event);
++    }
++
++    @Override
++    public MessageObject getMessageObject() {
++        return inu_footer.getMessage();
++    }
++
++    @Override
++    public ReactionsLayoutInBubble getReactionsLayout() {
++        return inu_footer.getReactions();
++    }
++
++    @Override public float getDeltaTop() { return 0; }
++    @Override public float getDeltaLeft() { return 0; }
++    @Override public float getDeltaBottom() { return 0; }
++    @Override public float getDeltaRight() { return 0; }
++
++    @Override
++    public void didPressReactionFromLayout(TLRPC.ReactionCount reaction, boolean longpress, float x, float y) {
++        if (host != null && inu_footer.getMessage() != null) host.inu_onReaction(this, inu_footer.getMessage(), reaction, longpress);
++    }
++
+     private boolean drawingScrim, scrimHidden;
+ 
+     // Lifted into a menu: gone from the screen, still in the list for the glass over it (see the feed list's drawChild).
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -239,6 +239,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         if (!super.onFragmentCreate()) return false;
+         getNotificationCenter().addWeakObserver(this, NotificationCenter.channelNewsUpdated);
+         getNotificationCenter().addWeakObserver(this, NotificationCenter.didReceiveNewMessages);
++        getNotificationCenter().addWeakObserver(this, NotificationCenter.didUpdateReactions);
+         for (int i = 0; i < reads.length; i++) reads[i] = new FeedReports.Reads(currentAccount, surface(i));
+         AndroidUtilities.runOnUIThread(telemetryTick, 100);
+         FeedReports.resume(currentAccount);
+@@ -248,6 +249,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     @Override public void didReceivedNotification(int id, int account, Object... args) {
+         if (id == NotificationCenter.channelNewsUpdated) {
+             loadFeed(1, true);
++        } else if (id == NotificationCenter.didUpdateReactions) {
++            for (FeedState state : feeds) desu.inugram.helpers.news.NewsFeedHelper.applyReactions(state.items, state.albums, state.list, (Long) args[0], (Integer) args[1], (TLRPC.TL_messageReactions) args[2]);
+         } else if (id == NotificationCenter.didReceiveNewMessages) {
+             long dialogId = (Long) args[0];
+             if ((Boolean) args[2] || (Integer) args[3] != 0 || dialogId >= 0) return;
+@@ -580,6 +583,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             if (item.object instanceof MessageObject) {
+                 MessageObject message = (MessageObject) item.object;
+                 FeedItemCell cell = view instanceof FeedItemCell ? (FeedItemCell) view : null;
++                if (cell != null && cell.inu_footer.isInReactions(x, y)) return;
+                 int galleryIndex = cell != null ? cell.getGalleryIndexAt(x, y) : -1;
+                 // A gallery picture opens in the viewer; a cut post shows the rest first.
+                 if (galleryIndex >= 0) openGallery(page, cell, galleryIndex);
+@@ -591,6 +595,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         }, (item, view, position, x, y) -> {
+             if (view instanceof FeedAdCell) {
+                 showAdMenu((FeedAdCell) view);
++            } else if (view instanceof FeedItemCell && ((FeedItemCell) view).inu_footer.isInReactions(x, y)) {
++                return false;
+             } else if (item.object instanceof MessageObject && view instanceof FeedItemCell) {
+                 showPostMenu(page, (FeedItemCell) view, (MessageObject) item.object, (ArrayList<MessageObject>) item.object2);
+             } else {
+@@ -1543,6 +1549,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         if (searchRunnable != null) AndroidUtilities.cancelRunOnUIThread(searchRunnable);
+         getNotificationCenter().removeObserver(this, NotificationCenter.channelNewsUpdated);
+         getNotificationCenter().removeObserver(this, NotificationCenter.didReceiveNewMessages);
++        getNotificationCenter().removeObserver(this, NotificationCenter.didUpdateReactions);
+         Bulletin.removeDelegate(this);
+         super.onFragmentDestroy();
+         for (FeedState state : feeds) {
+@@ -2610,6 +2617,15 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             links.copyMono(message, span);
+         }
+ 
++        @Override public void inu_onReaction(FeedItemCell cell, MessageObject message, TLRPC.ReactionCount reaction, boolean longpress) {
++            if (longpress || isRowMorphing(page, cell.getMessage())) return;
++            if (!desu.inugram.helpers.news.NewsFeedHelper.sendReaction(NewsActivity.this, cell, message, reaction)) openMessage(page, cell.getMessage());
++        }
++
++        @Override public void inu_onComments(FeedItemCell cell, MessageObject message) {
++            desu.inugram.helpers.news.NewsFeedHelper.openComments(NewsActivity.this, cell, message);
++        }
++
+         @Override public void onLinkLongPress(LinkSpanDrawable.LinksTextView body, MessageObject message, ArrayList<MessageObject> album, ClickableSpan span) {
+             if (isRowMorphing(page, message)) return;
+             links.onLongClick(body, message, album, span);
+@@ -2655,7 +2671,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+ 
+         // The gallery scrolls sideways; touching it must not light the row up.
+         @Override protected boolean canHighlightChildAt(View child, float x, float y) {
+-            return !(child instanceof FeedItemCell && ((FeedItemCell) child).isInGallery(x, y)) && super.canHighlightChildAt(child, x, y);
++            return !(child instanceof FeedItemCell && (((FeedItemCell) child).isInGallery(x, y) || ((FeedItemCell) child).inu_footer.isInReactions(x, y))) && super.canHighlightChildAt(child, x, y);
+         }
+ 
+         @Override public void onChildAttachedToWindow(View child) {
