@@ -244,6 +244,8 @@
     <string name="InuCompactModeChannels">Channels</string>
     <string name="InuCompactModeGroups">Groups</string>
     <string name="InuCompactModeDms">Private chats</string>
+    <string name="InuDisableTelemetry">Disable News telemetry</string>
+    <string name="InuDisableTelemetryInfo">Note: Recommendations quality might be worse</string>
     <string name="InuDontAutoplayWidgets">Don\'t autoplay widgets</string>
     <string name="InuDontAutoplayWidgetsInfo">Interactive widgets in messages only start after you tap them</string>
     <string name="InuWidgetPlaceholderTitle">Interactive widget</string>

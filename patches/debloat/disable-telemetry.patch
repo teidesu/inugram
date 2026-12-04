@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Fri, 4 Dec 2026 20:32:36 +0400
+Subject: disable telemetry: read metrics and feed events
+
+---
+ .../src/main/java/org/telegram/messenger/FeedReports.java    | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java b/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java
+@@ -135,6 +135,7 @@ public final class FeedReports {
+         }
+ 
+         @Override public void add(FeedTelemetry.Metric metric) {
++            if (desu.inugram.InuConfig.DISABLE_TELEMETRY.getValue()) return;
+             metric.eventTime = now(account);
+             if (pending.isEmpty()) AndroidUtilities.runOnUIThread(flush, 1000);
+             pending.add(metric);
+@@ -362,6 +363,10 @@ public final class FeedReports {
+                 queue.postRunnable(() -> done.done(FeedTelemetry.Outbox.RETRY), 0);
+                 return null;
+             }
++            if (desu.inugram.InuConfig.DISABLE_TELEMETRY.getValue() && !batch.get(0).isCall()) {
++                queue.postRunnable(() -> done.done(FeedTelemetry.Outbox.ACCEPTED), 0);
++                return null;
++            }
+             TLRPC.TL_messages_reportFeedEvents events = new TLRPC.TL_messages_reportFeedEvents();
+             TLObject req = events;
+             for (FeedTelemetry.Event e : batch) {

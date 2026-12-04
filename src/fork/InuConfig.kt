@@ -657,6 +657,9 @@ object InuConfig {
     val DISABLE_DRAFT_UPLOAD = BoolItem("disable_draft_upload", false)
 
     @JvmField
+    val DISABLE_TELEMETRY = BoolItem("disable_telemetry", true)
+
+    @JvmField
     val COMPACT_MODE_CHANNELS = BoolItem("compact_mode_channels", false)
 
     @JvmField

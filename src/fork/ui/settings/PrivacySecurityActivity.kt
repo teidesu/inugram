@@ -91,6 +91,14 @@ class PrivacySecurityActivity : SettingsPageActivity() {
                 InuConfig.DONT_AUTOPLAY_WIDGETS.value
             )
         )
+        items.add(
+            mkTwoLineCheckItem(
+                TOGGLE_DISABLE_TELEMETRY,
+                R.string.InuDisableTelemetry,
+                R.string.InuDisableTelemetryInfo,
+                InuConfig.DISABLE_TELEMETRY.value
+            )
+        )
         items.add(UItem.asShadow(null))
 
         items.add(UItem.asHeader(LocaleController.getString(R.string.InuStripTrackingParams)))
@@ -193,6 +201,11 @@ class PrivacySecurityActivity : SettingsPageActivity() {
                 if (new) WidgetMedia.inu_onAutoplayDisabled()
             }
 
+            TOGGLE_DISABLE_TELEMETRY -> {
+                val new = InuConfig.DISABLE_TELEMETRY.toggle()
+                (view as? SettingButtonCell)?.isChecked = new
+            }
+
             TOGGLE_BIOMETRIC_DELETE_CHAT -> {
                 val new = InuConfig.BIOMETRIC_CONFIRM_DELETE_CHAT.toggle()
                 (view as? SettingButtonCell)?.isChecked = new
@@ -288,6 +301,7 @@ class PrivacySecurityActivity : SettingsPageActivity() {
         private val BUTTON_STRIP_TRACKING_PARAMS_SOURCE = InuUtils.generateId()
         private val TOGGLE_DISABLE_DRAFT_UPLOAD = InuUtils.generateId()
         private val TOGGLE_DONT_AUTOPLAY_WIDGETS = InuUtils.generateId()
+        private val TOGGLE_DISABLE_TELEMETRY = InuUtils.generateId()
         private val TOGGLE_BIOMETRIC_DELETE_CHAT = InuUtils.generateId()
         private val TOGGLE_BIOMETRIC_LOGOUT = InuUtils.generateId()
         private val TOGGLE_BIOMETRIC_DEVICE_CREDENTIAL = InuUtils.generateId()
@@ -305,6 +319,7 @@ class PrivacySecurityActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("resolve-trackable-redirects", R.string.InuResolveTrackableRedirects, TOGGLE_RESOLVE_TRACKABLE_REDIRECTS),
                 SearchRegistry.Entry("disable-draft-upload", R.string.InuDisableDraftUpload, TOGGLE_DISABLE_DRAFT_UPLOAD),
                 SearchRegistry.Entry("dont-autoplay-widgets", R.string.InuDontAutoplayWidgets, TOGGLE_DONT_AUTOPLAY_WIDGETS),
+                SearchRegistry.Entry("disable-telemetry", R.string.InuDisableTelemetry, TOGGLE_DISABLE_TELEMETRY),
                 SearchRegistry.Entry("biometric-confirm-delete-chat", R.string.InuBiometricConfirmDeleteChat, TOGGLE_BIOMETRIC_DELETE_CHAT),
                 SearchRegistry.Entry("biometric-confirm-logout", R.string.InuBiometricConfirmLogout, TOGGLE_BIOMETRIC_LOGOUT),
                 SearchRegistry.Entry("biometric-allow-device-credential", R.string.InuBiometricAllowDeviceCredential, TOGGLE_BIOMETRIC_DEVICE_CREDENTIAL),
