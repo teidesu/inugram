@@ -478,3 +478,4 @@ bugfix/call-background-rotation-gap.patch
 bugfix/reconnect-on-foreground.patch
 bugfix/profile-photo-counter-overlap.patch
 bugfix/profile-shared-media-recycle-crash.patch
+misc/debug-dialogs-list.patch
