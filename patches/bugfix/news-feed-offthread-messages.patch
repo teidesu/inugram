@@ -32,7 +32,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -191,6 +191,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -192,6 +192,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      private String timedLink;
      private boolean wasSelected;
      public boolean inu_standalone;
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
      private int lastSelectedPage = -1;
  
      private static class FeedState {
-@@ -928,7 +929,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -935,7 +936,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              req.offset_position = refresh ? null : state.offset;
              request = req;
          }
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
              if (destroyed) return;
              state.loading = false;
              if (state.refreshPending) {
-@@ -1128,11 +1129,26 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1135,11 +1136,26 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          return addMessage(state, message, -1);
      }
  
@@ -77,7 +77,7 @@ index 0000000..0000000 100644
          if (state == feeds[SEARCH]) messageObject.setQuery(searchQuery);
          FeedTelemetry.keepLowest(state.postIds, readKey(message), message.id);
          if (message.grouped_id != 0 && addToAlbum(state, messageObject)) return true;
-@@ -3055,9 +3071,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -3062,9 +3078,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  if (!cache.users.isEmpty()) getMessagesController().putUsers(cache.users, true);
                  if (!cache.chats.isEmpty()) getMessagesController().putChats(cache.chats, true);
                  if (state.items.isEmpty() && !cache.messages.isEmpty()) {
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
                      state.offset = cache.offset;
                      state.readPosition = cache.readPosition;
                      state.loaded = true;
-@@ -3130,7 +3148,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -3137,7 +3155,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              req.offset_position = null;
              request = req;
          }
