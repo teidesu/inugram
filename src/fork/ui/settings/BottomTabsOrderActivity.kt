@@ -114,6 +114,7 @@ class BottomTabsOrderActivity : MenuOrderActivity<Item>() {
             setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundGray))
             val padding = dp(PREVIEW_PADDING.toFloat())
             setPadding(padding, padding, padding, padding)
+            clipChildren = false
             addView(tabsView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.CENTER))
             applyStyle()
         }
@@ -176,6 +177,11 @@ class BottomTabsOrderActivity : MenuOrderActivity<Item>() {
         private val backgroundRect = RectF()
         var backgroundInset = 0f
         var backgroundRadius = 0f
+
+        init {
+            clipChildren = false
+            clipToPadding = false
+        }
 
         private val animatedWidth: Float
             get() = if (inu_materialTabs) measuredWidth.toFloat() else metadata.totalWidth + paddingLeft + paddingRight
