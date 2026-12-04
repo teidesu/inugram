@@ -336,6 +336,9 @@ object InuConfig {
     val DIALOGS_FAB_HIDE_ON_SCROLL = BoolItem("dialogs_fab_hide_on_scroll", true)
 
     @JvmField
+    val NEWS_FEED_PAGE = IntItem("news_feed_page", 0, exportable = false)
+
+    @JvmField
     val DIALOGS_FAB_LEFT_SIDE = BoolItem("dialogs_fab_left_side", false)
 
     @JvmField

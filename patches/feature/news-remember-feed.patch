@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Fri, 4 Dec 2026 21:29:07 +0400
+Subject: feat: remember selected news feed
+
+---
+ TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -364,6 +364,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+                 prefetch(current);
+                 if (current != lastSelectedPage) {
+                     lastSelectedPage = current;
++                    desu.inugram.InuConfig.NEWS_FEED_PAGE.setValue(current);
+                     maybeRefreshOnOpen(current);
+                     trackNewPostsSeen(current);
+                     updateNewPostsPill(current, true);
+@@ -390,6 +391,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             }
+         };
+         pager.setAllowDisallowInterceptTouch(false);
++        pager.setPosition(desu.inugram.InuConfig.NEWS_FEED_PAGE.getValue());
+         pager.setAdapter(new ViewPagerFixed.Adapter() {
+             @Override public int getItemCount() { return 2; }
+             @Override public int getItemViewType(int position) { return position; }
+@@ -3013,7 +3015,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         view.addTab(0, 0, getString(R.string.NewsForYou), false, false, false);
+         view.addTab(1, 1, getString(R.string.Added), false, false, false);
+         view.finishAddingTabs(false);
+-        view.selectTabWithId(0, 1f);
++        view.selectTabWithId(desu.inugram.InuConfig.NEWS_FEED_PAGE.getValue(), 1f);
+         return view;
+     }
+ 
