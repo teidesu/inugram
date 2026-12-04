@@ -482,3 +482,4 @@ bugfix/emoji-comment-button-over-reply.patch
 feature/save-uncached-media.patch
 feature/news-standalone.patch
 bugfix/news-feed-offthread-messages.patch
+bugfix/news-post-text-redraw.patch
