@@ -1,0 +1,100 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Fri, 4 Dec 2026 15:02:21 +0400
+Subject: fix: build news feed messages off the main thread
+
+---
+ .../telegram/messenger/MessagesStorage.java   |  2 ++
+ .../java/org/telegram/ui/NewsActivity.java    | 24 ++++++++++++++++---
+ 2 files changed, 23 insertions(+), 3 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+@@ -1926,6 +1926,7 @@ public class MessagesStorage extends BaseController {
+         public TL_feed.FeedPosition offset;
+         public TL_feed.FeedPosition readPosition;
+         public long updatedAt;
++        public java.util.Map<TLRPC.Message, MessageObject> inu_messageObjects;
+     }
+ 
+     public void putNewsFeedCache(int feedType, ArrayList<TLRPC.Message> messages, TL_feed.FeedPosition offset, TL_feed.FeedPosition readPosition) {
+@@ -2090,6 +2091,7 @@ public class MessagesStorage extends BaseController {
+             } finally {
+                 if (cursor != null) cursor.dispose();
+             }
++            cache.inu_messageObjects = desu.inugram.helpers.news.NewsFeedHelper.buildMessageObjects(currentAccount, cache.messages, cache.users, cache.chats);
+             AndroidUtilities.runOnUIThread(() -> callback.run(cache));
+         });
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -191,6 +191,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     private String timedLink;
+     private boolean wasSelected;
+     public boolean inu_standalone;
++    private java.util.Map<TLRPC.Message, MessageObject> inu_prebuilt;
+     private int lastSelectedPage = -1;
+ 
+     private static class FeedState {
+@@ -928,7 +929,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             req.offset_position = refresh ? null : state.offset;
+             request = req;
+         }
+-        int requestId = getConnectionsManager().sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
++        int requestId = getConnectionsManager().sendRequest(request, (response, error) -> inu_runWithMessageObjects(response, () -> {
+             if (destroyed) return;
+             state.loading = false;
+             if (state.refreshPending) {
+@@ -1128,11 +1129,26 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+         return addMessage(state, message, -1);
+     }
+ 
++    private void inu_runWithMessageObjects(TLObject response, Runnable action) {
++        Utilities.globalQueue.postRunnable(() -> {
++            java.util.Map<TLRPC.Message, MessageObject> messageObjects = desu.inugram.helpers.news.NewsFeedHelper.buildMessageObjects(currentAccount, response);
++            AndroidUtilities.runOnUIThread(() -> {
++                inu_prebuilt = messageObjects;
++                try {
++                    action.run();
++                } finally {
++                    inu_prebuilt = null;
++                }
++            });
++        });
++    }
++
+     private boolean addMessage(FeedState state, TLRPC.Message message, int index) {
+         if (message == null || message instanceof TLRPC.TL_messageEmpty || message.peer_id == null) return false;
+         String key = MessageObject.getDialogId(message) + ":" + message.id;
+         if (!state.messageKeys.add(key)) return false;
+-        MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
++        MessageObject messageObject = inu_prebuilt != null ? inu_prebuilt.get(message) : null;
++        if (messageObject == null) messageObject = new MessageObject(currentAccount, message, false, false);
+         if (state == feeds[SEARCH]) messageObject.setQuery(searchQuery);
+         FeedTelemetry.keepLowest(state.postIds, readKey(message), message.id);
+         if (message.grouped_id != 0 && addToAlbum(state, messageObject)) return true;
+@@ -3055,9 +3071,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+                 if (!cache.users.isEmpty()) getMessagesController().putUsers(cache.users, true);
+                 if (!cache.chats.isEmpty()) getMessagesController().putChats(cache.chats, true);
+                 if (state.items.isEmpty() && !cache.messages.isEmpty()) {
++                    inu_prebuilt = cache.inu_messageObjects;
+                     for (TLRPC.Message message : cache.messages) {
+                         addMessage(state, message);
+                     }
++                    inu_prebuilt = null;
+                     state.offset = cache.offset;
+                     state.readPosition = cache.readPosition;
+                     state.loaded = true;
+@@ -3130,7 +3148,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             req.offset_position = null;
+             request = req;
+         }
+-        int requestId = getConnectionsManager().sendRequest(request, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
++        int requestId = getConnectionsManager().sendRequest(request, (response, error) -> inu_runWithMessageObjects(response, () -> {
+             if (destroyed) return;
+             state.openRefreshInFlight = false;
+             if (state.loading && state.refreshing) return;
