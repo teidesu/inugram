@@ -52,6 +52,7 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
     private var allowOpenDrawer: Boolean = false
     private var maybeStartTracking: Boolean = false
     private var startedTracking: Boolean = false
+    private var downOnScrim: Boolean = false
     private var startedTrackingX: Int = 0
     private var startedTrackingY: Int = 0
     private var startedTrackingPointerId: Int = 0
@@ -415,7 +416,8 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
             velocityTracker?.recycle()
             velocityTracker = null
         }
-        if (drawerOpened && ev != null && ev.x > drawerPosition && !startedTracking) {
+        if (ev != null && ev.action == MotionEvent.ACTION_DOWN) downOnScrim = drawerOpened && ev.x > drawerPosition
+        if (drawerOpened && ev != null && downOnScrim && !startedTracking) {
             if (ev.action == MotionEvent.ACTION_UP) closeDrawer(false)
             return true
         }
@@ -550,7 +552,7 @@ class DrawerSwipeController(private val host: DrawerLayoutContainer) {
 
         if (scrimOpacity > 0 && drawingContent) {
             if (host.indexOfChild(child) == lastVisibleChild) {
-                scrimPaint.color = (0x99 * scrimOpacity).toInt() shl 24
+                scrimPaint.color = (0x52 * scrimOpacity).toInt() shl 24
                 canvas.drawRect(clipLeft.toFloat(), 0f, clipRight.toFloat(), host.height.toFloat(), scrimPaint)
             }
         }

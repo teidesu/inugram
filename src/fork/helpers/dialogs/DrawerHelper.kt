@@ -216,7 +216,26 @@ object DrawerHelper {
         fadeView = fade
         menuFrame.addView(fade, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
 
-        val column = LinearLayout(context)
+        val column = object : LinearLayout(context) {
+            // a weighted child gets the full height in the non-exact pass, and recyclerview lays the reversed menu out
+            // at that size, keeping those offsets after the exact pass shrinks it
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                if (!accountsAtBottom || MeasureSpec.getMode(heightMeasureSpec) != MeasureSpec.AT_MOST) {
+                    super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+                    return
+                }
+                measureChildWithMargins(accounts, widthMeasureSpec, 0, heightMeasureSpec, 0)
+                val available = MeasureSpec.getSize(heightMeasureSpec) - paddingTop - paddingBottom - accounts.measuredHeight
+                menuFrame.measure(
+                    getChildMeasureSpec(widthMeasureSpec, paddingLeft + paddingRight, ViewGroup.LayoutParams.MATCH_PARENT),
+                    MeasureSpec.makeMeasureSpec(maxOf(0, available), MeasureSpec.AT_MOST),
+                )
+                setMeasuredDimension(
+                    resolveSize(maxOf(accounts.measuredWidth, menuFrame.measuredWidth), widthMeasureSpec),
+                    paddingTop + paddingBottom + accounts.measuredHeight + menuFrame.measuredHeight,
+                )
+            }
+        }
         column.orientation = LinearLayout.VERTICAL
         column.addView(menuFrame, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
         if (accountsAtBottom) {

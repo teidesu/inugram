@@ -2,6 +2,8 @@ package desu.inugram.ui.drawer
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.graphics.Rect
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -38,8 +40,11 @@ class DrawerAccountsView(
         set(value) {
             field = value
             listView.alpha = value
-            listView.requestLayout()
+            listView.visibility = if (value == 0f) INVISIBLE else VISIBLE
+            requestLayout()
         }
+    private var hiddenListHeight = 0
+    private val listClip = Rect()
 
     // at the top the block is a header of the scrollable drawer list, which does the scrolling
     private val atBottom = InuConfig.DRAWER_BOTTOM_ACCOUNTS.value
@@ -54,7 +59,11 @@ class DrawerAccountsView(
             } else {
                 super.onMeasure(widthSpec, MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED))
             }
-            setMeasuredDimension(measuredWidth, (measuredHeight * revealFraction).roundToInt())
+        }
+
+        override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+            if (ev.actionMasked == MotionEvent.ACTION_DOWN && ev.y >= height - hiddenListHeight) return false
+            return super.dispatchTouchEvent(ev)
         }
     }
 
@@ -64,6 +73,7 @@ class DrawerAccountsView(
         orientation = VERTICAL
         if (atBottom) setPadding(dp(12f), 0, dp(12f), 0)
         listView.alpha = revealFraction
+        if (revealFraction == 0f) listView.visibility = INVISIBLE
 
         divider.setPadding(dp(16f), dp(8f), dp(16f), dp(8f))
 
@@ -81,6 +91,19 @@ class DrawerAccountsView(
             addView(child, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         refresh()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec)
+        hiddenListHeight = (listView.measuredHeight * (1f - revealFraction)).roundToInt()
+        setMeasuredDimension(measuredWidth, measuredHeight - hiddenListHeight)
+    }
+
+    override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+        super.onLayout(changed, l, t, r, b)
+        for (i in indexOfChild(listView) + 1 until childCount) getChildAt(i).offsetTopAndBottom(-hiddenListHeight)
+        listClip.set(0, 0, listView.width, listView.height - hiddenListHeight)
+        listView.clipBounds = listClip
     }
 
     fun refresh() {
