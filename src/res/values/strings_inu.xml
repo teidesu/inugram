@@ -163,6 +163,7 @@
     <string name="InuHideAiEditor">AI editor button</string>
     <string name="InuHideMessageSummary">Message summary button</string>
     <string name="InuHideIvSummary">Instant View summary</string>
+    <string name="InuHideAiRewriteMenu">AI rewrite in send menu</string>
     <string name="InuClearHints">Dismiss all hints</string>
     <string name="InuClearHintsDone">All hints dismissed</string>
     <string name="InuRestartRequired">Restart required to apply changes</string>

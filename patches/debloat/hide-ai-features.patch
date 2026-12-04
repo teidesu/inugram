@@ -4,12 +4,12 @@ Date: Thu, 9 Apr 2026 16:14:57 +0300
 Subject: hide ai features
 
 ---
- TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java  | 1 +
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java    | 2 +-
- .../java/org/telegram/ui/Components/CaptionPhotoViewer.java     | 2 +-
- .../java/org/telegram/ui/Components/ChatActivityEnterView.java  | 2 +-
- .../main/java/org/telegram/ui/Components/ChatAttachAlert.java   | 2 +-
- 5 files changed, 5 insertions(+), 4 deletions(-)
+ .../src/main/java/org/telegram/ui/ArticleViewer.java          | 1 +
+ .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java  | 2 +-
+ .../java/org/telegram/ui/Components/CaptionPhotoViewer.java   | 2 +-
+ .../org/telegram/ui/Components/ChatActivityEnterView.java     | 4 ++--
+ .../main/java/org/telegram/ui/Components/ChatAttachAlert.java | 2 +-
+ 5 files changed, 6 insertions(+), 5 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 index 0000000..0000000 100644
@@ -53,6 +53,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
+@@ -7640,7 +7640,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
+             });
+             aiItem = true;
+-        } else if (canOpenAiEditor()) {
++        } else if (canOpenAiEditor() && !desu.inugram.InuConfig.HIDE_AI_REWRITE_MENU.getValue()) {
+             options.add(0, menuAiIcon(), getString(R.string.AIRewriteWithAI), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
+                 if (messageSendPreview != null) {
+                     messageSendPreview.dismiss(false);
 @@ -8802,7 +8802,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean shownAiButton;

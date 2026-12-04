@@ -448,6 +448,9 @@ object InuConfig {
     val HIDE_IV_SUMMARY = BoolItem("hide_iv_summary", false)
 
     @JvmField
+    val HIDE_AI_REWRITE_MENU = BoolItem("hide_ai_rewrite_menu", false)
+
+    @JvmField
     val HIDE_REPOST_TO_STORY = BoolItem("hide_repost_to_story", true)
 
     @JvmField
