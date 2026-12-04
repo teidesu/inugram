@@ -129,6 +129,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - remove single message's file from cache from the message menu
 - "Repeat" in message menu - re-send the same message to the same chat
 - "Save to Downloads" for stickers & custom emoji (both in chat and in egs/sheets)
+- "Save to Gallery" / "Save to Downloads" for not yet downloaded media (downloads first, also in albums and selection mode; documents no longer need a second attempt)
 - "Send without pack" in the sticker preview menu: re-uploads the sticker (once, later sends reuse the upload) so it arrives without a link to its pack
 - customizable message context menu - reorder and hide items + long-tap forward/reply items + quick actions row (*ported from [NagramX](https://github.com/risin42/NagramX)*)
 - customizable chat menu + extra actions:
@@ -309,7 +310,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - sticker cutout/eraser edits no longer progressively fade and/or darken transparent PNGs
 - connection status title no longer gets stuck on "Updating..." when its transition animation is cancelled
 - accelerated video playback no longer applies an unnecessary pitch shift; live speed-slider changes use Android's low-latency audio mixer path
-- "Save to Downloads" copies uncached documents after downloading instead of requiring a second attempt
 - auto video quality no longer sticks to the lowest track: bandwidth is measured from total download throughput instead of per-request timing (which read far too low with parallel requests and collapsed after a suspended connection), stream transfers are counted correctly, and an already cached low quality no longer overrides a better fit
 - "Auto" in the video quality menu now always shows the quality being played (stock only compared against the first of the variants at each resolution, and never refreshed when the player switched quality)
 - video quality menu checkmark is no longer black and barely visible on light themes

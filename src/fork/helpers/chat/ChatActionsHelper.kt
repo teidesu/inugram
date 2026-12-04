@@ -1045,29 +1045,43 @@ object ChatActionsHelper {
     }
 
     private fun saveSelectionToGallery(menu: SelectionMenu) {
-        val fragment = menu.fragment
-        val parent = fragment.parentActivity ?: return
+        val parent = menu.fragment.parentActivity ?: return
         if (requestStoragePermissionIfNeeded(parent)) return
-        var photos = 0
-        var videos = 0
-        for (msg in collectSelected(menu)) {
-            when {
-                msg.isPhoto -> photos++
-                msg.isVideo -> videos++
-                else -> continue
-            }
-            ChatActivity.inu_saveMessageToGallery(fragment.currentAccount, parent, msg)
-        }
-        val count = photos + videos
-        if (count > 0) {
-            val type = when {
-                videos == 0 -> BulletinFactory.FileType.PHOTOS
-                photos == 0 -> BulletinFactory.FileType.VIDEOS
-                else -> BulletinFactory.FileType.MEDIA
-            }
-            BulletinFactory.of(fragment).createDownloadBulletin(type, count, fragment.resourceProvider).show()
-        }
+        saveToGallery(menu.fragment, collectSelected(menu))
         menu.clearSelection.run()
+    }
+
+    @JvmStatic
+    fun saveUncachedVideosToGallery(fragment: BaseFragment, messages: List<MessageObject>): Boolean {
+        if (messages.none { it.isVideo && !it.attachPathExists && !it.mediaExists }) return false
+        saveToGallery(fragment, messages)
+        return true
+    }
+
+    private fun saveToGallery(fragment: BaseFragment, messages: List<MessageObject>) {
+        val parent = fragment.parentActivity ?: return
+        val media = messages.filter { it.isPhoto || it.isVideo }
+        val failed = media.filterNot { ChatActivity.inu_saveMessageToGallery(fragment.currentAccount, parent, it) }
+        val uncached = ArrayList(failed.filter { it.isVideo })
+        val saved = media.size - failed.size
+        val videos = media.count { it.isVideo }
+        val showBulletin = { count: Int ->
+            if (count > 0 && fragment.parentActivity != null) {
+                val type = when {
+                    videos == 0 -> BulletinFactory.FileType.PHOTOS
+                    videos == media.size -> BulletinFactory.FileType.VIDEOS
+                    else -> BulletinFactory.FileType.MEDIA
+                }
+                BulletinFactory.of(fragment).createDownloadBulletin(type, count, fragment.resourceProvider).show()
+            }
+        }
+        if (uncached.isEmpty()) {
+            showBulletin(saved)
+            return
+        }
+        MediaController.inu_saveFilesFromMessages(parent, fragment.accountInstance, uncached, 1) { count ->
+            showBulletin(saved + count)
+        }
     }
 
     private fun pinSelection(activity: ChatActivity) {

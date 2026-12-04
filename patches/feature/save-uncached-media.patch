@@ -1,0 +1,243 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Thu, 30 Jul 2026 03:08:57 +0400
+Subject: Save not yet downloaded media to Gallery and Downloads
+
+---
+ .../telegram/messenger/MediaController.java   | 49 +++++++++++++++----
+ .../java/org/telegram/ui/ChatActivity.java    | 25 ++++++++--
+ 2 files changed, 61 insertions(+), 13 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -5601,19 +5601,20 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+         private AlertDialog progressDialog;
+         private ArrayList<MessageObject> messageObjects;
+         private HashMap<String, MessageObject> loadingMessageObjects = new HashMap<>();
++        private HashMap<String, File> loadedFiles = new HashMap<>();
+         private float finishedProgress;
+         private boolean cancelled;
+         private boolean finished;
+         private int copiedFiles;
+         private CountDownLatch waitingForFile;
+         private MessagesStorage.IntCallback onFinishRunnable;
+-        private boolean isMusic;
++        private int saveType;
+ 
+-        public MediaLoader(Context context, AccountInstance accountInstance, ArrayList<MessageObject> messages, MessagesStorage.IntCallback onFinish) {
++        public MediaLoader(Context context, AccountInstance accountInstance, ArrayList<MessageObject> messages, int saveType, MessagesStorage.IntCallback onFinish) {
+             currentAccount = accountInstance;
+             messageObjects = messages;
+             onFinishRunnable = onFinish;
+-            isMusic = messages.get(0).isMusic();
++            this.saveType = saveType;
+             currentAccount.getNotificationCenter().addObserver(this, NotificationCenter.fileLoaded);
+             currentAccount.getNotificationCenter().addObserver(this, NotificationCenter.fileLoadProgressChanged);
+             currentAccount.getNotificationCenter().addObserver(this, NotificationCenter.fileLoadFailed);
+@@ -5649,6 +5650,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                                 path = null;
+                             }
+                             String name = FileLoader.getDocumentFileName(document);
++                            if (TextUtils.isEmpty(name)) {
++                                name = FileLoader.getAttachFileName(document);
++                            }
+                             if (path != null && path.length() > 0) {
+                                 File temp = new File(path);
+                                 if (!temp.exists()) {
+@@ -5673,31 +5677,35 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                                 path = file.toString();
+                             }
+                             File sourceFile = new File(path);
++                            File loadedFile = null;
+                             if (!sourceFile.exists()) {
+                                 waitingForFile = new CountDownLatch(1);
+                                 addMessageToLoad(message);
+                                 waitingForFile.await();
++                                loadedFile = loadedFiles.remove(FileLoader.getAttachFileName(document));
+                             }
+                             if (cancelled) {
+                                 break;
+                             }
+                             if (!sourceFile.exists()) {
+-                                sourceFile = FileLoader.getInstance(currentAccount.getCurrentAccount()).getPathToAttach(message.messageOwner, true);
++                                sourceFile = loadedFile;
+                                 FileLog.d("saving file: correcting path from " + path + " to " + (sourceFile == null ? null : sourceFile.getAbsolutePath()));
+                             }
+                             if (sourceFile != null && sourceFile.exists()) {
+-                                saveFileInternal(isMusic ? 3 : 2, sourceFile, name);
++                                saveFileInternal(saveType, sourceFile, name);
+                                 copiedFiles++;
+                             }
+                         }
+                     } else {
+                         File dir;
+-                        if (isMusic) {
++                        if (saveType == 3) {
+                             dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC);
++                        } else if (saveType == 1) {
++                            dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MOVIES), desu.inugram.InuConfig.DOWNLOAD_DIRECTORY.getValue());
+                         } else {
+                             dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                         }
+-                        dir.mkdir();
++                        dir.mkdirs();
+                         for (int b = 0, N = messageObjects.size(); b < N; b++) {
+                             MessageObject message = messageObjects.get(b);
+                             if (processLivePhotoMessage(message)) {
+@@ -5708,6 +5716,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                                 document = message.qualityToSave;
+                             }
+                             String name = FileLoader.getDocumentFileName(document);
++                            if (TextUtils.isEmpty(name)) {
++                                name = FileLoader.getAttachFileName(document);
++                            }
+                             File destFile = new File(dir, name);
+                             if (destFile.exists()) {
+                                 int idx = name.lastIndexOf('.');
+@@ -5746,12 +5757,17 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                                 }
+                                 sourceFile = new File(path);
+                             }
++                            File loadedFile = null;
+                             if (!sourceFile.exists()) {
+                                 waitingForFile = new CountDownLatch(1);
+                                 addMessageToLoad(message);
+                                 waitingForFile.await();
++                                loadedFile = loadedFiles.remove(FileLoader.getAttachFileName(document));
++                            }
++                            if (!sourceFile.exists()) {
++                                sourceFile = loadedFile;
+                             }
+-                            if (sourceFile.exists()) {
++                            if (sourceFile != null && sourceFile.exists()) {
+                                 copyFile(sourceFile, destFile, message.getMimeType());
+                                 copiedFiles++;
+                             }
+@@ -5785,6 +5801,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                 currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoaded);
+                 currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoadProgressChanged);
+                 currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoadFailed);
++                loadedFiles.clear();
+             });
+         }
+ 
+@@ -5824,6 +5841,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                     }
+                 });
+                 waitingForFile.await();
++                loadedFiles.remove(FileLoader.getAttachFileName(photoSize));
++                loadedFiles.remove(FileLoader.getAttachFileName(media.document));
+             }
+             if (cancelled) {
+                 return true;
+@@ -5960,7 +5979,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+                     }
+                 }
+                 if (!cancelled) {
+-                    if (isMusic) {
++                    if (saveType != 2) {
+                         AndroidUtilities.addMediaToGallery(destFile);
+                     } else {
+                         DownloadManager downloadManager = (DownloadManager) ApplicationLoader.applicationContext.getSystemService(Context.DOWNLOAD_SERVICE);
+@@ -6004,6 +6023,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             if (id == NotificationCenter.fileLoaded || id == NotificationCenter.fileLoadFailed) {
+                 String fileName = (String) args[0];
+                 if (loadingMessageObjects.remove(fileName) != null) {
++                    if (id == NotificationCenter.fileLoaded && args.length > 1 && args[1] instanceof File) {
++                        loadedFiles.put(fileName, (File) args[1]);
++                    }
+                     waitingForFile.countDown();
+                 }
+             } else if (id == NotificationCenter.fileLoadProgressChanged) {
+@@ -6029,7 +6051,14 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+         if (messageObjects == null || messageObjects.isEmpty()) {
+             return;
+         }
+-        new MediaLoader(context, accountInstance, messageObjects, onSaved).start();
++        new MediaLoader(context, accountInstance, messageObjects, messageObjects.get(0).isMusic() ? 3 : 2, onSaved).start();
++    }
++
++    public static void inu_saveFilesFromMessages(Context context, AccountInstance accountInstance, ArrayList<MessageObject> messageObjects, int type, final MessagesStorage.IntCallback onSaved) {
++        if (messageObjects == null || messageObjects.isEmpty()) {
++            return;
++        }
++        new MediaLoader(context, accountInstance, messageObjects, type, onSaved).start();
+     }
+ 
+     public static void saveFile(String fullPath, Context context, final int type, final String name, final String mime) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -35484,7 +35484,7 @@ public class ChatActivity extends BaseFragment implements
+         inu_saveMessageToGallery(currentAccount, getParentActivity(), messageObject);
+     }
+ 
+-    public static void inu_saveMessageToGallery(int currentAccount, Activity parentActivity, MessageObject messageObject) {
++    public static boolean inu_saveMessageToGallery(int currentAccount, Activity parentActivity, MessageObject messageObject) {
+         String path = messageObject.messageOwner.attachPath;
+         if (!TextUtils.isEmpty(path)) {
+             File temp = new File(path);
+@@ -35511,7 +35511,7 @@ public class ChatActivity extends BaseFragment implements
+             }
+         }
+         if (TextUtils.isEmpty(path)) {
+-            return;
++            return false;
+         }
+         if (messageObject.isLivePhoto()) {
+             final TLRPC.Document videoDoc = MessageObject.getMedia(messageObject.messageOwner) != null
+@@ -35529,10 +35529,11 @@ public class ChatActivity extends BaseFragment implements
+             }
+             if (!TextUtils.isEmpty(videoPath)) {
+                 MediaController.saveFile(path, videoPath, parentActivity, null);
+-                return;
++                return true;
+             }
+         }
+         MediaController.saveFile(path, parentActivity, messageObject.isVideo() ? 1 : 0, null, null);
++        return true;
+     }
+ 
+     public void processSelectedOption(int option) {
+@@ -35658,6 +35659,9 @@ public class ChatActivity extends BaseFragment implements
+                     selectedObjectToEditCaption = null;
+                     return;
+                 }
++                if (ChatActionsHelper.saveUncachedVideosToGallery(this, selectedObjectGroup != null ? selectedObjectGroup.messages : Collections.singletonList(selectedObject))) {
++                    break;
++                }
+                 if (selectedObjectGroup != null) {
+                     int filesAmount = selectedObjectGroup.messages.size();
+                     boolean allPhotos = true, allVideos = true;
+@@ -35984,6 +35988,14 @@ public class ChatActivity extends BaseFragment implements
+                             path = f.getPath();
+                         }
+                     }
++                    if (TextUtils.isEmpty(path) && video) {
++                        MediaController.inu_saveFilesFromMessages(getParentActivity(), getAccountInstance(), new ArrayList<>(Collections.singletonList(selectedObject)), 2, count -> {
++                            if (count > 0 && getParentActivity() != null && fragmentView != null) {
++                                BulletinFactory.of(this).createDownloadBulletin(BulletinFactory.FileType.VIDEO_TO_DOWNLOADS, themeDelegate).show();
++                            }
++                        });
++                        break;
++                    }
+                     MediaController.saveFile(path, getParentActivity(), 2, fileName, selectedObject.getDocument() != null ? selectedObject.getDocument().mime_type : "", uri -> {
+                         if (getParentActivity() == null) {
+                             return;
+@@ -48223,6 +48235,13 @@ public class ChatActivity extends BaseFragment implements
+                             items.add(LocaleController.getString(R.string.SaveToDownloads));
+                             options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
+                             icons.add(R.drawable.msg_download);
++                        } else if (selectedObject.isVideo() && !noforwardsOrPaidMedia && !selectedObject.hasRevealedExtendedMedia() && !selectedObject.needDrawBluredPreview()) {
++                            items.add(LocaleController.getString(R.string.SaveToGallery));
++                            options.add(OPTION_SAVE_TO_GALLERY);
++                            icons.add(R.drawable.msg_gallery);
++                            items.add(LocaleController.getString(R.string.SaveToDownloads));
++                            options.add(OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC);
++                            icons.add(R.drawable.msg_download);
+                         }
+                     }
+                 } else if (type == 3 && !noforwardsOrPaidMedia) {
