@@ -100,6 +100,7 @@
     <string name="InuHideAiEditor">Кнопка ИИ-редактора</string>
     <string name="InuHideMessageSummary">Кнопка пересказа сообщения</string>
     <string name="InuHideIvSummary">Краткий пересказ Instant View</string>
+    <string name="InuHideAiRewriteMenu">ИИ-переписывание в меню отправки</string>
     <string name="InuClearHints">Сбросить все подсказки</string>
     <string name="InuClearHintsDone">Все подсказки сброшены</string>
     <string name="InuRestartRequired">Для применения изменений требуется перезапуск</string>
@@ -180,6 +181,8 @@
     <string name="InuCompactModeChannels">Каналы</string>
     <string name="InuCompactModeGroups">Группы</string>
     <string name="InuCompactModeDms">Личные чаты</string>
+    <string name="InuDisableTelemetry">Отключить телеметрию Новостей</string>
+    <string name="InuDisableTelemetryInfo">Примечание: качество рекомендаций может ухудшиться</string>
     <string name="InuDontAutoplayWidgets">Не запускать виджеты автоматически</string>
     <string name="InuDontAutoplayWidgetsInfo">Интерактивные виджеты в сообщениях запускаются только после нажатия</string>
     <string name="InuWidgetPlaceholderTitle">Интерактивный виджет</string>

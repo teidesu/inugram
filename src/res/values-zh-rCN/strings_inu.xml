@@ -100,6 +100,7 @@
     <string name="InuHideAiEditor">AI 编辑器按钮</string>
     <string name="InuHideMessageSummary">消息摘要按钮</string>
     <string name="InuHideIvSummary">Instant View 摘要</string>
+    <string name="InuHideAiRewriteMenu">发送菜单中的 AI 改写</string>
     <string name="InuClearHints">清除所有提示</string>
     <string name="InuClearHintsDone">所有提示已清除</string>
     <string name="InuRestartRequired">需要重启以应用更改</string>
@@ -180,6 +181,8 @@
     <string name="InuCompactModeChannels">频道</string>
     <string name="InuCompactModeGroups">群组</string>
     <string name="InuCompactModeDms">私聊</string>
+    <string name="InuDisableTelemetry">禁用新闻遥测</string>
+    <string name="InuDisableTelemetryInfo">注意：推荐质量可能会下降</string>
     <string name="InuDontAutoplayWidgets">不自动播放小组件</string>
     <string name="InuDontAutoplayWidgetsInfo">消息中的交互式小组件仅在点击后才会启动</string>
     <string name="InuWidgetPlaceholderTitle">交互式小组件</string>

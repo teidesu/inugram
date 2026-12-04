@@ -100,6 +100,7 @@
     <string name="InuHideAiEditor">AI エディターボタン</string>
     <string name="InuHideMessageSummary">メッセージ要約ボタン</string>
     <string name="InuHideIvSummary">Instant View 要約</string>
+    <string name="InuHideAiRewriteMenu">送信メニューの AI リライト</string>
     <string name="InuClearHints">すべてのヒントを削除</string>
     <string name="InuClearHintsDone">すべてのヒントを削除しました</string>
     <string name="InuRestartRequired">変更を適用するには再起動が必要です</string>
@@ -180,6 +181,8 @@
     <string name="InuCompactModeChannels">チャンネル</string>
     <string name="InuCompactModeGroups">グループ</string>
     <string name="InuCompactModeDms">個人チャット</string>
+    <string name="InuDisableTelemetry">ニュースのテレメトリーを無効化</string>
+    <string name="InuDisableTelemetryInfo">注: おすすめの精度が下がる場合があります</string>
     <string name="InuDontAutoplayWidgets">ウィジェットを自動再生しない</string>
     <string name="InuDontAutoplayWidgetsInfo">メッセージ内のインタラクティブウィジェットはタップするまで開始されません</string>
     <string name="InuWidgetPlaceholderTitle">インタラクティブウィジェット</string>

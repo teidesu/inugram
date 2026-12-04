@@ -163,6 +163,7 @@
     <string name="InuHideAiEditor">Кнопка AI редактора</string>
     <string name="InuHideMessageSummary">Кнопка AI-резюме повідомлення</string>
     <string name="InuHideIvSummary">Резюме Instant View</string>
+    <string name="InuHideAiRewriteMenu">AI-переписування в меню надсилання</string>
     <string name="InuClearHints">Закрити всі підказки</string>
     <string name="InuClearHintsDone">Усі підказки закрито</string>
     <string name="InuRestartRequired">Необхідно перезапустити додаток для застосування змін</string>
@@ -244,6 +245,8 @@
     <string name="InuCompactModeChannels">Канали</string>
     <string name="InuCompactModeGroups">Групи</string>
     <string name="InuCompactModeDms">Особисті чати</string>
+    <string name="InuDisableTelemetry">Вимкнути телеметрію Новин</string>
+    <string name="InuDisableTelemetryInfo">Примітка: якість рекомендацій може погіршитися</string>
     <string name="InuDontAutoplayWidgets">Не запускати віджети автоматично</string>
     <string name="InuDontAutoplayWidgetsInfo">Інтерактивні віджети в повідомленнях запускаються лише після натискання</string>
     <string name="InuWidgetPlaceholderTitle">Інтерактивний віджет</string>

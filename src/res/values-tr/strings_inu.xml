@@ -163,6 +163,7 @@
     <string name="InuHideAiEditor">Yapay zeka düzenleyici düğmesi</string>
     <string name="InuHideMessageSummary">Mesaj özeti düğmesi</string>
     <string name="InuHideIvSummary">Anında Görünüm özeti</string>
+    <string name="InuHideAiRewriteMenu">Gönderme menüsünde yapay zeka ile yeniden yazma</string>
     <string name="InuClearHints">Tüm ipuçlarını kapat</string>
     <string name="InuClearHintsDone">Tüm ipuçları kapatıldı</string>
     <string name="InuRestartRequired">Değişikliklerin uygulanması için yeniden başlatma gerekiyor</string>
@@ -244,6 +245,8 @@
     <string name="InuCompactModeChannels">Kanallar</string>
     <string name="InuCompactModeGroups">Gruplar</string>
     <string name="InuCompactModeDms">Özel sohbetler</string>
+    <string name="InuDisableTelemetry">Haberler telemetrisini devre dışı bırak</string>
+    <string name="InuDisableTelemetryInfo">Not: Öneri kalitesi düşebilir</string>
     <string name="InuDontAutoplayWidgets">Widget\'ları otomatik oynatma</string>
     <string name="InuDontAutoplayWidgetsInfo">Mesajlardaki etkileşimli widget\'lar yalnızca dokunduktan sonra başlar</string>
     <string name="InuWidgetPlaceholderTitle">Etkileşimli widget</string>
