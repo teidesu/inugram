@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Fri, 4 Dec 2026 10:48:13 +0400
+Subject: fix crash when the shared media row is removed and re-added before the profile list lays out
+
+---
+ .../java/org/telegram/ui/ProfileActivity.java    | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -626,6 +626,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+     private TextCell setAvatarCell;
+ 
+     private int rowCount;
++    private final SparseIntArray inu_rowIds = new SparseIntArray();
+ 
+     private int setAvatarRow;
+     private int setAvatarSectionRow;
+@@ -11644,6 +11645,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         if (sharedMediaRow == -1) {
+             bottomPaddingRow = rowCount++;
+         }
++        new DiffCallback().fillPositions(inu_rowIds);
+         final int actionBarHeight = actionBar != null ? ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) : 0;
+         if (listView == null || prevRowsCount > rowCount || listContentHeight != 0 && listContentHeight + actionBarHeight + getHeaderExtraHeight() < listView.getMeasuredHeight()) {
+             lastMeasuredContentWidth = 0;
+@@ -13551,6 +13553,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+ 
+         public ListAdapter(Context context) {
+             mContext = context;
++            // the shared media row is one view: a removed holder must be reused when the row comes back in the same layout
++            setHasStableIds(true);
++        }
++
++        @Override
++        public long getItemId(int position) {
++            if (position >= membersStartRow && position < membersEndRow) {
++                final TLRPC.ChatParticipant participant = !sortedUsers.isEmpty()
++                    ? visibleChatParticipants.get(visibleSortedUsers.get(position - membersStartRow))
++                    : visibleChatParticipants.get(position - membersStartRow);
++                return -1 - participant.user_id;
++            }
++            return inu_rowIds.get(position, Integer.MIN_VALUE + position);
+         }
+ 
+         @Override
+@@ -16103,6 +16118,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             put(++pointer, languageRow, sparseIntArray);
+             put(++pointer, premiumRow, sparseIntArray);
+             put(++pointer, starsRow, sparseIntArray);
++            put(++pointer, tonRow, sparseIntArray);
+             put(++pointer, businessRow, sparseIntArray);
+             put(++pointer, premiumSectionsRow, sparseIntArray);
+             put(++pointer, premiumGiftingRow, sparseIntArray);
