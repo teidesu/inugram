@@ -117,7 +117,7 @@ index 0000000..0000000 100644
                      if (prevUnreadCount != 0 || count != 0) {
                          if (count == 0) {
                              database.executeFast(String.format(Locale.US, "UPDATE messages_v2 SET read_state = read_state | 2 WHERE uid = %d AND mention = 1 AND read_state IN(0, 1)", did)).stepThis().dispose();
-@@ -7928,6 +7937,9 @@ public class MessagesStorage extends BaseController {
+@@ -7929,6 +7938,9 @@ public class MessagesStorage extends BaseController {
                          while (cursor.next()) {
                              long did = cursor.longValue(0);
                              notFoundMentions.remove((Integer) cursor.intValue(4));
@@ -128,7 +128,7 @@ index 0000000..0000000 100644
                                  int unread_count = dialogsToUpdateMentions.get(did, -1);
                                  if (unread_count < 0) {
 @@ -7945,6 +7957,9 @@ public class MessagesStorage extends BaseController {
-                             channelId = cursor.longValue(5);
+                             }
                          }
                          cursor.dispose();
 +                        if (desu.inugram.helpers.DebugLogUtils.isEnabled()) {

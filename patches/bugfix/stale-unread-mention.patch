@@ -4,9 +4,9 @@ Date: Fri, 6 Nov 2026 22:06:02 +0400
 Subject: fix stale unread mention from breaking "jump to mention" button
 
 ---
- .../telegram/messenger/MessagesStorage.java   | 161 +++++++++++++++++-
+ .../telegram/messenger/MessagesStorage.java   | 167 ++++++++++++++++--
  .../java/org/telegram/ui/ChatActivity.java    |   2 +-
- 2 files changed, 155 insertions(+), 8 deletions(-)
+ 2 files changed, 158 insertions(+), 11 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 index 0000000..0000000 100644
@@ -180,6 +180,29 @@ index 0000000..0000000 100644
                  usersDict.put(user.id, user);
              }
          }
+@@ -7780,11 +7905,12 @@ public class MessagesStorage extends BaseController {
+                 }
+                 if (!isEmpty(mentions)) {
+                     for (int b = 0, N = mentions.size(); b < N; b++) {
++                        long inu_key = mentions.keyAt(b);
+                         ArrayList<Integer> arrayList = mentions.valueAt(b);
+                         ArrayList<Integer> notFoundMentions = new ArrayList<>(arrayList);
+                         String ids = TextUtils.join(",", arrayList);
+-                        long channelId = 0;
+-                        SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, read_state, out, mention, mid, is_channel FROM messages_v2 WHERE mid IN(%s)", ids));
++                        long channelId = -inu_key;
++                        SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT uid, read_state, out, mention, mid, is_channel FROM messages_v2 WHERE mid IN(%s) AND " + (inu_key != 0 ? "uid = " + inu_key : "is_channel = 0"), ids));
+                         while (cursor.next()) {
+                             long did = cursor.longValue(0);
+                             notFoundMentions.remove((Integer) cursor.intValue(4));
+@@ -7802,7 +7928,6 @@ public class MessagesStorage extends BaseController {
+                                     dialogsToUpdateMentions.put(did, Math.max(0, unread_count - 1));
+                                 }
+                             }
+-                            channelId = cursor.longValue(5);
+                         }
+                         cursor.dispose();
+                         if (!notFoundMentions.isEmpty() && channelId != 0) {
 @@ -9824,17 +9949,17 @@ public class MessagesStorage extends BaseController {
          return result[0];
      }
