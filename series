@@ -485,3 +485,4 @@ bugfix/news-post-text-redraw.patch
 debloat/disable-telemetry.patch
 feature/news-remember-feed.patch
 feature/news-hide-tabs-on-scroll.patch
+bugfix/news-post-bottom-gap.patch
