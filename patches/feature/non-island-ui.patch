@@ -7,7 +7,7 @@ Subject: non-island ui in various parts of the app
  .../org/telegram/ui/ActionBar/ActionBar.java  |  53 +++--
  .../ui/ActionBar/ActionBarLayout.java         |   2 +-
  .../telegram/ui/ActionBar/BaseFragment.java   |   6 +-
- .../ui/ActionBar/SimpleActionBar.java         |  87 ++++++--
+ .../ui/ActionBar/SimpleActionBar.java         |  89 ++++++--
  .../ui/ActionBar/SimpleActionBarMenu.java     |  14 +-
  .../org/telegram/ui/CacheControlActivity.java |  20 +-
  .../org/telegram/ui/CachedMediaLayout.java    |   2 +-
@@ -23,7 +23,7 @@ Subject: non-island ui in various parts of the app
  .../ui/Components/ChatAvatarContainer.java    |   1 +
  .../ui/Components/ChatSearchTabs.java         |   2 +-
  .../DialogsActivityTopPanelLayout.java        |  20 +-
- .../ui/Components/FilterTabsView.java         |  32 ++-
+ .../ui/Components/FilterTabsView.java         |  40 +++-
  .../ui/Components/FragmentContextView.java    |  11 +-
  .../FragmentContextViewWavesDrawable.java     |  29 ++-
  .../ui/Components/FragmentSearchField.java    |  13 +-
@@ -48,6 +48,7 @@ Subject: non-island ui in various parts of the app
  .../org/telegram/ui/DataUsage2Activity.java   |  31 ++-
  .../java/org/telegram/ui/DialogsActivity.java | 171 ++++++++++-----
  .../ui/Gifts/ResaleGiftsFragment.java         |   2 +
+ .../java/org/telegram/ui/NewsActivity.java    |  17 +-
  .../java/org/telegram/ui/ProfileActivity.java |  63 ++++--
  .../java/org/telegram/ui/QrShare/QrGlass.java |   3 +
  .../org/telegram/ui/QrShare/QrShareView.java  |   1 +
@@ -64,7 +65,7 @@ Subject: non-island ui in various parts of the app
  .../java/org/telegram/ui/iv/RichEditor.java   |   4 +-
  .../utils/glass/BaseFragmentSimpleGlass.java  |   6 +-
  .../utils/glass/GlassCaptureSourceCanvas.java |  52 +++--
- 60 files changed, 1340 insertions(+), 414 deletions(-)
+ 61 files changed, 1361 insertions(+), 420 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 index 0000000..0000000 100644
@@ -358,6 +359,15 @@ index 0000000..0000000 100644
              actionMode.getLayoutParams().height = rowHeight;
          }
          if (actionModeTitle != null) {
+@@ -900,7 +924,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+             } else {
+                 l = lp.leftMargin;
+             }
+-            final int t = rowTop + (rowHeight - h) / 2 + lp.topMargin - lp.bottomMargin;
++            final int t = (lp.gravity & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.BOTTOM ? rowTop + rowHeight - h - lp.bottomMargin : rowTop + (rowHeight - h) / 2 + lp.topMargin - lp.bottomMargin;
+             child.layout(l, t, l + w, t + h);
+         }
+     }
 @@ -933,11 +957,11 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
      }
  
@@ -2251,17 +2261,39 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsVi
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-@@ -1109,6 +1109,9 @@ public class FilterTabsView extends FrameLayout {
+@@ -942,6 +942,7 @@ public class FilterTabsView extends FrameLayout {
+     };
+ 
+     private final boolean inu_folderTabs;
++    private final boolean inu_md3;
+ 
+     private int inu_displayMode() {
+         return FolderHelper.getDisplayMode(inu_folderTabs);
+@@ -952,8 +953,13 @@ public class FilterTabsView extends FrameLayout {
+     }
+ 
+     public FilterTabsView(Context context, Theme.ResourcesProvider resourcesProvider, boolean inu_folderTabs) {
++        this(context, resourcesProvider, inu_folderTabs, desu.inugram.helpers.theme.NonIslandHelper.foldersBar());
++    }
++
++    public FilterTabsView(Context context, Theme.ResourcesProvider resourcesProvider, boolean inu_folderTabs, boolean inu_md3) {
+         super(context);
+         this.inu_folderTabs = inu_folderTabs;
++        this.inu_md3 = inu_md3;
+         this.resourcesProvider = resourcesProvider;
+         textCounterPaint.setTextSize(dpf2(11f));
+         textCounterPaint.setTypeface(AndroidUtilities.bold());
+@@ -1109,6 +1115,9 @@ public class FilterTabsView extends FrameLayout {
          listView.setSelectorType(9);
          listView.setSelectorRadius(6);
          ThemeBind.listSelectorColor(listView, selectorColorKey, resourcesProvider);
-+        if (desu.inugram.helpers.theme.NonIslandHelper.foldersBar()) {
++        if (inu_md3) {
 +            desu.inugram.helpers.theme.NonIslandHelper.applyMd3TabsStyle(selectorDrawable, listView, Theme.getColor(selectorColorKey, resourcesProvider));
 +        }
          listView.setLayoutManager(layoutManager = new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false) {
  
              @Override
-@@ -1270,7 +1273,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1270,7 +1279,7 @@ public class FilterTabsView extends FrameLayout {
          unreadOnlyBannerVisible = visible;
          if (visible && unreadOnlyBanner == null) {
              unreadOnlyBanner = new UnreadOnlyBanner(getContext());
@@ -2270,14 +2302,14 @@ index 0000000..0000000 100644
          }
          if (unreadOnlyBannerAnimator != null) {
              unreadOnlyBannerAnimator.cancel();
-@@ -1689,15 +1692,28 @@ public class FilterTabsView extends FrameLayout {
+@@ -1689,15 +1698,28 @@ public class FilterTabsView extends FrameLayout {
  
              final float add = additionalTabWidth / 2f;
  
 -            final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
 -            selectorDrawable.setBounds((int) (indicatorX - dp(FolderHelper.getTabInternalPadding(inu_displayMode())) - add), y, (int) (indicatorX + indicatorWidth + dp(FolderHelper.getTabInternalPadding(inu_displayMode())) + add), y + dp(28));
 -            selectorDrawable.setAlpha(31);
-+            if (desu.inugram.helpers.theme.NonIslandHelper.foldersBar()) {
++            if (inu_md3) {
 +                desu.inugram.helpers.theme.NonIslandHelper.setMd3TabIndicatorBounds(selectorDrawable, indicatorX, indicatorWidth, listView.getBottom(), 0f, inu_indicatorAtTop);
 +            } else {
 +                final int y = listView.getTop() + listView.getMeasuredHeight() / 2 - dp(14);
@@ -2302,20 +2334,22 @@ index 0000000..0000000 100644
  
      @Override
      protected void onSizeChanged(int w, int h, int oldw, int oldh) {
-@@ -1709,6 +1725,12 @@ public class FilterTabsView extends FrameLayout {
+@@ -1709,6 +1731,14 @@ public class FilterTabsView extends FrameLayout {
  
      @Override
      protected void dispatchDraw(@NonNull Canvas canvas) {
-+        if (inu_classicBackground != null) {
-+            inu_classicBackground.setBounds(0, 0, getWidth(), getHeight());
-+            inu_classicBackground.draw(canvas);
++        if (inu_classicBackground != null || inu_md3) {
++            if (inu_classicBackground != null) {
++                inu_classicBackground.setBounds(0, 0, getWidth(), getHeight());
++                inu_classicBackground.draw(canvas);
++            }
 +            super.dispatchDraw(canvas);
 +            return;
 +        }
          canvas.save();
          canvas.clipPath(clipPath);
          super.dispatchDraw(canvas);
-@@ -1770,7 +1792,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1770,7 +1800,7 @@ public class FilterTabsView extends FrameLayout {
                  updateTabsWidths();
              }
          }
@@ -4439,6 +4473,80 @@ index 0000000..0000000 100644
          simpleActionBar.setBackground(null);
  
          final BalancePill balanceView = new BalancePill(context, currentAccount, resourceProvider);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -440,6 +440,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             private final Paint fadePaint = new Paint();
+             private int fadeColor, fadeHeight;
+             @Override protected void onDraw(Canvas canvas) {
++                if (getBackground() != null) return;
+                 int color = getThemedColor(Theme.key_windowBackgroundWhite);
+                 if (fadePaint.getShader() == null || fadeColor != color || fadeHeight != getHeight()) {
+                     fadeColor = color;
+@@ -456,13 +457,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             }
+         };
+         headerFade.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
++        desu.inugram.helpers.theme.NonIslandHelper.applyClassicHeaderBackground(headerFade, null, resourceProvider, getBaseSimpleGlass());
+         root.addView(headerFade, root.indexOfChild(simpleActionBar), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
+         searchField = createSearchField(context);
+         // Under the header's fade, so it fades out as it scrolls beneath the tabs.
+         root.addView(searchField, root.indexOfChild(headerFade), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, DialogsActivity.SEARCH_FIELD_HEIGHT, Gravity.TOP, 7, 0, 7, 0));
+         simpleActionBar.setBackground(null);
+         tabs = createTabs(context);
+-        simpleActionBar.addView(tabs, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
++        simpleActionBar.addView(tabs, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL | (desu.inugram.helpers.theme.NonIslandHelper.headers() ? Gravity.BOTTOM : 0)));
+         GlassSourceColor source = saveInterestsBlurSource = new GlassSourceColor();
+         source.setColor(getThemedColor(Theme.key_windowBackgroundWhite));
+         BlurredBackgroundDrawableViewFactory factory = new BlurredBackgroundDrawableViewFactory(source);
+@@ -745,8 +747,9 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+             if (state.refreshLayout != null) state.refreshLayout.setIndicatorTop(listTop);
+         }
+         updateSearchField();
+-        if (headerFade != null && headerFade.getLayoutParams().height != top + dp(8)) {
+-            headerFade.getLayoutParams().height = top + dp(8);
++        final int inu_fadeHeight = top + (desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : dp(8));
++        if (headerFade != null && headerFade.getLayoutParams().height != inu_fadeHeight) {
++            headerFade.getLayoutParams().height = inu_fadeHeight;
+             headerFade.requestLayout();
+         }
+     }
+@@ -2852,7 +2855,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+ 
+     /** As far under the header's buttons as the chat list's pill is under its header row. */
+     private int getSearchFieldTop() {
+-        return getHeaderHeight() - dp(9);
++        return getHeaderHeight() - (desu.inugram.helpers.theme.NonIslandHelper.headers() ? 0 : dp(9));
+     }
+ 
+     /** Distance the page's list has scrolled from its top, up to the pill's height. */
+@@ -2924,7 +2927,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+      * 6.666dp inset, 7dp vertical padding), hugging its two tabs. Its indicator follows the pager while swiping.
+      */
+     private FilterTabsView createTabs(Context context) {
+-        FilterTabsView view = new FilterTabsView(context, resourceProvider) {
++        FilterTabsView view = new FilterTabsView(context, resourceProvider, false, desu.inugram.helpers.theme.NonIslandHelper.headers()) {
+             @Override protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                 int width = 2 * dp(23.5f - 12) + getPaddingLeft() + getPaddingRight(), tabs = 0;
+                 for (int i = 0; i < getTabsCount(); i++) tabs += getTab(i).getWidth(false) + dp(24);
+@@ -2939,11 +2942,15 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+                 return super.onInterceptTouchEvent(ev);
+             }
+         };
++        if (desu.inugram.helpers.theme.NonIslandHelper.headers()) {
++            view.inu_setTabsHeight(desu.inugram.helpers.theme.NonIslandHelper.FOLDERS_BAR_HEIGHT_DP);
++        } else {
+         view.setBlurredBackground(getBaseSimpleGlass().factory.create(view)
+             .setColorProvider(BlurredBackgroundProviderImpl.topPanelTabs(resourceProvider))
+             .setRadius(dp(18))
+             .setPadding(dp(6.666f)));
+         view.setPadding(0, dp(7), 0, dp(7));
++        }
+         view.setDelegate(new FilterTabsView.FilterTabsViewDelegate() {
+             @Override public void onPageSelected(FilterTabsView.Tab tab, boolean forward) {
+                 if (pager != null) pager.scrollToPosition(tab.id);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java

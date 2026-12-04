@@ -717,7 +717,7 @@ index 0000000..0000000 100644
  public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFragmentDelegate, NotificationCenter.NotificationCenterDelegate, WindowAnimatedInsetsProvider.Listener {
  
      private GlassSourceColor saveInterestsBlurSource;
-@@ -488,7 +490,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -490,7 +492,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          loadCategories();
          Bulletin.addDelegate(this, new Bulletin.Delegate() {
              @Override public int getBottomOffset(int tag) {
@@ -726,7 +726,7 @@ index 0000000..0000000 100644
              }
          });
          return root;
-@@ -1214,7 +1216,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1217,7 +1219,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      }
  
      private int getListBottomPadding(int page) {
@@ -735,7 +735,7 @@ index 0000000..0000000 100644
          return page == SEARCH ? Math.max(padding, imeHeight) : padding;
      }
  
-@@ -1259,7 +1261,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1262,7 +1264,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              saveInterestsButton.setCount(selectedCategories.size(), animated);
              saveInterestsPill.setContentDescription(getString(R.string.NewsSaveInterests) + ", " + selectedCategories.size());
              FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) saveInterestsPill.getLayoutParams();
@@ -744,7 +744,7 @@ index 0000000..0000000 100644
              saveInterestsPill.setLayoutParams(params);
          }
          for (int i = 0; i < feeds.length; i++) {
-@@ -1540,7 +1542,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1543,7 +1545,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          int[] location = new int[2];
          fragmentView.getLocationInWindow(location);
          int insetTop = location[1] + getHeaderHeight();
@@ -753,7 +753,7 @@ index 0000000..0000000 100644
          int available = fragmentView.getRootView().getHeight() - insetTop - insetBottom;
          int width = cell.getWidth(), height = cell.getHeight();
          float scale = Math.min((width - dp(16)) / (float) width, (available - menuHeight - dp(16)) / (float) height); // [NEWS-PREVIEW] the most of the screen: 8dp margins
-@@ -1987,7 +1989,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1990,7 +1992,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          int[] location = new int[2];
          fragmentView.getLocationInWindow(location);
          int insetTop = location[1] + getHeaderHeight();
