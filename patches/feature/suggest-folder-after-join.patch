@@ -30,7 +30,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26466,6 +26466,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26468,6 +26468,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.joinedGroup) {
              final long chatId = (long) args[0];
              if (getDialogId() != -chatId || currentChat == null) return;
@@ -38,7 +38,7 @@ index 0000000..0000000 100644
  
              final boolean admin = currentChat.admin_rights != null;
              final boolean owner = currentChat.creator;
-@@ -43172,6 +43173,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -43174,6 +43175,7 @@ public class ChatActivity extends BaseFragment implements
                          getNotificationCenter().postNotificationName(NotificationCenter.channelRecommendationsLoaded, cell.channelRecommendationsCell.chatId);
                      }
                      getMessagesController().addUserToChat(chat.id, getUserConfig().getCurrentUser(), 0, null, ChatActivity.this, () -> {

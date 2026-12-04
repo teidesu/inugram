@@ -52,7 +52,7 @@ index 0000000..0000000 100644
  
          updatePinnedListButton(false);
      }
-@@ -29888,7 +29890,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -29890,7 +29892,7 @@ public class ChatActivity extends BaseFragment implements
          return false;
      }
  
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
          updatePinnedMessageView(animated, 0);
      }
  
-@@ -30007,6 +30009,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -30009,6 +30011,7 @@ public class ChatActivity extends BaseFragment implements
          if (currentEncryptedChat != null || chatMode != 0) {
              return;
          }

@@ -20,7 +20,7 @@ index 0000000..0000000 100644
          DialogsActivity fragment = new DialogsActivity(args);
          fragment.setDelegate(ChatActivity.this);
          presentFragment(fragment);
-@@ -35324,6 +35325,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35326,6 +35327,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  args.putBoolean("hasInvoice", forwardingMessage.isInvoice());
                  args.putBoolean("canSelectTopics", true);
@@ -28,7 +28,7 @@ index 0000000..0000000 100644
                  DialogsActivity fragment = new DialogsActivity(args);
                  fragment.setDelegate(this);
                  presentFragment(fragment);
-@@ -36397,8 +36399,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36399,8 +36401,9 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
          }
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
              if (chat != null) {
                  for (int i = 0; i < fmessages.size(); i++) {
                      int sendError = SendMessagesHelper.canSendMessageToChat(chat, fmessages.get(i));
-@@ -36410,8 +36413,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -36412,8 +36415,8 @@ public class ChatActivity extends BaseFragment implements
              }
          }
  
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
                  if (fragment.resetDelegate) {
                      fragment.setDelegate(null);
                  }
-@@ -36432,7 +36435,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -36434,7 +36437,9 @@ public class ChatActivity extends BaseFragment implements
  
                  messagePreviewParams = null;
                  hideFieldPanel(false);
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
                      final long did = dids.get(a).dialogId;
                      final Long price = prices == null ? (Long) 0L : prices.get(did);
                      if (message != null) {
-@@ -36448,7 +36453,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -36450,7 +36455,7 @@ public class ChatActivity extends BaseFragment implements
                  ChatHelper.clearForwardFlags();
                  fragment.finishFragment();
                  createUndoView();

@@ -2,6 +2,8 @@ package desu.inugram.helpers.theme
 
 import android.animation.ValueAnimator
 import android.graphics.Canvas
+import android.graphics.Outline
+import android.graphics.Path
 import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
@@ -57,6 +59,28 @@ object NonIslandHelper {
 
     @JvmStatic
     fun chatElements(): Boolean = InuConfig.NON_ISLAND_CHAT_ELEMENTS.value
+
+    private val dimHoleOutline = Outline()
+    private val dimHoleRect = Rect()
+    private val dimHoleRectF = RectF()
+    private val dimHolePath = Path()
+    private val dimHoleLocation = IntArray(2)
+    private val dimLocation = IntArray(2)
+
+    @JvmStatic
+    fun clipOutDimHole(canvas: Canvas, dimView: View, hole: View) {
+        dimView.getLocationInWindow(dimLocation)
+        hole.getLocationInWindow(dimHoleLocation)
+        dimHoleOutline.setEmpty()
+        hole.outlineProvider?.getOutline(hole, dimHoleOutline)
+        if (!dimHoleOutline.getRect(dimHoleRect)) dimHoleRect.set(0, 0, hole.width, hole.height)
+        dimHoleRect.offset(dimHoleLocation[0] - dimLocation[0], dimHoleLocation[1] - dimLocation[1])
+        val radius = dimHoleOutline.radius.coerceAtLeast(0f)
+        dimHolePath.rewind()
+        dimHoleRectF.set(dimHoleRect)
+        dimHolePath.addRoundRect(dimHoleRectF, radius, radius, Path.Direction.CW)
+        canvas.clipOutPath(dimHolePath)
+    }
 
     @JvmStatic
     fun headers(): Boolean = InuConfig.NON_ISLAND_HEADERS.value
