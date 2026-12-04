@@ -184,13 +184,11 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             }
 
             TOGGLE_NAVIGATION_DRAWER -> if (isSplitSwitchClick(view, x)) {
-                val new = InuConfig.NAVIGATION_DRAWER.toggle()
+                val new = !InuConfig.NAVIGATION_DRAWER.value
                 (view as? SettingButtonCell)?.isChecked = new
-                if (new) DrawerHelper.ensureSetup(parentLayout) else DrawerHelper.teardown(parentLayout)
+                val needsRestart = DrawerHelper.setEnabled(parentLayout, new)
                 softRebuild()
-                if (new && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && InuConfig.DRAWER_BACK_GESTURE.value) {
-                    showRestartBulletin()
-                }
+                if (needsRestart) showRestartBulletin()
             } else {
                 presentFragment(DrawerMenuOrderActivity())
             }

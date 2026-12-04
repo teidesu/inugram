@@ -3,6 +3,7 @@ package desu.inugram.helpers.dialogs
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Context
+import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -119,6 +120,12 @@ object DrawerHelper {
             notifyDataChanged()
             refreshUpdateState()
         }
+    }
+
+    fun setEnabled(layout: INavigationLayout?, enabled: Boolean): Boolean {
+        InuConfig.NAVIGATION_DRAWER.value = enabled
+        if (enabled) ensureSetup(layout) else teardown(layout)
+        return enabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && InuConfig.DRAWER_BACK_GESTURE.value
     }
 
     @JvmStatic

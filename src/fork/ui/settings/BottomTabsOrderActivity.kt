@@ -63,6 +63,11 @@ class BottomTabsOrderActivity : MenuOrderActivity<Item>() {
     }
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(
+            UItem.asRippleCheck(TOGGLE_ENABLED, LocaleController.getString(R.string.Enable))
+                .setChecked(!InuConfig.BOTTOM_TABS_HIDE.value)
+        )
+        items.add(UItem.asShadow(SHADOW_ENABLED, null))
         val preview = preview ?: BottomTabsPreview(context, currentAccount).also { preview = it }
         items.add(UItem.asCustom(preview, LayoutHelper.WRAP_CONTENT))
         items.add(UItem.asShadow(SHADOW_PREVIEW, null))
@@ -81,6 +86,15 @@ class BottomTabsOrderActivity : MenuOrderActivity<Item>() {
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
         when (item.id) {
+            TOGGLE_ENABLED -> {
+                val new = !InuConfig.BOTTOM_TABS_HIDE.toggle()
+                (view as? TextCheckCell)?.apply {
+                    setChecked(new)
+                    setBackgroundColorAnimated(new, Theme.getColor(if (new) Theme.key_windowBackgroundChecked else Theme.key_windowBackgroundUnchecked))
+                }
+                softRebuild()
+            }
+
             TOGGLE_MATERIAL3 -> {
                 (view as? TextCheckCell)?.isChecked = InuConfig.M3_BOTTOM_TABS.toggle()
                 applyStyle()
@@ -211,6 +225,8 @@ class BottomTabsOrderActivity : MenuOrderActivity<Item>() {
         private const val PREVIEW_PADDING = 12
         private const val MATERIAL_RADIUS = 12f
         private val SETTINGS_ENTRIES = setOf(Item.SETTINGS, Item.PROFILE)
+        private val TOGGLE_ENABLED = InuUtils.generateId()
+        private val SHADOW_ENABLED = InuUtils.generateId()
         private val SHADOW_PREVIEW = InuUtils.generateId()
         private val SHADOW_OPTIONS = InuUtils.generateId()
         private val TOGGLE_MATERIAL3 = InuUtils.generateId()

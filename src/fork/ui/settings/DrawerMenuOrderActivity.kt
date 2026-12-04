@@ -9,6 +9,7 @@ import desu.inugram.helpers.dialogs.DrawerHelper
 import desu.inugram.helpers.menu.DrawerMenuConfig
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.TextCheckCell
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
@@ -27,6 +28,11 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
     override fun getTitle(): CharSequence = LocaleController.getString(R.string.InuNavigationDrawer)
 
     override fun fillItems(items: ArrayList<UItem>, adapter: UniversalAdapter) {
+        items.add(
+            UItem.asRippleCheck(TOGGLE_ENABLED, LocaleController.getString(R.string.Enable))
+                .setChecked(InuConfig.NAVIGATION_DRAWER.value)
+        )
+        items.add(UItem.asShadow(SHADOW_ENABLED, null))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             items.add(
                 mkTwoLineCheckItem(
@@ -58,6 +64,17 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
     }
 
     override fun onClick(item: UItem, view: View, position: Int, x: Float, y: Float) {
+        if (item.id == TOGGLE_ENABLED) {
+            val new = !InuConfig.NAVIGATION_DRAWER.value
+            (view as? TextCheckCell)?.apply {
+                setChecked(new)
+                setBackgroundColorAnimated(new, Theme.getColor(if (new) Theme.key_windowBackgroundChecked else Theme.key_windowBackgroundUnchecked))
+            }
+            val needsRestart = DrawerHelper.setEnabled(parentLayout, new)
+            softRebuild()
+            if (needsRestart) showRestartBulletin()
+            return
+        }
         if (item.id == TOGGLE_BACK_GESTURE) {
             (view as? SettingButtonCell)?.isChecked = InuConfig.DRAWER_BACK_GESTURE.toggle()
             if (InuConfig.NAVIGATION_DRAWER.value) showRestartBulletin()
@@ -76,6 +93,8 @@ class DrawerMenuOrderActivity : MenuOrderActivity<DrawerMenuConfig.Item>() {
     }
 
     companion object {
+        private val TOGGLE_ENABLED = InuUtils.generateId()
+        private val SHADOW_ENABLED = InuUtils.generateId()
         private val TOGGLE_BACK_GESTURE = InuUtils.generateId()
         private val TOGGLE_BOTTOM_ACCOUNTS = InuUtils.generateId()
         private val TOGGLE_FLOATING = InuUtils.generateId()
