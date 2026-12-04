@@ -15,6 +15,7 @@ import desu.inugram.helpers.plugins.ui.PluginActions
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MediaDataController
+import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
@@ -133,6 +134,10 @@ class DrawerLayoutAdapter(
                 DrawerMenuConfig.Item.SAVED_MESSAGES ->
                     items.add(Item(11, LocaleController.getString(R.string.SavedMessages), R.drawable.msg_saved))
 
+                DrawerMenuConfig.Item.NEWS -> if (MessagesController.getInstance(UserConfig.selectedAccount).newsFeedAllowed()) {
+                    items.add(Item(ITEM_NEWS, LocaleController.getString(R.string.NewsTitle), entry.item.iconRes))
+                }
+
                 DrawerMenuConfig.Item.ARCHIVE -> if (PullActionHelper.shouldShowArchiveEntry(UserConfig.selectedAccount)) {
                     items.add(Item(ITEM_ARCHIVE, LocaleController.getString(R.string.ArchivedChats), R.drawable.msg_archive))
                 }
@@ -177,6 +182,7 @@ class DrawerLayoutAdapter(
         const val ITEM_PLUGINS = 19
         const val ITEM_NEW_CHANNEL = 20
         const val ITEM_NIGHT_MODE = 21
+        const val ITEM_NEWS = 22
     }
 
     class Item private constructor(

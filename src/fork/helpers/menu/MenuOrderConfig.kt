@@ -309,6 +309,7 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
         CONTACTS("contacts", R.string.Contacts, R.drawable.msg_contacts),
         CALLS("calls", R.string.Calls, R.drawable.msg_calls),
         SAVED_MESSAGES("saved_messages", R.string.SavedMessages, R.drawable.msg_saved),
+        NEWS("news", R.string.NewsTitle, R.drawable.inu_news_outline),
         ARCHIVE("archive", R.string.ArchivedChats, R.drawable.msg_archive),
         PROXY("proxy", R.string.ProxySettings, R.drawable.outline_shield_check),
         NIGHT_MODE("night_mode", R.string.InuDrawerMenuNightMode, R.drawable.menu_night_mode_24),
@@ -329,6 +330,7 @@ class DrawerMenuConfig(key: String) : MenuOrderConfig<DrawerMenuConfig.Item>(key
     companion object {
         private val OFF_BY_DEFAULT = setOf(
             Item.NEW_CHANNEL,
+            Item.NEWS,
             // #if PLUGINS
             Item.PLUGINS,
             // #endif

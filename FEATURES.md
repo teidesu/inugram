@@ -17,6 +17,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
     - 🐶 items stacked at the bottom, next to the account switcher
       - 🐶 floating drawer: a rounded card as tall as its content
   - 🐶 night mode switch item
+  - 🐶 news item, opens the news feed as a standalone page
   - 🐶 swiping right on the bottom tabs opens the drawer from any tab or folder
   - 🐶 material 3 styling: pill rows, rounded edge, inline account list, floating theme toggle
 - monet (material you) theme support - *based on [NagramX](https://github.com/risin42/NagramX)*, 🐶 improved. plus a quick switcher in appearance settings (light/dark/amoled/auto)

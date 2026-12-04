@@ -480,3 +480,4 @@ bugfix/profile-shared-media-recycle-crash.patch
 misc/debug-dialogs-list.patch
 bugfix/emoji-comment-button-over-reply.patch
 feature/save-uncached-media.patch
+feature/news-standalone.patch

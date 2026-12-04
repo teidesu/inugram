@@ -65,6 +65,7 @@ import org.telegram.ui.GroupCreateActivity
 import org.telegram.ui.IUpdateLayout
 import org.telegram.ui.LaunchActivity
 import org.telegram.ui.MainTabsActivity
+import org.telegram.ui.NewsActivity
 import org.telegram.ui.ProfileActivity
 import org.telegram.ui.ProxyListActivity
 import org.telegram.ui.SelectAnimatedEmojiDialog
@@ -767,6 +768,11 @@ object DrawerHelper {
                 close()
             }
 
+            ITEM_NEWS -> {
+                nav.presentFragment(NewsActivity().apply { inu_standalone = true })
+                close()
+            }
+
             ITEM_ARCHIVE -> {
                 val args = Bundle()
                 args.putInt("folderId", 1)
@@ -824,6 +830,7 @@ object DrawerHelper {
     private const val ITEM_PROXY = DrawerLayoutAdapter.ITEM_PROXY
     private const val ITEM_NIGHT_MODE = DrawerLayoutAdapter.ITEM_NIGHT_MODE
     private const val ITEM_ARCHIVE = DrawerLayoutAdapter.ITEM_ARCHIVE
+    private const val ITEM_NEWS = DrawerLayoutAdapter.ITEM_NEWS
     private const val ITEM_PLUGINS = DrawerLayoutAdapter.ITEM_PLUGINS
     private const val ITEM_NEW_CHANNEL = DrawerLayoutAdapter.ITEM_NEW_CHANNEL
 
