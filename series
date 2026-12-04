@@ -487,3 +487,4 @@ feature/news-remember-feed.patch
 feature/news-hide-tabs-on-scroll.patch
 bugfix/news-post-bottom-gap.patch
 feature/news-post-footer.patch
+bugfix/news-text-action-ripple.patch

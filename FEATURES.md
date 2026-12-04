@@ -340,6 +340,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - webm stickers played too fast (frame pacing was driven by the container's declared fps instead of frame timestamps, so variable-rate or mis-probed webm ran at up to 2x)
 - recyclerlistview double-tap requires same view
 - post opened from news floating mid-screen with empty space under it when it is the newest in the chat
+- news posts lighting up the whole row when tapping a link, spoiler, code copy button or a cut post (none of which open the post)
 - list ripple left behind when the pressed row moves because another row changed height (selector was only re-synced on scroll)
 - link ripples in album captions work across the entire group
 - link long-tap menu no longer draws the lifted link 2dp to the left of the actual text (the scrim was being nudged onto the popup's scale pivot even when it isn't morphing into a rewritten url)

@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Fri, 4 Dec 2026 23:09:00 +0400
+Subject: fix: tapping links or spoilers in news posts lights up the whole row
+
+---
+ .../main/java/org/telegram/ui/Cells/FeedItemCell.java  |  6 ++++++
+ .../java/org/telegram/ui/Cells/FeedPostTextView.java   | 10 ++++++++++
+ .../src/main/java/org/telegram/ui/NewsActivity.java    |  6 +++++-
+ 3 files changed, 21 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
+@@ -1336,6 +1336,12 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
+         canvas.restore();
+     }
+ 
++    public boolean inu_isTextActionAt(float x, float y) {
++        if (progress < 1f || bodyClip.getVisibility() != VISIBLE) return false;
++        float bx = x - bodyClip.getLeft() - bodyClip.getTranslationX(), by = y - bodyClip.getTop() - bodyClip.getTranslationY();
++        return by >= 0 && by <= bodyClip.getHeight() && ((FeedPostTextView) body).inu_hasActionAt(bx, by);
++    }
++
+     @Override
+     public boolean onTouchEvent(MotionEvent event) {
+         if (inu_footer.onTouchEvent(event)) return true;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java
+@@ -577,6 +577,16 @@ public class FeedPostTextView extends LinkSpanDrawable.LinksTextView {
+         return handled;
+     }
+ 
++    public boolean inu_hasActionAt(float x, float y) {
++        if (hit((int) x, (int) y) != null) return true;
++        final CodeCard copy = pressedCopy;
++        final URLSpanMono mono = pressedMono;
++        final boolean found = findTarget(x, y) != TARGET_NONE;
++        pressedCopy = copy;
++        pressedMono = mono;
++        return found;
++    }
++
+     private void clearPress() {
+         linkDown = false;
+         target = TARGET_NONE;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -2671,7 +2671,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+ 
+         // The gallery scrolls sideways; touching it must not light the row up.
+         @Override protected boolean canHighlightChildAt(View child, float x, float y) {
+-            return !(child instanceof FeedItemCell && (((FeedItemCell) child).isInGallery(x, y) || ((FeedItemCell) child).inu_footer.isInReactions(x, y))) && super.canHighlightChildAt(child, x, y);
++            if (child instanceof FeedItemCell) {
++                FeedItemCell cell = (FeedItemCell) child;
++                if (cell.isCut() || cell.isInGallery(x, y) || cell.inu_footer.isInReactions(x, y) || cell.inu_isTextActionAt(x, y)) return false;
++            }
++            return super.canHighlightChildAt(child, x, y);
+         }
+ 
+         @Override public void onChildAttachedToWindow(View child) {
