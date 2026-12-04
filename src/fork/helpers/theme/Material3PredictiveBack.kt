@@ -114,7 +114,7 @@ object Material3PredictiveBack {
         }
 
         override fun onBackProgressed(backEvent: BackEvent) {
-            if (invoked || !layout.predictiveInput) return
+            if (invoked || runningAnim != null || !layout.predictiveInput) return
             val rawP = backEvent.progress
             if (!attached) {
                 if (rawP <= LAZY_START) return
@@ -129,13 +129,17 @@ object Material3PredictiveBack {
             applyFrame(p, backEvent.touchY)
         }
 
+        // Some OEM gesture navs (OxygenOS 14) send onBackCancelled and onBackInvoked for the same
+        // gesture, or repeat them. Once invoked, a cancel is ignored; a cancel followed by an invoke
+        // retargets the running cancel animation to commit.
         override fun onBackCancelled() {
-            invoked = false
+            if (invoked) return
             if (!attached) { undoStockPrep(); cleanupViews(); return }
             runFinishAnim(cancel = true)
         }
 
         override fun onBackInvoked() {
+            if (invoked && runningAnim != null) return
             invoked = true
             if (!attached) {
                 undoStockPrep()
@@ -251,6 +255,11 @@ object Material3PredictiveBack {
         }
 
         private fun runFinishAnim(cancel: Boolean) {
+            runningAnim?.let {
+                it.removeAllListeners()
+                it.cancel()
+                runningAnim = null
+            }
             finishCancel = cancel
             val cv = layout.containerView ?: run { finalizeStock(cancel); return }
             val cvb = layout.containerViewBack ?: run { finalizeStock(cancel); return }
