@@ -103,7 +103,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -5715,7 +5715,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -5716,7 +5716,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          getMediaDataController().putBotInfo(user.id, userFull.bot_info);
                      }
                      int index = blockePeers.indexOfKey(user.id);
@@ -112,7 +112,7 @@ index 0000000..0000000 100644
                          if (index < 0) {
                              blockePeers.put(user.id, 1);
                              getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
-@@ -6764,7 +6764,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6765,7 +6765,10 @@ public class MessagesController extends BaseController implements NotificationCe
          if (blockePeers.indexOfKey(id) >= 0) {
              return;
          }
@@ -124,7 +124,7 @@ index 0000000..0000000 100644
          if (user != null) {
              if (user.bot) {
                  getMediaDataController().removeInline(id);
-@@ -6772,7 +6775,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6773,7 +6776,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  getMediaDataController().removePeer(id);
              }
          }
@@ -133,7 +133,7 @@ index 0000000..0000000 100644
              totalBlockedCount++;
          }
          getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
-@@ -6957,8 +6960,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6958,8 +6961,10 @@ public class MessagesController extends BaseController implements NotificationCe
                  return;
              }
          }
@@ -146,7 +146,7 @@ index 0000000..0000000 100644
          if (user != null) {
              req.id = getInputPeer(user);
          } else {
-@@ -6978,7 +6983,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6979,7 +6984,7 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          loadingBlockedPeers = true;
          TLRPC.TL_contacts_getBlocked req = new TLRPC.TL_contacts_getBlocked();
@@ -155,7 +155,7 @@ index 0000000..0000000 100644
          req.limit = reset ? 20 : 100;
          getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
              if (response != null) {
-@@ -6988,13 +6993,16 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -6989,13 +6994,16 @@ public class MessagesController extends BaseController implements NotificationCe
                  getMessagesStorage().putUsersAndChats(res.users, res.chats, true, true);
                  if (reset) {
                      blockePeers.clear();
@@ -172,7 +172,7 @@ index 0000000..0000000 100644
                  loadingBlockedPeers = false;
                  getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
              }
-@@ -7700,7 +7708,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7701,7 +7709,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public ArrayList<TLRPC.Dialog> getAllDialogs() {
@@ -181,7 +181,7 @@ index 0000000..0000000 100644
      }
  
      public void putDialogsEndReachedAfterRegistration() {
-@@ -7721,7 +7729,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7722,7 +7730,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public boolean hasHiddenArchive() {
@@ -190,7 +190,7 @@ index 0000000..0000000 100644
      }
  
  
-@@ -8548,7 +8556,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -8549,7 +8557,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      StarsController.getInstance(currentAccount).invalidateProfileGifts(info);
  
                      int index = blockePeers.indexOfKey(user.id);
@@ -199,7 +199,7 @@ index 0000000..0000000 100644
                          if (index < 0) {
                              blockePeers.put(user.id, 1);
                              getNotificationCenter().postNotificationName(NotificationCenter.blockedUsersDidLoad);
-@@ -17368,7 +17376,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17411,7 +17419,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  TL_update.TL_updatePeerBlocked finalUpdate = (TL_update.TL_updatePeerBlocked) baseUpdate;
                  getMessagesStorage().getStorageQueue().postRunnable(() -> AndroidUtilities.runOnUIThread(() -> {
                      long id = MessageObject.getPeerId(finalUpdate.peer_id);
@@ -208,7 +208,7 @@ index 0000000..0000000 100644
                          if (blockePeers.indexOfKey(id) < 0) {
                              blockePeers.put(id, 1);
                          }
-@@ -20392,6 +20400,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20435,6 +20443,7 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          for (int a = 0, N = allDialogs.size(); a < N; a++) {
              TLRPC.Dialog d = allDialogs.get(a);
@@ -216,7 +216,7 @@ index 0000000..0000000 100644
              final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
              if (d instanceof TLRPC.TL_dialog || isCommunity) {
                  long dialogId = d.id;
-@@ -20628,6 +20637,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20671,6 +20680,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
                  for (int a = 0, N = allDialogs.size(); a < N; a++) {
                      final TLRPC.Dialog d = allDialogs.get(a);
@@ -224,7 +224,7 @@ index 0000000..0000000 100644
                      final boolean isCommunity = d instanceof TLRPC.TL_dialogCommunity;
                      if (d instanceof TLRPC.TL_dialog || isCommunity) {
                          long dialogId = d.id;
-@@ -20670,6 +20680,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20713,6 +20723,7 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          for (int a = 0, N = allDialogs.size(); a < N; a++) {
              TLRPC.Dialog d = allDialogs.get(a);
@@ -232,7 +232,7 @@ index 0000000..0000000 100644
              if (d instanceof TLRPC.TL_dialog) {
                  ArrayList<MessageObject> messageObjects = dialogMessage.get(d.id);
                  if (messageObjects != null) {
-@@ -20800,6 +20811,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20843,6 +20854,9 @@ public class MessagesController extends BaseController implements NotificationCe
          }
  
          hasArchivedChats = dialogsByFolder.get(1, null) != null;

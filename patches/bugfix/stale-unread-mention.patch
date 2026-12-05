@@ -4,10 +4,98 @@ Date: Fri, 6 Nov 2026 22:06:02 +0400
 Subject: fix stale unread mention from breaking "jump to mention" button
 
 ---
+ .../messenger/MessagesController.java         |  47 ++++-
  .../telegram/messenger/MessagesStorage.java   | 167 ++++++++++++++++--
  .../java/org/telegram/ui/ChatActivity.java    |   2 +-
- 2 files changed, 158 insertions(+), 11 deletions(-)
+ 3 files changed, 203 insertions(+), 13 deletions(-)
 
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -4542,6 +4542,7 @@ public class MessagesController extends BaseController implements NotificationCe
+             updatesQueueChannels.clear();
+             updatesStartWaitTimeChannels.clear();
+             gettingDifferenceChannels.clear();
++            inu_mentionsReloadsAfterDifference.clear();
+             channelsPts.clear();
+             shortPollChannels.clear();
+             needShortPollChannels.clear();
+@@ -11924,8 +11925,11 @@ public class MessagesController extends BaseController implements NotificationCe
+         TLRPC.TL_messages_getUnreadMentions req = new TLRPC.TL_messages_getUnreadMentions();
+         req.peer = peer;
+         req.limit = 1;
+-        getConnectionsManager().sendRequest(req, (response, error) -> {
++        getConnectionsManager().sendRequest(req, (response, error) -> Utilities.stageQueue.postRunnable(() -> {
+             TLRPC.messages_Messages res = (TLRPC.messages_Messages) response;
++            if (res instanceof TLRPC.TL_messages_channelMessages && inu_deferMentionsCountReload(peer.channel_id, newTaskId, res.pts)) {
++                return;
++            }
+             if (res != null) {
+                 int newCount;
+                 if (res.count != 0) {
+@@ -11938,7 +11942,43 @@ public class MessagesController extends BaseController implements NotificationCe
+             if (newTaskId != 0) {
+                 getMessagesStorage().removePendingTask(newTaskId);
+             }
+-        });
++        }));
++    }
++
++    private final LongSparseLongArray inu_mentionsReloadsAfterDifference = new LongSparseLongArray();
++
++    private boolean inu_deferMentionsCountReload(long channelId, long taskId, int serverPts) {
++        int localPts = channelsPts.get(channelId);
++        if (localPts == 0) {
++            localPts = getMessagesStorage().getChannelPtsSync(channelId);
++        }
++        if (localPts == 0 || localPts >= serverPts) {
++            return false;
++        }
++        getChannelDifference(channelId);
++        if (!gettingDifferenceChannels.get(channelId, false)) {
++            return false;
++        }
++        if (inu_mentionsReloadsAfterDifference.indexOfKey(channelId) < 0) {
++            inu_mentionsReloadsAfterDifference.put(channelId, taskId);
++        } else if (taskId != 0) {
++            getMessagesStorage().removePendingTask(taskId);
++        }
++        return true;
++    }
++
++    private void inu_finishDeferredMentionsCountReload(long channelId, boolean reload) {
++        int index = inu_mentionsReloadsAfterDifference.indexOfKey(channelId);
++        if (index < 0) {
++            return;
++        }
++        long taskId = inu_mentionsReloadsAfterDifference.valueAt(index);
++        inu_mentionsReloadsAfterDifference.removeAt(index);
++        if (reload) {
++            AndroidUtilities.runOnUIThread(() -> reloadMentionsCountForChannel(getInputPeer(-channelId), taskId));
++        } else if (taskId != 0) {
++            getMessagesStorage().removePendingTask(taskId);
++        }
+     }
+ 
+     public void reloadMentionsCountForChannels(final ArrayList<Long> arrayList) {
+@@ -14934,6 +14974,8 @@ public class MessagesController extends BaseController implements NotificationCe
+                         }
+                         if (!res.isFinal) {
+                             getChannelDifference(channelId);
++                        } else {
++                            inu_finishDeferredMentionsCountReload(channelId, true);
+                         }
+                         if (BuildVars.LOGS_ENABLED) {
+                             FileLog.d("received channel difference with pts = " + res.pts + " channelId = " + channelId);
+@@ -14956,6 +14998,7 @@ public class MessagesController extends BaseController implements NotificationCe
+                     NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
+                 });
+                 gettingDifferenceChannels.delete(channelId);
++                Utilities.stageQueue.postRunnable(() -> inu_finishDeferredMentionsCountReload(channelId, false));
+                 if (newTaskId != 0) {
+                     getMessagesStorage().removePendingTask(newTaskId);
+                 }
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
