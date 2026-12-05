@@ -859,7 +859,7 @@ index 0000000..0000000 100644
      public void clearViews() {
          if (viewPager != null) {
 -            initialFragmentPosition = viewPager.getCurrentPosition();
-+            initialFragmentPosition = desu.inugram.helpers.dialogs.MainTabsHelper.isHidden() ? 0 : viewPager.getCurrentPosition();
++            initialFragmentPosition = desu.inugram.helpers.dialogs.MainTabsHelper.isHidden() ? getStartPosition() : viewPager.getCurrentPosition();
          }
          for (int a = 0, N = fragmentsArr.size(); a < N; a++) {
              final FragmentState state = fragmentsArr.valueAt(a);
