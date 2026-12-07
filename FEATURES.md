@@ -396,6 +396,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - emoji/sticker panel bottom controls use solid backgrounds when Power Saving blur is disabled
 - lazy face detect (only on filters tab)
 - lazy chromecast init in photo viewer
+- package the Chromecast fallback image so the receiver can display it after playback fails
 - stale video seekbar leaking onto photos in photo viewer
 - fix photo zoom/video progress resetting on message edit
 - photo viewer no longer dismissing the keyboard / jumping at end of close animation (12.8 regression)

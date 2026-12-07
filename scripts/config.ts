@@ -216,6 +216,10 @@ export const forkSyncFiles: ForkSyncFile[] = [
     target: 'TMessagesProj/src/main/res/drawable',
   },
   {
+    source: 'src/res/assets/cast/default.png',
+    target: 'TMessagesProj/src/main/assets/cast',
+  },
+  {
     source: 'src/res/assets/*',
     target: 'TMessagesProj/src/main/assets',
   },
