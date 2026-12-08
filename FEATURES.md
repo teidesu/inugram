@@ -351,6 +351,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - chat list crash while flinging when RecyclerView exposes a stale child without a ViewHolder
 - dialogs list pull-to-reveal-archive glitches
 - dialogs list jumping when opening/closing forum topics (the collapsed avatar column was laid out with the filter tabs' padding, then snapped after the next dialog update; closing re-anchored against the wrong padding and left the top chats under the tabs)
+- "mark as read" missing from the selection menu (and swipe marking as unread instead) for forums with unread topics but a zero dialog counter
 - inline code in dialog previews no longer inherits chat-bubble colors
 - chat previews no longer persist the scroll position, so opening the chat normally afterwards still starts where you left off
 - big emoji jumping around in emoji-only messages when a visible reply preview shared its spans (stock bug: per-span draw-position cache fought over by both layouts), plus oversized animated emoji in reply previews (stock bug: `cloneSpan` overwrote the resized value with the old size)

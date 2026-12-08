@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Tue, 8 Dec 2026 13:20:12 +0400
+Subject: fix missing mark as read for forums with unread topics
+
+---
+ .../src/main/java/org/telegram/ui/DialogsActivity.java      | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -2262,7 +2262,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                                         } else if (SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
+                                             ArrayList<Long> selectedDialogs = new ArrayList<>();
+                                             selectedDialogs.add(dialogId);
+-                                            canReadCount = dialog.unread_count > 0 || dialog.unread_mark ? 1 : 0;
++                                            canReadCount = dialog.unread_count > 0 || dialog.unread_mark || getMessagesController().getDialogUnreadCount(dialog) > 0 ? 1 : 0;
+                                             performSelectedDialogsAction(selectedDialogs, read, true, false);
+                                         } else if (SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_MUTE) {
+                                             if (!getMessagesController().isDialogMuted(dialogId, 0)) {
+@@ -2599,7 +2599,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                 if (!getMessagesController().isPromoDialog(dialogId, false) && folderId == 0 && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
+                     ArrayList<Long> selectedDialogs = new ArrayList<>();
+                     selectedDialogs.add(dialogId);
+-                    canReadCount = dialog.unread_count > 0 || dialog.unread_mark ? 1 : 0;
++                    canReadCount = dialog.unread_count > 0 || dialog.unread_mark || getMessagesController().getDialogUnreadCount(dialog) > 0 ? 1 : 0;
+                     performSelectedDialogsAction(selectedDialogs, read, true, false);
+                     return;
+                 }
+@@ -10323,7 +10323,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+ 
+             long selectedDialog = dialog.id;
+             boolean pinned = isDialogPinned(dialog);
+-            boolean hasUnread = dialog.unread_count != 0 || dialog.unread_mark;
++            boolean hasUnread = dialog.unread_count != 0 || dialog.unread_mark || getMessagesController().getDialogUnreadCount(dialog) != 0;
+ 
+             if (getMessagesController().isForum(selectedDialog)) {
+                 forumCount++;
