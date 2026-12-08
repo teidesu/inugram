@@ -6,13 +6,13 @@ Subject: outlined text style for painter + toggle word-wrap for text layers
 ---
  .../messenger/video/TextureRenderer.java      |  4 ++
  .../telegram/messenger/video/WebmEncoder.java |  4 ++
- .../Paint/Views/EditTextOutline.java          | 46 ++++++++-----------
- .../Paint/Views/LPhotoPaintView.java          | 13 +++++-
- .../Paint/Views/PaintTextOptionsView.java     | 17 +++++++
- .../Components/Paint/Views/TextPaintView.java | 30 +++++++++++-
- .../ui/Components/PaintingOverlay.java        |  3 ++
- .../ui/Stories/recorder/PaintView.java        | 11 +++++
- 8 files changed, 99 insertions(+), 29 deletions(-)
+ .../Paint/Views/EditTextOutline.java          | 59 +++++--------------
+ .../Paint/Views/LPhotoPaintView.java          | 13 +++-
+ .../Paint/Views/PaintTextOptionsView.java     | 17 ++++++
+ .../Components/Paint/Views/TextPaintView.java | 30 +++++++++-
+ .../ui/Components/PaintingOverlay.java        |  3 +
+ .../ui/Stories/recorder/PaintView.java        | 11 ++++
+ 8 files changed, 96 insertions(+), 45 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java
 index 0000000..0000000 100644
@@ -48,15 +48,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/EditTextOutline.java
-@@ -12,6 +12,7 @@ import android.graphics.Paint;
- import android.graphics.Path;
- import android.graphics.PorterDuff;
- import android.graphics.RectF;
-+import android.graphics.Typeface;
- import android.text.InputType;
- import android.text.Layout;
- import android.text.StaticLayout;
-@@ -25,10 +26,12 @@ import org.telegram.ui.Components.EditTextBoldCursor;
+@@ -25,10 +25,8 @@ import org.telegram.ui.Components.EditTextBoldCursor;
  
  public class EditTextOutline extends EditTextBoldCursor {
  
@@ -64,14 +56,10 @@ index 0000000..0000000 100644
      private TextPaint textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
      private Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 -    private Bitmap mCache;
-+    // inu: anti-aliasing fix for outlined text style
-+    private StaticLayout inu_strokeLayout;
-+    private Typeface inu_strokeTypeface;
-+    private float inu_strokeTextSize;
      private boolean mUpdateCachedBitmap;
      private int mStrokeColor;
      private float mStrokeWidth;
-@@ -66,16 +69,8 @@ public class EditTextOutline extends EditTextBoldCursor {
+@@ -66,16 +64,8 @@ public class EditTextOutline extends EditTextBoldCursor {
  
      protected void onSizeChanged(int w, int h, int oldw, int oldh) {
          super.onSizeChanged(w, h, oldw, oldh);
@@ -90,7 +78,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -136,14 +131,13 @@ public class EditTextOutline extends EditTextBoldCursor {
+@@ -136,37 +126,20 @@ public class EditTextOutline extends EditTextBoldCursor {
  
      @SuppressLint("DrawAllocation")
      protected void onDraw(Canvas canvas) {
@@ -99,22 +87,21 @@ index 0000000..0000000 100644
 -                final int w = getMeasuredWidth() - getPaddingLeft() - getPaddingRight();
 -                final int h = getMeasuredHeight();
 -                final CharSequence text = getText();
-+        if (getMeasuredWidth() > 0 && mStrokeColor != Color.TRANSPARENT) {
-+            if (mUpdateCachedBitmap || inu_strokeLayout == null || inu_strokeTypeface != getTypeface() || inu_strokeTextSize != getTextSize()) {
-+                inu_strokeTypeface = getTypeface();
-+                inu_strokeTextSize = getTextSize();
- 
+-
 -                mCanvas.setBitmap(mCache);
 -                mCanvas.drawColor(0, PorterDuff.Mode.CLEAR);
-+                final int w = Math.max(0, getMeasuredWidth() - getPaddingLeft() - getPaddingRight());
-+                final CharSequence text = getText();
- 
-                 float strokeWidth = mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 11.5f);
-                 textPaint.setStrokeWidth(strokeWidth);
-@@ -156,17 +150,15 @@ public class EditTextOutline extends EditTextBoldCursor {
-                 if (getLayout() != null) {
-                     alignment = getLayout().getAlignment();
-                 }
+-
+-                float strokeWidth = mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 11.5f);
+-                textPaint.setStrokeWidth(strokeWidth);
+-                textPaint.setColor(mStrokeColor);
+-                textPaint.setTextSize(getTextSize());
+-                textPaint.setTypeface(getTypeface());
+-                textPaint.setStyle(Paint.Style.FILL_AND_STROKE);
+-
+-                Layout.Alignment alignment = Layout.Alignment.ALIGN_NORMAL;
+-                if (getLayout() != null) {
+-                    alignment = getLayout().getAlignment();
+-                }
 -                StaticLayout sl = new StaticLayout(text, textPaint, w, alignment, 1, 0, true);
 -
 -                mCanvas.save();
@@ -122,16 +109,24 @@ index 0000000..0000000 100644
 -                mCanvas.translate(getPaddingLeft(), ty + getPaddingTop());
 -                sl.draw(mCanvas);
 -                mCanvas.restore();
-+                inu_strokeLayout = new StaticLayout(text, textPaint, w, alignment, 1, 0, true);
- 
-                 mUpdateCachedBitmap = false;
-             }
+-
+-                mUpdateCachedBitmap = false;
+-            }
 -            canvas.drawBitmap(mCache, 0, 0, textPaint);
-+            final float ty = (getMeasuredHeight() - getPaddingTop() - getPaddingBottom() - inu_strokeLayout.getHeight()) / 2.0f;
++        final Layout strokeLayout = getLayout();
++        if (strokeLayout != null && mStrokeColor != Color.TRANSPARENT) {
++            final TextPaint layoutPaint = strokeLayout.getPaint();
++            textPaint.set(layoutPaint);
++            layoutPaint.setStyle(Paint.Style.FILL_AND_STROKE);
++            layoutPaint.setStrokeWidth(mStrokeWidth > 0 ? mStrokeWidth : (float) Math.ceil(getTextSize() / 11.5f));
++            layoutPaint.setColor(mStrokeColor);
++
++            final int ty = Math.max(0, getMeasuredHeight() - getPaddingTop() - getPaddingBottom() - strokeLayout.getHeight()) / 2;
 +            canvas.save();
-+            canvas.translate(getPaddingLeft(), ty + getPaddingTop());
-+            inu_strokeLayout.draw(canvas);
++            canvas.translate(getPaddingLeft(), getPaddingTop() + ty);
++            strokeLayout.draw(canvas);
 +            canvas.restore();
++            layoutPaint.set(textPaint);
          }
          if (mFrameColor != 0) {
              canvas.save();
