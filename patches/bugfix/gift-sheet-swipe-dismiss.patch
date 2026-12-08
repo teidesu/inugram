@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Tue, 8 Dec 2026 14:02:39 +0400
+Subject: fix gift sheet closing mid-swipe on sideways drift
+
+---
+ .../src/main/java/org/telegram/ui/Stars/StarGiftSheet.java      | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
+@@ -375,7 +375,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
+ 
+             @Override
+             protected boolean canScroll(MotionEvent e) {
+-                return currentPage == null || currentPage.is(PAGE_INFO);
++                return (currentPage == null || currentPage.is(PAGE_INFO)) && recyclerListView.getScrollState() != RecyclerView.SCROLL_STATE_DRAGGING;
+             }
+         };
+         viewPager.setAdapter(new ViewPagerFixed.Adapter() {

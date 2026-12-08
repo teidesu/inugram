@@ -333,6 +333,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - sticker editor send/favorites menu uses the editor's dark background instead of the app's light theme; other scrim menus also respect their local theme
 - non-square lottie animations (QR login, folder in/out, 2FA, calls log, voice mic icons, ...) no longer stretched to their square-ish target size (stock's new tlottie renderer scales axes independently; rlottie fitted and centered them)
 - expanded profile photo counter no longer overlaps the edit button
+- gift sheet no longer closes mid-swipe when the finger drifts sideways while dragging it down (the gift pager stole the gesture)
 - profile crash when the shared media section disappeared and reappeared before the list laid out
 - comment button on emoji-only channel posts no longer overlaps the reply panel
 - non-square webm stickers rendered off-center in the emoji panel (precached frames were blitted top-left and scaled by width only)
