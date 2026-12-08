@@ -4,13 +4,15 @@ Date: Tue, 19 May 2026 19:38:54 +0400
 Subject: reduce menu motion (disable stagger in some menus, simplify chat context menu animation)
 
 ---
- .../ui/ActionBar/ActionBarMenuItem.java       | 20 +++++++++++++++-
- .../ui/ActionBar/ActionBarPopupWindow.java    | 13 +++++++++++
- .../ui/ActionBar/SimpleActionBar.java         | 23 +++++++++++++++++++
+ .../ui/ActionBar/ActionBarMenuItem.java       | 20 ++++++++++++++-
+ .../ui/ActionBar/ActionBarPopupWindow.java    | 13 ++++++++++
+ .../telegram/ui/ActionBar/BottomSheet.java    |  2 +-
+ .../ui/ActionBar/GlassPillMenuHost.java       |  2 +-
+ .../ui/ActionBar/SimpleActionBar.java         | 25 ++++++++++++++++++-
  .../java/org/telegram/ui/ChatActivity.java    |  6 ++++-
  .../ChatAttachAlertPhotoLayout.java           |  2 +-
  .../Components/ReactionsContainerLayout.java  | 10 ++++++--
- 6 files changed, 69 insertions(+), 5 deletions(-)
+ 8 files changed, 72 insertions(+), 8 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 index 0000000..0000000 100644
@@ -112,6 +114,32 @@ index 0000000..0000000 100644
              windowAnimatorSet.addListener(new AnimatorListenerAdapter() {
                  @Override
                  public void onAnimationEnd(Animator animation) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BottomSheet.java
+@@ -1153,7 +1153,7 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet, d
+      * and rises over it only as far as it has to, staying on the screen.
+      */
+     public void showSimpleMenu(View button, ItemOptions options, boolean down) {
+-        if (!(options.getLayout() instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) || !button.isAttachedToWindow() || button.getWidth() <= 0 || !container.isAttachedToWindow()) { // not isLaidOut(): reset when the sheet's screen comes back
++        if (desu.inugram.helpers.theme.MenuMotionHelper.getEnabled() || !(options.getLayout() instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout) || !button.isAttachedToWindow() || button.getWidth() <= 0 || !container.isAttachedToWindow()) { // not isLaidOut(): reset when the sheet's screen comes back
+             options.show();
+             return;
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/GlassPillMenuHost.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/GlassPillMenuHost.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/GlassPillMenuHost.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/GlassPillMenuHost.java
+@@ -45,7 +45,7 @@ public class GlassPillMenuHost implements MenuOverlayHost {
+      */
+     public boolean show(FrameLayout pill, View content, boolean centered, @Nullable SimpleActionBarMenuOverlay overlay, ItemOptions options) {
+         // not isLaidOut(): it is reset when the screen comes back (a fragment over it closed) though the pill is laid out
+-        if (overlay == null || overlay.isOpened() || !pill.isAttachedToWindow() || pill.getWidth() <= 0
++        if (desu.inugram.helpers.theme.MenuMotionHelper.getEnabled() || overlay == null || overlay.isOpened() || !pill.isAttachedToWindow() || pill.getWidth() <= 0
+                 || !(options.getLayout() instanceof ActionBarPopupWindow.ActionBarPopupWindowLayout)) {
+             return false;
+         }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleActionBar.java
@@ -128,6 +156,15 @@ index 0000000..0000000 100644
          if (overlay == null) {
              owner.toggleSubMenu();
              return;
+@@ -443,7 +448,7 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
+      */
+     public boolean openMenu(ActionBarMenuItem item, ActionBarPopupWindow.ActionBarPopupWindowLayout content) {
+         final SimpleActionBarMenuOverlay overlay = getMenuOverlay();
+-        if (overlay == null || item == null || item.getParent() != menu) {
++        if (desu.inugram.helpers.theme.MenuMotionHelper.getEnabled() || overlay == null || item == null || item.getParent() != menu) {
+             return false;
+         }
+         overlay.open(this, item, content);
 @@ -476,6 +481,24 @@ public class SimpleActionBar extends FrameLayout implements FactorAnimator.Targe
          if (openMenuOverlay != null) {
              openMenuOverlay.close(animated);
