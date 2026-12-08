@@ -5,9 +5,12 @@ import android.view.ViewGroup
 import android.window.BackEvent
 import android.window.OnBackAnimationCallback
 import android.window.OnBackInvokedCallback
+import android.window.OnBackInvokedDispatcher
 import androidx.annotation.RequiresApi
 import desu.inugram.InuConfig
 import org.telegram.ui.ActionBar.BaseFragment
+import org.telegram.ui.ActionBar.BottomSheetTabDialog
+import org.telegram.ui.Components.GroupCallPip
 import org.telegram.ui.LaunchActivity
 import org.telegram.ui.ViewPagerActivity
 
@@ -54,6 +57,18 @@ object PredictiveBack {
     fun wrapAttachedSheets(activity: LaunchActivity, inner: OnBackAnimationCallback): OnBackAnimationCallback =
         AttachedSheetCallback(activity, inner)
 
+    @JvmStatic
+    @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    fun registerTabDialog(dialog: BottomSheetTabDialog) {
+        if (!isEnabled()) return
+        val sheet = dialog.sheet as? BaseFragment.AttachedSheet ?: return
+        val target = sheet as? PredictiveBackTarget ?: return
+        dialog.onBackInvokedDispatcher.registerOnBackInvokedCallback(
+            OnBackInvokedDispatcher.PRIORITY_DEFAULT,
+            TargetCallback(target) { sheet.onAttachedBackPressed() },
+        )
+    }
+
     private fun findAttachedSheet(activity: LaunchActivity): BaseFragment.AttachedSheet? {
         val layout = activity.actionBarLayout ?: return null
         val sheetFragment = layout.getSheetFragment(false)
@@ -71,9 +86,12 @@ object PredictiveBack {
         private var latched: TargetCallback? = null
 
         override fun onBackStarted(backEvent: BackEvent) {
-            val target = findAttachedSheet(activity) as? PredictiveBackTarget
+            val sheet = findAttachedSheet(activity)
+            val target = sheet as? PredictiveBackTarget
             latched = if (target != null && activity.onBackPressed(false) && target.inu_canPredictiveBack()) {
-                TargetCallback(target) { activity.onBackPressed() }
+                TargetCallback(target) {
+                    if (activity.onBackPressed(true) && !GroupCallPip.onBackPressed() && sheet.isShown) sheet.onAttachedBackPressed()
+                }
             } else null
             (latched ?: inner).onBackStarted(backEvent)
         }

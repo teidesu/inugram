@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TM
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -4153,7 +4153,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -4167,7 +4167,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingDidReset);
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.messagePlayingDidStart);
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
          if (parentActivity == activity || parentActivity != null && isSheet && sheet != null && sheet.dialog != null) {
              updatePaintColors(this);
              refreshThemeColors();
-@@ -6055,7 +6055,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -6069,7 +6069,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidReset);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagePlayingPlayStateChanged);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.messagePlayingDidStart);
@@ -29,7 +29,7 @@ index 0000000..0000000 100644
  
          if (activityVisibilityController != null) {
              activityVisibilityController.destroy();
-@@ -16060,7 +16060,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -16074,7 +16074,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              NotificationCenter.getInstance(currentAccount).removeObserver(ArticleViewer.this, NotificationCenter.messagePlayingDidReset);
              NotificationCenter.getInstance(currentAccount).removeObserver(ArticleViewer.this, NotificationCenter.messagePlayingPlayStateChanged);
              NotificationCenter.getInstance(currentAccount).removeObserver(ArticleViewer.this, NotificationCenter.messagePlayingDidStart);

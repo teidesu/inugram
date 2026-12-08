@@ -20,6 +20,13 @@ object BottomSheetPredictiveBack {
     private const val CANCEL_DURATION = 100L
 
     @JvmStatic
+    fun getScale(progress: Float, width: Int): Float =
+        if (width <= 0) 1f else 1f - progress * dpf2(MAX_SCALE_DISTANCE_DP) / width
+
+    @JvmStatic
+    fun getCornerRadius(progress: Float): Float = dpf2(CORNER_RADIUS_DP) * progress
+
+    @JvmStatic
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
     fun <T> register(sheet: T): Any? where T : Dialog, T : PredictiveBackSheet {
         if (!PredictiveBack.isEnabled()) return null
@@ -52,7 +59,7 @@ object BottomSheetPredictiveBack {
         private val cornerOutlineProvider = object : ViewOutlineProvider() {
             override fun getOutline(view: View, outline: Outline) {
                 val inset = sheet.getBackgroundPaddingLeft()
-                val radius = dpf2(CORNER_RADIUS_DP) * progress
+                val radius = getCornerRadius(progress)
                 outline.setRoundRect(inset, 0, view.width - inset, view.height + radius.toInt() + 1, radius)
             }
         }
@@ -78,8 +85,7 @@ object BottomSheetPredictiveBack {
         override fun inu_setPredictiveBackProgress(progress: Float) {
             this.progress = progress
             val view = sheet.getContainerView()
-            val width = view?.width ?: 0
-            sheet.inu_setBackScale(if (progress == 0f || width <= 0) 1f else 1f - progress * dpf2(MAX_SCALE_DISTANCE_DP) / width)
+            sheet.inu_setBackScale(getScale(progress, view?.width ?: 0))
             if (view != null) updateCornerClip(view)
         }
 

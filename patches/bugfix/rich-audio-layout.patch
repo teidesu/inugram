@@ -268,7 +268,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TM
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -8513,7 +8513,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -8527,7 +8527,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
  
                  String author = currentMessageObject.getMusicAuthor(false);
                  String title = currentMessageObject.getMusicTitle(false);
