@@ -5,11 +5,11 @@ Subject: chat editor improvements: - make it available for everyone (as a read-o
 
 ---
  .../org/telegram/ui/ChatEditActivity.java     | 40 +++++++--
- .../telegram/ui/ChatRightsEditActivity.java   | 49 ++++++++--
+ .../telegram/ui/ChatRightsEditActivity.java   | 53 +++++++++--
  .../org/telegram/ui/ChatUsersActivity.java    | 90 ++++++++++++++-----
  .../ui/Components/SlideChooseView.java        |  3 +
  .../java/org/telegram/ui/ProfileActivity.java |  2 +-
- 5 files changed, 148 insertions(+), 36 deletions(-)
+ 5 files changed, 150 insertions(+), 38 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatEditActivity.java
 index 0000000..0000000 100644
@@ -131,6 +131,18 @@ index 0000000..0000000 100644
                  return;
              }
              if (position == sendMediaRow) {
+@@ -665,9 +668,9 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
+                 updateRows(false);
+                 listViewAdapter.notifyItemChanged(sendMediaRow);
+                 if (sendMediaExpanded) {
+-                    listViewAdapter.notifyItemRangeInserted(sendMediaRow + 1, 10);
++                    listViewAdapter.notifyItemRangeInserted(sendMediaRow + 1, 13);
+                 } else {
+-                    listViewAdapter.notifyItemRangeRemoved(sendMediaRow + 1, 10);
++                    listViewAdapter.notifyItemRangeRemoved(sendMediaRow + 1, 13);
+                 }
+                 return;
+             } else if (position == channelMessagesRow) {
 @@ -922,7 +925,13 @@ public class ChatRightsEditActivity extends BaseFragment implements Notification
                      } else if (position == sendVoiceRow) {
                          value = bannedRights.send_voices = !bannedRights.send_voices;
