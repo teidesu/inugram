@@ -11,6 +11,7 @@ import org.junit.Before
 import org.junit.Test
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tgnet.Vector
 
 class PluginRpcChainTest {
     // mirrors the `disableFree` check of a stock subclass owning a `NativeByteBuffer`. The name
@@ -353,6 +354,35 @@ class PluginRpcChainTest {
         assertSame(response, app.response)
         assertNull(app.error)
         assertEquals(1, connections().sent.size)
+    }
+
+    @Test
+    fun a_vector_response_is_an_array_to_the_plugin_and_a_Vector_to_the_app() {
+        val plugin = passthroughPlugin()
+        val response = Vector<TLRPC.User>(TLRPC.User::TLdeserialize)
+        response.objects.add(TLRPC.TL_user().apply { id = 42L })
+        var answer: (String) -> String = { it }
+        plugin.js.onCompleteNext = {
+            val handle = PluginWire.decode(it.resultWire) as PluginWire.Value.Handle
+            assertTrue(handle.vector)
+            assertEquals(PluginWire.Value.IntNum(1L), PluginWire.decode(getTlHandles(plugin)!!.tlGet(handle.id, "length")))
+            plugin.complete(it.dispatchId, answer(it.resultWire))
+        }
+
+        val returned = AppRequest()
+        assertTrue(send(returned))
+        drain()
+        connections().lastSent()!!.answer(response, null, 8L)
+        drain()
+        assertSame(response, returned.response)
+
+        answer = { PluginWire.encodeJson("""[{"_":"user","id":7}]""") }
+        val replaced = AppRequest()
+        assertTrue(send(replaced, token = 12))
+        drain()
+        connections().lastSent()!!.answer(response, null, 8L)
+        drain()
+        assertEquals(listOf(7L), (replaced.response as Vector<*>).objects.map { (it as TLRPC.User).id })
     }
 
     @Test

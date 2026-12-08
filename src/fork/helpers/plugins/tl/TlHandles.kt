@@ -15,7 +15,9 @@ import java.util.concurrent.atomic.AtomicLong
 import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
+import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLObject
+import org.telegram.tgnet.Vector
 
 /**
  * Plugins can forge the `inu.tl.handle` marker rust reads, so each plugin has its own table.
@@ -35,7 +37,11 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
         // set on vectors minted for a TLObject field, so push/length= can resync the owner's flag bit
         val flagOwner: Pair<TLObject, String>? = null,
         val int53: Boolean = false,
-    )
+        // the Vector whose items [target] is: plugins see the list, the app and freeResources() need the wrapper
+        val vector: TLObject? = null,
+    ) {
+        val tlObject: TLObject? get() = vector ?: target as? TLObject
+    }
 
     private val onHost = EngineDispatch.createHostDispatcher()
     private val nextHandle = AtomicLong(1)
@@ -54,13 +60,22 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
 
     /** scalars go too because rust caches them on a plugin-lifetime view */
     fun mintWireForPlugin(target: TLObject, readOnly: Boolean, owned: Boolean = false, fields: List<String>? = null): String {
+        mintVectorWire(target, PLUGIN_SCOPE, readOnly, owned)?.let { return it }
         val id = mintForPlugin(target, readOnly, owned)
         return PluginWire.encodeHandle(vector = false, id = id, readOnly = readOnly, projection = project(id, fields), classId = getClassId(target.javaClass))
     }
 
     /** a dispatch view caches nothing, so it gets no scalars */
     fun mintWireForScope(target: TLObject, scopeId: Long): String =
-        PluginWire.encodeHandle(vector = false, id = mintForScope(target, scopeId), readOnly = false, classId = getClassId(target.javaClass))
+        mintVectorWire(target, scopeId, readOnly = false)
+            ?: PluginWire.encodeHandle(vector = false, id = mintForScope(target, scopeId), readOnly = false, classId = getClassId(target.javaClass))
+
+    private fun mintVectorWire(target: TLObject, scopeId: Long, readOnly: Boolean, owned: Boolean = false): String? {
+        val items = getVectorItems(target) ?: return null
+        val elementType = if (target is Vector.Strings) String::class.java else TLObject::class.java
+        val id = register(HandleEntry(items, elementType, scopeId, readOnly, owned, vector = target))
+        return PluginWire.encodeHandle(vector = true, id = id, readOnly = readOnly)
+    }
 
     private fun mint(
         target: Any,
@@ -94,7 +109,7 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
 
     private fun freeIfOwned(entry: HandleEntry) {
         if (!entry.owned) return
-        val target = entry.target as? TLObject ?: return
+        val target = entry.tlObject ?: return
         // every freeResources() override early-returns while this is set
         target.disableFree = false
         target.freeResources()
@@ -108,7 +123,34 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
         }
     }
 
-    fun resolveTlObject(handle: Long): TLObject? = table[handle]?.target as? TLObject
+    fun resolveTlObject(handle: Long): TLObject? = table[handle]?.tlObject
+
+    /** null unless [request] is answered with a vector */
+    private fun createEmptyVector(request: TLObject): TLObject? =
+        // stock keeps no response type to look up, so it parses a vector of zero items
+        request.deserializeResponse(SerializedData(ByteArray(4)), Vector.constructor, false)?.takeIf { getVectorItems(it) != null }
+
+    /** a plugin answering [request] with its own array, or with a list read off another object */
+    fun constructVectorResponse(request: TLObject, decoded: PluginWire.Value): TLObject? {
+        val source: Any = when (decoded) {
+            is PluginWire.Value.Handle -> table[decoded.id]?.target as? ArrayList<*> ?: return null
+            is PluginWire.Value.Json -> if (decoded.json.startsWith('[')) JSONArray(decoded.json) else return null
+            else -> return null
+        }
+        val vector = createEmptyVector(request)
+            ?: PluginWire.refuse("invalid-argument", "'${TlNames.classNameToTlName(request.javaClass)}' does not return an array")
+        val elementType = if (vector is Vector.Strings) String::class.java else TLObject::class.java
+        val items = getVectorItems(vector)!!
+        if (source is JSONArray) {
+            for (i in 0 until source.length()) items.add(TlJson.jsonToValue(elementType, source.get(i), "[$i]"))
+        } else {
+            for (item in source as ArrayList<*>) {
+                if (!elementType.isInstance(item)) PluginWire.refuse("invalid-argument", "unexpected item in the returned array")
+                items.add(item)
+            }
+        }
+        return vector
+    }
 
     /** a read-only handle is refused unless [allowReadOnly]: consuming it would alias an app-owned object */
     fun objectFromWire(wire: String, allowReadOnly: Boolean = false): TLObject = when (val decoded = PluginWire.decode(wire)) {
@@ -462,6 +504,8 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
             is Float -> PluginWire.encodeDouble(value.toDouble())
             is Boolean -> PluginWire.encodeBool(value)
             is String -> PluginWire.encodeString(value)
+            is Vector.Int -> PluginWire.encodeInt(value.value.toLong())
+            is Vector.Long -> PluginWire.encodeLongAsString(value.value)
             is ByteArray -> PluginWire.encodeBytes(Base64.encodeToString(value, Base64.NO_WRAP))
             // rust infers a view's lifetime from its entry point, not the wire, so a child must inherit its
             // parent's scope, and its mode unless [sealed] tightens it
@@ -563,6 +607,13 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
         java.lang.Float.TYPE -> 0f
         java.lang.Boolean.TYPE -> false
         else -> error("no zero value for $rawType")
+    }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun getVectorItems(obj: TLObject): ArrayList<Any?>? = when (obj) {
+        is Vector<*> -> obj.objects as ArrayList<Any?>
+        is Vector.Strings -> obj.values as ArrayList<Any?>
+        else -> null
     }
 
     private fun getElementType(type: Type): Type? {

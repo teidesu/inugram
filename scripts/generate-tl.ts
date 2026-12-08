@@ -879,7 +879,11 @@ export async function generateTl(int53CandidatesFile?: string): Promise<boolean>
       )
       if (cls.responseType) {
         const resolved = resolve(cls.container, cls.responseType)
-        const inner = resolved && keptSet.has(resolved) ? refToString(resolved) : 'tl.TypeTlObject'
+        const inner = cls.responseType === 'Int'
+          ? 'number'
+          : cls.responseType === 'Long' || cls.responseType === 'String'
+            ? 'string'
+            : resolved && keptSet.has(resolved) ? refToString(resolved) : 'tl.TypeTlObject'
         rpcReturns.push(`'${cls.tlName}': ${cls.responseIsVector ? `${inner}[]` : inner}`)
       }
     } else {

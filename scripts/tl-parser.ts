@@ -27,7 +27,7 @@ export interface JavaClass {
   requiredFields: Set<string>
   /** this class's own `serializeToStream` body, which spells out the flag layout */
   serializeBody: string | null
-  /** type named by this class's own `deserializeResponse`, if any */
+  /** type named by this class's own `deserializeResponse`, if any; `Int`, `Long` or `String` for a vector of those */
   responseType: string | null
   /** true when `deserializeResponse` returns a vector of [responseType] */
   responseIsVector: boolean
@@ -48,7 +48,8 @@ const FIELD_DECL = new RegExp(`^\\s*${ANNOTATION}public\\s+${ANNOTATION}(?:final
 // the class look abstract - it silently loses its Raw type and its flag layout
 const CONSTRUCTOR_DECL = /^public (?:static final|final static|static) int constructor = (0[xX][0-9a-fA-F]+|-?\d+)/
 const RESPONSE_VECTOR = /return\s+Vector\.(?:TLDeserialize|deserialize)\s*\([^;]*?(?<!::)\b([\w.$]+)::TLdeserialize/
-const RESPONSE_SCALAR = /return\s+([\w.$]+)\.(?:TLdeserialize|TLDeserialize(?:Int|Long))\s*\(/
+const RESPONSE_PRIMITIVE_VECTOR = /return\s+Vector\.TLDeserialize(Int|Long|String)\s*\(/
+const RESPONSE_SCALAR = /return\s+([\w.$]+)\.TLdeserialize\s*\(/
 const STATEMENT_KEYWORDS = /^(?:if|else|for|while|do|switch|return|case|final|int|long|short|byte|float|double|boolean|char|String|var|new)$/
 
 interface Cursor {
@@ -217,8 +218,12 @@ export function parseJavaFile(src: string, containerName: string, file: string, 
           owner.serializeBody = body
         } else if (/\bdeserializeResponse\s*\(\s*InputSerializedData\b/.test(sig)) {
           const vec = RESPONSE_VECTOR.exec(body)
+          const primitive = RESPONSE_PRIMITIVE_VECTOR.exec(body)
           if (vec) {
             owner.responseType = vec[1]
+            owner.responseIsVector = true
+          } else if (primitive) {
+            owner.responseType = primitive[1]
             owner.responseIsVector = true
           } else {
             const scalar = RESPONSE_SCALAR.exec(body)

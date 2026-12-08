@@ -1010,7 +1010,7 @@ object PluginRpc : SessionResource {
         var response: TLObject? = null
         var error: TLRPC.TL_error? = null
         try {
-            response = decodeTlValueOrError(pending.session.tl, resultWire)
+            response = decodeTlValueOrError(pending.session.tl, pending.request, resultWire)
         } catch (e: TlResultError) {
             error = e.error
         } catch (e: Exception) {
@@ -1634,16 +1634,17 @@ object PluginRpc : SessionResource {
         return PluginWire.encodePluginError(refused.code, "$prefix: ${refused.message}", refused.grant)
     }
 
-    private fun decodeTlValueOrError(tl: TlHandles, wire: String): TLObject? = when (val decoded = PluginWire.decode(wire)) {
+    private fun decodeTlValueOrError(tl: TlHandles, request: TLObject, wire: String): TLObject? = when (val decoded = PluginWire.decode(wire)) {
         is PluginWire.Value.Null -> null
         is PluginWire.Value.Error -> throw TlResultError(syntheticError(decoded.message))
         is PluginWire.Value.RpcError -> throw TlResultError(TLRPC.TL_error().apply { code = decoded.code; text = decoded.text })
         is PluginWire.Value.Handle -> {
             if (tl.isReadOnly(decoded.id)) throw TlResultError(syntheticError(TlHandles.READ_ONLY_MESSAGE))
             tl.resolveTlObject(decoded.id)
+                ?: tl.constructVectorResponse(request, decoded)
                 ?: throw TlResultError(syntheticError(PluginWire.HANDLE_EXPIRED_MESSAGE))
         }
-        is PluginWire.Value.Json -> tl.constructTlObject(JSONObject(decoded.json))
+        is PluginWire.Value.Json -> tl.constructVectorResponse(request, decoded) ?: tl.constructTlObject(JSONObject(decoded.json))
         else -> throw IllegalArgumentException("unsupported result payload")
     }
 
