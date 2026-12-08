@@ -10,13 +10,13 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Rect
 import android.graphics.Shader
+import android.graphics.drawable.Drawable
 import android.os.Build
 import android.util.Log
 import android.view.View
 import desu.inugram.InuConfig
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.MediaController
-import org.telegram.messenger.Utilities
 import org.telegram.ui.Cells.PhotoAttachPhotoCell
 import org.telegram.ui.Components.ChatAttachAlert
 import org.telegram.ui.PhotoViewer
@@ -29,7 +29,8 @@ object AttachmentAnimationHelper {
         var active = false
         val origin = IntArray(2)
         val windowOrigin = IntArray(2)
-        val bitmapPaint = Paint()
+        val chatZoomPivot = FloatArray(2)
+        val bitmapPaint = Paint(Paint.FILTER_BITMAP_FLAG)
         val shadePaint = Paint().apply { color = Color.BLACK; alpha = 0 }
         var detachListener: View.OnAttachStateChangeListener? = null
     }
@@ -92,6 +93,7 @@ object AttachmentAnimationHelper {
         val sheet = alert.window?.decorView ?: return
         sheet.post {
             if (!sheet.isAttachedToWindow || decor.width == 0 || decor.height == 0) return@post
+            if (alert.currentAttachLayout !== alert.photoLayout) return@post
             val previous = attachmentBackdrop
             if (previous?.alert === alert && previous.viewer == null &&
                 previous.width == decor.width && previous.height == decor.height
@@ -106,7 +108,7 @@ object AttachmentAnimationHelper {
             state.detachListener = listener
             sheet.addOnAttachStateChangeListener(listener)
             // Move allocation off the opening path; capture on tap to keep the snapshot current.
-            Utilities.globalQueue.postRunnable {
+            AttachmentBackdrop.queue.postRunnable {
                 var renderer: AttachmentBackdrop? = null
                 try {
                     renderer = AttachmentBackdrop(state.width, state.height)
@@ -148,6 +150,11 @@ object AttachmentAnimationHelper {
         decor.getLocationOnScreen(state.origin)
         val sheetOrigin = IntArray(2)
         sheet.getLocationOnScreen(sheetOrigin)
+        val zoomed = alert.container
+        val zoomedOrigin = IntArray(2)
+        zoomed.getLocationOnScreen(zoomedOrigin)
+        state.chatZoomPivot[0] = zoomedOrigin[0] - state.origin[0] + zoomed.width / 2f
+        state.chatZoomPivot[1] = zoomedOrigin[1] - state.origin[1] + zoomed.height / 2f
         // Hide only the source cell while recording. Clipping its rectangle out of the whole
         // sheet also removes the sheet background/overlapping toolbar and exposes the chat below.
         val visibility = cell.visibility
@@ -170,21 +177,29 @@ object AttachmentAnimationHelper {
     }
 
     @JvmStatic
-    fun beginAttachmentBackdrop(viewer: PhotoViewer): Animator? {
+    fun beginAttachmentBackdrop(viewer: PhotoViewer, background: Drawable): Animator? {
         val state = attachmentBackdrop ?: return null
-        state.bitmap = state.renderer?.bitmap
-        if (!InuConfig.OPTIMIZED_ATTACHMENT_MENU.value || state.viewer !== viewer || state.bitmap == null) {
+        if (!InuConfig.OPTIMIZED_ATTACHMENT_MENU.value || state.viewer !== viewer) {
             clearAttachmentBackdrop(state.alert)
             return null
         }
         state.active = true
         viewer.windowView.getLocationOnScreen(state.windowOrigin)
+        applyBackdropTint(state, background, 0)
         return ValueAnimator.ofInt(0, 255).apply {
             addUpdateListener { animation ->
-                state.shadePaint.alpha = animation.animatedValue as Int
+                applyBackdropTint(state, background, animation.animatedValue as Int)
                 viewer.windowView.invalidate()
             }
         }
+    }
+
+    private fun applyBackdropTint(state: AttachmentBackdropState, background: Drawable, tint: Int) {
+        state.shadePaint.alpha = tint
+        if (state.bitmap == null) state.bitmap = state.renderer?.bitmap
+        val alpha = if (state.bitmap != null) 255 else tint
+        // At 255 stock stops drawing the windows below; every set also schedules a draw-content check.
+        if (background.alpha != alpha) background.alpha = alpha
     }
 
     @JvmStatic
@@ -192,12 +207,20 @@ object AttachmentAnimationHelper {
         val state = attachmentBackdrop ?: return false
         if (!InuConfig.OPTIMIZED_ATTACHMENT_MENU.value || state.viewer !== viewer || !state.active) return false
         val bitmap = state.bitmap ?: return false
-        val location = state.windowOrigin
+        val left = (state.origin[0] - state.windowOrigin[0]).toFloat()
+        val top = (state.origin[1] - state.windowOrigin[1]).toFloat()
         canvas.drawColor(Color.BLACK)
-        canvas.drawBitmap(bitmap, (state.origin[0] - location[0]).toFloat(),
-            (state.origin[1] - location[1]).toFloat(), state.bitmapPaint)
+        drawWithChatZoom(canvas, state, bitmap, left, top)
         canvas.drawRect(bounds, state.shadePaint)
         return true
+    }
+
+    private fun drawWithChatZoom(canvas: Canvas, state: AttachmentBackdropState, bitmap: Bitmap, left: Float, top: Float) {
+        val zoomed = state.alert.container
+        val save = canvas.save()
+        canvas.scale(zoomed.scaleX, zoomed.scaleY, left + state.chatZoomPivot[0], top + state.chatZoomPivot[1])
+        canvas.drawBitmap(bitmap, left, top, state.bitmapPaint)
+        canvas.restoreToCount(save)
     }
 
     @JvmStatic

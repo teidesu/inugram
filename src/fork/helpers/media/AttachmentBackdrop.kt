@@ -9,7 +9,7 @@ import android.graphics.RenderNode
 import android.hardware.HardwareBuffer
 import android.util.Log
 import org.telegram.messenger.AndroidUtilities
-import org.telegram.messenger.Utilities
+import org.telegram.messenger.DispatchQueue
 import java.util.concurrent.Executor
 
 /**
@@ -21,6 +21,10 @@ import java.util.concurrent.Executor
  */
 @TargetApi(34)
 internal class AttachmentBackdrop(private val width: Int, private val height: Int) : AutoCloseable {
+    companion object {
+        val queue by lazy { DispatchQueue("inuAttachmentBackdrop") }
+    }
+
     private val buffer: HardwareBuffer
     private val renderer: HardwareBufferRenderer
     private val node = RenderNode("inu.attachmentBackdrop")
@@ -72,7 +76,7 @@ internal class AttachmentBackdrop(private val width: Int, private val height: In
 
         inFlight = true
         try {
-            renderer.obtainRenderRequest().draw(Executor { Utilities.globalQueue.postRunnable(it) }) { result ->
+            renderer.obtainRenderRequest().draw(Executor { queue.postRunnable(it) }) { result ->
                 var renderedBitmap: Bitmap? = null
                 try {
                     result.fence.use { fence ->
