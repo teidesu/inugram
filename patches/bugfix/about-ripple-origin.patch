@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Tue, 8 Dec 2026 19:41:39 +0400
+Subject: fix profile bio ripple starting from the middle instead of the touch point
+
+---
+ .../src/main/java/org/telegram/ui/Cells/AboutLinkCell.java    | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AboutLinkCell.java
+@@ -229,6 +229,10 @@ public class AboutLinkCell extends FrameLayout implements Theme.Colorable {
+             return false;
+         }
+ 
++        if (event.getAction() == MotionEvent.ACTION_DOWN) {
++            rippleBackground.setHotspot(x, y);
++        }
++
+         boolean result = false;
+         if (textLayout != null || nextLinesLayouts != null) {
+             if (event.getAction() == MotionEvent.ACTION_DOWN || pressedLink != null && event.getAction() == MotionEvent.ACTION_UP) {
