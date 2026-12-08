@@ -4,18 +4,27 @@ Date: Sat, 10 Oct 2026 03:34:51 +0200
 Subject: various fixes for stale unread reactions
 
 ---
- .../org/telegram/messenger/MessageObject.java |   3 +-
- .../messenger/MessagesController.java         | 521 +++++++++++++++++-
+ .../org/telegram/messenger/MessageObject.java |   5 +-
+ .../messenger/MessagesController.java         | 547 +++++++++++++++++-
  .../telegram/messenger/MessagesStorage.java   | 107 +++-
  .../messenger/NotificationsController.java    |   2 +-
  .../messenger/SendMessagesHelper.java         |   2 +
- .../java/org/telegram/ui/ChatActivity.java    | 146 +++--
- 6 files changed, 690 insertions(+), 91 deletions(-)
+ .../java/org/telegram/ui/ChatActivity.java    | 155 +++--
+ 6 files changed, 726 insertions(+), 92 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -776,7 +776,7 @@ public class MessageObject {
+         return null;
+     }
+ 
+-    private static boolean inu_reactionsEqual(TLRPC.TL_messageReactions a, TLRPC.TL_messageReactions b) {
++    public static boolean inu_reactionsEqual(TLRPC.TL_messageReactions a, TLRPC.TL_messageReactions b) {
+         if (a == null || b == null) {
+             return a == b;
+         }
 @@ -799,7 +799,8 @@ public class MessageObject {
          forcePlayEffect = old.forcePlayEffect;
          wasJustSent = old.wasJustSent;
@@ -69,7 +78,7 @@ index 0000000..0000000 100644
                              currentDialog.unread_reactions_count = value.unread_reactions_count;
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, currentDialog.id, 0L, currentDialog.unread_reactions_count, null);
                          }
-@@ -12671,6 +12675,415 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12671,6 +12675,437 @@ public class MessagesController extends BaseController implements NotificationCe
          }
      }
  
@@ -430,6 +439,23 @@ index 0000000..0000000 100644
 +        Utilities.stageQueue.postRunnable(() -> inu_recentReactionUpdates.remove(key, bytes), 15000);
 +    }
 +
++    private void inu_forgetOutdatedReactionsUpdate(long dialogId, int messageId, TLRPC.TL_messageReactions polled) {
++        final TLRPC.TL_messageReactions recent = inu_getRecentReactionsUpdate(dialogId, messageId);
++        if (recent != null && !MessageObject.inu_reactionsEqual(recent, polled)) {
++            inu_recentReactionUpdates.remove(dialogId + "_" + messageId);
++        }
++    }
++
++    private static int inu_getLastReactionDate(TLRPC.MessageReactions reactions) {
++        int date = 0;
++        if (reactions != null) {
++            for (int i = 0; i < reactions.recent_reactions.size(); i++) {
++                date = Math.max(date, reactions.recent_reactions.get(i).date);
++            }
++        }
++        return date;
++    }
++
 +    private TLRPC.TL_messageReactions inu_getRecentReactionsUpdate(long dialogId, int messageId) {
 +        final byte[] bytes = inu_recentReactionUpdates.get(dialogId + "_" + messageId);
 +        if (bytes == null) {
@@ -438,6 +464,7 @@ index 0000000..0000000 100644
 +        final SerializedData data = new SerializedData(bytes);
 +        final TLRPC.TL_messageReactions reactions = TLRPC.MessageReactions.TLdeserialize(data, data.readInt32(false), false);
 +        data.cleanup();
++        inu_keepReadReactions(dialogId, messageId, reactions);
 +        return reactions;
 +    }
 +
@@ -449,6 +476,10 @@ index 0000000..0000000 100644
 +    private void inu_keepRecentReactionsOnEdit(TLRPC.Message message) {
 +        final TLRPC.TL_messageReactions reactions = inu_getRecentReactionsUpdate(message.dialog_id, message.id);
 +        if (reactions == null) {
++            return;
++        }
++        if (inu_getLastReactionDate(message.reactions) > inu_getLastReactionDate(reactions)) {
++            inu_recentReactionUpdates.remove(message.dialog_id + "_" + message.id);
 +            return;
 +        }
 +        if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
@@ -485,7 +516,7 @@ index 0000000..0000000 100644
      public long createDeleteShowOnceTask(long dialogId, int mid) {
          NativeByteBuffer data = null;
          try {
-@@ -17842,6 +18255,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17842,6 +18277,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                  });
  
@@ -495,18 +526,22 @@ index 0000000..0000000 100644
                  boolean isDialogCreated = createdDialogIds.contains(message.dialog_id);
                  MessageObject obj = new MessageObject(currentAccount, message, usersDict, chatsDict, isDialogCreated, isDialogCreated);
                  getTranslateController().invalidateTranslation(obj);
-@@ -17923,7 +18339,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17923,7 +18361,13 @@ public class MessagesController extends BaseController implements NotificationCe
                      FileLog.d("InuRx update reactions did=" + dialogId + " mid=" + update.msg_id + " top=" + update.top_msg_id + " updateUnread=" + update.updateUnreadState + " " + desu.inugram.helpers.chat.ReactionDebugHelper.describe(update.reactions) + " from " + desu.inugram.helpers.chat.ReactionDebugHelper.caller());
                  }
  
 -                getMessagesStorage().updateMessageReactions(dialogId, update.msg_id, update.reactions);
 +                inu_keepSentReactions(dialogId, update.msg_id, update.reactions);
 +                inu_ignoreStaleUnreadReactions(dialogId, update.msg_id, update.reactions, update.updateUnreadState);
-+                inu_rememberReactionsUpdate(dialogId, update.msg_id, update.reactions);
++                if (update.updateUnreadState) {
++                    inu_rememberReactionsUpdate(dialogId, update.msg_id, update.reactions);
++                } else {
++                    inu_forgetOutdatedReactionsUpdate(dialogId, update.msg_id, update.reactions);
++                }
  
                  if (update.updateUnreadState) {
                      SparseBooleanArray sparseBooleanArray = new SparseBooleanArray();
-@@ -17934,6 +18352,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -17934,6 +18378,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                      checkUnreadReactions(dialogId, topicId, sparseBooleanArray);
                  }
@@ -514,7 +549,7 @@ index 0000000..0000000 100644
                  if (updatesOnMainThread == null) {
                      updatesOnMainThread = new ArrayList<>();
                  }
-@@ -19313,7 +19732,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19313,7 +19758,7 @@ public class MessagesController extends BaseController implements NotificationCe
                              if (unreadReactions == null) {
                                  unreadReactions = new SparseBooleanArray();
                              }
@@ -523,7 +558,7 @@ index 0000000..0000000 100644
  
                              if (messageObject != null && messageObject.messageOwner instanceof TLRPC.TL_messageService && messageObject.messageOwner.action instanceof TLRPC.TL_messageActionConferenceCall && VoIPService.getSharedInstance() != null) {
                                  VoIPService.getSharedInstance().processMessageUpdate(messageObject);
-@@ -19323,6 +19742,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19323,6 +19768,9 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (dialogId > 0) {
                          checkUnreadReactions(dialogId, 0, unreadReactions);
                      }
@@ -533,7 +568,7 @@ index 0000000..0000000 100644
                      ArrayList<MessageObject> oldObjects = dialogMessage.get(dialogId);
                      if (oldObjects != null) {
                          for (int i = 0; i < oldObjects.size(); ++i) {
-@@ -19667,17 +20089,21 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19667,17 +20115,21 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void checkUnreadReactions(long dialogId, long topicId, SparseBooleanArray unreadReactions) {
@@ -559,7 +594,7 @@ index 0000000..0000000 100644
          }
          final String tableMentionsForDialogs = isReactions ? "reaction_mentions" : "poll_votes_mentions";
          final String tableMentionsForTopics = isReactions ? "reaction_mentions_topics" : "poll_votes_mentions_topics";
-@@ -19717,13 +20143,23 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19717,13 +20169,23 @@ public class MessagesController extends BaseController implements NotificationCe
              for (int i = 0; i < unreadReactions.size(); i++) {
                  int messageId = unreadReactions.keyAt(i);
                  boolean hasUnreadReaction = unreadReactions.valueAt(i);
@@ -584,7 +619,7 @@ index 0000000..0000000 100644
                  }
                  if (hasUnreadReaction) {
                      newUnreadMessages.add(messageId);
-@@ -19765,8 +20201,35 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19765,8 +20227,35 @@ public class MessagesController extends BaseController implements NotificationCe
          });
      }
  
@@ -620,7 +655,7 @@ index 0000000..0000000 100644
              if (topicId == 0) {
                  TLRPC.TL_messages_getPeerDialogs req = new TLRPC.TL_messages_getPeerDialogs();
                  TLRPC.TL_inputDialogPeer inputDialogPeer = new TLRPC.TL_inputDialogPeer();
-@@ -19783,6 +20246,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19783,6 +20272,9 @@ public class MessagesController extends BaseController implements NotificationCe
                              FileLog.d("InuRx reload response did=" + dialogId + " server=" + count);
                          }
                          AndroidUtilities.runOnUIThread(() -> {
@@ -630,7 +665,7 @@ index 0000000..0000000 100644
                              TLRPC.Dialog dialog = dialogs_dict.get(dialogId);
                              if (dialog == null) {
                                  getMessagesStorage().updateDialogUnreadReactions(dialogId, 0, count, false);
-@@ -19806,6 +20272,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19806,6 +20298,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          TLRPC.TL_messages_savedDialogs topics = (TLRPC.TL_messages_savedDialogs) response;
                          int count = topics.dialogs.size() == 0 ? 0 : topics.dialogs.get(0).unread_reactions_count;
                          AndroidUtilities.runOnUIThread(() -> {
@@ -640,7 +675,7 @@ index 0000000..0000000 100644
                              getMessagesController().getTopicsController().updateReactionsUnread(dialogId, topicId, count, false);
                              getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, count);
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, dialogId, topicId, count, newUnreadMessages);
-@@ -19821,6 +20290,9 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19821,6 +20316,9 @@ public class MessagesController extends BaseController implements NotificationCe
                          TLRPC.TL_messages_forumTopics topics = (TLRPC.TL_messages_forumTopics) response;
                          int count = topics.topics.size() == 0 ? 0 : topics.topics.get(0).unread_reactions_count;
                          AndroidUtilities.runOnUIThread(() -> {
@@ -650,7 +685,7 @@ index 0000000..0000000 100644
                              getMessagesController().getTopicsController().updateReactionsUnread(dialogId, topicId, count, false);
                              getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, count);
                              getNotificationCenter().postNotificationName(NotificationCenter.dialogsUnreadReactionsCounterChanged, dialogId, topicId, count, newUnreadMessages);
-@@ -19844,17 +20316,16 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19844,17 +20342,16 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (dialog.unread_reactions_count < 0) {
                          dialog.unread_reactions_count = 0;
                      }
@@ -675,7 +710,7 @@ index 0000000..0000000 100644
                      }
                  }
              });
-@@ -19995,6 +20466,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -19995,6 +20492,10 @@ public class MessagesController extends BaseController implements NotificationCe
              topicsController.markAllReactionsAsRead(-dialogId, topicId);
          }
          getMessagesStorage().updateUnreadReactionsCount(dialogId, topicId, 0);
@@ -686,7 +721,7 @@ index 0000000..0000000 100644
          TLRPC.TL_messages_readReactions req = new TLRPC.TL_messages_readReactions();
          req.peer = getInputPeer(dialogId);
  
-@@ -20008,7 +20483,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -20008,7 +20509,7 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
          getConnectionsManager().sendRequest(req, (response, error) -> {
@@ -1066,7 +1101,23 @@ index 0000000..0000000 100644
                  }
                  updateReactionsMentionButton(true);
              }
-@@ -48904,18 +48915,33 @@ public class ChatActivity extends BaseFragment implements
+@@ -28796,6 +28807,15 @@ public class ChatActivity extends BaseFragment implements
+                     groupedMessagesMap.remove(groupedMessages.groupId);
+                 } else {
+                     groupedMessages.calculate();
++                    boolean inu_reactionsChanged = false;
++                    for (int a = 0; a < groupedMessages.messages.size(); a++) {
++                        inu_reactionsChanged |= groupedMessages.messages.get(a).reactionsChanged;
++                    }
++                    if (inu_reactionsChanged) {
++                        for (int a = 0; a < groupedMessages.messages.size(); a++) {
++                            groupedMessages.messages.get(a).reactionsChanged = true;
++                        }
++                    }
+                     final MessageObject messageObject = groupedMessages.messages.get(groupedMessages.messages.size() - 1);
+                     final int index = messages.indexOf(messageObject);
+                     if (index >= 0) {
+@@ -48904,18 +48924,33 @@ public class ChatActivity extends BaseFragment implements
              loadLastUnreadMention();
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {
              if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
