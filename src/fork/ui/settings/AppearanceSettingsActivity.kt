@@ -113,6 +113,13 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 )
             )
         }
+        items.add(
+            UItem.asButton(
+                BUTTON_TABLET_MODE,
+                LocaleController.getString(R.string.InuTabletMode),
+                tabletModeLabel(InuConfig.TABLET_MODE.value),
+            )
+        )
         items.add(UItem.asShadow(LocaleController.getString(R.string.InuNonIslandHint)))
 
         if (animationSpeedSlider == null) animationSpeedSlider = SliderCell(
@@ -231,6 +238,20 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 InuConfig.PREDICTIVE_BACK_MODE.value = which
                 showRestartBulletin()
             }
+
+            BUTTON_TABLET_MODE -> RadioItemOptions.show(
+                this, view,
+                listOf(
+                    LocaleController.getString(R.string.InuTabletModeAuto),
+                    LocaleController.getString(R.string.InuTabletModeOn),
+                    LocaleController.getString(R.string.InuTabletModeOff),
+                ),
+                InuConfig.TABLET_MODE.value,
+            ) { which ->
+                if (InuConfig.TABLET_MODE.value == which) return@show
+                InuConfig.TABLET_MODE.value = which
+                showRestartBulletin()
+            }
         }
     }
 
@@ -259,6 +280,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         private val BUTTON_NOTIFICATION_ICON = InuUtils.generateId()
         private val BUTTON_PREDICTIVE_BACK_MODE = InuUtils.generateId()
         private val BUTTON_MONET_THEME = InuUtils.generateId()
+        private val BUTTON_TABLET_MODE = InuUtils.generateId()
 
         private val SOFT_REBUILD_CONFIGS = setOf(
             InuConfig.MATERIAL3_SWITCHES,
@@ -287,6 +309,12 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             else -> LocaleController.getString(R.string.InuPredictiveBackMaterial3)
         }
 
+        private fun tabletModeLabel(value: Int): String = when (value) {
+            InuConfig.TabletModeItem.ON -> LocaleController.getString(R.string.InuTabletModeOn)
+            InuConfig.TabletModeItem.OFF -> LocaleController.getString(R.string.InuTabletModeOff)
+            else -> LocaleController.getString(R.string.InuTabletModeAuto)
+        }
+
         @JvmField
         val PAGE = SearchRegistry.Page(
             slug = "appearance",
@@ -310,6 +338,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("notification-icon", R.string.InuNotificationIcon, BUTTON_NOTIFICATION_ICON),
                 SearchRegistry.Entry("font", R.string.InuFonts, BUTTON_FONTS),
                 SearchRegistry.Entry("predictive-back-mode", R.string.InuPredictiveBack, BUTTON_PREDICTIVE_BACK_MODE),
+                SearchRegistry.Entry("tablet-mode", R.string.InuTabletMode, BUTTON_TABLET_MODE),
                 SearchRegistry.Entry("navigation-drawer", R.string.InuNavigationDrawer, TOGGLE_NAVIGATION_DRAWER),
                 SearchRegistry.Entry("bottom-tabs-hide", R.string.InuBottomTabs, TOGGLE_BOTTOM_TABS),
                 SearchRegistry.Entry("non-island-folders-bar", R.string.InuNonIslandFoldersBar, TOGGLE_NON_ISLAND_FOLDERS_BAR),

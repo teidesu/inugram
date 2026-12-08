@@ -245,6 +245,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - 🐶 disable swipe-down to minimize the in-app browser (only the minimize button collapses it)
 - predictive back mode selector
   - 🐶 md3 predictive back for bottom sheets, the photo viewer and stories
+- tablet mode override (auto/on/off)
 - disable pull-to-next-channel
 - disable swipe-to-unarchive
 - 🐶 disable swipe-to-hide the General topic in the forum topics list

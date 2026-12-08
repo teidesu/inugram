@@ -52,6 +52,7 @@ object InuHooks {
     fun preInit(context: Context) {
         CrashReporter.install()
         InuConfig.load(context)
+        AndroidUtilities.inu_applyTabletMode(InuConfig.TABLET_MODE.value)
         SafeModeHelper.init(context)
         CrashReporter.collectNativeExit(context)
     }

@@ -489,3 +489,4 @@ bugfix/news-post-bottom-gap.patch
 feature/news-post-footer.patch
 bugfix/news-text-action-ripple.patch
 bugfix/vector-long-response.patch
+feature/tablet-mode.patch

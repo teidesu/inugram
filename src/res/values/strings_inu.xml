@@ -452,6 +452,10 @@
     <string name="InuProfilePhotoGradientFade">Disable profile photo blur</string>
     <string name="InuNonIslandUI">Classic UI</string>
     <string name="InuInterfaceStyle">Interface style</string>
+    <string name="InuTabletMode">Tablet mode</string>
+    <string name="InuTabletModeAuto">Auto</string>
+    <string name="InuTabletModeOn">On</string>
+    <string name="InuTabletModeOff">Off</string>
     <string name="InuTypographyAndIcons">Typography &amp; icons</string>
     <string name="InuMotion">Motion</string>
     <string name="InuFormatting">Formatting</string>

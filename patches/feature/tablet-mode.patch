@@ -1,0 +1,42 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Tue, 8 Dec 2026 13:17:33 +0400
+Subject: feat: tablet mode override
+
+---
+ .../org/telegram/messenger/AndroidUtilities.java   | 14 ++++++++++++++
+ 1 file changed, 14 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
+@@ -321,6 +321,7 @@ public class AndroidUtilities {
+     private static Vibrator vibrator;
+ 
+     private static Boolean isTablet = null, wasTablet = null, isSmallScreen = null;
++    private static int inu_tabletMode;
+     private static int adjustOwnerClassGuid = 0;
+     private static int altFocusableClassGuid = 0;
+ 
+@@ -3090,7 +3091,20 @@ public class AndroidUtilities {
+         return ch == '-' || ch == '~';
+     }
+ 
++    public static void inu_applyTabletMode(int mode) {
++        if (inu_tabletMode == mode) return;
++        inu_tabletMode = mode;
++        resetTabletFlag();
++        resetWasTabletFlag();
++        leftBaseline = isTablet() ? 80 : 72;
++        roundMessageSize = 0;
++        checkDisplaySize(ApplicationLoader.applicationContext, null);
++    }
++
+     public static boolean isTabletForce() {
++        if (inu_tabletMode != desu.inugram.InuConfig.TabletModeItem.AUTO) {
++            return inu_tabletMode == desu.inugram.InuConfig.TabletModeItem.ON;
++        }
+         return ApplicationLoader.applicationContext != null && ApplicationLoader.applicationContext.getResources().getBoolean(R.bool.isTablet);
+     }
+ 

@@ -191,6 +191,17 @@ object InuConfig {
     @JvmField
     val PREDICTIVE_BACK_MODE = PredictiveBackModeItem()
 
+    class TabletModeItem : IntItem("tablet_mode", AUTO, exportable = false) {
+        companion object {
+            const val AUTO = 0
+            const val ON = 1
+            const val OFF = 2
+        }
+    }
+
+    @JvmField
+    val TABLET_MODE = TabletModeItem()
+
     @JvmField
     val HDR_IMAGES = BoolItem("hdr_images", true, exportable = false)
 
