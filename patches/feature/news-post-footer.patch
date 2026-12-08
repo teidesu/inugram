@@ -38,7 +38,7 @@ index 0000000..0000000 100644
      }
  
      private final int currentAccount;
-@@ -134,6 +137,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -135,6 +138,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
      private final ArrayList<TextView> galleryDurations = new ArrayList<>();
      /** Album messages with a picture, in order; the gallery shows all of them, the compact row the first three. */
      private final ArrayList<MessageObject> media = new ArrayList<>();
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
      private Host host;
      private MessageObject message;
      /** The post's messages (an album's, or the message alone), for what its links act on (a reminder forwards them all). */
-@@ -318,6 +322,11 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -319,6 +323,11 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
              TextView duration = durations[i] = durationLabel(context);
              addView(duration);
          }
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
          swipeTextPaint.setTextSize(dp(12));
          swipeTextPaint.setTypeface(AndroidUtilities.bold());
          swipeTextPaint.setColor(0xffffffff);
-@@ -749,6 +758,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -750,6 +759,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          }
          bindGallery();
          setContentDescription(name + ", " + date.getText() + ", " + preview.getText());
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
          if (host != null) {
              progress = Math.max(0f, Math.min(1f, host.getExpandProgress(message)));
              moreProgress = Math.max(0f, Math.min(1f, host.getShowMoreProgress(message)));
-@@ -1463,12 +1473,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1465,12 +1475,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          // [NEWS-TRANSLATE] a cached row back on screen: a translation that came meanwhile shows at once
          updateTranslation(false);
          if (galleryLoaded) tickVideos();
@@ -81,7 +81,7 @@ index 0000000..0000000 100644
      }
  
      /**
-@@ -1654,6 +1666,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1656,6 +1668,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          gallery.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(galleryHeight, MeasureSpec.EXACTLY));
          int contentBottom = expandedBodyTop + (hasBody ? bodyVisible + moreHeight : 0);
          if (galleryHeight > 0) contentBottom = galleryTop(bodyVisible + moreHeight) + galleryHeight;
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
          expandedHeight = Math.max(dp(12 + expandedAvatarDp() + 12), contentBottom + dp(12));
  
          // [NEWS-MORPH] The avatar keeps its expanded box and only scales (compact size at p=0): a size measured in whole
-@@ -1789,6 +1802,8 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1791,6 +1804,8 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          int moreHeight = cut ? Math.round((Math.max(dp(20), more.getMeasuredHeight()) + dp(4)) * (1f - moreProgress)) : 0;
          int galleryTop = galleryTop(bodyClip.getMeasuredHeight() + moreHeight);
          gallery.layout(0, galleryTop, width, galleryTop + gallery.getMeasuredHeight());
@@ -98,7 +98,7 @@ index 0000000..0000000 100644
          boolean galleryVisible = p > 0 && !media.isEmpty();
          gallery.setVisibility(galleryVisible ? VISIBLE : INVISIBLE);
          // Back in compact the thumbnails keep the gallery's pictures: reloading the small ones would flash a blur.
-@@ -1869,6 +1884,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1871,6 +1886,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          if (offset == 0) {
              super.dispatchDraw(canvas);
              drawGhosts(canvas);
@@ -106,7 +106,7 @@ index 0000000..0000000 100644
              drawDivider(canvas);
              return;
          }
-@@ -1904,6 +1920,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1906,6 +1922,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          canvas.drawRect(0, 0, width, height, swipePaint);
          super.dispatchDraw(canvas);
          drawGhosts(canvas);
@@ -114,7 +114,7 @@ index 0000000..0000000 100644
          drawDivider(canvas);
          canvas.restore();
      }
-@@ -1913,6 +1930,32 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+@@ -1915,6 +1932,32 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
          for (Ghost ghost : ghosts) if (ghost != null) ghost.draw(canvas);
      }
  

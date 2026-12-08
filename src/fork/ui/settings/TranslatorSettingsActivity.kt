@@ -186,6 +186,7 @@ class TranslatorSettingsActivity : SettingsPageActivity() {
                 InuConfig.TRANSLATION_PROVIDER.value = if (index == 0) "" else providers[index - 1].key
                 listView?.adapter?.update(true)
                 NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.updateSearchSettings)
+                NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.newsSettingsUpdated)
             }
             .setNegativeButton(LocaleController.getString(R.string.Cancel), null)
             .create()

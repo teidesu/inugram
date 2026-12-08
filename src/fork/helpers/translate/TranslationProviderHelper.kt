@@ -19,6 +19,7 @@ import org.telegram.tgnet.RequestDelegateTimestamp
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
+import org.telegram.ui.NewsTranslator
 
 /**
  * Answers translation requests with the provider the user picked instead of Telegram. Requests
@@ -86,6 +87,30 @@ object TranslationProviderHelper {
     /** Premium's chat translation, which a provider of the user's own does not need */
     @JvmStatic
     fun canTranslateChats(account: Int): Boolean = isActive() || UserConfig.getInstance(account).isPremium
+
+    /** the server may refuse or reset News translation without Premium */
+    @JvmStatic
+    fun keepsNewsSettingsLocal(account: Int): Boolean = isActive() && !UserConfig.getInstance(account).isPremium
+
+    @JvmStatic
+    fun getCacheSuffix(): String = if (isActive()) "@${InuConfig.TRANSLATION_PROVIDER.value}" else ""
+
+    @JvmStatic
+    fun createTextRequest(
+        messages: List<TLRPC.Message>,
+        getLanguage: (TLRPC.Message) -> String?,
+        toLanguage: String,
+    ) = TLRPC.TL_messages_translateText().apply {
+        flags = flags or 2
+        for (message in messages) {
+            val source = TLRPC.TL_textWithEntities()
+            source.text = message.message
+            source.entities = message.entities ?: ArrayList()
+            setSourceLanguage(source, getLanguage(message).takeIf { it != NewsTranslator.UNKNOWN })
+            text.add(source)
+        }
+        to_lang = toLanguage
+    }
 
     /** stageQueue, from `ConnectionsManager.sendRequestInternal` */
     @JvmStatic

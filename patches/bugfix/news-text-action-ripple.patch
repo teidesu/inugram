@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-@@ -1930,6 +1930,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
+@@ -1932,6 +1932,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
          for (Ghost ghost : ghosts) if (ghost != null) ghost.draw(canvas);
      }
  

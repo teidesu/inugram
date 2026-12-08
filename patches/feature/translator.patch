@@ -6,19 +6,24 @@ Subject: translator-related features
 ---
  .../messenger/MediaDataController.java        |   2 +-
  .../org/telegram/messenger/MessageObject.java |  13 +-
- .../messenger/TranslateController.java        |  73 +++++--
+ .../messenger/TranslateController.java        |  75 +++++--
  .../telegram/tgnet/ConnectionsManager.java    |   9 +
  .../java/org/telegram/ui/ArticleViewer.java   |  17 +-
  .../telegram/ui/Cells/ChatMessageCell.java    |  38 +++-
  .../ui/Cells/ChatMessageLinkPreview.java      |   4 +-
+ .../org/telegram/ui/Cells/FeedItemCell.java   |   8 +-
  .../ui/Cells/TextSelectionHelper.java         |   1 +
  .../java/org/telegram/ui/ChatActivity.java    | 202 +++---------------
  .../ui/Components/TranslateAlert2.java        |  38 ++--
  .../ui/Components/TranslateAlert3.java        |   5 +-
  .../ui/Components/TranslateButton.java        |   4 +-
  .../telegram/ui/LanguageSelectActivity.java   |   2 +-
+ .../java/org/telegram/ui/NewsActivity.java    |   2 +-
+ .../java/org/telegram/ui/NewsSettings.java    |  11 +-
+ .../org/telegram/ui/NewsSettingsActivity.java |   2 +-
+ .../java/org/telegram/ui/NewsTranslator.java  |  19 +-
  .../org/telegram/ui/web/WebActionBar.java     |   3 +
- 14 files changed, 186 insertions(+), 225 deletions(-)
+ 19 files changed, 216 insertions(+), 239 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 index 0000000..0000000 100644
@@ -133,6 +138,15 @@ index 0000000..0000000 100644
              return false;
          }
          if (contextTranslateEnabled == null) {
+@@ -284,7 +285,7 @@ public class TranslateController extends BaseController {
+             newsTranslations.put(dialogId + "_" + m.id, t);
+         }
+         android.util.Log.d("NEWSTR", "premium=" + getUserConfig().isPremium() + " chatTr=" + isChatTranslateEnabled() + " avail=" + isFeatureAvailable(dialogId) + " hasSetting=" + translatingDialogs.indexOfKey(dialogId) + " hidden=" + isTranslateDialogHidden(dialogId) + " restricted=" + isLanguageRestricted(from) + " chatTo=" + getDialogTranslateTo(dialogId));
+-        if (!getUserConfig().isPremium() || !isChatTranslateEnabled() || !isFeatureAvailable(dialogId)) return;
++        if (!desu.inugram.helpers.translate.TranslationProviderHelper.canTranslateChats(currentAccount) || !isChatTranslateEnabled() || !isFeatureAvailable(dialogId)) return;
+         if (translatingDialogs.indexOfKey(dialogId) >= 0 || isTranslateDialogHidden(dialogId) || isLanguageRestricted(from)) return;
+         synchronized (this) {
+             translatableDialogs.add(dialogId);
 @@ -866,6 +867,9 @@ public class TranslateController extends BaseController {
          if (messageObject == null || messageObject.messageOwner == null) {
              return;
@@ -563,6 +577,40 @@ index 0000000..0000000 100644
              }
              if (cell.transitionParams != null && cell.transitionParams.animateSmallImage) {
                  if (!cell.isSmallImage && cell.documentAttachType != cell.DOCUMENT_ATTACH_TYPE_DOCUMENT) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
+@@ -125,6 +125,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+     private int translateState;
+     private String translateFrom;
+     private boolean showingTranslation;
++    private TLRPC.TL_textWithEntities inu_shownTranslation;
+     private final Drawable viewsEye;
+     private final FrameLayout bodyClip;
+     private final TextView body;
+@@ -871,6 +872,7 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         showingTranslation = translateState == NewsTranslator.STATE_TRANSLATED && owner.translatedText != null
+             && !TextUtils.isEmpty(owner.message) && !TextUtils.isEmpty(owner.translatedText.text);
+         if (!showingTranslation && translateState == NewsTranslator.STATE_TRANSLATED) translateState = NewsTranslator.STATE_NONE;
++        inu_shownTranslation = showingTranslation ? owner.translatedText : null;
+     }
+ 
+     /**
+@@ -969,10 +971,10 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView {
+         if (message == null) return;
+         final int oldState = translateState;
+         final String oldFrom = translateFrom;
+-        final boolean oldShowing = showingTranslation;
++        final TLRPC.TL_textWithEntities inu_oldTranslation = inu_shownTranslation;
+         readTranslation();
+-        if (oldState == translateState && TextUtils.equals(oldFrom, translateFrom) && oldShowing == showingTranslation) return;
+-        final boolean textChanged = oldShowing != showingTranslation;
++        if (oldState == translateState && TextUtils.equals(oldFrom, translateFrom) && inu_oldTranslation == inu_shownTranslation) return;
++        final boolean textChanged = inu_oldTranslation != inu_shownTranslation;
+         animated = animated && isAttachedToWindow() && isLaidOut() && getHeight() > 0;
+         if (animated) {
+             fromPreviewH = previewHNow;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextSelectionHelper.java
@@ -1051,6 +1099,147 @@ index 0000000..0000000 100644
                              showDialog(new PremiumFeatureBottomSheet(LanguageSelectActivity.this, PremiumPreviewFragment.PREMIUM_FEATURE_TRANSLATIONS, false));
                              return;
                          }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -1605,7 +1605,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     private FeedPromptCell.Prompt translatePrompt() {
+         if (NewsHints.isTranslateAnswered(currentAccount) && !translateFolding) return null;
+         // [NEWS-TRANSLATE] translation is Premium's
+-        if (!translateFolding && !getUserConfig().isPremium()) return null;
++        if (!translateFolding && !desu.inugram.helpers.translate.TranslationProviderHelper.canTranslateChats(currentAccount)) return null;
+         FeedPromptCell.Prompt prompt = new FeedPromptCell.Prompt("news_translate", translateStep == 0 ? "ask" : "languages");
+         if (translateStep == 0) {
+             String target = NewsTranslator.target(currentAccount);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettings.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettings.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettings.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettings.java
+@@ -119,8 +119,13 @@ public class NewsSettings {
+         String to = settings.for_you_translate_to_lang;
+         boolean enabled = !TextUtils.isEmpty(to);
+         HashSet<String> skip = settings.for_you_do_not_translate_langs == null ? null : new HashSet<>(settings.for_you_do_not_translate_langs);
++        if (desu.inugram.helpers.translate.TranslationProviderHelper.keepsNewsSettingsLocal(account)) {
++            enabled = s.translateEnabled;
++            to = s.translateTarget;
++            skip = s.skipped;
++        }
+         boolean changed = include != s.includeArchive || !filter.equals(s.folders) || settings.open_added != s.openAdded
+-            || enabled != s.translateEnabled || enabled && !to.equals(s.translateTarget)
++            || enabled != s.translateEnabled || enabled && !TextUtils.equals(to, s.translateTarget)
+             || (skip == null ? s.skipped != null : !skip.equals(s.skipped));
+         if (!changed) return;
+         s.includeArchive = include;
+@@ -167,6 +172,10 @@ public class NewsSettings {
+ 
+     /** Saves For you's translation as cached: the target while it is on, and the Don't translate list. */
+     public static void saveForYou(int account, Utilities.Callback<Boolean> done) {
++        if (desu.inugram.helpers.translate.TranslationProviderHelper.keepsNewsSettingsLocal(account)) {
++            if (done != null) AndroidUtilities.runOnUIThread(() -> done.run(true));
++            return;
++        }
+         NewsSettings s = get(account);
+         TL_feed.TL_feed_setForYouSettings req = new TL_feed.TL_feed_setForYouSettings();
+         if (s.translateEnabled) req.translate_to_lang = NewsTranslator.target(account);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsSettingsActivity.java
+@@ -271,7 +271,7 @@ public class NewsSettingsActivity extends UniversalFragment implements Notificat
+         }
+ 
+         // [NEWS-TRANSLATE] translating For you is Premium's: without it the island isn't shown
+-        final boolean premium = getUserConfig().isPremium();
++        final boolean premium = desu.inugram.helpers.translate.TranslationProviderHelper.canTranslateChats(currentAccount);
+         boolean translate = premium && NewsSettings.isTranslateEnabled(currentAccount);
+         if (premium) {
+             // the island's header with the translate sheet's language selector
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsTranslator.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsTranslator.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsTranslator.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsTranslator.java
+@@ -88,7 +88,7 @@ public class NewsTranslator {
+     /** Whether For you is translated now: turned on, and the user has Premium. */
+     public static boolean isActive(int account) {
+         // nothing is assumed before the server's settings arrive
+-        return NewsSettings.isTranslateEnabled(account) && UserConfig.getInstance(account).isPremium();
++        return NewsSettings.isTranslateEnabled(account) && desu.inugram.helpers.translate.TranslationProviderHelper.canTranslateChats(account);
+     }
+ 
+     /** The language posts are translated into: the one picked in News Settings, else the app's. */
+@@ -99,12 +99,16 @@ public class NewsTranslator {
+         return lang == null ? "en" : normalize(lang);
+     }
+ 
++    private boolean inu_isStopped() {
++        return stopped && !desu.inugram.helpers.translate.TranslationProviderHelper.isActive();
++    }
++
+     static String key(TLRPC.Message m) {
+         return MessageObject.getDialogId(m) + "_" + m.id;
+     }
+ 
+     private static String cacheKey(TLRPC.Message m, String to) {
+-        return key(m) + "_" + m.edit_date + ">" + to;
++        return key(m) + "_" + m.edit_date + ">" + to + desu.inugram.helpers.translate.TranslationProviderHelper.getCacheSuffix();
+     }
+ 
+     static String normalize(String lang) {
+@@ -130,7 +134,7 @@ public class NewsTranslator {
+         if (translated) return shownOriginal.contains(k) ? STATE_ORIGINAL : STATE_TRANSLATED;
+         String lang = languages.get(k);
+         if (lang == null) return STATE_NONE;
+-        if (!wanted(lang, to) || untranslatable.contains(cacheKey(m, to)) || stopped) return STATE_NONE;
++        if (!wanted(lang, to) || untranslatable.contains(cacheKey(m, to)) || inu_isStopped()) return STATE_NONE;
+         return STATE_TRANSLATING;
+     }
+ 
+@@ -150,7 +154,6 @@ public class NewsTranslator {
+     }
+ 
+     private boolean hasTranslation(TLRPC.Message m, String to) {
+-        if (m.translatedText != null && to.equals(m.translatedToLanguage) && !TextUtils.isEmpty(m.translatedText.text)) return true;
+         Translation cached = Cache.get(account).get(cacheKey(m, to));
+         if (cached == null) return false;
+         m.translatedText = cached.text;
+@@ -175,7 +178,7 @@ public class NewsTranslator {
+ 
+     /** A post on (or near) the screen: its language detected, then queued for the next batch if it needs translating. */
+     public void check(TLRPC.Message m) {
+-        if (!hasText(m) || !isActive(account) || stopped) return;
++        if (!hasText(m) || !isActive(account) || inu_isStopped()) return;
+         Cache.get(account).load(() -> detect(m, () -> {
+             final String to = target(account);
+             if (hasTranslation(m, to)) {
+@@ -203,7 +206,7 @@ public class NewsTranslator {
+      * the moment it is bound, and a translation already on the device right away.
+      */
+     public void detectAhead(TLRPC.Message m) {
+-        if (!hasText(m) || !isActive(account) || stopped) return;
++        if (!hasText(m) || !isActive(account) || inu_isStopped()) return;
+         final String k = key(m);
+         if (languages.containsKey(k) || detecting.containsKey(k)) return;
+         Cache.get(account).load(() -> {
+@@ -321,8 +324,9 @@ public class NewsTranslator {
+             req.posts.add(post);
+         }
+         req.to_lang = to;
++        final TLRPC.TL_messages_translateText inu_textRequest = desu.inugram.helpers.translate.TranslationProviderHelper.isActive() ? desu.inugram.helpers.translate.TranslationProviderHelper.createTextRequest(posts, this::sourceLanguage, to) : null;
+         sending.add(batch);
+-        batch.requestId = ConnectionsManager.getInstance(account).sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
++        batch.requestId = ConnectionsManager.getInstance(account).sendRequest(inu_textRequest != null ? inu_textRequest : req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
+             sending.remove(batch);
+             if (batch.cancelled) return;
+             ArrayList<TLRPC.TL_textWithEntities> result = response instanceof TLRPC.TL_messages_translateResult ? ((TLRPC.TL_messages_translateResult) response).result : null;
+@@ -338,6 +342,7 @@ public class NewsTranslator {
+                 translating.remove(ck);
+                 // in the posts' order; an empty text for a post the server couldn't read
+                 TLRPC.TL_textWithEntities text = result != null && i < result.size() ? result.get(i) : null;
++                if (inu_textRequest != null) text = org.telegram.ui.Components.TranslateAlert2.preprocess(inu_textRequest.text.get(i), text);
+                 if (text == null || TextUtils.isEmpty(text.text) || TextUtils.equals(text.text, m.message)) {
+                     // no translation, or the request failed: remembered, not asked again; the post shows as it is
+                     untranslatable.add(ck);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/web/WebActionBar.java
