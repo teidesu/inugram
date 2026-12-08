@@ -677,6 +677,10 @@ object PluginReads {
         val named = PeerSpecs.resolveDialogId(call.controller, call.accountId, spec) ?: notCached(spec)
         val dialogId = named.takeIf { it != COMMON_BOX }
         val ids = call.ints("ids")
+        if (call.flag("force") && ids.isNotEmpty()) {
+            requestMessages(call, dialogId, ids, emptyMap(), ids)
+            return null
+        }
         loadLocalMessages(call.accountId, dialogId, ids) { known ->
             val missing = ids.filterNot(known::containsKey)
             if (missing.isEmpty()) {

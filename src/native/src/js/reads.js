@@ -187,14 +187,14 @@
       return natives.readMany(slot, ops.messagesCached, spec + SEPARATOR + ids).map(wrap)
     },
 
-    getMessages(peer, messageIds) {
+    getMessages(peer, messageIds, options) {
       const one = !Array.isArray(messageIds)
       return fetchWith(this, ops.messages, 'getMessages', () => {
         const spec = toSpec(peer)
         const ids = one
           ? [toMessageId(messageIds, 'getMessages')]
           : toMessageIds(messageIds, 'getMessages')
-        return [spec, { ids }]
+        return [spec, { ids, force: !!toOptions(options, 'getMessages').force }]
       }).then(messages => (one ? wrap(messages[0] ?? null) : messages.map(wrap)))
     },
 

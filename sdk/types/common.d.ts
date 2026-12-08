@@ -433,14 +433,31 @@ declare namespace inu {
     getMessagesCached(peer: InputPeerLike, messageIds: number[]): (Message | null)[]
 
     /**
-     * get one or more messages, *always* fetching them from the server
+     * Get one or more messages from the app's cache (memory or database), asking the server for the missing ones.
+     *
+     * A cached message may be stale: pass `force` to always ask the server, or use
+     * {@link getMessagesCached} to skip the network.
      *
      * @needs-grant account.read(messages)
      * @param peer the dialog, or `0` for the common message box (DMs, legacy groups)
      * @param messageId the message to get
      */
-    getMessages(peer: InputPeerLike, messageId: number): Promise<Message | null>
-    getMessages(peer: InputPeerLike, messageIds: number[]): Promise<(Message | null)[]>
+    getMessages(
+      peer: InputPeerLike,
+      messageId: number,
+      options?: {
+        /** skip the cache and ask the server */
+        force?: boolean
+      },
+    ): Promise<Message | null>
+    getMessages(
+      peer: InputPeerLike,
+      messageIds: number[],
+      options?: {
+        /** skip the cache and ask the server */
+        force?: boolean
+      },
+    ): Promise<(Message | null)[]>
 
     /**
      * get an app-owned file representing the attachment of a message
