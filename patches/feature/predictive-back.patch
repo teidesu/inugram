@@ -11,20 +11,24 @@ Subject: disable predictive back, or opt into material3-style one
  .../ui/Components/AttachSheetDialog.java      | 76 ++++++++++++++-
  .../ui/Components/AudioPlayerAlert.java       |  5 +
  .../ui/Components/ChatAttachAlert.java        |  8 ++
+ .../ui/Components/ChatThemeBottomSheet.java   |  5 +
  .../ui/Components/EmojiPacksAlert.java        |  5 +
  .../Premium/boosts/BoostPagerBottomSheet.java |  5 +
  .../telegram/ui/Components/ShareAlert.java    |  5 +
  .../telegram/ui/Components/StickersAlert.java |  5 +
  .../ui/Gifts/GiftMessageBottomSheet.java      |  5 +
+ .../telegram/ui/Gifts/GiftRecipientSheet.java |  5 +
  .../org/telegram/ui/Gifts/SendGiftSheet.java  |  5 +
+ .../org/telegram/ui/GroupCallActivity.java    |  5 +
  .../java/org/telegram/ui/LaunchActivity.java  | 24 ++++-
  .../java/org/telegram/ui/PhotoViewer.java     | 37 ++++++-
  .../org/telegram/ui/ReportBottomSheet.java    |  5 +
+ .../org/telegram/ui/Stars/StarGiftSheet.java  | 10 ++
  .../org/telegram/ui/Stories/StoryViewer.java  | 46 ++++++++-
  .../recorder/StoryPrivacyBottomSheet.java     |  5 +
  .../telegram/ui/Wallet/NavBottomSheet.java    |  5 +
  .../telegram/ui/community/CommunitySheet.java |  5 +
- 20 files changed, 415 insertions(+), 30 deletions(-)
+ 24 files changed, 440 insertions(+), 30 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 index 0000000..0000000 100644
@@ -622,6 +626,22 @@ index 0000000..0000000 100644
      @Override
      public void onBackPressed() {
          if (passcodeView.getVisibility() == View.VISIBLE) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatThemeBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatThemeBottomSheet.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatThemeBottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatThemeBottomSheet.java
+@@ -594,6 +594,11 @@ public class ChatThemeBottomSheet extends BottomSheet implements NotificationCen
+         }
+     }
+ 
++    @Override
++    public boolean inu_canPredictiveBack() {
++        return inu_canPredictiveBack(ChatThemeBottomSheet.class) && !hasChanges();
++    }
++
+     @Override
+     public void onBackPressed() {
+         close();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EmojiPacksAlert.java
@@ -702,6 +722,22 @@ index 0000000..0000000 100644
      @Override
      public void onBackPressed() {
          if (commentView != null && commentView.isPopupShowing()) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientSheet.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientSheet.java
+@@ -985,6 +985,11 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
+         adapter.update(false);
+     }
+ 
++    @Override
++    public boolean inu_canPredictiveBack() {
++        return inu_canPredictiveBack(GiftRecipientSheet.class) && simpleActionBar.getOpenMenuOverlay() == null && !simpleActionBar.isSearchFieldVisible();
++    }
++
+     @Override
+     public void onBackPressed() {
+         if (simpleActionBar.onBackPressed()) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java
@@ -718,6 +754,22 @@ index 0000000..0000000 100644
      @Override
      public void onBackPressed() {
          if (messageEdit.editTextEmoji.getEmojiPadding() > 0) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
+@@ -9056,6 +9056,11 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
+         return new ArrayList<>();
+     }
+ 
++    @Override
++    public boolean inu_canPredictiveBack() {
++        return inu_canPredictiveBack(GroupCallActivity.class) && previewDialog == null && !avatarsPreviewShowed && !renderersContainer.inFullscreenMode;
++    }
++
+     @Override
+     public void onBackPressed() {
+         if (previewDialog != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
@@ -853,6 +905,27 @@ index 0000000..0000000 100644
      @Override
      public void onBackPressed() {
          if (viewPager.getCurrentView() instanceof Page) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
+@@ -8756,6 +8756,16 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
+         });
+     }
+ 
++    @Override
++    public boolean inu_canPredictiveBack() {
++        if (!inu_canPredictiveBack(StarGiftSheet.class)) return false;
++        if (currentPage.is(PAGE_CRAFTING) && topView != null && topView.craftTopView != null) {
++            if (topView.craftTopView.crafting) return false;
++            if (topView.craftTopView.crafted) return true;
++        }
++        return onlyWearInfo || currentPage.to <= 0 || button.isLoading() || isLearnMore;
++    }
++
+     @Override
+     public void onBackPressed() {
+         if (currentPage.is(PAGE_CRAFTING) && topView != null && topView.craftTopView != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
