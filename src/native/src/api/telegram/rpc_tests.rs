@@ -55,6 +55,10 @@ impl RpcHost for TestHost {
     self.next_err.borrow().clone()
   }
   fn on_complete(&self, dispatch_id: i64, result_wire: &str) {
+    if result_wire.starts_with('H') {
+      let released = self.tl_released.borrow();
+      assert!(!released.iter().any(|id| result_wire.ends_with(&id.to_string())), "{result_wire} was released");
+    }
     self.completes.borrow_mut().push((dispatch_id, result_wire.to_string()));
   }
   fn on_update_register(&self, callback_id: u32, types: &[String], scope: &str) -> Option<String> {
@@ -228,6 +232,21 @@ fn a_middleware_decides_what_goes_out_and_what_settles() {
     let sent_wires: Vec<String> = host.next_calls.borrow().iter().map(|(_, wire)| wire.clone()).collect();
     assert_eq!(sent_wires, sent.map(str::to_string).into_iter().collect::<Vec<_>>(), "{middleware}");
     assert_eq!(host.completes.borrow().as_slice(), [(100, settled.to_string())], "{middleware}");
+  }
+}
+
+#[test]
+fn a_response_the_middleware_let_go_of_still_settles() {
+  for middleware in
+    ["async (_, next) => { await next(); }", "async (_, next) => { await next(); await null; }", "(_, next) => { next(); }"]
+  {
+    let (rt, ctx, host, state, _logs) = setup(&["interceptRpc"]);
+    eval(&ctx, &format!("inu.interceptRpc('foo.bar', {middleware});"));
+    state.dispatch(&ctx, 1, 100, "foo.bar", 0, r#"J{"_":"foo.bar"}"#);
+    state.complete_next(&ctx, 100, "HOW77");
+    assert_eq!(host.completes.borrow().as_slice(), [(100, "HOW77".to_string())], "{middleware}");
+    rt.run_gc();
+    assert_eq!(host.tl_released.borrow().as_slice(), [TEST_HANDLE], "{middleware}");
   }
 }
 

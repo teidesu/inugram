@@ -1,6 +1,8 @@
 package desu.inugram.core.plugins
 
-class PluginRefusal(val wire: String) : RuntimeException(wire, null, false, false)
+class PluginRefusal(val wire: String) : RuntimeException(null, null, false, false) {
+    override val message: String get() = (PluginWire.decode(wire) as? PluginWire.Value.PluginErr)?.message ?: wire
+}
 
 /** Keep tags synchronized with `src/native/src/tl/proxy.rs`. */
 object PluginWire {

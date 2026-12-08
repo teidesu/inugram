@@ -128,6 +128,8 @@ struct DispatchState {
   signal: Rc<DispatchSignal>,
   want_passthrough: Cell<bool>,
   next_response: RefCell<Option<String>>,
+  /// dropping the last reference to a view releases the handle `next_response` names
+  next_response_view: RefCell<Option<Persistent<Value<'static>>>>,
   next_resolvers: RefCell<Option<PendingSettle>>,
   request: RefCell<Option<Persistent<Value<'static>>>>,
 }
@@ -137,8 +139,11 @@ impl DispatchState {
     if let Some(pending) = self.next_resolvers.borrow_mut().take() {
       pending.release(ctx);
     }
-    if let Some(request) = self.request.borrow_mut().take() {
-      let _ = request.restore(ctx);
+    for held in [&self.request, &self.next_response_view] {
+      let value = held.borrow_mut().take();
+      if let Some(value) = value {
+        let _ = value.restore(ctx);
+      }
     }
     self.signal.finish(ctx);
   }
@@ -277,7 +282,7 @@ fn describe_stage_failure<'js>(ctx: &Ctx<'js>, what: std::fmt::Arguments, value:
 }
 
 impl PendingSettle {
-  fn settle_from_wire<'js>(self, ctx: &Ctx<'js>, tl: &Rc<TlViews>, wire: &str, life: ViewLife) -> JsResult<()> {
+  fn settle_from_wire<'js>(self, ctx: &Ctx<'js>, tl: &Rc<TlViews>, wire: &str, life: ViewLife) -> JsResult<Value<'js>> {
     let built = match error::wire_error_to_js(ctx, wire) {
       Some(value) => value.map(|v| (v, true)),
       None => tl.wire_to_js_value(ctx, wire, life).map(|v| (v, false)),
@@ -285,10 +290,11 @@ impl PendingSettle {
     match built {
       Ok((value, is_error)) => {
         if is_error {
-          self.reject_with_value(ctx, value)
+          self.reject_with_value(ctx, value.clone())?;
         } else {
-          self.resolve_with(ctx, value)
+          self.resolve_with(ctx, value.clone())?;
         }
+        Ok(value)
       }
       Err(e) => {
         self.release(ctx);
@@ -871,8 +877,8 @@ impl RpcState {
       return;
     }
     self.remove_dispatch(dispatch_id);
-    dstate.release(ctx);
     self.host.on_complete(dispatch_id, result_wire);
+    dstate.release(ctx);
   }
 
   fn passthrough_dispatch(&self, ctx: &Ctx<'_>, dispatch_id: i64, request_wire: &str) {
@@ -1131,8 +1137,9 @@ impl RpcState {
       *dstate.next_response.borrow_mut() = Some(result_wire.to_string());
 
       if let Some(pending) = dstate.next_resolvers.borrow_mut().take() {
-        if let Err(e) = pending.settle_from_wire(&ctx, &self.tl, result_wire, ViewLife::Dispatch) {
-          (self.log)(&format!("completeNext({dispatch_id}) failed to settle next(): {e:?}"));
+        match pending.settle_from_wire(&ctx, &self.tl, result_wire, ViewLife::Dispatch) {
+          Ok(value) => *dstate.next_response_view.borrow_mut() = Some(Persistent::save(&ctx, value)),
+          Err(e) => (self.log)(&format!("completeNext({dispatch_id}) failed to settle next(): {e:?}")),
         }
       }
 
