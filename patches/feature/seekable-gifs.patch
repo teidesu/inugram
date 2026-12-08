@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10577,7 +10577,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10609,7 +10609,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  playerInjected = true;
                  updatePlayerState(videoPlayer.getPlayWhenReady(), videoPlayer.getPlaybackState());
              } else {
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
                      @Override
                      public void play() {
                          super.play();
-@@ -10785,7 +10786,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10817,7 +10818,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              videoTimelineView.setProgress(videoTimelineView.getLeftProgress());
              videoPlayerSeekbar.setBufferedProgress(0);
  
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
                  final int duration = (int) currentMessageObject.getDuration();
                  final String name = currentMessageObject.getFileNameFast();
                  if (!TextUtils.isEmpty(name)) {
-@@ -14639,7 +14640,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -14671,7 +14672,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.dialogPhotosUpdate, dialogPhotos);
              }
          }
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
              playerAutoStarted = true;
              onActionClick(false);
          } else if (!imagesArrLocals.isEmpty()) {
-@@ -14748,7 +14749,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -14780,7 +14781,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
              boolean isInvoice = newMessageObject.isInvoice();
              boolean noforwards = MessagesController.getInstance(currentAccount).isPeerNoForwards(newMessageObject.getDialogId()) || (newMessageObject.messageOwner != null && newMessageObject.messageOwner.noforwards) || newMessageObject.hasRevealedExtendedMedia();
@@ -48,7 +48,7 @@ index 0000000..0000000 100644
                  bottomLayout.setVisibility(View.VISIBLE);
                  bottomLayout.setTag(1);
              } else {
-@@ -17037,7 +17038,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17069,7 +17070,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (!TextUtils.isEmpty(restrictionReason)) {
                      imageReceiver.setImageBitmap(parentActivity.getResources().getDrawable(R.drawable.photoview_placeholder));
                      return;
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
                      if (messageObject.photoThumbs != null && !messageObject.photoThumbs.isEmpty()) {
                          ImageReceiver.BitmapHolder placeHolder = null;
                          if (currentThumb != null && imageReceiver == centerImage) {
-@@ -17789,7 +17790,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17821,7 +17822,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              if (messageObject != null) {
                  currentAnimation = object.allowTakeAnimation ? object.imageReceiver.getAnimation() : null;
                  if (currentAnimation != null) {

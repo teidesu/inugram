@@ -60,6 +60,9 @@ object NonIslandHelper {
     @JvmStatic
     fun chatElements(): Boolean = InuConfig.NON_ISLAND_CHAT_ELEMENTS.value
 
+    @JvmStatic
+    fun photoViewer(): Boolean = InuConfig.NON_ISLAND_PHOTO_VIEWER.value
+
     private val dimHoleOutline = Outline()
     private val dimHoleRect = Rect()
     private val dimHoleRectF = RectF()

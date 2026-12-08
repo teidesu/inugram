@@ -730,6 +730,9 @@ object InuConfig {
     val NON_ISLAND_HEADERS = BoolItem("non_island_headers", false)
 
     @JvmField
+    val NON_ISLAND_PHOTO_VIEWER = BoolItem("non_island_photo_viewer", false)
+
+    @JvmField
     val HIDE_FADE_VIEW = BoolItem("hide_fade_view", false)
 
     @JvmField

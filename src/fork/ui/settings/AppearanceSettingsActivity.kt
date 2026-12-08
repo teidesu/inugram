@@ -15,6 +15,7 @@ import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.ui.Components.UItem
 import org.telegram.ui.Components.UniversalAdapter
+import org.telegram.ui.PhotoViewer
 
 class AppearanceSettingsActivity : SettingsPageActivity() {
 
@@ -42,6 +43,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
             ExpandableBoolGroup.Option(R.string.InuNonIslandGlobalSearch, InuConfig.NON_ISLAND_GLOBAL_SEARCH, TOGGLE_NON_ISLAND_GLOBAL_SEARCH),
             ExpandableBoolGroup.Option(R.string.InuNonIslandChatElements, InuConfig.NON_ISLAND_CHAT_ELEMENTS, TOGGLE_NON_ISLAND_CHAT_ELEMENTS),
             ExpandableBoolGroup.Option(R.string.InuNonIslandHeaders, InuConfig.NON_ISLAND_HEADERS, TOGGLE_NON_ISLAND_HEADERS),
+            ExpandableBoolGroup.Option(R.string.InuNonIslandPhotoViewer, InuConfig.NON_ISLAND_PHOTO_VIEWER, TOGGLE_NON_ISLAND_PHOTO_VIEWER),
             ExpandableBoolGroup.Option(R.string.InuHideFadeView, InuConfig.HIDE_FADE_VIEW, TOGGLE_HIDE_FADE_VIEW),
             ExpandableBoolGroup.Option(R.string.InuDisableGlassGlare, InuConfig.DISABLE_GLASS_GLARE, TOGGLE_DISABLE_GLASS_GLARE),
         ),
@@ -157,6 +159,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         if (InuConfig.NON_ISLAND_HEADERS in configs || InuConfig.M3_SECTIONS_STYLE in configs) rebuildAll()
         else if (configs.any { it in SOFT_REBUILD_CONFIGS }) softRebuild()
         if (InuConfig.NON_ISLAND_CHAT_ELEMENTS in configs) InuHooks.syncChatInputRowHeight()
+        if (InuConfig.NON_ISLAND_PHOTO_VIEWER in configs && PhotoViewer.hasInstance()) PhotoViewer.getInstance().destroyPhotoViewer()
         listView.adapter.update(true)
     }
 
@@ -263,6 +266,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_NON_ISLAND_GLOBAL_SEARCH = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_CHAT_ELEMENTS = InuUtils.generateId()
         private val TOGGLE_NON_ISLAND_HEADERS = InuUtils.generateId()
+        private val TOGGLE_NON_ISLAND_PHOTO_VIEWER = InuUtils.generateId()
         private val BUTTON_FONTS = InuUtils.generateId()
         private val TOGGLE_DISABLE_SCRIM_BLUR = InuUtils.generateId()
         private val TOGGLE_DISABLE_GLASS_GLARE = InuUtils.generateId()
@@ -343,6 +347,7 @@ class AppearanceSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("non-island-shared-media-tabs", R.string.InuNonIslandSharedMediaTabs, TOGGLE_NON_ISLAND_SHARED_MEDIA_TABS),
                 SearchRegistry.Entry("non-island-global-search", R.string.InuNonIslandGlobalSearch, TOGGLE_NON_ISLAND_GLOBAL_SEARCH),
                 SearchRegistry.Entry("non-island-chat-elements", R.string.InuNonIslandChatElements, TOGGLE_NON_ISLAND_CHAT_ELEMENTS),
+                SearchRegistry.Entry("non-island-photo-viewer", R.string.InuNonIslandPhotoViewer, TOGGLE_NON_ISLAND_PHOTO_VIEWER),
                 SearchRegistry.Entry("hide-fade-view", R.string.InuHideFadeView, TOGGLE_HIDE_FADE_VIEW),
             ),
         )
