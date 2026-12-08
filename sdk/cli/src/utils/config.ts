@@ -1,3 +1,4 @@
+import type { ExportSpecifier, Program, VariableDeclarator } from '@oxc-project/types'
 import type { BuildOptions } from 'esbuild'
 import type { Vocabulary } from './catalog.js'
 import type { Manifest } from './manifest.js'
@@ -25,6 +26,8 @@ const PluginConfigSchema = v.object({
   outFile: v.optional(v.string()),
   /** plugin manifest, overridden key by key by the entry's `export const manifest` */
   manifest: v.optional(PartialManifestSchema),
+  /** repo channel `inu publish` posts this plugin to, overriding the config's; `false` to never publish it */
+  repo: v.optional(v.union([v.string(), v.literal(false)])),
   esbuild: v.optional(customFn<(options: BuildOptions) => BuildOptions | void>()),
 })
 export type PluginConfig = v.InferInput<typeof PluginConfigSchema>
@@ -38,6 +41,8 @@ const InuCliConfigSchema = v.object({
   outDir: v.optional(v.string()),
   /** manifest defaults for every plugin */
   manifest: v.optional(PartialManifestSchema),
+  /** username of the repo channel `inu publish` posts plugins to */
+  repo: v.optional(v.string()),
   /**
    * Plugins built by this repo, keyed by short names used to select them in `dev`, `build`,
    * and other commands.
@@ -63,6 +68,8 @@ export interface ResolvedPluginConfig {
   manifestIssues: string[]
   /** manifest of the plugin read from entrypoint's `export const manifest` */
   entryManifest: EntryManifest
+  /** repo channel `inu publish` posts this plugin to, or null when it is never published */
+  repo: string | null
   /** Customizes the esbuild configuration for this plugin. */
   esbuild?: (options: BuildOptions) => BuildOptions | void
 }
@@ -116,31 +123,40 @@ export async function readEntryManifest(root: string, entry: string): Promise<En
     const column = start - before.lastIndexOf('\n')
     return `${relative(root, entry)}:${before.split('\n').length}:${column}: ${text}`
   }
-  for (const statement of parsed.program.body) {
+  const found = findManifestDeclarator(parsed.program)
+  if (found === null) return {}
+  if (found.type === 'ExportSpecifier') {
+    return { issues: [at(found.start, 'declare the manifest as `export const manifest = { ... }`')] }
+  }
+
+  let literal: unknown
+  try {
+    literal = readLiteral(found.init)
+  } catch (error) {
+    if (!(error instanceof NotALiteralError)) throw error
+    return { issues: [at(error.start ?? found.start, 'the manifest must be a literal, the cli reads it without running the entry')] }
+  }
+  const layer = v.safeParse(PartialManifestSchema, literal)
+  if (!layer.success) {
+    return { issues: layer.issues.map(issue => at(found.start, describeIssue(issue, 'manifest').trim())) }
+  }
+  return { manifest: layer.output }
+}
+
+/** `export const manifest = ...`, or the specifier of an `export { manifest }` the cli cannot read */
+export function findManifestDeclarator(program: Program): VariableDeclarator | ExportSpecifier | null {
+  for (const statement of program.body) {
     if (statement.type !== 'ExportNamedDeclaration') continue
     const declaration = statement.declaration
     if (declaration?.type !== 'VariableDeclaration') {
       const reexport = statement.specifiers.find(it => it.exported.type === 'Identifier' && it.exported.name === 'manifest')
-      if (reexport) return { issues: [at(reexport.start, 'declare the manifest as `export const manifest = { ... }`')] }
+      if (reexport) return reexport
       continue
     }
     const declarator = declaration.declarations.find(it => it.id.type === 'Identifier' && it.id.name === 'manifest')
-    if (!declarator) continue
-
-    let literal: unknown
-    try {
-      literal = readLiteral(declarator.init)
-    } catch (error) {
-      if (!(error instanceof NotALiteralError)) throw error
-      return { issues: [at(error.start ?? declarator.start, 'the manifest must be a literal, the cli reads it without running the entry')] }
-    }
-    const layer = v.safeParse(PartialManifestSchema, literal)
-    if (!layer.success) {
-      return { issues: layer.issues.map(issue => at(declarator.start, describeIssue(issue, 'manifest').trim())) }
-    }
-    return { manifest: layer.output }
+    if (declarator) return declarator
   }
-  return {}
+  return null
 }
 
 /**
@@ -237,6 +253,7 @@ export async function loadConfig(cwd: string, explicit?: string): Promise<Resolv
       manifest,
       manifestIssues: issues,
       entryManifest,
+      repo: plugin.repo === false ? null : plugin.repo ?? config.repo ?? null,
       esbuild: plugin.esbuild,
     }
   }))

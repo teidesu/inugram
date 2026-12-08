@@ -32,10 +32,14 @@
   },
   "peerDependencies": {
     "@inugram/plugin-types": "*",
+    "@mtcute/node": ">=0.32.3",
     "typescript": ">=5"
   },
   "peerDependenciesMeta": {
     "@inugram/plugin-types": {
+      "optional": true
+    },
+    "@mtcute/node": {
       "optional": true
     },
     "typescript": {
@@ -54,6 +58,7 @@
   "devDependencies": {
     "@fuman/build": "^0.0.21",
     "@inugram/plugin-types": "workspace:*",
+    "@mtcute/node": "^0.32.3",
     "@types/node": "^24.6.1",
     "rollup-plugin-node-externals": "^9.0.1",
     "typescript": "^5.9.3",

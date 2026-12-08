@@ -85,6 +85,9 @@ importers:
       '@inugram/plugin-types':
         specifier: workspace:*
         version: link:../types
+      '@mtcute/node':
+        specifier: ^0.32.3
+        version: 0.32.3
       '@types/node':
         specifier: ^24.6.1
         version: 24.12.2

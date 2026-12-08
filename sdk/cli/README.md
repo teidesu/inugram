@@ -30,6 +30,7 @@ and validates grants before you install the plugin.
 | `inu list` | what the device has installed |
 | `inu memory [name]` | what running plugins hold in memory, or just this project's `name`; `-w <seconds>` samples again until interrupted, printing what changed |
 | `inu remove <file>` | uninstall a dev plugin by file name |
+| `inu publish [names...]` | build and post plugins to their repo channel, see [Publishing](#publishing) |
 
 Run any of them with `--help` for its options.
 
@@ -127,6 +128,37 @@ export default defineConfig({
 
 > Note: it is highly encouraged for plugins to be transparent, thus minifying the plugin code is
 > considered a bad practice, and will lead to a warning banner in the app
+
+## Publishing
+
+A plugin repo is a Telegram channel: each `.inu.js` post in it is a release, and the app offers
+the newest post of an installed plugin as its update. `inu publish` posts there from your account,
+through `@mtcute/node`, which it offers to install the first time:
+
+```ts
+export default defineConfig({
+  repo: 'my_plugins', // the channel's username
+  plugins: {
+    dog: 'src/dog/index.ts',
+    // `false` to never publish a plugin, or another username for a separate repo
+    secret: { entry: 'src/secret/index.ts', repo: false },
+  },
+})
+```
+
+```bash
+pnpm exec inu publish dog -m 'fixed the bark' --bump patch
+```
+
+It builds the plugins, finds each one's newest post in its repo and posts the new build with a
+caption made of the name, version, description and `-m` notes. It skips a plugin whose version is
+already the newest post, and refuses one older than it unless `--force`, since the app would offer
+it as an update. `--bump major|minor|patch` raises the version in the entry's `export const
+manifest`, and writes it only once the plugin is posted. `--dry-run` posts and writes nothing.
+
+The first run asks for an `api_id` and `api_hash` from <https://my.telegram.org>, unless
+`@mtcute/create-bot` already saved them, and logs in. The session is kept in `~/.config/inugram`. Elsewhere, such as in CI, set `INU_API_ID`, `INU_API_HASH` and
+`INU_SESSION`, the contents of `~/.config/inugram/publish.session`.
 
 ## Developer mode
 
