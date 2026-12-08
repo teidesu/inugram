@@ -439,6 +439,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - forwarding with captions removed no longer blanks out text-only messages in the optimistic copy (stock only checked `media != null`, but locally-sent text messages carry `messageMediaEmpty` sometimes)
 - cross-peer reply: clear stale quote so a leftover quote-reply target doesn't override the new one at send
 - emoji suggestion panel popping up after sending a message (late `:keyword` lookup callback ignored the input having been cleared)
+- emoji icons missing from `:keyword` suggestions until the list was redrawn (stock bug: only the text was invalidated once emoji loaded)
 - phantom empty dialog rows after peeking a non-joined channel / discuss group
 - expand emoji tabs when there's enough space to fit without scrolling
 - "pause music on media" now lets external players auto-resume (transient focus instead of indefinite)

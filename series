@@ -493,3 +493,4 @@ feature/tablet-mode.patch
 bugfix/forum-mark-as-read.patch
 bugfix/gift-sheet-swipe-dismiss.patch
 bugfix/photo-paint-quality.patch
+bugfix/emoji-suggestion-icons.patch
