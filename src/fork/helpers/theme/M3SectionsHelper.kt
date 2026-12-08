@@ -109,6 +109,10 @@ object M3SectionsHelper {
                 child.right.toFloat(),
                 RecyclerListView.bottom(child),
             )
+            if (listView.ownSectionsBackground) {
+                listView.drawSectionBackground.run(canvas, rect, tR, bR, child.alpha)
+                continue
+            }
             setRadii(tR, bR)
             path.rewind()
             path.addRoundRect(rect, radii, Path.Direction.CW)
@@ -332,6 +336,14 @@ object M3SectionsHelper {
             private val clipPath = Path()
             private val tmp = RectF()
             override fun draw(canvas: Canvas) {
+                if (listView.ownSectionsBackground) {
+                    canvas.save()
+                    canvas.translate(-child.x, -child.y)
+                    tmp.set(child.x, child.y, child.x + cw, child.y + ch)
+                    listView.drawSectionBackground.run(canvas, tmp, tR, bR, paint.alpha / 255f)
+                    canvas.restore()
+                    return
+                }
                 canvas.save()
                 tmp.set(0f, 0f, cw.toFloat(), ch.toFloat())
                 clipPath.rewind()

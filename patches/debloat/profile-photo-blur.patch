@@ -195,7 +195,7 @@ index 0000000..0000000 100644
                  canvas.translate(inset, inset + thisHeight);
                  float fraction = !isPulledDown && !blurView.isUsingRenderNode() && avatarsViewPager.getRealPosition() != 0 ? 1f : (1f - blurSizeFraction);
                  blurView.draw(canvas, this, thisWidth - inset * 2f, thisHeight - inset * 2f, true, fraction, alpha);
-@@ -1738,11 +1739,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1750,11 +1751,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          private void updateBackgroundPaint() {
              final int color1 = color1Animated.set(this.color1);
              final int color2 = color2Animated.set(this.color2);
@@ -210,7 +210,7 @@ index 0000000..0000000 100644
              }
              if (buttonsGlass != null) {
                  buttonsGlass.setButtonColor(btnColor, hasColorById);
-@@ -2027,14 +2029,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2039,14 +2041,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              for (int i = 0; i < 2; i++) {
                  if (pressedOverlayAlpha[i] > 0f) {
                      pressedOverlayGradient[i].setAlpha((int) (pressedOverlayAlpha[i] * 255));
@@ -230,7 +230,7 @@ index 0000000..0000000 100644
  
              int count = avatarsViewPager.getRealCount();
              selectedPosition = avatarsViewPager.getRealPosition();
-@@ -3608,6 +3613,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3620,6 +3625,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          if (giftsView != null) {
                              giftsView.setExpandProgress(1f);
                          }
@@ -238,7 +238,7 @@ index 0000000..0000000 100644
                          if (actionsView != null) {
                              actionsView.setParentExpanded(1f);
                          }
-@@ -12346,7 +12352,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12372,7 +12378,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              actionsView.clipHeight = -1;
              float bottom = extraHeight + newTop - dp(hasMusic || hasBalance ? 25 : 0);
              float height = Math.min(dp(74), bottom - newTop);
@@ -247,7 +247,7 @@ index 0000000..0000000 100644
          }
  
          if (callToActionItem != null && callToActionItem.getTag() != null) {
-@@ -12380,7 +12386,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12406,7 +12412,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  //            musicView.clipHeight = -1;
              float bottom = extraHeight + newTop + dp(74);
              float height = Math.min(getActionsExtraHeight(), bottom - newTop);

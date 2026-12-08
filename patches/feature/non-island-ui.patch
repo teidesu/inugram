@@ -36,7 +36,7 @@ Subject: non-island ui in various parts of the app
  .../Components/ScrollSlidingTextTabStrip.java | 104 ++++++++-
  .../ui/Components/SearchTagsList.java         |   3 +
  .../telegram/ui/Components/ShareAlert.java    |  39 +++-
- .../ui/Components/SharedMediaLayout.java      |  61 +++++-
+ .../ui/Components/SharedMediaLayout.java      |  70 +++++-
  .../ui/Components/TopicsSidePanel.java        |   7 +-
  .../ui/Components/TopicsTabsView.java         |  78 ++++---
  .../ui/Components/TranslateButton.java        |   4 +-
@@ -53,7 +53,7 @@ Subject: non-island ui in various parts of the app
  .../ui/Gifts/ResaleGiftsFragment.java         |   2 +
  .../java/org/telegram/ui/NewsActivity.java    |  17 +-
  .../java/org/telegram/ui/PhotoViewer.java     |  65 ++++--
- .../java/org/telegram/ui/ProfileActivity.java |  76 +++++--
+ .../java/org/telegram/ui/ProfileActivity.java | 106 +++++++---
  .../java/org/telegram/ui/QrShare/QrGlass.java |   3 +
  .../org/telegram/ui/QrShare/QrShareView.java  |   1 +
  .../org/telegram/ui/QrShare/RimPainter.java   |   1 +
@@ -70,7 +70,7 @@ Subject: non-island ui in various parts of the app
  .../java/org/telegram/ui/iv/RichEditor.java   |   4 +-
  .../utils/glass/BaseFragmentSimpleGlass.java  |   6 +-
  .../utils/glass/GlassCaptureSourceCanvas.java |  52 +++--
- 66 files changed, 1509 insertions(+), 455 deletions(-)
+ 66 files changed, 1546 insertions(+), 457 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 index 0000000..0000000 100644
@@ -3323,7 +3323,30 @@ index 0000000..0000000 100644
  
          setMeasuredDimension(widthSize, heightSize);
  
-@@ -12159,7 +12193,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -11904,6 +11938,10 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+ 
+         /** A card of a list of the pages, in the list's coordinates. */
+         void drawCard(Canvas canvas, View list, RectF rect, float topRadius, float bottomRadius, float alpha);
++
++        default int inu_getBarColor(int color) {
++            return color;
++        }
+     }
+ 
+     private PagesBackground pagesBackground;
+@@ -11965,6 +12003,11 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+ 
+     public void setPagesBackground(PagesBackground background) {
+         pagesBackground = background;
++        if (scrollSlidingTextTabStrip != null && scrollSlidingTextTabStrip.inu_pill != null) {
++            scrollSlidingTextTabStrip.inu_pill.setCardDrawer((canvas, rect, topRadius, bottomRadius, alpha) ->
++                background.drawCard(canvas, scrollSlidingTextTabStrip, rect, topRadius, bottomRadius, alpha));
++            scrollSlidingTextTabStrip.inu_pill.getBackground().setColorTransform(background::inu_getBarColor);
++        }
+         for (MediaPage page : mediaPages) {
+             if (page != null) {
+                 updatePageBackground(page);
+@@ -12159,7 +12202,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
              } else {
                  page.setWallpaper(null);
                  page.setBackground(wallpaper);
@@ -3332,7 +3355,7 @@ index 0000000..0000000 100644
                      @Override
                      public void getOutline(View view, Outline outline) {
                          outline.setRoundRect(0, dp(50), view.getWidth(), view.getHeight() + dp(24), dp(24));
-@@ -12176,7 +12210,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -12176,7 +12219,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
  
      private void updateGiftsPaddingTop() {
          if (giftsContainer != null) {
@@ -3341,7 +3364,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -12226,12 +12260,17 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -12226,12 +12269,17 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      /** The player at the top under the header, the tabs and what is under them below it. */
      private void applyTopPanelOffset() {
          final int tabsTop = pagesTabsTop, shift = topLayoutPadding;
@@ -4959,7 +4982,48 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -2206,7 +2206,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1342,7 +1342,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             || key == Theme.key_windowBackgroundWhiteBlueIcon || key == Theme.key_chats_name
+             || key == Theme.key_windowBackgroundWhiteLinkText
+             || key == Theme.key_actionBarDefaultIcon || key == Theme.key_switch2TrackChecked
+-            || key == Theme.key_profile_tabSelectedText || key == Theme.key_chat_messageLinkIn
++            || key == Theme.key_profile_tabSelectedLine || key == Theme.key_profile_tabSelectedText || key == Theme.key_chat_messageLinkIn
+             || key == Theme.key_telegram_color_text || key == Theme.key_sharedMedia_linkPlaceholderText
+             || key == Theme.key_sharedMedia_startStopLoadIcon
+             || key == Theme.key_inappPlayerTitle || key == Theme.key_inappPlayerPerformer
+@@ -1543,12 +1543,23 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         }
+     };
+ 
++    private int inu_getBarColor(int color) {
++        return ColorUtils.blendARGB(color, backdrop.getTopColor(), getBackdropProgress());
++    }
++
++    private void inu_invalidateClassicBars() {
++        if (headerBlurView != null) headerBlurView.invalidate();
++        if (headerFadeView != null) headerFadeView.invalidate();
++        if (sharedMediaLayout != null && sharedMediaLayout.inu_tabsPillMode()) sharedMediaLayout.scrollSlidingTextTabStrip.invalidate();
++    }
++
+     /** New colours of the background: the screen and the cards of the lists draw it, not only the header. */
+     private void onBackdropChanged() {
+         if (fragmentView != null) {
+             fragmentView.invalidate();
+         }
+         invalidateLists(listView);
++        inu_invalidateClassicBars();
+         if (sharedMediaLayout != null && sharedMediaLayout.getParent() != listView) {
+             invalidateLists(sharedMediaLayout);
+         }
+@@ -1586,6 +1597,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             return;
+         }
+         headerFadeColor.setColor(color);
++        inu_invalidateClassicBars();
+         for (GlassFadeBlurredDrawable drawable : new GlassFadeBlurredDrawable[]{headerBlurDrawable, headerFadeDrawable}) {
+             if (drawable != null) {
+                 drawable.updateColors();
+@@ -2206,7 +2218,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (target == listView && sharedMediaLayoutAttached) {
                      RecyclerListView innerListView = sharedMediaLayout.getCurrentListView();
                      int top = sharedMediaLayout.getTop();
@@ -4968,7 +5032,7 @@ index 0000000..0000000 100644
                          consumed[1] = dyUnconsumed;
                          innerListView.scrollBy(0, dyUnconsumed);
                      }
-@@ -2243,7 +2243,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2243,7 +2255,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  int t = sharedMediaLayout.getTop();
                  if (dy < 0) {
                      boolean scrolledInner = false;
@@ -4977,7 +5041,7 @@ index 0000000..0000000 100644
                          RecyclerListView innerListView = sharedMediaLayout.getCurrentListView();
                          if (innerListView != null) {
                              LinearLayoutManager linearLayoutManager = (LinearLayoutManager) innerListView.getLayoutManager();
-@@ -4139,7 +4139,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4139,7 +4151,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              initialTab = SharedMediaLayout.TAB_GROUPUSERS;
          }
          createHeaderBar(context);
@@ -4986,7 +5050,7 @@ index 0000000..0000000 100644
              @Override
              protected int processColor(int color) {
                  return dontApplyPeerColor(color, false);
-@@ -5997,7 +5997,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -5997,7 +6009,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          };
          nameTextView.setTextColor(getThemedColor(Theme.key_profile_title));
          nameTextView.setPadding(0, AndroidUtilities.dp(6), 0, AndroidUtilities.dp(4));
@@ -4995,7 +5059,7 @@ index 0000000..0000000 100644
          nameTextView.setGravity(Gravity.LEFT);
          nameTextView.setTypeface(AndroidUtilities.bold());
          nameTextView.setLeftDrawableTopPadding(-AndroidUtilities.dp(1.3f));
-@@ -6051,7 +6051,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6051,7 +6063,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          };
          onlineTextView.setEllipsizeByGradient(true);
          onlineTextView.setTextColor(applyPeerColor(getThemedColor(Theme.key_actionBarDefaultSubtitle), true, null));
@@ -5004,7 +5068,7 @@ index 0000000..0000000 100644
          onlineTextView.setGravity(Gravity.LEFT);
          onlineTextView.setPivotX(dp(8));
          onlineTextView.setPivotY(dp(8));
-@@ -6203,7 +6203,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6203,7 +6215,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (participantsMap != null && !usersEndReached && layoutManager.findLastVisibleItemPosition() > membersEndRow - 8) {
                      getChannelParticipants(false);
                  }
@@ -5013,18 +5077,18 @@ index 0000000..0000000 100644
                  updateBottomButtonY();
              }
          });
-@@ -6389,6 +6389,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
-             // over the media only they are under the glass: the rows above them would show through the pages' overscan
-             final float mediaProgress = sharedMediaLayout != null && sharedMediaLayout.getParent() == listView ? mediaHeaderAnimationProgress : 0f;
-             if (mediaProgress < 1f) {
-+                if (desu.inugram.helpers.theme.NonIslandHelper.profileHeaders()) {
-+                    captureFillPaint.setColor(getThemedColor(Theme.key_windowBackgroundGray));
-+                    c.drawRect(p, captureFillPaint);
-+                }
-                 if (isUnderGlass(topView, p, root)) {
-                     Blur3Utils.captureRelativeParent((canvas, position) -> topView.drawForCapture(canvas), c, p, topView, root);
-                 }
-@@ -6685,10 +6689,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6382,6 +6394,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+         iBlur3Capture = (c, p) -> {
+             final ViewGroup root = (ViewGroup) fragmentView;
+             final float colored = getBackdropProgress();
++            if (desu.inugram.helpers.theme.NonIslandHelper.profileHeaders()) {
++                captureFillPaint.setColor(getThemedColor(Theme.key_windowBackgroundGray));
++                c.drawRect(p, captureFillPaint);
++            }
+             if (colored > 0f) {
+                 // the profile's colours on the whole screen, as it draws them behind the list
+                 backdrop.draw(c, colored);
+@@ -6685,13 +6701,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          }
          updateHeaderFadeColor();
          final boolean media = sharedMediaLayout != null && sharedMediaLayout.getParent() == listView && sharedMediaLayout.isAttachedToWindow();
@@ -5037,8 +5101,16 @@ index 0000000..0000000 100644
 +            ? headerFadeView.getLayoutParams().height - (int) listView.getY() : Integer.MIN_VALUE;
          if (media) {
              // at the top of the screen wherever the media are
-             headerFadeView.setTranslationY(-(listView.getY() + sharedMediaLayout.getY()));
-@@ -8588,6 +8594,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+-            headerFadeView.setTranslationY(-(listView.getY() + sharedMediaLayout.getY()));
++            final float inu_fadeY = -(listView.getY() + sharedMediaLayout.getY());
++            if (newDesign && headerFadeView.getTranslationY() != inu_fadeY && sharedMediaLayout.inu_tabsPillMode()) {
++                sharedMediaLayout.scrollSlidingTextTabStrip.invalidate();
++            }
++            headerFadeView.setTranslationY(inu_fadeY);
+         }
+     }
+ 
+@@ -8588,6 +8610,14 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  return false;
              });
          }
@@ -5053,7 +5125,7 @@ index 0000000..0000000 100644
      }
  
      /**
-@@ -8681,6 +8695,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8681,6 +8711,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          simpleActionBar.setButtonsGlass(buttonsGlass.headerFactory);
          simpleActionBar.setMenuGlassStroke(false);
          glass.setViews(contentView, simpleActionBar, resourcesProvider);
@@ -5064,7 +5136,7 @@ index 0000000..0000000 100644
          simpleActionBar.setMenuGlass(buttonsGlass.menuFactory, buttonsGlass.menuSource);
          simpleActionBar.setBackground(null);
          headerMenuGlassColors = BlurredBackgroundProviderImpl.simpleActionBar(resourcesProvider);
-@@ -8700,18 +8718,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8700,18 +8734,27 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          });
          sharedMediaLayout.addPagesOverlay(headerFadeView, 0);
          headerFadeColor.setColor(getThemedColor(Theme.key_windowBackgroundGray));
@@ -5090,12 +5162,17 @@ index 0000000..0000000 100644
 +                headerBlurDrawable.setOverlayColorSource(headerFadeColor);
 +            }
 +            headerBlurView.setBackground(headerBlurDrawable);
++        }
++        for (View inu_header : new View[]{headerFadeView, headerBlurView}) {
++            if (newDesign && inu_header.getBackground() instanceof desu.inugram.ui.ClassicBarDrawable) {
++                ((desu.inugram.ui.ClassicBarDrawable) inu_header.getBackground()).setColorTransform(this::inu_getBarColor);
++            }
          }
 -        headerBlurView.setBackground(headerBlurDrawable);
          contentView.addView(headerBlurView, contentView.indexOfChild(avatarContainer2), LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 0, Gravity.TOP));
          glassEngine.addScrolledView(listView);
          sharedMediaLayout.setPagesGlassEngine(glassEngine);
-@@ -8731,7 +8753,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8731,7 +8774,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          final int statusBar = actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0;
          final int headerHeight = statusBar + ActionBar.getCurrentActionBarHeight();
          // the list starts under the header: the tabs go up into the glass header's extra height, 7dp under its buttons
@@ -5106,7 +5183,19 @@ index 0000000..0000000 100644
          pagesOverscanTop = headerHeight + tabsTop + BaseFragmentSimpleGlass.getOverscan(statusBar);
          if (newDesign) {
              sharedMediaLayout.setPagesBackground(new SharedMediaLayout.PagesBackground() {
-@@ -8776,8 +8800,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8745,6 +8790,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                 public void drawCard(Canvas canvas, View list, RectF rect, float topRadius, float bottomRadius, float alpha) {
+                     drawBackdropCard(canvas, list, rect, topRadius, bottomRadius, alpha);
+                 }
++
++                @Override
++                public int inu_getBarColor(int color) {
++                    return ProfileActivity.this.inu_getBarColor(color);
++                }
+             });
+         }
+         sharedMediaLayout.setPagesInsets(tabsTop,
+@@ -8776,8 +8826,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              extra = sharedMediaLayout.getParent() == listView ? Math.max(0, full - Math.max(0, (int) sharedMediaLayout.getY())) : full;
          }
          final int height = headerBlurBaseHeight + extra;
@@ -5119,7 +5208,7 @@ index 0000000..0000000 100644
      }
  
      private static void setHeaderBlurHeight(View view, int height) {
-@@ -8787,6 +8813,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8787,6 +8839,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          view.getLayoutParams().height = height;
          if (view.isLaidOut()) {
              // follows the scroll on each frame: the bounds without a layout pass, the params for the next one
@@ -5128,7 +5217,7 @@ index 0000000..0000000 100644
              view.setBottom(view.getTop() + height);
          } else {
              view.requestLayout();
-@@ -8968,7 +8996,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8968,7 +9022,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          boolean searchVisible = imageUpdater == null && actionBar.isSearchFieldVisible();
          if (sharedMediaRow != -1 && !searchVisible) {
              holder = (RecyclerListView.Holder) listView.findViewHolderForAdapterPosition(sharedMediaRow);
@@ -5137,7 +5226,7 @@ index 0000000..0000000 100644
          } else {
              mediaHeaderVisible = searchVisible;
          }
-@@ -9201,7 +9229,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9201,7 +9255,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          nameY = AndroidUtilities.lerp(minNameY, backwardInitialValues[8], backwardDiff);
          onlineY = AndroidUtilities.lerp(minOnlineY, backwardInitialValues[9], backwardDiff);
  
@@ -5146,7 +5235,7 @@ index 0000000..0000000 100644
          final float nameX = lerp(getPreviousHeaderTranslationX(nameTextView, PREVIOUS_HEADER_TITLE, minimizedX), backwardInitialValues[12], backwardDiff);
          final float onlineX = lerp(getPreviousHeaderTranslationX(onlineTextView, PREVIOUS_HEADER_SUBTITLE, minimizedX + customPhotoOffset) - customPhotoOffset, backwardInitialValues[13], backwardDiff);
          nameTextView.setTranslationX(nameX);
-@@ -9665,7 +9693,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9665,7 +9719,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  final float avatarBottom = (float) Math.floor(endNameY) + (avatarContainer.getHeight() * avatarContainer.getScaleY() + dpf2(8)) * (openAnimationInProgress ? avatarAnimationProgress : diff);
                  nameY = avatarBottom + dp(1.3f) + dp(7) * diff + titleAnimationsYDiff * (1f - avatarAnimationProgress);
                  onlineY = avatarBottom + dp(24) + (float) Math.floor(11 * AndroidUtilities.density) * diff;
@@ -5155,7 +5244,7 @@ index 0000000..0000000 100644
  
                  if (showStatusButton != null) {
                      showStatusButton.setAlpha((int) (0xFF * diff));
-@@ -10709,6 +10737,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10709,6 +10763,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      public void onTransitionAnimationEnd(boolean isOpen, boolean backward) {
          if (isOpen && simpleActionBar != null) {
              simpleActionBar.setAlpha(1f);
@@ -5163,7 +5252,7 @@ index 0000000..0000000 100644
          }
          if (isOpen) {
              if (!backward) {
-@@ -10762,6 +10791,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -10762,6 +10817,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          checkPhotoDescriptionAlpha();
          if (simpleActionBar != null) {
              simpleActionBar.setAlpha(progress);
@@ -5171,7 +5260,7 @@ index 0000000..0000000 100644
          }
          if (actionBar != null) {
              // the back button comes from where the previous header has it
-@@ -16373,10 +16403,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16373,10 +16429,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              if (animated) {
                  LinearSmoothScrollerCustom linearSmoothScroller = new LinearSmoothScrollerCustom(getContext(), LinearSmoothScrollerCustom.POSITION_TOP, .6f);
                  linearSmoothScroller.setTargetPosition(sharedMediaRow);

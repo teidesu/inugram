@@ -14,6 +14,7 @@ import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable
 import org.telegram.ui.Components.blur3.drawable.color.BlurredBackgroundColorProvider
 import org.telegram.ui.Components.blur3.drawable.color.impl.BlurredBackgroundProviderImpl
 import org.telegram.utils.glass.GlassEngine
+import java.util.function.IntUnaryOperator
 
 open class ClassicBarDrawable @JvmOverloads constructor(
     factory: BlurredBackgroundDrawableViewFactory,
@@ -33,6 +34,7 @@ open class ClassicBarDrawable @JvmOverloads constructor(
 
     var externalBlur = false
     var blurredColorProvider: BlurredBackgroundColorProvider? = null
+    var colorTransform: IntUnaryOperator? = null
 
     val isBlurred
         get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
@@ -67,7 +69,7 @@ open class ClassicBarDrawable @JvmOverloads constructor(
     }
 
     fun drawTint(canvas: Canvas, left: Float, top: Float, right: Float, bottom: Float, alpha: Int = drawableAlpha) {
-        var color = getColor()
+        var color = getColor().let { colorTransform?.applyAsInt(it) ?: it }
         if (isBlurred) {
             val isDark = resourcesProvider?.isDark ?: Theme.isCurrentThemeDark()
             color = blurredColorProvider?.backgroundColor

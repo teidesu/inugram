@@ -377,7 +377,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4456,6 +4456,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4468,6 +4468,12 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      case ProfileActionsView.KEY_SETTINGS:
                          presentFragment(new SettingsActivity());
                          break;
@@ -390,7 +390,7 @@ index 0000000..0000000 100644
                  }
              });
          }
-@@ -6162,7 +6168,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -6174,7 +6180,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      actionsView.beginApplyingActions();
                      actionsView.addCameraAction();
                      actionsView.addEditInfo();

@@ -5,12 +5,12 @@ Subject: md3-style sections redesign
 
 ---
  .../telegram/messenger/RichMessageLayout.java |  2 +-
- .../ui/ActionBar/ThemeDescription.java        |  7 ++-
+ .../ui/ActionBar/ThemeDescription.java        |  7 +-
  .../ui/AutoDeleteMessagesActivity.java        |  1 -
  .../java/org/telegram/ui/BoostsActivity.java  |  5 ++
- .../org/telegram/ui/Cells/HeaderCell.java     |  7 +++
+ .../org/telegram/ui/Cells/HeaderCell.java     |  7 ++
  .../ui/Cells/NotificationsCheckCell.java      |  4 +-
- .../java/org/telegram/ui/Cells/TextCell.java  | 35 +++++++++--
+ .../java/org/telegram/ui/Cells/TextCell.java  | 35 ++++++++--
  .../org/telegram/ui/Cells/TextCheckCell.java  |  6 +-
  .../ui/Cells/TextDetailSettingsCell.java      |  8 ++-
  .../telegram/ui/Cells/TextSettingsCell.java   | 13 ++--
@@ -22,8 +22,8 @@ Subject: md3-style sections redesign
  .../BitmapSectionsItemDecoration.java         | 13 +++-
  .../telegram/ui/Components/ItemOptions.java   |  8 +++
  .../ui/Components/JoinToSendSettingsView.java | 22 ++++++-
- .../ui/Components/RecyclerListView.java       | 62 +++++++++++++++----
- .../ui/Components/SectionsScrollView.java     | 40 +++++++++++-
+ .../ui/Components/RecyclerListView.java       | 66 +++++++++++++++----
+ .../ui/Components/SectionsScrollView.java     | 40 ++++++++++-
  .../ui/Components/TranslateAlert3.java        |  3 +-
  .../ui/Components/UniversalAdapter.java       | 15 ++++-
  .../org/telegram/ui/DataUsage2Activity.java   |  5 +-
@@ -31,11 +31,12 @@ Subject: md3-style sections redesign
  .../java/org/telegram/ui/LogoutActivity.java  |  4 +-
  .../telegram/ui/MessageStatisticActivity.java |  2 +
  .../org/telegram/ui/PeerColorActivity.java    |  9 ++-
+ .../java/org/telegram/ui/ProfileActivity.java |  2 +-
  .../org/telegram/ui/ProxyListActivity.java    |  5 --
- .../org/telegram/ui/SettingsActivity.java     | 18 ++++++
+ .../org/telegram/ui/SettingsActivity.java     | 18 +++++
  .../org/telegram/ui/StatisticActivity.java    |  1 +
  .../telegram/ui/bots/BotBiometrySettings.java |  4 ++
- 31 files changed, 282 insertions(+), 51 deletions(-)
+ 32 files changed, 285 insertions(+), 54 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 index 0000000..0000000 100644
@@ -674,7 +675,8 @@ index 0000000..0000000 100644
 +    public ListSectionsDecoration sectionsItemDecoration;
      private Utilities.CallbackReturn<View, Boolean> isSectionView;
      private Utilities.CallbackReturn<Integer, Boolean> isViewTypeSection;
-     private Utilities.Callback5<Canvas, RectF, Float, Float, Float> drawSectionBackground;
+-    private Utilities.Callback5<Canvas, RectF, Float, Float, Float> drawSectionBackground;
++    public Utilities.Callback5<Canvas, RectF, Float, Float, Float> drawSectionBackground;
      public ArrayList<Long> forcedSections;
 -    private float sectionRadius;
 -    private float[] sectionRadiusTop, sectionRadiusBottom;
@@ -683,6 +685,15 @@ index 0000000..0000000 100644
      private int sectionPadding;
      private boolean sectionTopPadding;
      public boolean applyPaddingToSections = false;
+@@ -3521,7 +3541,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+         }
+     }
+ 
+-    private boolean ownSectionsBackground;
++    public boolean ownSectionsBackground;
+ 
+     /**
+      * The cards of the sections drawn by drawer, with their own rounded corners (canvas, rect, top radius, bottom radius,
 @@ -3549,7 +3569,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
          final Utilities.CallbackReturn<View, Boolean> isSectionView =
                  view -> !(view instanceof TextInfoPrivacyCell || view instanceof ShadowSectionCell ||
@@ -1028,6 +1039,19 @@ index 0000000..0000000 100644
              buttonText.draw(canvas, textX, getMeasuredHeight() / 2f);
              if (lock != null) {
                  int x = (int) (textX + buttonText.getWidth() + dp(6));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
+@@ -1291,7 +1291,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+ 
+         @Override
+         public Paint getPaint(String paintKey) {
+-            if (contentLight > 0f && Theme.key_paint_divider.equals(paintKey)) {
++            if (contentLight > 0f && Theme.key_paint_divider.equals(paintKey) && Theme.dividerPaint.getAlpha() > 0) {
+                 contentDividerPaint.setColor(getContentColor(Theme.key_divider));
+                 return contentDividerPaint;
+             }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProxyListActivity.java

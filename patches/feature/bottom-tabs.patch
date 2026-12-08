@@ -783,7 +783,7 @@ index 0000000..0000000 100644
  import desu.inugram.helpers.profile.ProfileHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.core.reference.ReferenceList;
-@@ -2747,8 +2748,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -2759,8 +2760,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          setActionsMode();
  

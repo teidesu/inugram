@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4350,9 +4350,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4362,9 +4362,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (!savedMusicList.list.isEmpty()) {
                      boolean sameList = false;
