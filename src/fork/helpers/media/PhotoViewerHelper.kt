@@ -9,6 +9,7 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.widget.FrameLayout
+import androidx.core.graphics.scale
 import desu.inugram.InuConfig
 import desu.inugram.helpers.InuUtils
 import org.telegram.messenger.AndroidUtilities
@@ -341,7 +342,6 @@ object PhotoViewerHelper {
     @JvmStatic
     fun renderHighQualityCrop(entry: MediaController.MediaEditState): Bitmap? {
         val cropState = entry.cropState ?: return null
-        if (entry.paintPath != null) return null
         val path = getEditSourcePath(entry)
         if (path.isNullOrEmpty() || !File(path).exists()) return null
 
@@ -376,10 +376,20 @@ object PhotoViewerHelper {
         } catch (e: OutOfMemoryError) {
             null
         } ?: return null
+        val cropped = PhotoViewer.createCroppedBitmap(bitmap, cropState, orientation, true)
+        bitmap.recycle()
+        if (cropped == null || maxOf(cropped.width, cropped.height) <= target) return cropped
+
+        val scale = target / maxOf(cropped.width, cropped.height).toFloat()
         return try {
-            PhotoViewer.createCroppedBitmap(bitmap, cropState, orientation, true)
+            cropped.scale(
+                (cropped.width * scale).toInt().coerceAtLeast(1),
+                (cropped.height * scale).toInt().coerceAtLeast(1),
+            )
+        } catch (e: OutOfMemoryError) {
+            null
         } finally {
-            bitmap.recycle()
+            cropped.recycle()
         }
     }
 }

@@ -4,9 +4,9 @@ Date: Thu, 2 Jul 2026 19:52:25 +0400
 Subject: high-quality photo cropping in PhotoViewer (crop *before* downscaling)
 
 ---
- .../telegram/messenger/MediaController.java   | 16 ++++++-
+ .../telegram/messenger/MediaController.java   | 21 +++++++--
  .../java/org/telegram/ui/PhotoViewer.java     | 44 ++++++++++++++-----
- 2 files changed, 46 insertions(+), 14 deletions(-)
+ 2 files changed, 50 insertions(+), 15 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 index 0000000..0000000 100644
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
  
              entities = state.entities;
              savedFilterState = state.savedFilterState;
-@@ -932,12 +938,18 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -932,18 +938,27 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      new File(croppedPaintPath).delete();
                  } catch (Exception ignore) {}
              }
@@ -56,10 +56,20 @@ index 0000000..0000000 100644
 +            final Pair<Integer, Integer> orientation = AndroidUtilities.getImageOrientation(sourcePath);
              final Bitmap.CompressFormat compressFormat = Bitmap.CompressFormat.JPEG;
 -            final Bitmap bitmap = StoryEntry.getScaledBitmap(opts -> BitmapFactory.decodeFile(filterPath != null ? filterPath : path, opts), AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), false, true);
-+            final Bitmap bitmap = StoryEntry.getScaledBitmap(opts -> BitmapFactory.decodeFile(sourcePath, opts), AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), false, true);
++            final Bitmap highQualityCrop = highQuality ? desu.inugram.helpers.media.PhotoViewerHelper.renderHighQualityCrop(this) : null;
++            final Bitmap bitmap = highQualityCrop != null ? null : StoryEntry.getScaledBitmap(opts -> BitmapFactory.decodeFile(sourcePath, opts), AndroidUtilities.getPhotoSize(highQuality), AndroidUtilities.getPhotoSize(highQuality), false, true);
              if (imagePath != null) {
                  new File(imagePath).delete(); imagePath = null;
              }
+ 
+             Bitmap b;
+-            if (cropState != null) {
++            if (highQualityCrop != null) {
++                b = highQualityCrop;
++            } else if (cropState != null) {
+                 b = PhotoViewer.createCroppedBitmap(bitmap, cropState, new int[] { orientation.first, orientation.second }, true);
+                 bitmap.recycle();
+             } else {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
@@ -69,7 +79,7 @@ index 0000000..0000000 100644
                  return currentEditMode != EDIT_MODE_CROP;
              }
 -            currentCroppedBitmap = createCroppedBitmap(bitmap, entry.cropState, orientation, true);
-+            if (!isCurrentVideo) {
++            if (!isCurrentVideo && entry.paintPath == null) {
 +                currentCroppedBitmap = desu.inugram.helpers.media.PhotoViewerHelper.renderHighQualityCrop(entry);
 +            }
 +            if (currentCroppedBitmap == null) {

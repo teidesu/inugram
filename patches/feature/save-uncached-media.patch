@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -5601,19 +5601,20 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5604,19 +5604,20 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          private AlertDialog progressDialog;
          private ArrayList<MessageObject> messageObjects;
          private HashMap<String, MessageObject> loadingMessageObjects = new HashMap<>();
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
              currentAccount.getNotificationCenter().addObserver(this, NotificationCenter.fileLoaded);
              currentAccount.getNotificationCenter().addObserver(this, NotificationCenter.fileLoadProgressChanged);
              currentAccount.getNotificationCenter().addObserver(this, NotificationCenter.fileLoadFailed);
-@@ -5649,6 +5650,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5652,6 +5653,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                  path = null;
                              }
                              String name = FileLoader.getDocumentFileName(document);
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
                              if (path != null && path.length() > 0) {
                                  File temp = new File(path);
                                  if (!temp.exists()) {
-@@ -5673,31 +5677,35 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5676,31 +5680,35 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                  path = file.toString();
                              }
                              File sourceFile = new File(path);
@@ -86,7 +86,7 @@ index 0000000..0000000 100644
                          for (int b = 0, N = messageObjects.size(); b < N; b++) {
                              MessageObject message = messageObjects.get(b);
                              if (processLivePhotoMessage(message)) {
-@@ -5708,6 +5716,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5711,6 +5719,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                  document = message.qualityToSave;
                              }
                              String name = FileLoader.getDocumentFileName(document);
@@ -96,7 +96,7 @@ index 0000000..0000000 100644
                              File destFile = new File(dir, name);
                              if (destFile.exists()) {
                                  int idx = name.lastIndexOf('.');
-@@ -5746,12 +5757,17 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5749,12 +5760,17 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                                  }
                                  sourceFile = new File(path);
                              }
@@ -115,7 +115,7 @@ index 0000000..0000000 100644
                                  copyFile(sourceFile, destFile, message.getMimeType());
                                  copiedFiles++;
                              }
-@@ -5785,6 +5801,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5788,6 +5804,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoaded);
                  currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoadProgressChanged);
                  currentAccount.getNotificationCenter().removeObserver(this, NotificationCenter.fileLoadFailed);
@@ -123,7 +123,7 @@ index 0000000..0000000 100644
              });
          }
  
-@@ -5824,6 +5841,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5827,6 +5844,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      }
                  });
                  waitingForFile.await();
@@ -132,7 +132,7 @@ index 0000000..0000000 100644
              }
              if (cancelled) {
                  return true;
-@@ -5960,7 +5979,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -5963,7 +5982,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                      }
                  }
                  if (!cancelled) {
@@ -141,7 +141,7 @@ index 0000000..0000000 100644
                          AndroidUtilities.addMediaToGallery(destFile);
                      } else {
                          DownloadManager downloadManager = (DownloadManager) ApplicationLoader.applicationContext.getSystemService(Context.DOWNLOAD_SERVICE);
-@@ -6004,6 +6023,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6007,6 +6026,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              if (id == NotificationCenter.fileLoaded || id == NotificationCenter.fileLoadFailed) {
                  String fileName = (String) args[0];
                  if (loadingMessageObjects.remove(fileName) != null) {
@@ -151,7 +151,7 @@ index 0000000..0000000 100644
                      waitingForFile.countDown();
                  }
              } else if (id == NotificationCenter.fileLoadProgressChanged) {
-@@ -6029,7 +6051,14 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6032,7 +6054,14 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          if (messageObjects == null || messageObjects.isEmpty()) {
              return;
          }
