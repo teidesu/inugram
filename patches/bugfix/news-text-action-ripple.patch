@@ -4,21 +4,23 @@ Date: Fri, 4 Dec 2026 23:09:00 +0400
 Subject: fix: tapping links or spoilers in news posts lights up the whole row
 
 ---
- .../main/java/org/telegram/ui/Cells/FeedItemCell.java  |  6 ++++++
+ .../main/java/org/telegram/ui/Cells/FeedItemCell.java  |  8 ++++++++
  .../java/org/telegram/ui/Cells/FeedPostTextView.java   | 10 ++++++++++
  .../src/main/java/org/telegram/ui/NewsActivity.java    |  6 +++++-
- 3 files changed, 21 insertions(+), 1 deletion(-)
+ 3 files changed, 23 insertions(+), 1 deletion(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-@@ -1930,6 +1930,12 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
+@@ -1930,6 +1930,14 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
          for (Ghost ghost : ghosts) if (ghost != null) ghost.draw(canvas);
      }
  
 +    public boolean inu_isTextActionAt(float x, float y) {
-+        if (progress < 1f || bodyClip.getVisibility() != VISIBLE) return false;
++        if (progress < 1f) return false;
++        if (translateLine.getVisibility() == VISIBLE && translateLine.hit((int) (x - translateLine.getX()), (int) (y - translateLine.getY())) != null) return true;
++        if (bodyClip.getVisibility() != VISIBLE) return false;
 +        float bx = x - bodyClip.getLeft() - bodyClip.getTranslationX(), by = y - bodyClip.getTop() - bodyClip.getTranslationY();
 +        return by >= 0 && by <= bodyClip.getHeight() && ((FeedPostTextView) body).inu_hasActionAt(bx, by);
 +    }
