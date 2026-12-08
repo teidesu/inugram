@@ -192,12 +192,11 @@ object ChatActionsHelper {
     // one entry per open chat; the rows a menu drew are what a click on it resolves against
     private class ChatPluginMenu(val headerItem: ActionBarMenuItem, val surface: ActionSurface) {
         var rows = emptyList<ActionRow>()
-        var pinnedKeys = emptyList<ActionKey>()
+        val pinnedItems = HashMap<ActionKey, ActionBarMenuItem.Item>()
         var submenu: ItemOptions? = null
         var swipeBackShown = false
         var actionsItem: ActionBarMenuItem.Item? = null
         var generation = 0
-        var pendingIconBinder: View.OnAttachStateChangeListener? = null
     }
 
     private val pluginMenus = WeakHashMap<ChatActivity, ChatPluginMenu>()
@@ -287,63 +286,24 @@ object ChatActionsHelper {
             val enabled = rows.filter { PluginActions.isEnabled(it.key) }
             val pinned = enabled.filter { PluginActions.isShownInline(it.key, enabled) }
             val pinnedKeys = pinned.map { it.key }
-            for (key in state.pinnedKeys) {
-                if (key !in pinnedKeys) headerItem.hideSubItem(PluginActions.optionIdFor(key))
+            for ((key, item) in state.pinnedItems) {
+                if (key in pinnedKeys) continue
+                headerItem.hideSubItem(PluginActions.optionIdFor(key))
+                item.inu_bindCell(null)
             }
             for (row in pinned) {
                 val id = PluginActions.optionIdFor(row.key)
-                if (headerItem.hasSubItem(id)) {
-                    headerItem.showSubItem(id)
-                } else {
+                val item = state.pinnedItems.getOrPut(row.key) {
                     headerItem.lazilyAddSubItem(id, R.drawable.msg_settings_old, row.text)
                 }
-            }
-            state.pinnedKeys = pinnedKeys
-            bindPluginIcons(state, pinned)
-            updatePluginSubmenu(activity, state, PluginActions.getSubmenuRows(PluginActions.KIND_CHAT, enabled))
-        }
-    }
-
-    /**
-     * a lazy row has no cell until the menu is laid out, which is the first time it opens - so the
-     * rest waits for that. At most one wait is outstanding: it holds the rows it would bind, and
-     * with them the engines that drew them.
-     */
-    private fun bindPluginIcons(state: ChatPluginMenu, rows: List<ActionRow>) {
-        val headerItem = state.headerItem
-        // `getSubItem` reads the layout without creating it, and every row this menu has is lazy,
-        // so nothing else would have
-        val popupLayout = headerItem.popupLayout
-        state.pendingIconBinder?.let {
-            popupLayout.removeOnAttachStateChangeListener(it)
-            state.pendingIconBinder = null
-        }
-        if (rows.isEmpty()) return
-        val unbound = ArrayList<ActionRow>()
-        for (row in rows) {
-            val cell = headerItem.getSubItem(PluginActions.optionIdFor(row.key)) as? ActionBarMenuSubItem
-            if (cell == null) unbound.add(row)
-            else {
-                PluginIcons.setIcon(cell, row.text, row.icon, row.owner, R.drawable.msg_settings_old)
-                PluginActions.bindSecondaryCallback(cell, row, state.surface) { headerItem.closeSubMenu() }
-            }
-        }
-        if (unbound.isEmpty()) return
-        val binder = object : View.OnAttachStateChangeListener {
-            override fun onViewAttachedToWindow(view: View) {
-                view.removeOnAttachStateChangeListener(this)
-                if (state.pendingIconBinder === this) state.pendingIconBinder = null
-                for (row in unbound) {
-                    val cell = headerItem.getSubItem(PluginActions.optionIdFor(row.key)) as? ActionBarMenuSubItem ?: continue
+                headerItem.showSubItem(id)
+                item.inu_bindCell { cell ->
                     PluginIcons.setIcon(cell, row.text, row.icon, row.owner, R.drawable.msg_settings_old)
                     PluginActions.bindSecondaryCallback(cell, row, state.surface) { headerItem.closeSubMenu() }
                 }
             }
-
-            override fun onViewDetachedFromWindow(view: View) = Unit
+            updatePluginSubmenu(activity, state, PluginActions.getSubmenuRows(PluginActions.KIND_CHAT, enabled))
         }
-        state.pendingIconBinder = binder
-        popupLayout.addOnAttachStateChangeListener(binder)
     }
 
     /** the back row and the gap under it stay; a plugin row takes its icon's resources with it */
@@ -402,6 +362,11 @@ object ChatActionsHelper {
     @JvmStatic
     fun addSidebarPluginActions(activity: ChatActivity, options: ItemOptions, subItem: ActionBarMenuSubItem): Boolean {
         val state = pluginMenus[activity] ?: return false
+        val inlineRow = (subItem.tag as? Int)?.let { PluginActions.rowAt(state.rows, it) }
+        if (inlineRow != null) {
+            addSubmenuRows(options, listOf(inlineRow), state.surface, options::dismiss)
+            return true
+        }
         if (state.actionsItem?.view !== subItem) return false
         val enabled = state.rows.filter { PluginActions.isEnabled(it.key) }
         val submenu = options.makeSwipeback()

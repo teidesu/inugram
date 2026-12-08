@@ -18,7 +18,12 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.TextView
+// #if PLUGINS
+import desu.inugram.helpers.plugins.QuickJs
+import desu.inugram.helpers.plugins.ui.PluginIcons
+// #endif
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.DocumentObject
 import org.telegram.messenger.FileLoader
@@ -33,6 +38,7 @@ import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.Components.LayoutHelper
+import org.telegram.ui.Components.RLottieImageView
 import org.telegram.ui.FilterCreateActivity
 
 class DrawerActionCell(context: Context) : FrameLayout(context) {
@@ -108,6 +114,25 @@ class DrawerActionCell(context: Context) : FrameLayout(context) {
             FileLog.e(e)
         }
     }
+
+    // #if PLUGINS
+    private var pluginIconView: RLottieImageView? = null
+
+    fun setPluginIcon(spec: String?, engine: QuickJs?) {
+        if (spec == null || engine == null) {
+            pluginIconView?.let(PluginIcons::clearIcon)
+            imageView.visibility = VISIBLE
+            return
+        }
+        val view = pluginIconView ?: RLottieImageView(context).also {
+            it.scaleType = ImageView.ScaleType.CENTER
+            addView(it, LayoutHelper.createFrame(24, 24f, Gravity.LEFT or Gravity.TOP, 16f, 12f, 0f, 0f))
+            pluginIconView = it
+        }
+        view.colorFilter = PorterDuffColorFilter(Theme.getColor(Theme.key_chats_menuItemIcon), PorterDuff.Mode.SRC_IN)
+        imageView.visibility = if (PluginIcons.setIcon(view, spec, engine)) INVISIBLE else VISIBLE
+    }
+    // #endif
 
     fun setBot(bot: TLRPC.TL_attachMenuBot) {
         currentId = bot.bot_id.toInt()

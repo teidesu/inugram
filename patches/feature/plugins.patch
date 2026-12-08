@@ -13,6 +13,7 @@ Subject: Add the QuickJS plugin engine (hooks, action rows)
  .../messenger/SendMessageChatArguments.java   |   7 +
  .../messenger/SendMessagesHelper.java         |  39 ++++-
  .../telegram/tgnet/ConnectionsManager.java    |   8 +-
+ .../ui/ActionBar/ActionBarMenuItem.java       |  14 ++
  .../telegram/ui/Cells/ChatMessageCell.java    |   2 +-
  .../org/telegram/ui/Cells/DialogCell.java     |   2 +-
  .../java/org/telegram/ui/ChatActivity.java    | 163 +++++++++++++++---
@@ -20,7 +21,7 @@ Subject: Add the QuickJS plugin engine (hooks, action rows)
  .../ui/Components/ChatAvatarContainer.java    |   9 +-
  .../org/telegram/ui/GroupCreateActivity.java  |  33 +++-
  .../java/org/telegram/ui/LaunchActivity.java  |   1 +
- 16 files changed, 347 insertions(+), 101 deletions(-)
+ 17 files changed, 361 insertions(+), 101 deletions(-)
 
 diff --git a/TMessagesProj/jni/gifvideo.cpp b/TMessagesProj/jni/gifvideo.cpp
 index 0000000..0000000 100644
@@ -637,6 +638,34 @@ index 0000000..0000000 100644
          native_bindRequestToGuid(currentAccount, requestToken, guid);
      }
  
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
+@@ -2803,9 +2803,23 @@ public class ActionBarMenuItem extends FrameLayout {
+                     view.setOnClickListener(overrideClickListener);
+                 }
+             }
++            if (inu_cellBinder != null) {
++                inu_bindCell(inu_cellBinder);
++            }
+             return view;
+         }
+ 
++        private Utilities.Callback<ActionBarMenuSubItem> inu_cellBinder;
++
++        public void inu_bindCell(@Nullable Utilities.Callback<ActionBarMenuSubItem> binder) {
++            if (binder != null && view instanceof ActionBarMenuSubItem) {
++                inu_cellBinder = null;
++                binder.run((ActionBarMenuSubItem) view);
++            } else {
++                inu_cellBinder = binder;
++            }
++        }
++
+         public void setVisibility(int visibility) {
+             this.visibility = visibility;
+             if (view != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java

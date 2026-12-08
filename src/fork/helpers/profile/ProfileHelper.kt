@@ -20,6 +20,7 @@ import desu.inugram.helpers.plugins.ui.ActionKey
 import desu.inugram.helpers.plugins.ui.ActionRow
 import desu.inugram.helpers.plugins.ui.ActionSurface
 import desu.inugram.helpers.plugins.ui.PluginActions
+import desu.inugram.helpers.plugins.ui.PluginIcons
 // #endif
 import desu.inugram.helpers.WebAppHelper
 import desu.inugram.helpers.chat.BlockedMessagesHelper
@@ -311,15 +312,16 @@ object ProfileHelper {
             for (row in rows) {
                 val id = PluginActions.optionIdFor(row.key)
                 val cell = if (otherItem.hasSubItem(id)) {
-                    // the cell outlives the engine that drew it, so a reload may have renamed it
-                    val existing = otherItem.getSubItem(id) as? ActionBarMenuSubItem
-                    existing?.setTextAndIcon(row.text, R.drawable.msg_settings_old)
                     otherItem.showSubItem(id)
-                    existing
+                    otherItem.getSubItem(id) as? ActionBarMenuSubItem
                 } else {
                     otherItem.addSubItem(id, R.drawable.msg_settings_old, row.text)
                 }
-                if (cell != null) PluginActions.bindSecondaryCallback(cell, row, state.surface) { otherItem.closeSubMenu() }
+                if (cell != null) {
+                    // the cell outlives the engine that drew it, so a reload may have renamed it
+                    PluginIcons.setIcon(cell, row.text, row.icon, row.owner, R.drawable.msg_settings_old)
+                    PluginActions.bindSecondaryCallback(cell, row, state.surface) { otherItem.closeSubMenu() }
+                }
             }
             state.shownKeys = keys
         }

@@ -66,7 +66,12 @@ class DrawerLayoutAdapter(
         when (holder.itemViewType) {
             3 -> {
                 val cell = holder.itemView as DrawerActionCell
-                items[position - headerCount]!!.bind(cell)
+                val item = items[position - headerCount]!!
+                item.bind(cell)
+                // #if PLUGINS
+                val row = PluginActions.rowAt(DrawerHelper.globalActionRows, item.id)
+                cell.setPluginIcon(row?.icon, row?.owner)
+                // #endif
                 cell.setPadding(0, 0, 0, 0)
             }
 
