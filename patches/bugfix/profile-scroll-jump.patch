@@ -88,7 +88,7 @@ index 0000000..0000000 100644
 +        if (avatarsViewPager != null) {
 +            avatarsViewPager.setPadding(0, 0, 0, getActionsExtraHeight());
 +        }
-+        if (isPulledDown && listView != null) {
++        if (isPulledDown && listView != null && actionBar != null) {
 +            final int abh = ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0);
 +            final int target = listView.getMeasuredWidth() + getActionsExtraHeight() - abh;
 +            if (target > 0 && extraHeight != target) {
