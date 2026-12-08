@@ -367,6 +367,10 @@
 
     <string name="InuNonIslandUI">经典界面</string>
     <string name="InuInterfaceStyle">界面风格</string>
+    <string name="InuTabletMode">平板模式</string>
+    <string name="InuTabletModeAuto">自动</string>
+    <string name="InuTabletModeOn">开启</string>
+    <string name="InuTabletModeOff">关闭</string>
     <string name="InuAnimationSpeed">动画速度</string>
     <string name="InuAnimationSpeedInstant">瞬间</string>
     <string name="InuAnimationSpeedInfo">注意：基于弹簧的动画（底部弹层、弹窗、部分过渡）和某些动画不受影响。</string>
@@ -375,6 +379,7 @@
     <string name="InuNonIslandGlobalSearch">全局搜索</string>
     <string name="InuNonIslandChatElements">聊天元素</string>
     <string name="InuNonIslandHeaders">标题栏</string>
+    <string name="InuNonIslandPhotoViewer">图片查看器</string>
     <string name="InuNonIslandHint">经典界面会将新版 (>12.6) 「Liquid Glass」界面的部分改动尽力还原为旧的扁平设计。\n可能仍有一些视觉缺陷，请知悉。</string>
 
     <string name="InuHideFadeView">隐藏渐隐视图</string>

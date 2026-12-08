@@ -444,6 +444,10 @@
     <string name="InuProfilePhotoGradientFade">Вимкнути розмиття фото профілю</string>
     <string name="InuNonIslandUI">Класичний інтерфейс</string>
     <string name="InuInterfaceStyle">Стиль інтерфейсу</string>
+    <string name="InuTabletMode">Планшетний режим</string>
+    <string name="InuTabletModeAuto">Автоматично</string>
+    <string name="InuTabletModeOn">Увімкнено</string>
+    <string name="InuTabletModeOff">Вимкнено</string>
     <string name="InuTypographyAndIcons">Типографіка та іконки</string>
     <string name="InuMotion">Анімація</string>
     <string name="InuFormatting">Форматування</string>
@@ -464,6 +468,7 @@
     <string name="InuNonIslandGlobalSearch">Глобальний пошук</string>
     <string name="InuNonIslandChatElements">Елементи чату</string>
     <string name="InuNonIslandHeaders">Заголовки</string>
+    <string name="InuNonIslandPhotoViewer">Перегляд фото</string>
     <string name="InuNonIslandHint">Класичний інтерфейс повертає частину нововведень «Рідкого скла» (>12.6) до старого плаского дизайну (якщо це можливо).\nМожуть траплятися візуальні помилки, зважайте на це.</string>
     <string name="InuHideFadeView">Приховати затемнення</string>
     <string name="InuStripTrackingParams">Очищати трекінгові параметри</string>

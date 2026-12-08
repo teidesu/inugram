@@ -368,6 +368,10 @@
 
     <string name="InuNonIslandUI">クラシック UI</string>
     <string name="InuInterfaceStyle">インターフェーススタイル</string>
+    <string name="InuTabletMode">タブレットモード</string>
+    <string name="InuTabletModeAuto">自動</string>
+    <string name="InuTabletModeOn">オン</string>
+    <string name="InuTabletModeOff">オフ</string>
     <string name="InuAnimationSpeed">アニメーション速度</string>
     <string name="InuAnimationSpeedInstant">瞬時</string>
     <string name="InuAnimationSpeedInfo">注：スプリングベースのアニメーション（ボトムシート、ポップアップ、一部の遷移）と一部のアニメーションは影響を受けません。</string>
@@ -376,6 +380,7 @@
     <string name="InuNonIslandGlobalSearch">グローバル検索</string>
     <string name="InuNonIslandChatElements">チャット要素</string>
     <string name="InuNonIslandHeaders">ヘッダー</string>
+    <string name="InuNonIslandPhotoViewer">フォトビューアー</string>
     <string name="InuNonIslandHint">クラシック UI は、新しい (>12.6) 「Liquid Glass」UI の変更の一部を、可能な範囲で以前のフラットなデザインに戻します。\n視覚的なバグがいくつか残っている可能性があるのでご注意ください。</string>
 
     <string name="InuHideFadeView">フェードビューを非表示</string>

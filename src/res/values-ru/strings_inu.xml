@@ -370,6 +370,10 @@
 
     <string name="InuNonIslandUI">Классический интерфейс</string>
     <string name="InuInterfaceStyle">Стиль интерфейса</string>
+    <string name="InuTabletMode">Планшетный режим</string>
+    <string name="InuTabletModeAuto">Авто</string>
+    <string name="InuTabletModeOn">Вкл.</string>
+    <string name="InuTabletModeOff">Выкл.</string>
     <string name="InuAnimationSpeed">Скорость анимаций</string>
     <string name="InuAnimationSpeedInstant">Мгновенно</string>
     <string name="InuAnimationSpeedInfo">Примечание: пружинные анимации (нижние шторки, всплывающие окна, некоторые переходы) и часть других анимаций не затрагиваются.</string>
@@ -378,6 +382,7 @@
     <string name="InuNonIslandGlobalSearch">Глобальный поиск</string>
     <string name="InuNonIslandChatElements">Элементы чата</string>
     <string name="InuNonIslandHeaders">Заголовки</string>
+    <string name="InuNonIslandPhotoViewer">Просмотр фото</string>
     <string name="InuNonIslandHint">Классический интерфейс откатывает часть новых (>12.6) изменений «Liquid Glass» назад к старому плоскому дизайну (по мере возможности).\nВероятно, остались визуальные баги — имейте в виду.</string>
 
     <string name="InuHideFadeView">Скрыть градиенты затухания</string>
