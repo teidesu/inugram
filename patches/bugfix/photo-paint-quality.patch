@@ -1,0 +1,46 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Tue, 8 Dec 2026 14:24:34 +0400
+Subject: fix blurry drawings and text on photos sent in HD
+
+---
+ .../main/java/org/telegram/ui/Components/Crop/CropView.java  | 3 +++
+ TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java | 5 +++--
+ 2 files changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Crop/CropView.java
+@@ -1164,6 +1164,9 @@ public class CropView extends FrameLayout implements CropAreaView.AreaViewListen
+                         bw = b.getHeight();
+                         bh = b.getWidth();
+                     }
++                    final float entityScale = Math.min(1f, AndroidUtilities.getPhotoSize() / (float) Math.max(bw, bh));
++                    bw = (int) (bw * entityScale);
++                    bh = (int) (bh * entityScale);
+                     if (entity.type == VideoEditedInfo.MediaEntity.TYPE_TEXT || entity.type == VideoEditedInfo.MediaEntity.TYPE_CAPTION) {
+                         entity.width = entity.width * w / canvasBitmap.getWidth() * scale * stateScale;
+                         entity.height = entity.height * h / canvasBitmap.getHeight() * scale * stateScale;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -11778,14 +11778,15 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                     new File(entry.fullPaintPath).delete();
+                 }
+             }
+-            TLRPC.PhotoSize size = ImageLoader.scaleAndSaveImage(bitmap, Bitmap.CompressFormat.PNG, AndroidUtilities.getPhotoSize(), AndroidUtilities.getPhotoSize(), 87, false, 101, 101);
++            final int paintSize = AndroidUtilities.getPhotoSize(!isCurrentVideo || entry.isLivePhoto());
++            TLRPC.PhotoSize size = ImageLoader.scaleAndSaveImage(bitmap, Bitmap.CompressFormat.PNG, paintSize, paintSize, 87, false, 101, 101);
+ 
+             entry.stickers = stickers != null ? new ArrayList<>(stickers) : null;
+             entry.paintPath = editState.paintPath = FileLoader.getInstance(currentAccount).getPathToAttach(size, true).toString();
+             paintingOverlay.setEntities(entry.mediaEntities = editState.mediaEntities = entities == null || entities.isEmpty() ? null : entities, isCurrentVideo, true, sendPhotoType != SELECT_TYPE_STICKER);
+             entry.averageDuration = editState.averageDuration = photoPaintView.getLcm();
+             if (entry.mediaEntities != null && paintThumbBitmap[0] != null) {
+-                size = ImageLoader.scaleAndSaveImage(paintThumbBitmap[0], Bitmap.CompressFormat.PNG, AndroidUtilities.getPhotoSize(), AndroidUtilities.getPhotoSize(), 87, false, 101, 101);
++                size = ImageLoader.scaleAndSaveImage(paintThumbBitmap[0], Bitmap.CompressFormat.PNG, paintSize, paintSize, 87, false, 101, 101);
+                 entry.fullPaintPath = FileLoader.getInstance(currentAccount).getPathToAttach(size, true).toString();
+             } else {
+                 entry.fullPaintPath = entry.paintPath;
