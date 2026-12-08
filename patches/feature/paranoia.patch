@@ -518,7 +518,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6961,7 +6961,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6963,7 +6963,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              filterOptions = null;
          }
          final ArrayList<MessagesController.DialogFilter> filters = getMessagesController().getDialogFilters();
@@ -527,7 +527,7 @@ index 0000000..0000000 100644
              if (force || filterTabsView.getVisibility() != View.VISIBLE) {
                  boolean animatedUpdateItems = animated;
                  if (filterTabsView.getVisibility() != View.VISIBLE) {
-@@ -8685,7 +8685,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8687,7 +8687,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              getMessagesController().config.filtersEnabled.get() &&
              getMessagesController().dialogFiltersLoaded &&
              getMessagesController().dialogFilters != null &&

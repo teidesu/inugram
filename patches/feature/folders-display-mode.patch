@@ -468,7 +468,7 @@ index 0000000..0000000 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
  import me.vkryl.android.util.ClickHelper;
-@@ -3498,7 +3499,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3500,7 +3501,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              (initialDialogsType == DIALOGS_TYPE_DEFAULT && !onlySelect || initialDialogsType == DIALOGS_TYPE_FORWARD) &&
              folderId == 0 && communityId == 0 && TextUtils.isEmpty(searchString)
          ) {
@@ -477,7 +477,7 @@ index 0000000..0000000 100644
                  @Override
                  public boolean onInterceptTouchEvent(MotionEvent ev) {
                      getParent().requestDisallowInterceptTouchEvent(true);
-@@ -3626,6 +3627,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3628,6 +3629,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (initialDialogsType == DIALOGS_TYPE_FORWARD) {
                          return 0;
                      }
@@ -487,7 +487,7 @@ index 0000000..0000000 100644
                      if (tabId == filterTabsView.getDefaultTabId()) {
                          return getMessagesStorage().getMainUnreadCount();
                      }
-@@ -6853,12 +6857,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6855,12 +6859,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      selectWithStableId = true;
                  }
                  filterTabsView.removeTabs();
@@ -505,7 +505,7 @@ index 0000000..0000000 100644
                      }
                  }
                  if (stableId >= 0) {
-@@ -6881,9 +6888,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6883,9 +6890,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (viewPages[a].selectedType >= filters.size()) {
                          viewPages[a].selectedType = filters.size() - 1;
                      }

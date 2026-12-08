@@ -4,13 +4,22 @@ Date: Tue, 14 Apr 2026 03:29:17 +0300
 Subject: fix some glitches with the pull-to-reveal-archive mode in dialogs list
 
 ---
- .../java/org/telegram/ui/DialogsActivity.java | 25 ++++++++++++-------
- 1 file changed, 16 insertions(+), 9 deletions(-)
+ .../java/org/telegram/ui/DialogsActivity.java | 29 ++++++++++++-------
+ 1 file changed, 19 insertions(+), 10 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -972,7 +972,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                             RecyclerView.ViewHolder archiveHolder = recyclerView.findViewHolderForLayoutPosition(0);
+                             if (archiveHolder == null) {
+                                 fixScrollYAfterArchiveOpened = false;
+-                            } else if (archiveHolder.itemView.getBottom() <= recyclerView.getPaddingTop() - dp(DialogStoriesCell.HEIGHT_IN_DP)) {
++                            } else if (archiveHolder.itemView.getBottom() <= recyclerView.getPaddingTop() - (hasStories ? dp(DialogStoriesCell.HEIGHT_IN_DP) : getMaxScrollYOffset())) {
+                                 fixScrollYAfterArchiveOpened = false;
+                             } else if (archiveHolder.itemView.getTop() >= recyclerView.getPaddingTop()) {
+                                 fixScrollYAfterArchiveOpened = false;
 @@ -1702,10 +1702,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
@@ -41,7 +50,16 @@ index 0000000..0000000 100644
                          pos = Math.max(1, pos);
                      }
                      ignoreLayout = true;
-@@ -9107,11 +9106,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2161,6 +2160,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                     if (hasStories && !dialogStoriesCell.isExpanded()) {
+                         fixScrollYAfterArchiveOpened = true;
+                         offset += dp(DialogStoriesCell.HEIGHT_IN_DP);
++                    } else if (!hasStories && fixScrollYAfterArchiveOpened) {
++                        offset += getMaxScrollYOffset();
+                     }
+                     smoothScrollBy(0, offset, CubicBezierInterpolator.EASE_OUT);
+                     if (action) {
+@@ -9107,11 +9108,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              public void onAnimationEnd(Animator animation) {
                  super.onAnimationEnd(animation);
                  actionBarColorAnimator = null;
@@ -60,7 +78,7 @@ index 0000000..0000000 100644
                  viewPages[0].setTranslationY(0);
                  for (int i = 0; i < viewPages.length; i++) {
                      if (viewPages[i] != null) {
-@@ -10277,8 +10280,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10277,8 +10282,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      super.onAnimationEnd(animation);
                      actionBarColorAnimator = null;
                      actionModeAdditionalHeight = 0;

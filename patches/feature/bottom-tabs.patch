@@ -179,7 +179,7 @@ index 0000000..0000000 100644
  import desu.inugram.helpers.theme.NonIslandHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
-@@ -2866,7 +2868,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2868,7 +2870,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              allowBots = arguments.getBoolean("allowBots", true);
              closeFragment = arguments.getBoolean("closeFragment", true);
              allowGlobalSearch = arguments.getBoolean("allowGlobalSearch", true);
@@ -188,7 +188,7 @@ index 0000000..0000000 100644
  
              byte[] requestPeerTypeBytes = arguments.getByteArray("requestPeerType");
              if (requestPeerTypeBytes != null) {
-@@ -2979,8 +2981,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2981,8 +2983,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          BirthdayController.getInstance(currentAccount).check();
@@ -199,7 +199,7 @@ index 0000000..0000000 100644
  
          return true;
      }
-@@ -3227,6 +3229,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3229,6 +3231,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          wasDrawn = false;
          pacmanAnimation = null;
          filterTabsView = null;
@@ -211,7 +211,7 @@ index 0000000..0000000 100644
          selectedDialogs.clear();
  
          maximumVelocity = ViewConfiguration.get(context).getScaledMaximumFlingVelocity();
-@@ -14090,8 +14097,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14092,8 +14099,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              }
          }
  
@@ -222,7 +222,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -14486,8 +14495,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14488,8 +14497,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
          if (BitwiseUtils.hasFlag(flags, GlassEngine.FLAG_INVALIDATED_POSITIONS)) {
              final int additionalList = dp(48);
