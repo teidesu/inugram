@@ -72,7 +72,7 @@ index 0000000..0000000 100644
                      if (bitmap != null || isCurrentVideo) {
                          photoCropView.setBitmap(bitmap, centerImage.getOrientation(), sendPhotoType != SELECT_TYPE_AVATAR, false, paintingOverlay, cropTransform, isCurrentVideo ? (VideoEditTextureView) videoTextureView : null, editState.cropState);
                          photoCropView.onDisappear();
-@@ -19923,6 +19927,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19920,6 +19924,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void inu_reloadCurrentPhoto() {
