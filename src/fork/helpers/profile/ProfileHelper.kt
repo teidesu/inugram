@@ -10,10 +10,12 @@ import android.os.Bundle
 import android.graphics.drawable.Drawable
 import android.view.HapticFeedbackConstants
 import android.view.View
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.collection.LongSparseArray
 import androidx.core.graphics.ColorUtils
+import androidx.core.view.children
 import desu.inugram.InuConfig
 // #if PLUGINS
 import desu.inugram.helpers.plugins.ui.ActionKey
@@ -81,6 +83,22 @@ object ProfileHelper {
 
     @JvmStatic
     fun useMaterialProfileActions(): Boolean = InuConfig.MATERIAL_PROFILE_ACTIONS.value
+
+    @JvmStatic
+    fun applyMaterialActionsLayout(row: LinearLayout, width: Int) {
+        if (!useMaterialProfileActions()) return
+        val actions = row.children.filter { it.visibility != View.GONE }.toList()
+        val gap = AndroidUtilities.dp(7f)
+        val slots = maxOf(4, actions.size)
+        val actionWidth = minOf((width - gap * (slots - 1)) / slots, AndroidUtilities.dp(112f))
+        actions.forEachIndexed { index, action ->
+            val lp = action.layoutParams as LinearLayout.LayoutParams
+            lp.width = actionWidth
+            lp.height = LinearLayout.LayoutParams.WRAP_CONTENT
+            lp.weight = 0f
+            lp.rightMargin = if (index == actions.lastIndex) 0 else gap
+        }
+    }
 
     @JvmStatic
     fun applyReduceMotionAlpha(openAnimationInProgress: Boolean, diff: Float, vararg views: View?) {

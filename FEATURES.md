@@ -50,7 +50,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
   - navigation animation
   - lists & sections
   - avatars (tonal on-container initials instead of white)
-  - profile action buttons
+  - profile and gift action buttons
 - 🐶 toggle to replace profile photo bottom blur with a plain gradient fade
 - disable number rounding
 - export/import settings to/from json file
