@@ -375,7 +375,6 @@ bugfix/sent-message-server-order.patch
 bugfix/settings-camera-button-clip.patch
 bugfix/settings-header-avatar.patch
 feature/animated-avatars.patch
-misc/experimental-settings-in-release.patch
 bugfix/suggest-photo-notification.patch
 bugfix/rich-message-auto-entities.patch
 bugfix/slowmode-blocks-media-edit.patch
@@ -483,9 +482,7 @@ feature/news-standalone.patch
 bugfix/news-feed-offthread-messages.patch
 bugfix/news-post-text-redraw.patch
 debloat/disable-telemetry.patch
-feature/news-remember-feed.patch
 feature/news-hide-tabs-on-scroll.patch
-bugfix/news-post-bottom-gap.patch
 feature/news-post-footer.patch
 bugfix/news-text-action-ripple.patch
 bugfix/vector-long-response.patch

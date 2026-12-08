@@ -611,7 +611,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -8842,6 +8842,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8834,6 +8834,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          }
      }
  
@@ -678,7 +678,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -2654,6 +2654,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2627,6 +2627,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          }
      }
  
@@ -710,7 +710,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottom
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
-@@ -509,6 +509,11 @@ public class GiftMessageBottomSheet extends BottomSheet {
+@@ -508,6 +508,11 @@ public class GiftMessageBottomSheet extends BottomSheet {
          return false;
      }
  
@@ -726,7 +726,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientShee
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientSheet.java
-@@ -985,6 +985,11 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
+@@ -986,6 +986,11 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
          adapter.update(false);
      }
  

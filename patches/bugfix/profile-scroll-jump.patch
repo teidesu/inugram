@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalle
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryBlurView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ProfileGalleryBlurView.java
-@@ -173,6 +173,7 @@ public class ProfileGalleryBlurView extends View {
+@@ -172,6 +172,7 @@ public class ProfileGalleryBlurView extends View {
      public void setSize(int size) {
          if (this.actionSize != size) {
              invalidate();
@@ -24,7 +24,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -1299,6 +1299,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -1678,6 +1678,10 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  color1Animated.set(color1, true);
                  color2Animated.set(color2, true);
              }
@@ -33,9 +33,9 @@ index 0000000..0000000 100644
 +                    - 21 * AndroidUtilities.density
 +                    + actionBar.getTranslationY();
              invalidate();
+             updateContentLight(animated);
          }
- 
-@@ -3248,12 +3252,21 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -3712,12 +3716,21 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                          layout = true;
                      } else if (invalidateScroll || currentPaddingTop != paddingTop) {
                          if (savedScrollPosition >= 0) {
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
                              layout = true;
                          } else {
                              layoutManager.scrollToPositionWithOffset(0, getHeaderExtraHeight() - paddingTop);
-@@ -4281,7 +4294,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -4745,7 +4758,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              public int scrollVerticallyBy(int dy, RecyclerView.Recycler recycler, RecyclerView.State state) {
                  final View view = layoutManager.findViewByPosition(0);
                  if (view != null && !openingAvatar) {
@@ -69,7 +69,7 @@ index 0000000..0000000 100644
                      if (!allowPullingDown && canScroll > dy) {
                          dy = canScroll;
                          if (avatarsViewPager.hasImages() && avatarImage.getImageReceiver().hasNotThumb() && !AndroidUtilities.isAccessibilityScreenReaderEnabled() && (!isInLandscapeMode && !AndroidUtilities.isTablet() || hasMainTabs)) {
-@@ -8392,7 +8405,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8990,7 +9003,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              }
          }
          RecyclerListView.Holder holder = child == null ? null : (RecyclerListView.Holder) listView.findContainingViewHolder(child);
@@ -78,7 +78,7 @@ index 0000000..0000000 100644
          int adapterPosition = holder != null ? holder.getAdapterPosition() : RecyclerView.NO_POSITION;
          if (top >= 0 && adapterPosition == 0) {
              newOffset = top;
-@@ -11539,6 +11552,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12166,6 +12179,22 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              musicView.invalidate();
              balanceView.invalidate();
          }
@@ -101,7 +101,7 @@ index 0000000..0000000 100644
      }
  
      private Drawable getScamDrawable(int type) {
-@@ -15717,37 +15746,58 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16349,37 +16378,58 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              listAdapter.notifyDataSetChanged();
          }
          if (savedScrollPosition >= 0) {

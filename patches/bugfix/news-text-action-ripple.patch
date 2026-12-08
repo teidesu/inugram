@@ -13,8 +13,8 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedItemCell.java
-@@ -1336,6 +1336,12 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
-         canvas.restore();
+@@ -1930,6 +1930,12 @@ public class FeedItemCell extends FrameLayout implements ItemOptions.ScrimView,
+         for (Ghost ghost : ghosts) if (ghost != null) ghost.draw(canvas);
      }
  
 +    public boolean inu_isTextActionAt(float x, float y) {
@@ -51,14 +51,14 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -2671,7 +2671,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -3547,7 +3547,11 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
          // The gallery scrolls sideways; touching it must not light the row up.
          @Override protected boolean canHighlightChildAt(View child, float x, float y) {
 -            return !(child instanceof FeedItemCell && (((FeedItemCell) child).isInGallery(x, y) || ((FeedItemCell) child).inu_footer.isInReactions(x, y))) && super.canHighlightChildAt(child, x, y);
 +            if (child instanceof FeedItemCell) {
 +                FeedItemCell cell = (FeedItemCell) child;
-+                if (cell.isCut() || cell.isInGallery(x, y) || cell.inu_footer.isInReactions(x, y) || cell.inu_isTextActionAt(x, y)) return false;
++                if (cell.isCut() && isShowMoreOnScreen(cell) || cell.isInGallery(x, y) || cell.inu_footer.isInReactions(x, y) || cell.inu_isTextActionAt(x, y)) return false;
 +            }
 +            return super.canHighlightChildAt(child, x, y);
          }

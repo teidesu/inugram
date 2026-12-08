@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6485,7 +6485,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6484,7 +6484,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      drawSideButton = 2;
                  }
              }
@@ -53,7 +53,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7640,7 +7640,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -7629,7 +7629,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
              });
              aiItem = true;
@@ -62,7 +62,7 @@ index 0000000..0000000 100644
              options.add(0, menuAiIcon(), getString(R.string.AIRewriteWithAI), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
                  if (messageSendPreview != null) {
                      messageSendPreview.dismiss(false);
-@@ -8802,7 +8802,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8791,7 +8791,7 @@ public class ChatActivityEnterView extends FrameLayout implements
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
@@ -75,7 +75,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -8239,7 +8239,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8234,7 +8234,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {

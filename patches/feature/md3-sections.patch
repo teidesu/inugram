@@ -41,7 +41,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayou
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
-@@ -10319,7 +10319,7 @@ public class RichMessageLayout {
+@@ -10322,7 +10322,7 @@ public class RichMessageLayout {
              @Override
              public PreviewView createView(Context context, RecyclerListView listView, int currentAccount, int classGuid, Theme.ResourcesProvider resourcesProvider) {
                  final PreviewView cell = new PreviewView(context, currentAccount, resourcesProvider);
@@ -493,7 +493,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectio
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/BitmapSectionsItemDecoration.java
-@@ -139,6 +139,9 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
+@@ -147,6 +147,9 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
      public void getItemOffsets(@NonNull Rect outRect, @NonNull View view, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.State state) {
          if (!isSectionItem(view)) return;
          outRect.left = outRect.right = padding;
@@ -503,7 +503,7 @@ index 0000000..0000000 100644
          final RecyclerView.ViewHolder holder = recyclerView.getChildViewHolder(view);
          final RecyclerView.Adapter adapter = recyclerView.getAdapter();
          if (holder == null || adapter == null) return;
-@@ -152,6 +155,11 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
+@@ -160,6 +163,11 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
      public void onDraw(@NonNull Canvas canvas, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.State state) {
          if (recyclerView != parent) return;
          updateBackgroundColor();
@@ -515,7 +515,7 @@ index 0000000..0000000 100644
          if (!drawBackground) {
              drawSectionsBackgrounds(canvas);
              return;
-@@ -191,7 +199,8 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
+@@ -199,7 +207,8 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
          try {
              canvas.clipRect(position);
              capturingSections = true;
@@ -525,12 +525,12 @@ index 0000000..0000000 100644
          } finally {
              capturingSections = false;
              canvas.restore();
-@@ -660,7 +669,7 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
+@@ -687,7 +696,7 @@ public class BitmapSectionsItemDecoration extends RecyclerView.ItemDecoration im
  
      @Override
      public void onDrawOver(@NonNull Canvas canvas, @NonNull RecyclerView recyclerView, @NonNull RecyclerView.State state) {
--        if (recyclerView != parent || radius <= 0.0f) return;
-+        if (recyclerView != parent || radius <= 0.0f || desu.inugram.helpers.theme.M3SectionsHelper.isEnabled()) return;
+-        if (recyclerView != parent || radius <= 0.0f || ownCorners) return;
++        if (recyclerView != parent || radius <= 0.0f || ownCorners || desu.inugram.helpers.theme.M3SectionsHelper.isEnabled()) return;
          updateBackgroundColor();
          ensureBitmaps();
          final int inu_restoreCount = canvas.save();
@@ -538,7 +538,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ItemOptions.java
-@@ -1503,6 +1503,13 @@ public class ItemOptions {
+@@ -1567,6 +1567,13 @@ public class ItemOptions {
              scrimBlur3SourceBitmap = new GlassSourceBitmap();
          }
  
@@ -552,7 +552,7 @@ index 0000000..0000000 100644
          ViewGroup container = pointContainer = this.container == null ? fragment.getParentLayout().getOverlayContainerView() : this.container;
  
          if (context == null || container == null) {
-@@ -2604,6 +2611,7 @@ public class ItemOptions {
+@@ -2849,6 +2856,7 @@ public class ItemOptions {
                      } else {
                          canvas.save();
                      }
@@ -683,7 +683,7 @@ index 0000000..0000000 100644
      private int sectionPadding;
      private boolean sectionTopPadding;
      public boolean applyPaddingToSections = false;
-@@ -3525,7 +3545,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3549,7 +3569,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
          final Utilities.CallbackReturn<View, Boolean> isSectionView =
                  view -> !(view instanceof TextInfoPrivacyCell || view instanceof ShadowSectionCell ||
                          view instanceof FiltersSetupActivity.HintInnerCell || view instanceof GraySectionCell ||
@@ -692,7 +692,7 @@ index 0000000..0000000 100644
          final Pair<Utilities.CallbackReturn<View, Boolean>, Utilities.CallbackReturn<Integer, Boolean>> callbacks =
                  cachedIsViewTypeShadow(this, isSectionView);
          setSections(callbacks.first, callbacks.second, padding, roundRadius, topPadding);
-@@ -3657,6 +3677,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3682,6 +3702,9 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
                          if (last) outRect.bottom = padding;
                      }
                  }
@@ -702,7 +702,7 @@ index 0000000..0000000 100644
              }
          }
  
-@@ -3736,6 +3759,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3761,6 +3784,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
  
      private void drawSectionsBackgroundsInternal(Canvas canvas) {
  
@@ -714,7 +714,7 @@ index 0000000..0000000 100644
          if (isAnimating()) {
              if (sections == null) {
                  sections = new ArrayList<>();
-@@ -3875,6 +3903,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3900,6 +3928,13 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
      }
  
      private void clipChild(Canvas canvas, View child) {
@@ -728,7 +728,7 @@ index 0000000..0000000 100644
          if (bitmapSectionsItemDecoration != null || child == null || !shouldClipChildToSection(child) || !sectionsItemDecoration.isSectionItem.run(child) || !isVisualSectionItem(child))
              return;
  
-@@ -3938,6 +3973,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -3963,6 +3998,11 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
      public Drawable getClipBackground(View child, boolean forceRound) {
          if (child.getParent() != this || !hasSections() || !isVisualSectionItem(child)) return null;
  
@@ -740,7 +740,7 @@ index 0000000..0000000 100644
          boolean prev, next;
          int position = getChildAdapterPosition(child);
          if (position == RecyclerView.NO_POSITION) {
-@@ -3996,7 +4036,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
+@@ -4051,7 +4091,7 @@ public class RecyclerListView extends RecyclerView implements IBlur3Capture {
          };
      }
  
@@ -1011,7 +1011,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PeerColorActivity.java
-@@ -2512,10 +2512,13 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
+@@ -2530,10 +2530,13 @@ public class PeerColorActivity extends BaseFragment implements NotificationCente
  
          @Override
          protected void dispatchDraw(Canvas canvas) {
@@ -1064,7 +1064,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1346,6 +1346,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1325,6 +1325,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
              titleView.setTranslationX(icon == 0 ? dp(2) : 0);
              subtitleView.setTranslationX(icon == 0 ? dp(2) : 0);
  
@@ -1073,7 +1073,7 @@ index 0000000..0000000 100644
              iconBackground.setColor(iconColorTop, iconColorBottom);
              iconView.setImageResource(icon);
              titleView.setText(title);
-@@ -1362,6 +1364,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1341,6 +1343,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
          @Override
          protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
@@ -1087,7 +1087,7 @@ index 0000000..0000000 100644
              super.onMeasure(
                  MeasureSpec.makeMeasureSpec(MeasureSpec.getSize(widthMeasureSpec), MeasureSpec.EXACTLY),
                  MeasureSpec.makeMeasureSpec(dp(mini ? 44 : twoLines ? 60 : 50), MeasureSpec.EXACTLY)
-@@ -1390,8 +1399,17 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1369,8 +1378,17 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                  this.border = drawBorder;
              }
  

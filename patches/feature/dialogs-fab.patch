@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  import desu.inugram.helpers.dialogs.FolderHelper;
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
-@@ -4511,7 +4512,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4488,7 +4489,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                                  } else {
                                      goingDown = firstVisiblePosition > prevPosition;
                                  }
@@ -28,7 +28,7 @@ index 0000000..0000000 100644
                                      hideFloatingButton(goingDown);
                                  }
                                  prevPosition = firstVisiblePosition;
-@@ -4699,13 +4700,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4676,13 +4677,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          searchTabsAndFiltersLayout.addView(filtersView, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP));
  
          floatingButtonStories = new FragmentFloatingButton(context, resourceProvider, true);
@@ -52,7 +52,7 @@ index 0000000..0000000 100644
          floatingButton3.setOnClickListener(v -> {
              if (parentLayout != null && parentLayout.isInPreviewMode()) {
                  finishPreviewFragment();
-@@ -4725,7 +4731,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -4702,7 +4708,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      AccountFrozenAlert.show(currentAccount);
                      return;
                  }
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
              }
          });
  
-@@ -8909,12 +8915,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8885,12 +8891,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      private void updateFloatingButtonVisibility(boolean animated) {
          final boolean isVisible = !(onlySelect && initialDialogsType != 10 || folderId != 0 || communityId != 0 || inPreviewMode || (searching && !onlySelect) || floatingButtonHidden);
@@ -79,7 +79,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -8953,8 +8962,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -8929,8 +8938,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              floatingButton3.setImageResource(R.drawable.floating_check);
              floatingButton3.setContentDescription(LocaleController.getString(R.string.Done));
          } else {
@@ -91,7 +91,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -13470,13 +13480,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13446,13 +13456,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }, 0);
      }
  
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
          if (!storiesEnabled) {
              if (storyPremiumHint != null) {
                  if (storyPremiumHint.shown()) {
-@@ -13704,10 +13714,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -13680,10 +13690,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              presentFragment(new CallLogActivity());
          });
          io.addGap();

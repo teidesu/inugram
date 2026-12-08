@@ -31,7 +31,7 @@ diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -117,6 +117,7 @@ dependencies {
+@@ -120,6 +120,7 @@ dependencies {
      // inu
      implementation 'org.maplibre.gl:android-sdk:13.1.0'
      implementation 'com.caverock:androidsvg-aar:1.4'
@@ -101,7 +101,7 @@ index 0000000..0000000 100644
          isPart = false;
  
          richMessage = null;
-@@ -7690,6 +7694,7 @@ public class RichMessageLayout {
+@@ -7693,6 +7697,7 @@ public class RichMessageLayout {
              this.currentMessageObject = root.audioBlocks.get(block);
              this.currentDocument = currentMessageObject != null ? currentMessageObject.getDocument() : null;
              this.observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
@@ -109,7 +109,7 @@ index 0000000..0000000 100644
  
              radialProgress = new RadialProgress2(null);
              radialProgress.setCircleRadius(dp(24));
-@@ -8075,6 +8080,7 @@ public class RichMessageLayout {
+@@ -8078,6 +8083,7 @@ public class RichMessageLayout {
              this.previewX = root.padLeft + dp(10);
              this.hasPreview = MessageObject.isDocumentHasThumb(document);
              observerTag = DownloadController.getInstance(root.currentAccount).generateObserverTag();
@@ -121,7 +121,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextVie
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/SimpleTextView.java
-@@ -145,6 +145,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
+@@ -147,6 +147,7 @@ public class SimpleTextView extends View implements Drawable.Callback {
      public SimpleTextView(Context context) {
          super(context);
          textPaint = new TextPaint(Paint.ANTI_ALIAS_FLAG);
@@ -133,7 +133,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/Theme.java
-@@ -7583,8 +7583,10 @@ public class Theme {
+@@ -7602,8 +7602,10 @@ public class Theme {
          if (dialogs_countTextPaint == null) {
              dialogs_countTextPaint = new TextPaint(TextPaint.ANTI_ALIAS_FLAG);
              dialogs_countTextPaint.setTypeface(AndroidUtilities.bold());
@@ -144,7 +144,7 @@ index 0000000..0000000 100644
              dialogs_countPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_onlineCirclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
              dialogs_tagPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-@@ -7704,6 +7706,7 @@ public class Theme {
+@@ -7723,6 +7725,7 @@ public class Theme {
          dialogs_tagTextPaint.setTextSize(dp(10));
          dialogs_searchNamePaint.setTextSize(dp(16));
          dialogs_searchNameEncryptedPaint.setTextSize(dp(16));
@@ -152,7 +152,7 @@ index 0000000..0000000 100644
      }
  
      public static void applyDialogsTheme() {
-@@ -7957,6 +7960,7 @@ public class Theme {
+@@ -7976,6 +7979,7 @@ public class Theme {
              addChatPaint(key_paint_chatComposeBackground, chat_composeBackgroundPaint, key_chat_messagePanelBackground);
              addChatPaint(key_paint_chatTimeBackground, chat_timeBackgroundPaint, key_chat_mediaTimeBackground);
          }
@@ -160,7 +160,7 @@ index 0000000..0000000 100644
      }
  
      public static void createChatResources(Context context, boolean fontsOnly) {
-@@ -8692,6 +8696,7 @@ public class Theme {
+@@ -8711,6 +8715,7 @@ public class Theme {
          }
  
          profile_aboutTextPaint.setTextSize(dp(16));

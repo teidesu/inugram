@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -2364,6 +2364,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2365,6 +2365,7 @@ public class MessagesController extends BaseController implements NotificationCe
          if (selectedDialogFilter[index] == filter) {
              return;
          }
@@ -62,7 +62,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -2183,6 +2183,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2159,6 +2159,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              lastTop = t;
              scrollAdditionalOffset = 0;
              parentPage.pageAdditionalOffset = 0;
@@ -70,7 +70,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -7056,6 +7057,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7032,6 +7033,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
          viewPages[a].layoutManager.scrollToPositionWithOffset(viewPages[a].dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && viewPages[a].archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN ? 1 : 0, (int) scrollYOffset);
          checkListLoad(viewPages[a]);

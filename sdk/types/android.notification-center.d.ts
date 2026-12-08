@@ -75,6 +75,11 @@ declare namespace inu {
 
       channelNewsUpdated(chatId: number): void
 
+      newsSettingsUpdated(): void
+
+      /** `update`: `TL_update.TL_updateReadFeed` */
+      newsFeedRead(update: JavaObject): void
+
       chatDidCreated(chatId: number): void
 
       chatDidFailCreate(): void

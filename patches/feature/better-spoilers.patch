@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1303,7 +1303,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1298,7 +1298,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      int buttonY;
      int videoButtonX;
      int videoButtonY;
@@ -22,7 +22,7 @@ index 0000000..0000000 100644
      int buttonPressed;
      int videoButtonPressed;
      int miniButtonPressed;
-@@ -13622,6 +13622,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -13588,6 +13588,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
      }
  
      public void drawBlurredPhotoParticles(Canvas canvas) {
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
          if (mediaSpoilerEffect2 == null) {
              if (!LiteMode.isEnabled(LiteMode.FLAG_CHAT_SPOILER)) {
                  if (mediaSpoilerEffect == null) {
-@@ -16961,6 +16964,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16927,6 +16930,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                              final int richWidth = messageObject.richLayout.getMaxWidth() + getExtraTextX() * 2;
                              maxWidth = Math.max(dp(40), Math.min(maxWidth, richWidth - replyTextWidth - dp(18)));
                          }
@@ -40,7 +40,7 @@ index 0000000..0000000 100644
                          if (changed || !isReplyQuote) {
                              stringFinalText = TextUtils.ellipsize(sb, textPaint, maxWidth, TextUtils.TruncateAt.END);
                          } else {
-@@ -16988,6 +16992,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16954,6 +16958,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          if (isSideMenued && !drawBackground || (!messageObject.isAnyKindOfSticker() && messageObject.type != MessageObject.TYPE_ROUND_VIDEO || messageObject.type == MessageObject.TYPE_EMOJIS)) {
                              namesOffset += Math.max(0, replyTextHeight - dp(3.66f) - Theme.chat_replyTextPaint.getTextSize());
                          }
@@ -48,7 +48,7 @@ index 0000000..0000000 100644
                          if (replyTextLayout.getLineCount() > 0) {
                              int width = 0;
                              replyTextOffset = replyTextLayout.getWidth();
-@@ -17000,13 +17005,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -16966,13 +16971,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                  replyTextOffset = Math.min(replyTextOffset, left);
                              }
                              replyTextWidth += width + dp(18);
@@ -68,7 +68,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -4335,6 +4335,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4337,6 +4337,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
  
                              for (int i = 0; i < spoilers.size(); i++) {
                                  SpoilerEffect eff = spoilers.get(i);
@@ -80,7 +80,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/Spo
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/spoilers/SpoilerEffect.java
-@@ -109,6 +109,8 @@ public class SpoilerEffect extends Drawable {
+@@ -107,6 +107,8 @@ public class SpoilerEffect extends Drawable {
  
      public boolean insideQuote;
  
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
      private static int measureParticlesPerCharacter() {
          switch (SharedConfig.getDevicePerformanceClass()) {
              default:
-@@ -307,6 +309,9 @@ public class SpoilerEffect extends Drawable {
+@@ -305,6 +307,9 @@ public class SpoilerEffect extends Drawable {
      @Override
      public void draw(@NonNull Canvas canvas) {
          final Rect bounds = getBounds();
@@ -99,7 +99,7 @@ index 0000000..0000000 100644
          if (bounds.isEmpty()) {
              return;
          }
-@@ -683,6 +688,7 @@ public class SpoilerEffect extends Drawable {
+@@ -681,6 +686,7 @@ public class SpoilerEffect extends Drawable {
                  addSpoilerRangesInternal(v, textLayout, left, right, start, end, spoilersPool, spoilers, quoteBlocks);
              }
          }
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
          if (v instanceof TextView && spoilersPool != null) {
              spoilersPool.clear();
          }
-@@ -699,6 +705,13 @@ public class SpoilerEffect extends Drawable {
+@@ -697,6 +703,13 @@ public class SpoilerEffect extends Drawable {
  
      private static void addSpoilerRangeInternal(@Nullable View v, @NonNull Layout textLayout, float left, float top, float right, float bottom, @Nullable Stack<SpoilerEffect> spoilersPool, List<SpoilerEffect> spoilers, int mostleft, int mostright, ArrayList<QuoteSpan.Block> quote) {
          SpoilerEffect spoilerEffect = spoilersPool == null || spoilersPool.isEmpty() ? new SpoilerEffect() : spoilersPool.remove(0);
@@ -121,7 +121,7 @@ index 0000000..0000000 100644
          spoilerEffect.insideQuote = false;
          if (quote != null) {
              final float cy = (top + bottom) / 2f;
-@@ -817,7 +830,7 @@ public class SpoilerEffect extends Drawable {
+@@ -782,7 +795,7 @@ public class SpoilerEffect extends Drawable {
                              sb.removeSpan(e);
                          }
  
@@ -130,7 +130,7 @@ index 0000000..0000000 100644
                          sb.removeSpan(ss);
                      }
                  }
-@@ -944,7 +957,7 @@ public class SpoilerEffect extends Drawable {
+@@ -909,7 +922,7 @@ public class SpoilerEffect extends Drawable {
                              }, sp.getSpanStart(e), sp.getSpanEnd(e), sp.getSpanFlags(ss));
                              sb.removeSpan(e);
                          }

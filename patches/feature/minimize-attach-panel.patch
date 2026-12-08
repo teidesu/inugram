@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14465,8 +14465,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14486,8 +14486,11 @@ public class ChatActivity extends BaseFragment implements
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31672,6 +31675,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -31706,6 +31709,7 @@ public class ChatActivity extends BaseFragment implements
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
@@ -64,7 +64,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -7862,6 +7862,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -7854,6 +7854,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              resetForOpen();
              resetKeyboardMetrics();
          }
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
          writeButton.setEffect(effectId = 0);
          botButtonWasVisible = false;
          botButtonProgressWasVisible = false;
-@@ -9000,6 +9002,28 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8992,6 +8994,28 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          scheduleDatePicker = picker != null ? picker.create() : null;
      }
      protected boolean allowPassConfirmationAlert = false;
@@ -102,7 +102,7 @@ index 0000000..0000000 100644
  
      public void dismiss(boolean passConfirmationAlert) {
          if (passConfirmationAlert) {
-@@ -9029,7 +9053,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9021,7 +9045,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  return;
              }
              confirmationAlertShown = true;
@@ -111,7 +111,7 @@ index 0000000..0000000 100644
                  new AlertDialog.Builder(baseFragment.getParentActivity(), resourcesProvider)
                      .setTitle(getString(R.string.DiscardSelectionAlertTitle))
                      .setMessage(getString(R.string.DiscardSelectionAlertMessage))
-@@ -9045,8 +9069,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9037,8 +9061,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                          if (dismissPrompt == di) {
                              dismissPrompt = null;
                          }

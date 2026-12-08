@@ -25,7 +25,7 @@ index 0000000..0000000 100644
                      connection->reconnect();
                      return;
                  } else {
-@@ -1515,6 +1522,13 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+@@ -1517,6 +1524,13 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
              if (processedStatus == 2) {
                  if (innerMessage->unparsedBody != nullptr) {
                      connection->recreateSession();
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
                      connection->reconnect();
                      return;
                  }
-@@ -1669,7 +1683,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
+@@ -1671,7 +1685,7 @@ void ConnectionsManager::processServerResponse(TLObject *message, int64_t messag
                  }
  
                  if (realId != 0) {

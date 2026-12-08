@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -4542,6 +4542,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -4604,6 +4604,7 @@ public class MessagesController extends BaseController implements NotificationCe
              updatesQueueChannels.clear();
              updatesStartWaitTimeChannels.clear();
              gettingDifferenceChannels.clear();
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
              channelsPts.clear();
              shortPollChannels.clear();
              needShortPollChannels.clear();
-@@ -11924,8 +11925,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -11987,8 +11988,11 @@ public class MessagesController extends BaseController implements NotificationCe
          TLRPC.TL_messages_getUnreadMentions req = new TLRPC.TL_messages_getUnreadMentions();
          req.peer = peer;
          req.limit = 1;
@@ -34,7 +34,7 @@ index 0000000..0000000 100644
              if (res != null) {
                  int newCount;
                  if (res.count != 0) {
-@@ -11938,7 +11942,43 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -12001,7 +12005,43 @@ public class MessagesController extends BaseController implements NotificationCe
              if (newTaskId != 0) {
                  getMessagesStorage().removePendingTask(newTaskId);
              }
@@ -79,7 +79,7 @@ index 0000000..0000000 100644
      }
  
      public void reloadMentionsCountForChannels(final ArrayList<Long> arrayList) {
-@@ -14934,6 +14974,8 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -14999,6 +15039,8 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                          if (!res.isFinal) {
                              getChannelDifference(channelId);
@@ -88,7 +88,7 @@ index 0000000..0000000 100644
                          }
                          if (BuildVars.LOGS_ENABLED) {
                              FileLog.d("received channel difference with pts = " + res.pts + " channelId = " + channelId);
-@@ -14956,6 +14998,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -15021,6 +15063,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.onReceivedChannelDifference, channelId);
                  });
                  gettingDifferenceChannels.delete(channelId);
@@ -362,7 +362,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -48609,7 +48609,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48638,7 +48638,7 @@ public class ChatActivity extends BaseFragment implements
      private void loadLastUnreadMention() {
          wasManualScroll = true;
          if (hasAllMentionsLocal) {

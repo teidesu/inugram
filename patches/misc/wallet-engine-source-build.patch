@@ -15,7 +15,7 @@ diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -188,6 +188,46 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
+@@ -191,6 +191,46 @@ def preprocessInuSources = tasks.register('preprocessInuSources') {
      }
  }
  
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
 +    .find { new File(it).isFile() }
 +def buildInuRustBundle = tasks.register('buildInuRustBundle', Exec) {
 +    def abis = android.defaultConfig.ndk.abiFilters.join(' ')
-+    inputs.files(['wallet-engine', 'gram-wallet', 'tlottie', 'tinyasr', 'tinylid', 'mtproto-engine', 'rust-bundle'].collect { dir ->
++    inputs.files(['wallet-engine', 'gram-wallet', 'tlottie', 'tinyasr', 'tinylid', 'mtproto-engine', 'rust-bundle', 'twidget/client', 'twidget/twidget/rust', 'twidget/widget-sandbox/packages/rust'].collect { dir ->
 +        fileTree("jni/$dir") { exclude '**/target/**', '.git' }
 +    } + ['jni/prebuild/build_rust_bundle.sh', 'jni/prebuild/build_wallet_engine.sh', 'jni/prebuild/common.sh']).withPathSensitivity(PathSensitivity.RELATIVE)
 +    inputs.property('abis', abis)
@@ -62,7 +62,7 @@ index 0000000..0000000 100644
  // the prebuilt sqlite is compiled with hidden visibility; plugins link against stock's copy
  def inuSqliteDir = layout.buildDirectory.dir('inuSqlite').get().asFile
  
-@@ -241,6 +281,7 @@ android {
+@@ -244,6 +284,7 @@ android {
              cmake {
                  version '3.22.1'
                  arguments '-DANDROID_STL=c++_static', '-DANDROID_PLATFORM=android-26' //, '-DANDROID_SUPPORT_FLEXIBLE_PAGE_SIZES=ON'
@@ -74,7 +74,7 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -152,13 +152,13 @@ target_include_directories(tgnet PUBLIC
+@@ -153,13 +153,13 @@ target_include_directories(tgnet PUBLIC
  # tgnet's sessions in engine mode (tgnet/EngineHost.h), chosen by the debug switch SharedConfig.mtprotoRustEngine.
  add_library(tgrust STATIC IMPORTED)
  set_target_properties(tgrust PROPERTIES
@@ -94,7 +94,7 @@ diff --git a/TMessagesProj/jni/prebuild/build_rust_bundle.sh b/TMessagesProj/jni
 index 0000000..0000000 100755
 --- a/TMessagesProj/jni/prebuild/build_rust_bundle.sh
 +++ b/TMessagesProj/jni/prebuild/build_rust_bundle.sh
-@@ -110,10 +110,10 @@ for abi in $ABIS; do
+@@ -112,10 +112,10 @@ for abi in $ABIS; do
      fi
      CARGO_ENCODED_RUSTFLAGS="$CARGO_ENCODED_RUSTFLAGS$1"
    }
@@ -108,7 +108,7 @@ index 0000000..0000000 100755
    append_rustflag "-Cdebuginfo=0"
    # The Rust code keeps its unwind tables (.eh_frame): panics abort, so nothing unwinds through it, but crash reports
    # and profilers walk the stack with them. RUST_UNWIND_TABLES=no drops them (about 340 KB on arm64) at the cost
-@@ -138,10 +138,10 @@ for abi in $ABIS; do
+@@ -140,10 +140,10 @@ for abi in $ABIS; do
    clang="$NDK_TOOLCHAIN/bin/${clang_triple}${API}-clang"
    target_env=$(printf '%s' "$rust_target" | tr '-' '_')
    target_key=$(printf '%s' "$rust_target" | tr '[:lower:]-' '[:upper:]_')

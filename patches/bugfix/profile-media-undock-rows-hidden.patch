@@ -11,15 +11,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -8263,6 +8263,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8834,6 +8834,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          headerFadeView.setAlpha(0);
          // follows the media every frame: it stays at the top of the screen
          contentView.getViewTreeObserver().addOnPreDrawListener(() -> {
 +            checkPagesVisibleOverscan();
              updateHeaderBlurHeight();
              updateHeaderBlurViews();
-             return true;
-@@ -8351,7 +8352,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+             // the colours come in with the open animation
+@@ -8949,7 +8950,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private void checkPagesVisibleOverscan() {
          if (sharedMediaLayout != null) {
              // until the header has grown back over them: the header draws its color only above (1 - progress) of its height

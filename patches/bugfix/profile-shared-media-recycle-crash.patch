@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -628,6 +628,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -632,6 +632,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private TextCell setAvatarCell;
  
      private int rowCount;
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  
      private int setAvatarRow;
      private int setAvatarSectionRow;
-@@ -11679,6 +11680,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -12306,6 +12307,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (sharedMediaRow == -1) {
              bottomPaddingRow = rowCount++;
          }
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
          final int actionBarHeight = actionBar != null ? ActionBar.getCurrentActionBarHeight() + (actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) : 0;
          if (listView == null || prevRowsCount > rowCount || listContentHeight != 0 && listContentHeight + actionBarHeight + getHeaderExtraHeight() < listView.getMeasuredHeight()) {
              lastMeasuredContentWidth = 0;
-@@ -13586,6 +13588,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14222,6 +14224,19 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
  
          public ListAdapter(Context context) {
              mContext = context;
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -16182,6 +16197,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -16814,6 +16829,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              put(++pointer, languageRow, sparseIntArray);
              put(++pointer, premiumRow, sparseIntArray);
              put(++pointer, starsRow, sparseIntArray);

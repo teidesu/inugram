@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -106,6 +106,7 @@ import org.telegram.ui.Components.AlertsCreator;
+@@ -105,6 +105,7 @@ import org.telegram.ui.Components.AlertsCreator;
  import org.telegram.ui.Components.AnimatedEmojiDrawable;
  import org.telegram.ui.Components.AvatarDrawable;
  import org.telegram.ui.Components.BackupImageView;
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  import org.telegram.ui.Components.BulletinFactory;
  import org.telegram.ui.Components.CubicBezierInterpolator;
  import org.telegram.ui.Components.FloatingDebug.FloatingDebugController;
-@@ -497,6 +498,18 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -496,6 +497,18 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          updateActionBarFadeHeight(mSystemInsets.top);
          updateActionBarVisible(true, false);
  

@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -9472,7 +9472,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9474,7 +9474,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      private final static int ERROR_TYPE_UNSUPPORTED = 1;
      private final static int ERROR_TYPE_FILE_TOO_LARGE = 2;
  
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
          final long forcedPollGroupId = pollSendParams != null ? pollSendParams.groupId : 0;
  
          if ((path == null || path.length() == 0) && uri == null) {
-@@ -9723,6 +9723,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9725,6 +9725,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  }
              }
          }
@@ -28,7 +28,7 @@ index 0000000..0000000 100644
          final String captionFinal = caption != null ? caption.toString() : "";
  
          final TLRPC.TL_document documentFinal = document;
-@@ -9732,7 +9733,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9734,7 +9735,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (originalPath != null) {
              params.put("originalPath", originalPath);
          }
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
              params.put("forceDocument", "1");
          }
          if (parentFinal != null) {
-@@ -10199,7 +10200,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10201,7 +10202,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      mediaCount++;
                      long prevGroupId = groupId[0];
                      final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -10229,7 +10230,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -10231,7 +10232,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      mediaCount++;
                      long prevGroupId = groupId[0];
                      final boolean isGroupFinal = !forcedPollDoNotSendFinal && (pollSendParams == null && mediaCount == 10 || a == count - 1);
@@ -55,7 +55,7 @@ index 0000000..0000000 100644
                      first = false;
                      if (prevGroupId != groupId[0] || groupId[0] == -1) {
                          mediaCount = 1;
-@@ -11820,7 +11821,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11822,7 +11823,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          mediaCount = 0;
                      }
                      mediaCount++;
@@ -64,7 +64,7 @@ index 0000000..0000000 100644
                      handleError(error, accountInstance);
                  }
              }
-@@ -12366,7 +12367,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12368,7 +12369,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      }
                  });
              } else {

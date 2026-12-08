@@ -82,7 +82,7 @@ diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -4085,6 +4085,9 @@ void ConnectionsManager::resumeNetwork(bool partial) {
+@@ -4087,6 +4087,9 @@ void ConnectionsManager::resumeNetwork(bool partial) {
              lastSystemPauseTime = 0;
              networkPaused = false;
              if (LOGS_ENABLED) DEBUG_D("wakeup network account%u", instanceNum);

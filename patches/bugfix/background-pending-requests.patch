@@ -44,7 +44,7 @@ index 0000000..0000000 100644
          }
      }
      if (networkPaused) {
-@@ -4077,6 +4078,7 @@ void ConnectionsManager::resumeNetwork(bool partial) {
+@@ -4079,6 +4080,7 @@ void ConnectionsManager::resumeNetwork(bool partial) {
          } else {
              lastPauseTime = 0;
              lastMonotonicPauseTime = 0;
@@ -52,7 +52,7 @@ index 0000000..0000000 100644
              lastSystemPauseTime = 0;
              networkPaused = false;
              if (LOGS_ENABLED) DEBUG_D("wakeup network account%u", instanceNum);
-@@ -4103,7 +4105,7 @@ void ConnectionsManager::pauseNetwork() {
+@@ -4105,7 +4107,7 @@ void ConnectionsManager::pauseNetwork() {
      if (lastPauseTime != 0) {
          return;
      }

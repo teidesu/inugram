@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -10059,6 +10059,22 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10122,6 +10122,22 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          final boolean isInitialLoading = offset_date == 0 && max_id == 0;
          final boolean reload;
@@ -34,7 +34,7 @@ index 0000000..0000000 100644
          final LongSparseArray<TLRPC.User> usersDict = new LongSparseArray<>();
          final LongSparseArray<TLRPC.Chat> chatsDict = new LongSparseArray<>();
          for (int a = 0; a < messagesRes.users.size(); a++) {
-@@ -10080,7 +10096,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10143,7 +10159,7 @@ public class MessagesController extends BaseController implements NotificationCe
          } else if (mode == ChatActivity.MODE_SAVED) {
              reload = resCount == 0 && (!isInitialLoading || (SystemClock.elapsedRealtime() - lastSavedServerQueryTime.get(threadMessageId, 0L)) > 60 * 1000 || isCache);
          } else {
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
          }
          if (!DialogObject.isEncryptedDialog(dialogId) && isCache && reload) {
              if (mode == ChatActivity.MODE_SCHEDULED) {
-@@ -10140,8 +10156,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10203,8 +10219,10 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              }
              final long finalHash = hash;
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
                  return;
              }
          }
-@@ -10322,11 +10340,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10385,11 +10403,11 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (!needProcess) {
                          getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoadWithoutProcess, classGuid, resCount, isCache, isEnd, last_message_id);
                      } else {

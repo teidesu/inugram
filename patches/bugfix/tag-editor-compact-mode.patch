@@ -27,7 +27,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.UserConfig;
  import org.telegram.messenger.UserObject;
  import org.telegram.messenger.Utilities;
-@@ -99,7 +101,8 @@ public class TagEditCell extends LinearLayout {
+@@ -95,7 +97,8 @@ public class TagEditCell extends LinearLayout {
                  setMeasuredDimension(MeasureSpec.getSize(widthMeasureSpec), dp(24) + messageCell.getMeasuredHeight());
              }
          };
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
          chatView.setBackgroundImage(drawable, false);
  
          messageCell = new ChatMessageCell(context, currentAccount) {
-@@ -119,6 +122,9 @@ public class TagEditCell extends LinearLayout {
+@@ -115,6 +118,9 @@ public class TagEditCell extends LinearLayout {
          avatarImageView = new BackupImageView(context);
          avatarImageView.setRoundRadius(dp(21));
          chatView.addView(avatarImageView, LayoutHelper.createFrame(42, 42, Gravity.BOTTOM | Gravity.LEFT, 8, 0, 0, 12));
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
  
          addView(chatView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL));
  
-@@ -480,7 +486,7 @@ public class TagEditCell extends LinearLayout {
+@@ -474,7 +480,7 @@ public class TagEditCell extends LinearLayout {
                      return super.drawChild(canvas, child, drawingTime);
                  }
              };

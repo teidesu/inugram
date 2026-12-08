@@ -43,7 +43,7 @@ diff --git a/TMessagesProj/build.gradle b/TMessagesProj/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj/build.gradle
 +++ b/TMessagesProj/build.gradle
-@@ -44,6 +44,7 @@ configurations.all {
+@@ -47,6 +47,7 @@ configurations.all {
  
  dependencies {
      testImplementation 'junit:junit:4.13.2'
@@ -51,7 +51,7 @@ index 0000000..0000000 100644
      implementation 'androidx.core:core:1.16.0'
      // Used directly (MutableIntList etc.). Since AGP 9 the compile classpath is no longer aligned
      // with the runtime one, so the version that ships in the APK has to be declared here.
-@@ -76,7 +77,7 @@ dependencies {
+@@ -79,7 +80,7 @@ dependencies {
      implementation 'com.google.android.gms:play-services-location:21.0.1'
      implementation 'com.google.android.gms:play-services-wallet:19.1.0'
      implementation 'com.googlecode.mp4parser:isoparser:1.0.6'
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -116,22 +117,101 @@ dependencies {
+@@ -119,22 +120,101 @@ dependencies {
      api project(':TMessagesProj_Modules:jlatexmath')
      api project(':TMessagesProj_Modules:webrtc')
  
@@ -163,7 +163,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -148,22 +228,29 @@ android {
+@@ -151,22 +231,29 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_17
          targetCompatibility JavaVersion.VERSION_17
@@ -200,7 +200,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -174,64 +261,13 @@ android {
+@@ -177,64 +264,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -269,7 +269,7 @@ index 0000000..0000000 100644
          }
  
          release {
-@@ -239,12 +275,13 @@ android {
+@@ -242,12 +278,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -286,7 +286,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -262,21 +299,21 @@ def getProps(String propName) {
+@@ -265,21 +302,21 @@ def getProps(String propName) {
          return "";
      }
  }
@@ -313,7 +313,7 @@ index 0000000..0000000 100644
              if (privateBuild.exists()) {
                  privateBuild.delete()
              }
-@@ -284,4 +321,44 @@ task checkVisibility {
+@@ -287,4 +324,44 @@ task checkVisibility {
      }
  }
  
@@ -476,7 +476,7 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -188,6 +188,10 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
+@@ -189,6 +189,10 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
          -fno-strict-aliasing -Oz)
  set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
@@ -683,7 +683,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1037,29 +1037,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1016,29 +1016,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
      }
  
      public String getVersionName() {

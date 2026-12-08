@@ -50,7 +50,7 @@ index 0000000..0000000 100644
      private EmojiView.EmojiViewDelegate emojiViewDelegate;
  
      /** The sheet's geometry of the frame (see computeSheetMetrics); the layouts read it, never compute their own. */
-@@ -2702,6 +2703,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -2694,6 +2695,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          containerView.addView(buttonsRecyclerViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 70, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          NonIslandHelper.applyChatAttachTabBar(buttonsRecyclerViewWrapper, buttonsRecyclerView, iBlur3FactoryFrostedLiquidGlass, resourcesProvider);
          desu.inugram.helpers.chat.VoiceRecorderHelper.addFab(this, (FrameLayout) containerView, resourcesProvider);
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
          buttonsRecyclerView.setOnItemClickListener((view, position) -> {
              BaseFragment lastFragment = baseFragment;
              if (lastFragment == null) {
-@@ -2843,6 +2845,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -2835,6 +2837,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                          layouts[10] = richLayout = new ChatAttachAlertRichLayout(this, getContext(), currentAccount, resourcesProvider);
                      }
                      showLayout(richLayout);
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
                  } else if (view.getTag() instanceof Integer) {
                      delegate.didPressedButton((Integer) view.getTag(), true, true, 0, 0, 0, isCaptionAbove(), false, 0);
                  }
-@@ -2880,6 +2884,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -2872,6 +2876,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              }
          });
          buttonsRecyclerView.setOnItemLongClickListener((view, position) -> {
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
              if (view instanceof AttachBotButton) {
                  AttachBotButton button = (AttachBotButton) view;
                  if (destroyed || button.currentUser == null) {
-@@ -8276,6 +8281,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8268,6 +8273,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          return true;
      }
  
@@ -90,7 +90,7 @@ index 0000000..0000000 100644
      private static boolean checkPhotoAndDocumentsPermission(Context context) {
          if (Build.VERSION.SDK_INT >= 33) {
              return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
-@@ -8380,6 +8393,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8372,6 +8385,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
          private Context mContext;
          private int galleryButton;
@@ -98,7 +98,7 @@ index 0000000..0000000 100644
  
          private int attachBotsStartRow;
          private int attachBotsEndRow;
-@@ -8504,10 +8518,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8496,10 +8510,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                      if (position == galleryButton) {
                          attachButton.setTextAndIcon(1, getString(R.string.ChatGallery), GlassTabView.TabAnimation.GALLERY);
                          attachButton.setTag(1);
@@ -114,7 +114,7 @@ index 0000000..0000000 100644
                      } else if (position == documentButton) {
                          attachButton.setTextAndIcon(4, getString(R.string.ChatDocument), GlassTabView.TabAnimation.FILES);
                          attachButton.setTag(4);
-@@ -8602,6 +8620,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8594,6 +8612,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          public void notifyDataSetChanged() {
              buttonsCount = 0;
              galleryButton = -1;
@@ -122,7 +122,7 @@ index 0000000..0000000 100644
              documentButton = -1;
              moneyButton = -1;
              musicButton = -1;
-@@ -8620,6 +8639,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8612,6 +8631,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
              if (isPollAttach) {
                  galleryButton = buttonsCount++;
@@ -130,7 +130,7 @@ index 0000000..0000000 100644
                  if (pollAllowedLayouts == 0 || BitwiseUtils.hasFlag(pollAllowedLayouts, 1 << LAYOUT_TYPE_DOCUMENTS)) {
                      documentButton = buttonsCount++;
                  }
-@@ -8647,11 +8667,13 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8639,11 +8659,13 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              } else if (editingMessageObject != null) {
                  if (editType == EDITMEDIA_TYPE_ANY) {
                      galleryButton = buttonsCount++;
@@ -144,7 +144,7 @@ index 0000000..0000000 100644
                      }
                      if (editType == EDITMEDIA_TYPE_FILE) {
                          documentButton = buttonsCount++;
-@@ -8665,6 +8687,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8657,6 +8679,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  TLRPC.Chat chat = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentChat() : null;
                  final boolean paidUser = user != null && ((ChatActivity) baseFragment).getMessagesController().getSendPaidMessagesStars(user.id) > 0;
                  galleryButton = buttonsCount++;

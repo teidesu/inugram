@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TM
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -127,6 +127,7 @@ import org.telegram.messenger.MessagesStorage;
+@@ -128,6 +128,7 @@ import org.telegram.messenger.MessagesStorage;
  import org.telegram.messenger.NotificationCenter;
  import org.telegram.messenger.PasskeysController;
  import org.telegram.messenger.PushListenerController;
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.SRPHelper;
  import org.telegram.messenger.SharedConfig;
-@@ -234,7 +235,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -235,7 +236,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              MODE_CHANGE_PHONE_NUMBER = 2,
              MODE_CHANGE_LOGIN_EMAIL = 3;
  
@@ -28,7 +28,7 @@ index 0000000..0000000 100644
              VIEW_CODE_MESSAGE = 1,
              VIEW_CODE_SMS = 2,
              VIEW_CODE_FLASH_CALL = 3,
-@@ -355,6 +356,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -356,6 +357,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
      private RadialProgressView radialProgressView;
  
      private ImageView proxyButtonView;
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
      private ProxyDrawable proxyDrawable;
  
      // Open animation stuff
-@@ -591,6 +593,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -592,6 +594,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  marginLayoutParams = (MarginLayoutParams) proxyButtonView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
                  marginLayoutParams = (MarginLayoutParams) radialProgressView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
-@@ -781,15 +786,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -782,15 +787,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          proxyButtonView.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
          proxyButtonView.setAlpha(0f);
          proxyButtonView.setVisibility(View.GONE);
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
  
          floatingButtonIcon = new TransformableLoginButtonView(context);
          floatingButtonIcon.setTransformType(TransformableLoginButtonView.TRANSFORM_OPEN_ARROW);
-@@ -1659,7 +1666,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1660,7 +1667,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          onAuthSuccess(res);
      }
  
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
          onAuthSuccess(res, false);
      }
  
-@@ -3303,9 +3310,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3305,9 +3312,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                          }
                      }
                  }

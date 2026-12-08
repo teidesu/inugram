@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -4641,6 +4641,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -4636,6 +4636,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              updateLayout(currentAttachLayout, true, 0);
          };
  
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
          if (!(currentAttachLayout instanceof ChatAttachAlertPhotoLayoutPreview || nextAttachLayout instanceof ChatAttachAlertPhotoLayoutPreview)) {
              if (animated) {
                  // the sheet's edge goes from where it is down past the next layout's top, then springs to it; the layouts
-@@ -4702,6 +4703,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -4697,6 +4698,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  ATTACH_ALERT_LAYOUT_TRANSLATION.set(currentAttachLayout, 0f);
                  animator.start();
              } else {
@@ -34,7 +34,7 @@ index 0000000..0000000 100644
                  currentAttachLayout.setAlpha(0.0f);
                  onEnd.run();
                  updateSelectedPosition();
-@@ -6445,9 +6454,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -6440,9 +6449,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              appearSpringAnimation.cancel();
          }
          appearSpringAnimation = new SpringAnimation(super.containerView, DynamicAnimation.TRANSLATION_Y, 0);

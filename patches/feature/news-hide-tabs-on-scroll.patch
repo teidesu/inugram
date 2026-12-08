@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -14239,10 +14239,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14215,10 +14215,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              && filterTabsView != null && filterTabsView.getVisibility() == View.VISIBLE;
      }
  
@@ -30,7 +30,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
-@@ -808,8 +808,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -824,8 +824,10 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
              if (currentPosition != profile) {
                  dropFragmentAtPosition(profile);
              }
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
              }
              if (pendingFolderId != null && currentPosition == positionChats() && dialogsActivity != null) {
                  dialogsActivity.scrollToFolder(pendingFolderId);
-@@ -982,6 +984,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -998,6 +1000,14 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
          default GlassSourceRenderNode getFrostedGlassSource() {
              return null;
          }
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -1288,10 +1298,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1304,10 +1314,21 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
      private float inu_getTabsVisibleFactor() {
          final float visible = animatorTabsVisible.getFloatValue();
@@ -82,7 +82,7 @@ index 0000000..0000000 100644
      }
  
      private void inu_checkUi_tabsDivider() {
-@@ -1372,8 +1393,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+@@ -1388,8 +1409,7 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
  
          @Override
          public void inu_onTabsScrollHiddenChanged() {
@@ -96,10 +96,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -194,6 +194,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
-     public boolean inu_standalone;
-     private java.util.Map<TLRPC.Message, MessageObject> inu_prebuilt;
-     private int lastSelectedPage = -1;
+@@ -208,6 +208,12 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+     // [NEWS-SETTINGS] the tab News shows (FeedSettings.open_added); a switch by the user is saved with feed.setSelectedTab
+     private int shownTab;
+     private boolean restoringTab, tabChosen;
 +    private final me.vkryl.android.animator.BoolAnimator inu_animatorMainTabsScrollHidden = new me.vkryl.android.animator.BoolAnimator(0, (id, factor, fraction, callee) -> {
 +        if (getParentLayout() == null) return;
 +        for (BaseFragment f : getParentLayout().getFragmentStack()) {
@@ -109,24 +109,24 @@ index 0000000..0000000 100644
  
      private static class FeedState {
          final ArrayList<Object> items = new ArrayList<>();
-@@ -365,6 +371,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -442,6 +448,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+                 }
                  if (current != lastSelectedPage) {
                      lastSelectedPage = current;
-                     desu.inugram.InuConfig.NEWS_FEED_PAGE.setValue(current);
 +                    inu_setMainTabsScrollHidden(false);
                      maybeRefreshOnOpen(current);
                      trackNewPostsSeen(current);
                      updateNewPostsPill(current, true);
-@@ -605,6 +612,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
-             }
+@@ -747,6 +754,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
              @Override public void onScrolled(RecyclerView recyclerView, int dx, int dy) {
+                 if (settingsHint != null) settingsHint.invalidate(); // [TOOLTIP-GLASS] the frost follows the feed
                  if (page != SEARCH) {
 +                    if (!recyclerView.canScrollVertically(-1)) inu_setMainTabsScrollHidden(false);
 +                    else if (recyclerView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE && Math.abs(dy) > 1) inu_setMainTabsScrollHidden(dy > 0);
                      updateSearchField();
                      trackNewPostsSeen(page);
                      updateNewPostsPill(page, true);
-@@ -673,6 +682,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -816,6 +825,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
      private void setSearching(boolean value) {
          if (searching == value) return;
          searching = value;
@@ -134,7 +134,7 @@ index 0000000..0000000 100644
          if (!value) search("");
          animateSearchField(value);
          updateNewPostsPill(0, true);
-@@ -1248,6 +1258,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1406,6 +1416,14 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
          updateInterestsButton(true);
      }
  
@@ -149,7 +149,7 @@ index 0000000..0000000 100644
      private int inu_getMainTabsHeightWithMargins() {
          return inu_standalone ? 0 : MainTabsHelper.getMainTabsHeightWithMargins();
      }
-@@ -1264,6 +1282,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1436,6 +1454,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
  
      private void updateInterestsButton(boolean animated) {
          boolean visible = isInterestsButtonVisible();

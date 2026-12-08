@@ -68,7 +68,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - bottom tabs: material design 3 style with a pill indicator behind the selected icon
 - double-tap account tab to switch to next account
 - long-tap "chats" tab to pick folder from menu
-- 🐶 news tab remembers the last selected feed (for you / added)
 - 🐶 news: interactive reactions bar and comments button under expanded posts
 - cross-account chats (experimental, off by default): add a chat to another account's chat list, then open it and send messages from there without switching accounts
 - 🐶 cross-account forwards: switch account in the forward picker to forward messages from one account to a chat of another (relayed through the private chat between the two accounts, then cleaned up)
@@ -190,7 +189,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
   - gentler exponential zoom curve (like in normal camera apps)
   - toggle to disable dual-camera mode
   - 640p output and up to 4 Mbps bitrate in recorder settings
-- stock experimental voice/round recorder settings visible in release builds
 
 ## photo viewer
 
@@ -301,7 +299,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 
 ## 🐶 bugfixes (vs stock)
 
-- bot widgets: engine and renderer updated ahead of stock to close memory-safety holes reachable from widget scripts and hostile markup
 - no extra bottom padding under stickers
 - 12/24-hour time follows the system locale again when the system clock format is automatic (stock switched to the Telegram language's format after any configuration change)
 - android 16 "expanded" dark theme no longer force-inverts the app
@@ -342,7 +339,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - webm sticker stuck blank when its download finished between the stream's availability check and its wait (the finish notification was lost and the decoder thread blocked forever)
 - webm stickers played too fast (frame pacing was driven by the container's declared fps instead of frame timestamps, so variable-rate or mis-probed webm ran at up to 2x)
 - recyclerlistview double-tap requires same view
-- post opened from news floating mid-screen with empty space under it when it is the newest in the chat
 - news posts lighting up the whole row when tapping a link, spoiler, code copy button or a cut post (none of which open the post)
 - list ripple left behind when the pressed row moves because another row changed height (selector was only re-synced on scroll)
 - link ripples in album captions work across the entire group

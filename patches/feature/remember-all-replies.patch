@@ -30,7 +30,7 @@ index 0000000..0000000 100644
      private int createUnreadMessageAfterId;
      private boolean createUnreadMessageAfterIdLoading;
      private boolean loadingFromOldPosition;
-@@ -11340,6 +11342,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -11361,6 +11363,12 @@ public class ChatActivity extends BaseFragment implements
          final Runnable inCaseLoading = () -> {
              sideControlsButtonsLayout.setButtonLoading(ChatActivitySideControlsButtonsLayout.BUTTON_PAGE_DOWN, true, true);
          };
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
          if (createUnreadMessageAfterId != 0) {
              scrollToMessageId(createUnreadMessageAfterId, 0, false, returnToLoadIndex, true, 0, null, inCaseLoading);
          } else if (returnToMessageId > 0) {
-@@ -11354,6 +11362,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -11375,6 +11383,12 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
      public ActionBarMenuItem getHeaderItem() {
          return headerItem;
      }
-@@ -18264,6 +18278,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -18337,6 +18351,10 @@ public class ChatActivity extends BaseFragment implements
                  showFloatingTopicView(false);
              }
          }
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
          returnToMessageId = fromMessageId;
          returnToLoadIndex = loadIndex;
          needSelectFromMessageId = select;
-@@ -18301,6 +18319,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -18374,6 +18392,8 @@ public class ChatActivity extends BaseFragment implements
          } else {
              returnToMessageId = 0;
              newUnreadMessageCount = 0;
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
          }
  
          // [DICTATION] hidden while dictating (the growing field scrolls the list), without dropping what it returns to
-@@ -48605,6 +48625,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -48634,6 +48654,8 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void goToNextOrPrevSearchMessage(boolean searchUp) {
@@ -85,7 +85,7 @@ index 0000000..0000000 100644
          if (chatMode == MODE_SEARCH) {
              HashtagSearchController.getInstance(currentAccount).jumpToMessage(classGuid, hashtagSearchSelectedIndex + (searchUp ? 1 : -1), searchType);
          } else {
-@@ -48665,6 +48687,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -48694,6 +48716,13 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean onSideControlButtonOnLongClick(int buttonId, View view) {

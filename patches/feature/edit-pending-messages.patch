@@ -62,7 +62,7 @@ diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -2320,6 +2320,28 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
+@@ -2322,6 +2322,28 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
      });
  }
  
@@ -91,7 +91,7 @@ index 0000000..0000000 100644
  void ConnectionsManager::receivedIntegrityCheckClassic(int32_t requestToken, std::string nonce, std::string token) {
      scheduleTask([&, requestToken, nonce, token] {
          for (auto iter = runningRequests.begin(); iter != runningRequests.end(); iter++) {
-@@ -3108,6 +3130,7 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t
+@@ -3110,6 +3132,7 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t
          if (!hasPendingRequestsForConnection(connection)) {
              connection->resetLastEventTime();
          }
@@ -127,7 +127,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12107,7 +12107,7 @@ public class MessageObject {
+@@ -12110,7 +12110,7 @@ public class MessageObject {
          if (chat != null && (chat.left || chat.kicked) && (!chat.megagroup || !chat.has_link)) {
              return false;
          }
@@ -167,7 +167,7 @@ index 0000000..0000000 100644
          if (params == null) {
              params = new HashMap<>();
          }
-@@ -8623,6 +8627,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8625,6 +8629,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByAck, msg_id);
              });
          }, ConnectionsManager.RequestFlagCanCompress | ConnectionsManager.RequestFlagInvokeAfter | (req instanceof TLRPC.TL_messages_sendMessage ? ConnectionsManager.RequestFlagNeedQuickAck : 0));
@@ -224,7 +224,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35057,7 +35057,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35091,7 +35091,7 @@ public class ChatActivity extends BaseFragment implements
          updatePinnedMessageView(true);
          updateVisibleRows();
  
@@ -233,7 +233,7 @@ index 0000000..0000000 100644
              TLRPC.TL_messages_getMessageEditData req = new TLRPC.TL_messages_getMessageEditData();
              req.peer = getMessagesController().getInputPeer(dialog_id);
              req.id = messageObject.getId();
-@@ -47675,6 +47675,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -47704,6 +47704,11 @@ public class ChatActivity extends BaseFragment implements
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
              }

@@ -33,7 +33,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -11026,6 +11026,9 @@ public class MessageObject {
+@@ -11029,6 +11029,9 @@ public class MessageObject {
          if (getMedia(message) instanceof TLRPC.TL_messageMediaWebPage) {
              return isVideoDocument(getMedia(message).webpage.document);
          }
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
          return getMedia(message) != null && isVideoDocument(getMedia(message).document);
      }
  
-@@ -11551,7 +11554,8 @@ public class MessageObject {
+@@ -11554,7 +11557,8 @@ public class MessageObject {
      }
  
      public boolean isDocument() {
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
      }
  
      public boolean isVoice() {
-@@ -11571,6 +11575,7 @@ public class MessageObject {
+@@ -11574,6 +11578,7 @@ public class MessageObject {
      }
  
      public boolean isLivePhoto() {

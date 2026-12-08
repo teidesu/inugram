@@ -25,7 +25,7 @@ index 0000000..0000000 100644
  import androidx.annotation.NonNull;
  import androidx.core.graphics.ColorUtils;
  import androidx.recyclerview.widget.RecyclerView;
-@@ -432,7 +434,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -436,7 +438,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
              MenuDrawable menuDrawable = (MenuDrawable) drawable;
              menuDrawable.setBackColor(actionBarColor);
              menuDrawable.setIconColor(itemsColor);
@@ -34,7 +34,7 @@ index 0000000..0000000 100644
              backButtonImageView.setColorFilter(new PorterDuffColorFilter(itemsColor, PorterDuff.Mode.SRC_IN));
          }
          if (mAlwaysApplyColorFilterToBackButton) {
-@@ -2022,7 +2024,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2010,7 +2012,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                  Drawable drawable = backButtonImageView.getDrawable();
                  if (drawable instanceof BackDrawable) {
                      ((BackDrawable) drawable).setRotatedColor(color);
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
                      backButtonImageView.setColorFilter(new PorterDuffColorFilter(color, PorterDuff.Mode.SRC_IN));
                  }
              }
-@@ -2035,7 +2037,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+@@ -2023,7 +2025,7 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
                          ((BackDrawable) drawable).setColor(color);
                      } else if (drawable instanceof MenuDrawable) {
                          ((MenuDrawable) drawable).setIconColor(color);

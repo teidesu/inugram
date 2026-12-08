@@ -11,17 +11,17 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -18740,9 +18740,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -18806,9 +18806,6 @@ public class ChatActivity extends BaseFragment implements
          ArrayList<ChatMessageCell> drawCaptionAfter = new ArrayList<>();
          ArrayList<ChatMessageCell> drawReactionsAfter = new ArrayList<>();
  
 -        Paint backgroundPaint;
 -        int backgroundColor;
 -
-         @Override
-         protected boolean invalidateOptimized() {
-             return true;
-@@ -19709,16 +19706,6 @@ public class ChatActivity extends BaseFragment implements
+         private void drawListImpl(Canvas blurCanvas, RectF position) {
+             final long drawingTime = SystemClock.uptimeMillis();
+ 
+@@ -19755,16 +19752,6 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
  

@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-@@ -650,6 +650,7 @@ public abstract class BaseFragment {
+@@ -651,6 +651,7 @@ public abstract class BaseFragment {
  
      @CallSuper
      public void onFragmentDestroy() {
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
          getConnectionsManager().cancelRequestsForGuid(classGuid);
          getMessagesStorage().cancelTasksForGuid(classGuid);
          isFinished = true;
-@@ -688,6 +689,7 @@ public abstract class BaseFragment {
+@@ -689,6 +690,7 @@ public abstract class BaseFragment {
  
      @CallSuper
      public void onResume() {
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
          isPaused = false;
          if (actionBar != null) {
              actionBar.onResume();
-@@ -700,6 +702,7 @@ public abstract class BaseFragment {
+@@ -701,6 +703,7 @@ public abstract class BaseFragment {
  
      @CallSuper
      public void onPause() {
