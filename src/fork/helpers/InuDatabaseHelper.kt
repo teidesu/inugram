@@ -5,7 +5,7 @@ import org.telegram.SQLite.SQLiteDatabase
 import org.telegram.messenger.MessagesStorage
 
 object InuDatabaseHelper {
-    private const val VERSION = 2
+    private const val VERSION = 3
 
     @JvmStatic
     fun migrate(messagesStorage: MessagesStorage) {
@@ -34,7 +34,64 @@ object InuDatabaseHelper {
             version = 2
         }
 
+        // fixup posts overwritten by scheduled messages/quick replies with the same id (stock bug)
+        if (version == 2) {
+            refetchMisplacedMessages(db, "uid", "messages_v2", "messages_holes", "media_v4", "media_holes_v2")
+            refetchMisplacedMessages(db, "uid, topic_id", "messages_topics", "messages_holes_topics", "media_topics", "media_holes_topics")
+            writeKv(db, "version", "3")
+            version = 3
+        }
+
         Log.d("InuDatabaseHelper", "migrating finished, new version = $version")
+    }
+
+    private fun refetchMisplacedMessages(
+        db: SQLiteDatabase,
+        key: String,
+        messages: String,
+        messageHoles: String,
+        media: String,
+        mediaHoles: String,
+    ) {
+        fun execute(sql: String) = db.executeFast(sql).stepThis().dispose()
+
+        fun replaceWithHoles(table: String, holes: String, holeKey: String) {
+            execute(
+                """
+                INSERT OR REPLACE INTO $holes
+                SELECT $holeKey, CASE WHEN mid <= 2 THEN 0 ELSE mid - 1 END, mid + 1
+                FROM $table WHERE ($key, mid, date) IN (SELECT $key, mid, date FROM inu_misplaced)
+                AND NOT EXISTS (
+                    SELECT 1 FROM $holes h
+                    WHERE (${holeKey.split(", ").joinToString { "h.$it" }}) = (${holeKey.split(", ").joinToString { "$table.$it" }})
+                    AND h.start < $table.mid AND h.end > $table.mid
+                )
+                ORDER BY mid
+                """
+            )
+            execute("DELETE FROM $table WHERE ($key, mid, date) IN (SELECT $key, mid, date FROM inu_misplaced)")
+        }
+
+        execute("DROP TABLE IF EXISTS temp.inu_misplaced")
+        // date = 0 is messageEmpty
+        execute(
+            """
+            CREATE TEMP TABLE inu_misplaced AS
+            SELECT DISTINCT $key, mid, date FROM (
+                SELECT $key, mid, date, max(mid) OVER (
+                    PARTITION BY $key ORDER BY date RANGE BETWEEN UNBOUNDED PRECEDING AND 60 PRECEDING
+                ) AS max_older_mid
+                FROM (
+                    SELECT $key, mid, date FROM $messages WHERE mid > 0 AND date > 0
+                    UNION ALL
+                    SELECT $key, mid, date FROM $media WHERE mid > 0 AND date > 0
+                )
+            ) WHERE mid < max_older_mid
+            """
+        )
+        replaceWithHoles(media, mediaHoles, "$key, type")
+        replaceWithHoles(messages, messageHoles, key)
+        execute("DROP TABLE temp.inu_misplaced")
     }
 
     fun readKv(db: SQLiteDatabase, key: String): String? {

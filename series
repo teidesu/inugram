@@ -492,3 +492,4 @@ bugfix/gift-sheet-swipe-dismiss.patch
 bugfix/photo-paint-quality.patch
 bugfix/emoji-suggestion-icons.patch
 bugfix/about-ripple-origin.patch
+bugfix/scheduled-overwrites-history.patch

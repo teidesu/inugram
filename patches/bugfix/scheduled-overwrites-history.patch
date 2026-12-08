@@ -1,0 +1,74 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Tue, 8 Dec 2026 19:49:52 +0400
+Subject: fix scheduled messages and quick replies overwriting cached history
+
+---
+ .../telegram/messenger/FileRefController.java | 23 +++++++++++++++----
+ 1 file changed, 18 insertions(+), 5 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileRefController.java
+@@ -561,13 +561,13 @@ public class FileRefController extends BaseController {
+                 TLRPC.TL_messages_getScheduledMessages req = new TLRPC.TL_messages_getScheduledMessages();
+                 req.peer = getMessagesController().getInputPeer(messageObject.getDialogId());
+                 req.id.add(messageObject.getRealId());
+-                getConnectionsManager().sendRequest(req, (response, error) -> onRequestComplete(locationKey, parentKey, response, error, true, false));
++                getConnectionsManager().sendRequest(req, (response, error) -> onRequestComplete(locationKey, parentKey, inu_detachFromHistory(response), error, true, false));
+             } else if (messageObject.isQuickReply()) {
+                 TLRPC.TL_messages_getQuickReplyMessages req = new TLRPC.TL_messages_getQuickReplyMessages();
+                 req.shortcut_id = messageObject.getQuickReplyId();
+                 req.flags |= 1;
+                 req.id.add(messageObject.getRealId());
+-                getConnectionsManager().sendRequest(req, (response, error) -> onRequestComplete(locationKey, parentKey, response, error, true, false));
++                getConnectionsManager().sendRequest(req, (response, error) -> onRequestComplete(locationKey, parentKey, inu_detachFromHistory(response), error, true, false));
+             } else if (messageObject.messageOwner != null && messageObject.messageOwner.rich_message != null && richMessagePeer != null) {
+                 TL_iv.getRichMessage req = new TL_iv.getRichMessage();
+                 req.peer = richMessagePeer;
+@@ -1085,6 +1085,19 @@ public class FileRefController extends BaseController {
+         }
+     }
+ 
++    // scheduled messages and quick replies have their own id spaces, overlapping with the chat history
++    private static class InuDetachedMessages extends TLRPC.TL_messages_messages {
++    }
++
++    private static TLObject inu_detachFromHistory(TLObject response) {
++        if (!(response instanceof TLRPC.messages_Messages)) {
++            return response;
++        }
++        InuDetachedMessages detached = new InuDetachedMessages();
++        detached.messages = ((TLRPC.messages_Messages) response).messages;
++        return detached;
++    }
++
+     private boolean onRequestComplete(String locationKey, String parentKey, TLObject response, TLRPC.TL_error error, boolean cache, boolean fromCache) {
+         boolean found = false;
+         String cacheKey = parentKey;
+@@ -1175,13 +1188,13 @@ public class FileRefController extends BaseController {
+                             result = getFileReference(message.action.photo, requester.location, needReplacement, locationReplacement);
+                         }
+                         if (result != null) {
+-                            if (cache) {
++                            if (cache && !(res instanceof InuDetachedMessages)) {
+                                 getMessagesStorage().replaceMessageIfExists(message, res.users, res.chats, false);
+                             }
+                             break;
+                         }
+                     }
+-                    if (result == null) {
++                    if (result == null && !(res instanceof InuDetachedMessages)) {
+                         getMessagesStorage().replaceMessageIfExists(res.messages.get(0), res.users, res.chats, true);
+                         if (BuildVars.DEBUG_VERSION) {
+                             FileLog.d("file ref not found in messages, replacing message");
+@@ -1562,7 +1575,7 @@ public class FileRefController extends BaseController {
+                         result = getFileReference(message.action.photo, location, needReplacement, locationReplacement);
+                     }
+                 }
+-                if (result == null) {
++                if (result == null && !(res instanceof InuDetachedMessages)) {
+                     getMessagesStorage().replaceMessageIfExists(res.messages.get(0), res.users, res.chats, true);
+                     if (BuildVars.DEBUG_VERSION) {
+                         FileLog.d("file ref not found in messages, replacing message");
