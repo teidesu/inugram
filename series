@@ -493,3 +493,13 @@ bugfix/photo-paint-quality.patch
 bugfix/emoji-suggestion-icons.patch
 bugfix/about-ripple-origin.patch
 bugfix/scheduled-overwrites-history.patch
+bugfix/shared-media-leaks.patch
+bugfix/activity-and-sheet-leaks.patch
+bugfix/ui-emoji-and-spoiler-leaks.patch
+bugfix/storage-cursor-leaks.patch
+bugfix/file-loader-leaks.patch
+bugfix/image-loader-fd-and-progress-leak.patch
+bugfix/dictation-and-pkpass-leaks.patch
+bugfix/mediacodec-video-leaks.patch
+bugfix/animated-file-drawable-leak.patch
+bugfix/story-leaks.patch

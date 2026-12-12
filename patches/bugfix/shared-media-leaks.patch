@@ -1,0 +1,157 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:11:11 +0300
+Subject: destroy SharedMediaLayout and owned SharedMediaPreloader instances on fragment destroy
+
+---
+ .../ui/Components/ChatAvatarContainer.java      |  5 ++++-
+ .../telegram/ui/Components/HashtagActivity.java | 11 +++++++++++
+ .../telegram/ui/Components/MediaActivity.java   |  7 +++++++
+ .../java/org/telegram/ui/DialogsActivity.java   |  4 ++++
+ .../java/org/telegram/ui/LocationActivity.java  | 17 ++++++++++++++++-
+ .../java/org/telegram/ui/TopicsFragment.java    |  3 +++
+ 6 files changed, 45 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
+@@ -119,6 +119,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+     private Integer overrideSubtitleColor;
+ 
+     private SharedMediaLayout.SharedMediaPreloader sharedMediaPreloader;
++    private BaseFragment sharedMediaPreloaderOwner;
+     private Theme.ResourcesProvider resourcesProvider;
+ 
+     public boolean allowShorterStatus = false;
+@@ -254,6 +255,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+         if (baseFragment instanceof ChatActivity || baseFragment instanceof TopicsFragment) {
+             if (parentFragment == null || (parentFragment.getChatMode() != ChatActivity.MODE_QUICK_REPLIES && parentFragment.getChatMode() != ChatActivity.MODE_WELCOME_MESSAGES && parentFragment.getChatMode() != ChatActivity.MODE_EDIT_BUSINESS_LINK) && parentFragment.getChatMode() != ChatActivity.MODE_SUGGESTIONS && !parentFragment.isInBotForumMode()) {
+                 sharedMediaPreloader = new SharedMediaLayout.SharedMediaPreloader(baseFragment);
++                sharedMediaPreloaderOwner = baseFragment;
+             }
+             avatarImageIsHidden = parentFragment != null && (
+                 parentFragment.isThreadChat() && !parentFragment.isReplyChatComment() ||
+@@ -1058,8 +1060,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+     public void onDestroy() {
+         removeNotificationObservers();
+         if (sharedMediaPreloader != null) {
+-            sharedMediaPreloader.onDestroy(parentFragment);
++            sharedMediaPreloader.onDestroy(sharedMediaPreloaderOwner != null ? sharedMediaPreloaderOwner : parentFragment);
+             sharedMediaPreloader = null;
++            sharedMediaPreloaderOwner = null;
+         }
+         parentFragment = null;
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/HashtagActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/HashtagActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/HashtagActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/HashtagActivity.java
+@@ -90,6 +90,17 @@ public class HashtagActivity extends BaseFragment implements NotificationCenter.
+         getMessagesController().getStoriesController().attachedSearchLists.remove(storiesList);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.storiesListUpdated);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.hashtagSearchUpdated);
++        if (transitAnimator != null) {
++            transitAnimator.cancel();
++            transitAnimator = null;
++        }
++        if (contentViewAnimator != null) {
++            contentViewAnimator.cancel();
++            contentViewAnimator = null;
++        }
++        if (sharedMediaLayout != null) {
++            sharedMediaLayout.onDestroy();
++        }
+         super.onFragmentDestroy();
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/MediaActivity.java
+@@ -139,6 +139,13 @@ public class MediaActivity extends BaseFragment implements SharedMediaLayout.Sha
+             applyBulletin = null;
+             AndroidUtilities.runOnUIThread(runnable);
+         }
++        if (sharedMediaLayout != null) {
++            sharedMediaLayout.onDestroy();
++        }
++        if (sharedMediaPreloader != null) {
++            sharedMediaPreloader.onDestroy(this);
++            sharedMediaPreloader.removeDelegate(this);
++        }
+     }
+ 
+     @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -3088,6 +3088,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         if (undoView[0] != null) {
+             undoView[0].hide(true, 0);
+         }
++        if (sharedMediaPreloader != null) {
++            sharedMediaPreloader.onDestroy(this);
++            sharedMediaPreloader = null;
++        }
+         notificationsLocker.unlock();
+         delegate = null;
+         SuggestClearDatabaseBottomSheet.dismissDialog();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LocationActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LocationActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LocationActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LocationActivity.java
+@@ -310,6 +310,7 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
+     }
+ 
+     private SharedMediaLayout sharedMediaLayout;
++    private SharedMediaLayout.SharedMediaPreloader sharedMediaPreloader;
+     private GraySectionCell sharedMediaHeader;
+     private TL_stories.MediaArea searchStoriesArea;
+ 
+@@ -369,6 +370,13 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
+         if (searchAdapter != null) {
+             searchAdapter.destroy();
+         }
++        if (sharedMediaLayout != null) {
++            sharedMediaLayout.onDestroy();
++        }
++        if (sharedMediaPreloader != null) {
++            sharedMediaPreloader.onDestroy(this);
++            sharedMediaPreloader = null;
++        }
+         if (updateRunnable != null) {
+             AndroidUtilities.cancelRunOnUIThread(updateRunnable);
+             updateRunnable = null;
+@@ -815,8 +823,15 @@ public class LocationActivity extends BaseFragment implements NotificationCenter
+         });
+         listView.setLayoutManager(layoutManager = new LinearLayoutManager(context, LinearLayoutManager.VERTICAL, false));
+         if (searchStoriesArea != null) {
++            if (sharedMediaLayout != null) {
++                sharedMediaLayout.onDestroy();
++            }
++            if (sharedMediaPreloader != null) {
++                sharedMediaPreloader.onDestroy(this);
++            }
++            sharedMediaPreloader = new SharedMediaLayout.SharedMediaPreloader(this);
+             sharedMediaHeader = new GraySectionCell(context, resourceProvider);
+-            sharedMediaLayout = new SharedMediaLayout(context, 0, new SharedMediaLayout.SharedMediaPreloader(this), 0, null, null, null, SharedMediaLayout.TAB_STORIES, 0, this, new SharedMediaLayout.Delegate() {
++            sharedMediaLayout = new SharedMediaLayout(context, 0, sharedMediaPreloader, 0, null, null, null, SharedMediaLayout.TAB_STORIES, 0, this, new SharedMediaLayout.Delegate() {
+                 @Override
+                 public void scrollToSharedMedia() {
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+@@ -2730,6 +2730,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+             getMessagesController().releaseReadDialog(-chatId);
+         }
+ 
++        if (avatarContainer != null) {
++            avatarContainer.onDestroy();
++        }
+         if (parentDialogsActivity != null && parentDialogsActivity.rightSlidingDialogContainer != null) {
+             parentDialogsActivity.getActionBar().setSearchAvatarImageView(null);
+             parentDialogsActivity.rightSlidingDialogContainer.enabled = true;

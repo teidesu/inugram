@@ -1,0 +1,275 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:16:55 +0300
+Subject: fix DictationController listener, DictationModels/PkPassParser stream, and LiveCaptions speaker leaks
+
+---
+ .../ui/Dictation/DictationController.java     | 29 +++++++++++
+ .../ui/Dictation/DictationModels.java         | 11 ++--
+ .../telegram/ui/Dictation/LiveCaptions.java   | 51 +++++++++++++------
+ .../utils/file/pkpass/PkPassParser.java       |  4 ++
+ 4 files changed, 76 insertions(+), 19 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationController.java b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationController.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationController.java
+@@ -1661,7 +1661,36 @@ public class DictationController implements DictationRecognizer.Listener, Dictat
+ 
+     public void onDestroy() {
+         DictationAsr.removeListener(downloadsChanged);
++        if (glowConfigListening) {
++            glowConfigListening = false;
++            DictationGlowConfig.removeListener(glowConfigListener);
++        }
+         finishAll();
++        if (textAnimator != null) {
++            final EditText et = host.getEditText();
++            if (et != null) et.removeTextChangedListener(watcher);
++        }
++        if (hideAnimator != null) {
++            hideAnimator.removeAllUpdateListeners();
++            hideAnimator.cancel();
++            hideAnimator = null;
++        }
++        if (emojiAnimator != null) {
++            emojiAnimator.removeAllUpdateListeners();
++            emojiAnimator.cancel();
++            emojiAnimator = null;
++        }
++        if (reserveAnimator != null) {
++            reserveAnimator.removeAllListeners();
++            reserveAnimator.removeAllUpdateListeners();
++            reserveAnimator.cancel();
++            reserveAnimator = null;
++        }
++        AndroidUtilities.cancelRunOnUIThread(listeningHint);
++        AndroidUtilities.cancelRunOnUIThread(quietChecker);
++        AndroidUtilities.cancelRunOnUIThread(handOff);
++        AndroidUtilities.cancelRunOnUIThread(exitStep2);
++        AndroidUtilities.cancelRunOnUIThread(exitStep3);
+         if (textAnimator != null) textAnimator.clear();
+         if (container != null) container.dictationDrawer = null;
+         AndroidUtilities.removeFromParent(controls);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationModels.java b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationModels.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationModels.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/DictationModels.java
+@@ -298,10 +298,11 @@ final class DictationModels {
+                 raw.mark(2);
+                 final boolean gzipped = raw.read() == 0x1f && raw.read() == 0x8b;
+                 raw.reset();
+-                final InputStream in = gzipped ? new GZIPInputStream(raw, 1 << 16) : raw;
+-                final byte[] buf = new byte[1 << 16];
+-                int n;
+-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
++                try (InputStream in = gzipped ? new GZIPInputStream(raw, 1 << 16) : raw) {
++                    final byte[] buf = new byte[1 << 16];
++                    int n;
++                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
++                }
+             }
+             if (!tmp.renameTo(f)) {
+                 FileLog.d("Dictation: speech models: couldn't store " + f.getName());
+@@ -367,9 +368,11 @@ final class DictationModels {
+             }
+         } catch (InterruptedException ignore) {
+         } finally {
++            final boolean finished = done.getCount() == 0;
+             AndroidUtilities.runOnUIThread(() -> {
+                 final NotificationCenter nc = NotificationCenter.getInstance(account);
+                 for (int e : events) nc.removeObserver(observer, e);
++                if (!finished) loader.cancelLoadFile(doc);
+             });
+         }
+         return result[0] != null && result[0].exists() ? result[0] : null;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/LiveCaptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/LiveCaptions.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Dictation/LiveCaptions.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Dictation/LiveCaptions.java
+@@ -36,6 +36,8 @@ public final class LiveCaptions {
+     private static final int MAX_SENTENCE = 180;         // chars: a longer monologue goes on in a new bubble
+     private static final int LID_MIN_NEW_BYTES = SAMPLE_RATE / 2 * 2; // 0.5 s more audio before tinylid hears it again
+     private static final int LID_MAX_BYTES = SAMPLE_RATE * 2 * 60;      // a speech's audio kept for tinylid at most
++    private static final int SHRINK_BYTES = SAMPLE_RATE * 2 * 5;
++    private static final long SPEAKER_TTL = 120_000;
+     private static final int RATING_MAX = 30000;       // ms of speech a speaker's language rating grows to
+     private static final int RATING_SWITCH_SHARE = 4;  // another language needs 1/4 of the rating: 7.5 s against 30 s
+ 
+@@ -73,6 +75,7 @@ public final class LiveCaptions {
+     private final ConcurrentLinkedQueue<Runnable> lidResults = new ConcurrentLinkedQueue<>(); // to the worker
+     private boolean autoDetect;
+     private volatile boolean running;
++    private volatile int epoch;
+     private Thread thread;
+     private long nextId = 1;
+ 
+@@ -83,20 +86,26 @@ public final class LiveCaptions {
+     public void start(Context context, int currentAccount, long dialogId) {
+         if (running) return;
+         running = true;
++        final int startEpoch = ++epoch;
+         final DictationAsr.Route route = DictationAsr.route(DictationLanguages.collect(context, currentAccount, dialogId));
++        if (route == null || route.model == null) {
++            running = false;
++            listener.onState(STATE_FAILED);
++            return;
++        }
+         autoDetect = DictationAsr.isAutoDetect();
+         if (autoDetect) DictationLid.ensureForAsr(context);
+         FileLog.d("Dictation: live captions: " + route + (autoDetect ? ", tinylid" : ""));
+         listener.onState(STATE_LOADING);
+         DictationAsr.whenReady(route.model, ok -> {
+-            if (!running) return;
++            if (!running || startEpoch != epoch) return;
+             listener.onState(ok ? STATE_READY : STATE_FAILED);
+             if (!ok) {
+                 running = false;
+                 return;
+             }
+             NativeInstance.setIncomingAudioCapture(true);
+-            thread = new Thread(() -> run(route), "LiveCaptions");
++            thread = new Thread(() -> run(route, startEpoch), "LiveCaptions");
+             thread.start();
+         });
+     }
+@@ -104,6 +113,7 @@ public final class LiveCaptions {
+     public void stop() {
+         if (!running) return;
+         running = false;
++        epoch++;
+         if (thread != null) {
+             thread.interrupt();
+             thread = null;
+@@ -138,8 +148,8 @@ public final class LiveCaptions {
+         String rival;        // another language tinylid was sure of since its last verdict for lang
+         int rivalRating;     // ms of speech heard as rival; at rating / RATING_SWITCH_SHARE it becomes lang
+         int lidCounted;      // ms of this speech already counted in a rating
+-        final ByteArrayOutputStream speech = new ByteArrayOutputStream();   // this speech (stream) so far, for tinylid
+-        final ByteArrayOutputStream sentence = new ByteArrayOutputStream(); // the current sentence, for a replay
++        ByteArrayOutputStream speech = new ByteArrayOutputStream();   // this speech (stream) so far, for tinylid
++        ByteArrayOutputStream sentence = new ByteArrayOutputStream(); // the current sentence, for a replay
+         int generation;      // the stream's: a verdict on an older one is dropped
+         int lidStep;         // tinylid's next step (DictationLid.STEPS), −1: no more this speech
+         int lidLastSize;
+@@ -152,8 +162,8 @@ public final class LiveCaptions {
+ 
+         void opened() {
+             generation++;
+-            speech.reset();
+-            sentence.reset();
++            speech = shrink(speech);
++            sentence = shrink(sentence);
+             lidStep = autoDetect ? 0 : -1;
+             lidLastSize = 0;
+             lidCounted = 0;
+@@ -164,8 +174,8 @@ public final class LiveCaptions {
+             if (lidStep < 0 || !DictationLid.isReady()) return;
+             if (speech.size() > LID_MAX_BYTES) { // that long without 20 s of speech: no verdicts this speech
+                 lidStep = -1;
+-                speech.reset();
+-                sentence.reset();
++                speech = shrink(speech);
++                sentence = shrink(sentence);
+                 return;
+             }
+             speech.write(pcm, offset, length);
+@@ -196,7 +206,7 @@ public final class LiveCaptions {
+                 id = nextId++;
+                 from = committed.length();
+                 c = "";
+-                sentence.reset();
++                sentence = shrink(sentence);
+             }
+             final String t = DictationAsr.concat(c, partial, join);
+             if (!t.equals(text)) {
+@@ -217,7 +227,7 @@ public final class LiveCaptions {
+                 text = "";
+             }
+             id = nextId++;
+-            sentence.reset();
++            sentence = shrink(sentence);
+         }
+ 
+         /** On the worker: tinylid hears this speech again once it has enough more of it. */
+@@ -233,8 +243,8 @@ public final class LiveCaptions {
+                 if (gen != generation || stream == null || probs == null) return;
+                 lidStep = DictationLid.nextStep(speechMs);
+                 if (lidStep < 0) {
+-                    speech.reset(); // later verdicts hear (nearly) the same: no more replays this speech
+-                    sentence.reset();
++                    speech = shrink(speech); // later verdicts hear (nearly) the same: no more replays this speech
++                    sentence = shrink(sentence);
+                 }
+                 onLanguage(DictationLid.verdict(probs, DictationLid.minConfidence(speechMs)), speechMs, ms);
+             }));
+@@ -300,18 +310,24 @@ public final class LiveCaptions {
+         }
+     }
+ 
++    private static ByteArrayOutputStream shrink(ByteArrayOutputStream stream) {
++        if (stream.size() > SHRINK_BYTES) return new ByteArrayOutputStream();
++        stream.reset();
++        return stream;
++    }
++
+     /** The route {@code s}'s next stream runs on: in their language, when its model is loaded. */
+     private DictationAsr.Route routeOf(Speaker s, DictationAsr.Route route) {
+         final DictationAsr.Route r = s.lang != null ? DictationAsr.routeForCaptions(s.lang, route) : null;
+         return r != null && DictationAsr.isLoaded(r.model) ? r : route;
+     }
+ 
+-    private void run(DictationAsr.Route route) {
++    private void run(DictationAsr.Route route, int startEpoch) {
+         DictationAsr.pinToFastCores(); // the streams run here: on the big cores, as tinyasr's own threads (they start from this one)
+         final SparseArray<Speaker> speakers = new SparseArray<>();
+         int open = 0;
+         try {
+-            while (running) {
++            while (running && startEpoch == epoch) {
+                 final byte[] data = NativeInstance.readIncomingAudio();
+                 final long now = System.currentTimeMillis();
+                 if (data != null) {
+@@ -372,6 +388,10 @@ public final class LiveCaptions {
+                         s.from = s.committedLength;
+                     }
+                 }
++                for (int i = speakers.size() - 1; i >= 0; i--) {
++                    final Speaker s = speakers.valueAt(i);
++                    if (s.stream == null && !s.lidBusy && s.text.isEmpty() && now - s.lastVoice > SPEAKER_TTL) speakers.removeAt(i);
++                }
+                 Thread.sleep(POLL_MS);
+             }
+         } catch (InterruptedException ignore) {
+@@ -381,7 +401,8 @@ public final class LiveCaptions {
+             for (int i = 0; i < speakers.size(); i++) {
+                 final Speaker s = speakers.valueAt(i);
+                 if (s.stream != null) {
+-                    s.stream.close();
++                    if (running && startEpoch == epoch) s.stream.close();
++                    else s.stream.discard();
+                     s.stream = null;
+                 }
+                 s.endSentence();
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/file/pkpass/PkPassParser.java b/TMessagesProj/src/main/java/org/telegram/utils/file/pkpass/PkPassParser.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/file/pkpass/PkPassParser.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/file/pkpass/PkPassParser.java
+@@ -120,6 +120,7 @@ public class PkPassParser {
+ 
+     private void readArchive(InputStream raw) throws IOException, PkPassException {
+         ZipInputStream zip = new ZipInputStream(raw);
++        try {
+         HashSet<String> names = new HashSet<>();
+         byte[] buffer = new byte[16 * 1024];
+         long inflated = 0;
+@@ -173,6 +174,9 @@ public class PkPassParser {
+                 files.put(name, out.toByteArray());
+             }
+         }
++        } finally {
++            zip.close();
++        }
+     }
+ 
+     private boolean checkManifest() {
