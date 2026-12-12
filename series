@@ -493,3 +493,6 @@ bugfix/photo-paint-quality.patch
 bugfix/emoji-suggestion-icons.patch
 bugfix/about-ripple-origin.patch
 bugfix/scheduled-overwrites-history.patch
+bugfix/tgnet-native-leaks.patch
+bugfix/jni-native-leaks.patch
+bugfix/webm-encoder-leaks.patch

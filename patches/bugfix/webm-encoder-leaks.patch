@@ -1,0 +1,373 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:23:41 +0300
+Subject: fix WebmEncoder native FFmpeg and FrameDrawer resource leaks
+
+---
+ TMessagesProj/jni/webm_encoder.c              |  76 +++++++-----
+ .../telegram/messenger/video/WebmEncoder.java | 114 +++++++++++++++---
+ 2 files changed, 145 insertions(+), 45 deletions(-)
+
+diff --git a/TMessagesProj/jni/webm_encoder.c b/TMessagesProj/jni/webm_encoder.c
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/webm_encoder.c
++++ b/TMessagesProj/jni/webm_encoder.c
+@@ -16,6 +16,30 @@ typedef struct {
+     struct SwsContext *sws_ctx;
+ } EncoderContext;
+ 
++static void destroy_encoder(EncoderContext *ctx) {
++    if (!ctx) {
++        return;
++    }
++    if (ctx->sws_ctx) {
++        sws_freeContext(ctx->sws_ctx);
++        ctx->sws_ctx = NULL;
++    }
++    if (ctx->frame) {
++        av_frame_free(&ctx->frame);
++    }
++    if (ctx->codec_ctx) {
++        avcodec_free_context(&ctx->codec_ctx);
++    }
++    if (ctx->fmt_ctx) {
++        if (ctx->fmt_ctx->oformat && !(ctx->fmt_ctx->oformat->flags & AVFMT_NOFILE)) {
++            avio_closep(&ctx->fmt_ctx->pb);
++        }
++        avformat_free_context(ctx->fmt_ctx);
++        ctx->fmt_ctx = NULL;
++    }
++    free(ctx);
++}
++
+ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_video_WebmEncoder_createEncoder(
+     JNIEnv *env, jobject obj,
+     jstring outputPath_,
+@@ -26,38 +50,41 @@ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_video_WebmEncoder_createEnco
+ 
+     int ret;
+     const char* outputPath = (*env)->GetStringUTFChars(env, outputPath_, 0);
++    if (!outputPath) {
++        return (jlong)0;
++    }
+ 
+     EncoderContext* ctx = (EncoderContext*) malloc(sizeof(EncoderContext));
+     if (!ctx) {
+         LOGE("vp9: failed to alloc context");
+-        return (jlong)0;
++        goto fail;
+     }
+     memset(ctx, 0, sizeof(EncoderContext));
+ 
+     avformat_alloc_output_context2(&ctx->fmt_ctx, NULL, "matroska", outputPath);
+     if (!ctx->fmt_ctx) {
+         LOGE("vp9: no context created!");
+-        return (jlong)0;
++        goto fail;
+     }
+ 
+     if (!(ctx->fmt_ctx->oformat->flags & AVFMT_NOFILE)) {
+         ret = avio_open(&ctx->fmt_ctx->pb, outputPath, AVIO_FLAG_WRITE);
+         if (ret < 0) {
+             LOGE("vp9: failed to write open file %d", ret);
+-            return (jlong) 0;
++            goto fail;
+         }
+     }
+ 
+     AVCodec* codec = avcodec_find_encoder(AV_CODEC_ID_VP9);
+     if (!codec) {
+         LOGE("vp9: no encoder found!");
+-        return 0;
++        goto fail;
+     }
+ 
+     ctx->codec_ctx = avcodec_alloc_context3(codec);
+     if (!ctx->codec_ctx) {
+         LOGE("vp9: failed to create codec ctx");
+-        return (jlong) 0;
++        goto fail;
+     }
+ 
+     ctx->codec_ctx->codec_id = AV_CODEC_ID_VP9;
+@@ -82,7 +109,7 @@ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_video_WebmEncoder_createEnco
+     ctx->video_stream = avformat_new_stream(ctx->fmt_ctx, codec);
+     if (!ctx->video_stream) {
+         LOGE("vp9: failed to create stream");
+-        return (jlong) 0;
++        goto fail;
+     }
+ 
+     ctx->video_stream->codecpar->codec_id = ctx->codec_ctx->codec_id;
+@@ -95,19 +122,19 @@ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_video_WebmEncoder_createEnco
+     ret = avcodec_open2(ctx->codec_ctx, codec, NULL);
+     if (ret < 0) {
+         LOGE("vp9: failed to open codec %s", av_err2str(ret));
+-        return (jlong) 0;
++        goto fail;
+     }
+ 
+     ctx->sws_ctx = sws_getContext(width, height, AV_PIX_FMT_RGBA, width, height, AV_PIX_FMT_YUVA420P, 0, 0, 0, 0);
+     if (!ctx->sws_ctx) {
+         LOGE("vp9: failed to sws_ctx");
+-        return (jlong) 0;
++        goto fail;
+     }
+ 
+     ctx->frame = av_frame_alloc();
+     if (!ctx->frame) {
+         LOGE("vp9: failed to alloc frame");
+-        return (jlong)0;
++        goto fail;
+     }
+ 
+     ctx->frame->format = ctx->codec_ctx->pix_fmt;
+@@ -116,23 +143,28 @@ JNIEXPORT jlong JNICALL Java_org_telegram_messenger_video_WebmEncoder_createEnco
+     ret = av_frame_get_buffer(ctx->frame, 0);
+     if (ret < 0) {
+         LOGE("vp9: failed to get frame buffer %d", ret);
+-        return (jlong)0;
++        goto fail;
+     }
+ 
+     if (avcodec_parameters_from_context(ctx->video_stream->codecpar, ctx->codec_ctx) < 0) {
+         LOGE("vp9: failed to copy codec parameters to stream");
+-        return (jlong) 0;
++        goto fail;
+     }
+ 
+     ret = avformat_write_header(ctx->fmt_ctx, NULL);
+     if (ret < 0) {
+         LOGE("vp9: failed to write header %d", ret);
+-        return (jlong) 0;
++        goto fail;
+     }
+ 
+     (*env)->ReleaseStringUTFChars(env, outputPath_, outputPath);
+ 
+     return (jlong)ctx;
++
++fail:
++    (*env)->ReleaseStringUTFChars(env, outputPath_, outputPath);
++    destroy_encoder(ctx);
++    return (jlong)0;
+ }
+ 
+ JNIEXPORT jboolean JNICALL Java_org_telegram_messenger_video_WebmEncoder_writeFrame(
+@@ -221,7 +253,7 @@ JNIEXPORT void JNICALL Java_org_telegram_messenger_video_WebmEncoder_stop(
+             break;
+         } else if (ret < 0) {
+             LOGE("vp9: failed to receive packet %d", ret);
+-            return;
++            break;
+         }
+ 
+         av_packet_rescale_ts(&pkt, ctx->codec_ctx->time_base, ctx->video_stream->time_base);
+@@ -239,21 +271,5 @@ JNIEXPORT void JNICALL Java_org_telegram_messenger_video_WebmEncoder_stop(
+         LOGE("vp9: failed to av_write_trailer %d", ret);
+     }
+ 
+-    if (ctx->frame) {
+-        av_frame_free(&ctx->frame);
+-    }
+-    if (ctx->codec_ctx) {
+-        avcodec_free_context(&ctx->codec_ctx);
+-    }
+-    if (ctx->sws_ctx) {
+-        sws_freeContext(ctx->sws_ctx);
+-    }
+-    if (ctx->fmt_ctx) {
+-        if (!(ctx->fmt_ctx->oformat->flags & AVFMT_NOFILE)) {
+-            avio_closep(&ctx->fmt_ctx->pb);
+-        }
+-        avformat_free_context(ctx->fmt_ctx);
+-    }
+-
+-    free(ctx);
++    destroy_encoder(ctx);
+ }
+\ No newline at end of file
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/WebmEncoder.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/WebmEncoder.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/video/WebmEncoder.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/WebmEncoder.java
+@@ -71,13 +71,14 @@ public class WebmEncoder {
+ 
+         boolean error = false;
+         Bitmap bitmap = null;
++        FrameDrawer frameDrawer = null;
+         try {
+ 
+             bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+             ByteBuffer buffer = ByteBuffer.allocateDirect(bitmap.getByteCount());
+ 
+             Canvas canvas = new Canvas(bitmap);
+-            FrameDrawer frameDrawer = new FrameDrawer(params);
++            frameDrawer = new FrameDrawer(params);
+ 
+             final int framesCount = (int) Math.ceil(params.framerate * (params.duration / 1000.0));
+             for (int frame = 0; frame < framesCount; ++frame) {
+@@ -104,6 +105,13 @@ public class WebmEncoder {
+             error = true;
+         } finally {
+             stop(ptr);
++            if (frameDrawer != null) {
++                try {
++                    frameDrawer.release();
++                } catch (Exception e) {
++                    FileLog.e(e);
++                }
++            }
+             if (bitmap != null) {
+                 bitmap.recycle();
+             }
+@@ -140,6 +148,10 @@ public class WebmEncoder {
+ 
+         private final Path clipPath;
+ 
++        private final ArrayList<Bitmap> ownedBitmaps = new ArrayList<>();
++        private final ArrayList<RLottieNative> ownedLotties = new ArrayList<>();
++        private final ArrayList<AnimatedFileDrawable> ownedAnimatedDrawables = new ArrayList<>();
++
+         public FrameDrawer(MediaCodecVideoConvertor.ConvertVideoParams params) {
+             this.W = params.resultWidth;
+             this.H = params.resultHeight;
+@@ -151,23 +163,91 @@ public class WebmEncoder {
+ 
+             photo = BitmapFactory.decodeFile(params.videoPath);
+ 
+-            mediaEntities.addAll(params.mediaEntities);
+-            for (int a = 0, N = mediaEntities.size(); a < N; a++) {
+-                VideoEditedInfo.MediaEntity entity = mediaEntities.get(a);
+-                if (
+-                    entity.type == VideoEditedInfo.MediaEntity.TYPE_STICKER ||
+-                    entity.type == VideoEditedInfo.MediaEntity.TYPE_PHOTO ||
+-                    entity.type == VideoEditedInfo.MediaEntity.TYPE_ROUND
+-                ) {
+-                    initStickerEntity(entity);
+-                } else if (entity.type == VideoEditedInfo.MediaEntity.TYPE_TEXT) {
+-                    initTextEntity(entity);
++            try {
++                mediaEntities.addAll(params.mediaEntities);
++                for (int a = 0, N = mediaEntities.size(); a < N; a++) {
++                    VideoEditedInfo.MediaEntity entity = mediaEntities.get(a);
++                    if (
++                        entity.type == VideoEditedInfo.MediaEntity.TYPE_STICKER ||
++                        entity.type == VideoEditedInfo.MediaEntity.TYPE_PHOTO ||
++                        entity.type == VideoEditedInfo.MediaEntity.TYPE_ROUND
++                    ) {
++                        initStickerEntity(entity);
++                    } else if (entity.type == VideoEditedInfo.MediaEntity.TYPE_TEXT) {
++                        initTextEntity(entity);
++                    }
+                 }
++            } catch (Throwable t) {
++                release();
++                throw t;
+             }
+ 
+             clearPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
+         }
+ 
++        public void release() {
++            for (int a = 0, N = mediaEntities.size(); a < N; a++) {
++                detachOwned(mediaEntities.get(a));
++            }
++            for (int a = 0; a < ownedLotties.size(); a++) {
++                try {
++                    ownedLotties.get(a).recycle();
++                } catch (Exception e) {
++                    FileLog.e(e);
++                }
++            }
++            ownedLotties.clear();
++            for (int a = 0; a < ownedAnimatedDrawables.size(); a++) {
++                try {
++                    ownedAnimatedDrawables.get(a).recycle();
++                } catch (Exception e) {
++                    FileLog.e(e);
++                }
++            }
++            ownedAnimatedDrawables.clear();
++            for (int a = 0; a < ownedBitmaps.size(); a++) {
++                Bitmap b = ownedBitmaps.get(a);
++                if (!b.isRecycled()) {
++                    b.recycle();
++                }
++            }
++            ownedBitmaps.clear();
++            if (photo != null && !photo.isRecycled()) {
++                photo.recycle();
++            }
++        }
++
++        private void detachOwned(VideoEditedInfo.MediaEntity entity) {
++            if (entity == null) {
++                return;
++            }
++            if (entity.lottieNative != null && ownedLotties.contains(entity.lottieNative)) {
++                entity.lottieNative = null;
++            }
++            if (entity.animatedFileDrawable != null && ownedAnimatedDrawables.contains(entity.animatedFileDrawable)) {
++                entity.animatedFileDrawable = null;
++            }
++            if (entity.bitmap != null && ownedBitmaps.contains(entity.bitmap)) {
++                entity.bitmap = null;
++                entity.roundRadiusCanvas = null;
++            }
++            if (entity.entities != null) {
++                for (int i = 0; i < entity.entities.size(); ++i) {
++                    VideoEditedInfo.EmojiEntity e = entity.entities.get(i);
++                    if (e != null) {
++                        detachOwned(e.entity);
++                    }
++                }
++            }
++        }
++
++        private Bitmap own(Bitmap bitmap) {
++            if (bitmap != null) {
++                ownedBitmaps.add(bitmap);
++            }
++            return bitmap;
++        }
++
+         public void draw(Canvas canvas, int frame) {
+             canvas.drawPaint(clearPaint);
+             canvas.save();
+@@ -349,7 +429,7 @@ public class WebmEncoder {
+ 
+             editText.measure(View.MeasureSpec.makeMeasureSpec(entity.viewWidth, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(entity.viewHeight, View.MeasureSpec.EXACTLY));
+             editText.layout(0, 0, entity.viewWidth, entity.viewHeight);
+-            entity.bitmap = Bitmap.createBitmap(entity.viewWidth, entity.viewHeight, Bitmap.Config.ARGB_8888);
++            entity.bitmap = own(Bitmap.createBitmap(entity.viewWidth, entity.viewHeight, Bitmap.Config.ARGB_8888));
+             Canvas canvas = new Canvas(entity.bitmap);
+             editText.draw(canvas);
+ 
+@@ -376,12 +456,16 @@ public class WebmEncoder {
+                 if (entity.W <= 0 || entity.H <= 0) {
+                     return;
+                 }
+-                entity.bitmap = Bitmap.createBitmap(entity.W, entity.H, Bitmap.Config.ARGB_8888);
++                entity.bitmap = own(Bitmap.createBitmap(entity.W, entity.H, Bitmap.Config.ARGB_8888));
+                 entity.lottieNative = RLottieNative.createFromFile(entity.text);
++                if (entity.lottieNative != null) {
++                    ownedLotties.add(entity.lottieNative);
++                }
+                 entity.framesPerDraw = entity.lottieNative != null ? (float) entity.lottieNative.getFps() / fps : 0;
+             } else if ((entity.subType & 4) != 0) {
+                 entity.looped = false;
+                 entity.animatedFileDrawable = new AnimatedFileDrawable(new File(entity.text), true, 0, 0, null, null, null, 0, UserConfig.selectedAccount, true, 512, 512, null);
++                ownedAnimatedDrawables.add(entity.animatedFileDrawable);
+                 entity.framesPerDraw = (float) entity.animatedFileDrawable.getFps() / fps;
+                 entity.currentFrame = 1;
+                 entity.animatedFileDrawable.getNextFrame(true);
+@@ -397,7 +481,7 @@ public class WebmEncoder {
+                 if (entity.type == VideoEditedInfo.MediaEntity.TYPE_PHOTO) {
+                     opts.inMutable = true;
+                 }
+-                entity.bitmap = BitmapFactory.decodeFile(path, opts);
++                entity.bitmap = own(BitmapFactory.decodeFile(path, opts));
+                 if (entity.type == VideoEditedInfo.MediaEntity.TYPE_PHOTO && entity.bitmap != null) {
+                     entity.roundRadius = AndroidUtilities.dp(12) / (float) Math.min(entity.viewWidth, entity.viewHeight);
+                     Pair<Integer, Integer> orientation = AndroidUtilities.getImageOrientation(entity.text);
