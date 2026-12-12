@@ -1,0 +1,305 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:13:54 +0300
+Subject: fix SQLite statement, cursor, NativeByteBuffer, and RandomAccessFile leaks
+
+---
+ .../telegram/messenger/MessagesStorage.java   | 108 ++++++++++--------
+ .../messenger/TelegramMediaSession.java       |  30 ++++-
+ .../messenger/audioinfo/AudioInfo.java        |   6 +-
+ 3 files changed, 90 insertions(+), 54 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+@@ -2493,9 +2493,12 @@ public class MessagesStorage extends BaseController {
+ 
+                     SQLitePreparedStatement state_holes = database.executeFast("REPLACE INTO messages_holes_topics VALUES(?, ?, ?, ?)");
+                     SQLitePreparedStatement state_media_holes = database.executeFast("REPLACE INTO media_holes_topics VALUES(?, ?, ?, ?, ?)");
+-                    createFirstHoles(dialogId, state_holes, state_media_holes, topic.top_message, topicId);
+-                    state_holes.dispose();
+-                    state_holes.dispose();
++                    try {
++                        createFirstHoles(dialogId, state_holes, state_media_holes, topic.top_message, topicId);
++                    } finally {
++                        state_holes.dispose();
++                        state_media_holes.dispose();
++                    }
+                 }
+             }
+             resetAllUnreadCounters(false);
+@@ -2663,6 +2666,7 @@ public class MessagesStorage extends BaseController {
+ 
+                 if (topics != null && !topics.isEmpty()) {
+                     SQLiteCursor cursor2 = database.queryFinalized("SELECT mid, data, replydata FROM messages_v2 WHERE uid = " + dialogId + " AND mid IN (" + TextUtils.join(",", topMessageIds) + ")");
++                    try {
+                     while (cursor2.next()) {
+                         int messageId = cursor2.intValue(0);
+                         NativeByteBuffer data = cursor2.byteBufferValue(1);
+@@ -2706,7 +2710,9 @@ public class MessagesStorage extends BaseController {
+                         }
+                     }
+ 
+-                    cursor2.dispose();
++                    } finally {
++                        cursor2.dispose();
++                    }
+                     if (!topMessageIds.isEmpty()) {
+                         cursor2 = database.queryFinalized("SELECT mid, data FROM messages_topics WHERE uid = " + dialogId + " AND mid IN (" + TextUtils.join(",", topMessageIds) + ")");
+                         try {
+@@ -2733,6 +2739,8 @@ public class MessagesStorage extends BaseController {
+                             }
+                         } catch (Exception e) {
+                             checkSQLException(e);
++                        } finally {
++                            cursor2.dispose();
+                         }
+                     }
+                     for (TLRPC.TL_forumTopic topic : topics) {
+@@ -2812,18 +2820,29 @@ public class MessagesStorage extends BaseController {
+                 SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT data FROM messages_v2 WHERE uid = %s AND group_id = %s ORDER BY +date DESC, +mid DESC", topicsToUpdate.get(0).dialogId, groupId));
+ 
+                 ArrayList<MessageObject> messageObjects = null;
+-                while (cursor.next()) {
+-                    NativeByteBuffer data = cursor.byteBufferValue(0);
+-                    TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+-                    if (message != null) {
+-                        message.readAttachPath(data, UserConfig.getInstance(currentAccount).clientUserId);
+-                    }
+-                    if (messageObjects == null) {
+-                        messageObjects = new ArrayList<>();
++                try {
++                    while (cursor.next()) {
++                        NativeByteBuffer data = cursor.byteBufferValue(0);
++                        if (data == null) {
++                            continue;
++                        }
++                        TLRPC.Message message;
++                        try {
++                            message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
++                            if (message != null) {
++                                message.readAttachPath(data, UserConfig.getInstance(currentAccount).clientUserId);
++                            }
++                        } finally {
++                            data.reuse();
++                        }
++                        if (messageObjects == null) {
++                            messageObjects = new ArrayList<>();
++                        }
++                        messageObjects.add(new MessageObject(currentAccount, message, false, false));
+                     }
+-                    messageObjects.add(new MessageObject(currentAccount, message, false, false));
++                } finally {
++                    cursor.dispose();
+                 }
+-                cursor.dispose();
+                 for (int k = 0; k < topicsToUpdate.size(); k++) {
+                     topicsToUpdate.get(k).groupedMessages = messageObjects;
+                 }
+@@ -2862,18 +2881,29 @@ public class MessagesStorage extends BaseController {
+                 SQLiteCursor cursor = database.queryFinalized(String.format(Locale.US, "SELECT data FROM messages_v2 WHERE uid = %s AND group_id = %s ORDER BY +date DESC, +mid DESC", dialogId, groupId));
+ 
+                 ArrayList<MessageObject> messageObjects = null;
+-                while (cursor.next()) {
+-                    NativeByteBuffer data = cursor.byteBufferValue(0);
+-                    TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+-                    if (message != null) {
+-                        message.readAttachPath(data, UserConfig.getInstance(currentAccount).clientUserId);
+-                    }
+-                    if (messageObjects == null) {
+-                        messageObjects = new ArrayList<>();
++                try {
++                    while (cursor.next()) {
++                        NativeByteBuffer data = cursor.byteBufferValue(0);
++                        if (data == null) {
++                            continue;
++                        }
++                        TLRPC.Message message;
++                        try {
++                            message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
++                            if (message != null) {
++                                message.readAttachPath(data, UserConfig.getInstance(currentAccount).clientUserId);
++                            }
++                        } finally {
++                            data.reuse();
++                        }
++                        if (messageObjects == null) {
++                            messageObjects = new ArrayList<>();
++                        }
++                        messageObjects.add(new MessageObject(currentAccount, message, false, false));
+                     }
+-                    messageObjects.add(new MessageObject(currentAccount, message, false, false));
++                } finally {
++                    cursor.dispose();
+                 }
+-                cursor.dispose();
+                 for (int k = 0; k < topicsToUpdate.size(); k++) {
+                     topicsToUpdate.get(k).groupedMessages = messageObjects;
+                 }
+@@ -14574,6 +14604,7 @@ public class MessagesStorage extends BaseController {
+                 state_topics_update.dispose();
+             }
+             if (cursor != null) {
++                cursor.dispose();
+                 cursor = null;
+             }
+             if (reportMessagesDelivery != null) {
+@@ -15050,36 +15081,16 @@ public class MessagesStorage extends BaseController {
+     }
+ 
+     public void markMessageAsSendErrorWithParams(TLRPC.Message msg, long errorAllowedPriceStars, long errorNewPriceStars) {
+-        final long selfId = getUserConfig().getClientUserId();
+         storageQueue.postRunnable(() -> {
+-            SQLiteCursor cursor = null;
+             try {
+                 final long messageId = msg.id;
+                 final long dialogId = MessageObject.getDialogId(msg);
+                 for (int i = 0; i < 2; ++i) {
+                     final String table = i == 0 ? "messages_v2" : "messages_topics";
+-
+-                    cursor = database.queryFinalized(String.format(Locale.US, "SELECT data FROM messages_v2 WHERE mid = %d AND uid = %d LIMIT 1", messageId, dialogId));
+-                    if (cursor.next()) {
+-                        NativeByteBuffer data = cursor.byteBufferValue(0);
+-                        if (data != null) {
+-                            TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+-                            message.readAttachPath(data, selfId);
+-                            data.reuse();
+-
+-
+-                        }
+-                    }
+-
+-                    database.executeFast(String.format(Locale.US, "UPDATE "+table+" SET send_state = 2 WHERE mid = %d AND uid = %d", messageId, dialogId)).stepThis().dispose();
+-                    database.executeFast(String.format(Locale.US, "UPDATE "+table+" SET send_state = 2 WHERE mid = %d AND uid = %d", messageId, dialogId)).stepThis().dispose();
++                    database.executeFast(String.format(Locale.US, "UPDATE " + table + " SET send_state = 2 WHERE mid = %d AND uid = %d", messageId, dialogId)).stepThis().dispose();
+                 }
+             } catch (Exception e) {
+                 checkSQLException(e);
+-            } finally {
+-                if (cursor != null) {
+-                    cursor.dispose();
+-                }
+             }
+         });
+     }
+@@ -17950,6 +17961,10 @@ public class MessagesStorage extends BaseController {
+                     }
+                     state_media.dispose();
+                     state_media = null;
++                    if (state_media_topics != null) {
++                        state_media_topics.dispose();
++                        state_media_topics = null;
++                    }
+                     if (state_webpage != null) {
+                         state_webpage.dispose();
+                         state_webpage = null;
+@@ -18025,6 +18040,9 @@ public class MessagesStorage extends BaseController {
+                 if (state_media != null) {
+                     state_media.dispose();
+                 }
++                if (state_media_topics != null) {
++                    state_media_topics.dispose();
++                }
+                 if (state_polls != null) {
+                     state_polls.dispose();
+                 }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java b/TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/TelegramMediaSession.java
+@@ -285,10 +285,11 @@ public class TelegramMediaSession {
+             ArrayList<Long> loadedDialogs = new ArrayList<>();
+             LongSparseArray<TLRPC.User> loadedUsers = new LongSparseArray<>();
+             LongSparseArray<TLRPC.Chat> loadedChats = new LongSparseArray<>();
++            SQLiteCursor cursor = null;
+             try {
+                 ArrayList<Long> usersToLoad = new ArrayList<>();
+                 ArrayList<Long> chatsToLoad = new ArrayList<>();
+-                SQLiteCursor cursor = messagesStorage.getDatabase().queryFinalized(String.format(Locale.US, "SELECT DISTINCT uid FROM media_v4 WHERE uid != 0 AND mid > 0 AND type = %d", MediaDataController.MEDIA_MUSIC));
++                cursor = messagesStorage.getDatabase().queryFinalized(String.format(Locale.US, "SELECT DISTINCT uid FROM media_v4 WHERE uid != 0 AND mid > 0 AND type = %d", MediaDataController.MEDIA_MUSIC));
+                 while (cursor.next()) {
+                     long dialogId = cursor.longValue(0);
+                     if (DialogObject.isEncryptedDialog(dialogId)) {
+@@ -302,6 +303,7 @@ public class TelegramMediaSession {
+                     }
+                 }
+                 cursor.dispose();
++                cursor = null;
+ 
+                 if (!usersToLoad.isEmpty()) {
+                     ArrayList<TLRPC.User> usersArrayList = new ArrayList<>();
+@@ -319,6 +321,10 @@ public class TelegramMediaSession {
+                 }
+             } catch (Exception e) {
+                 FileLog.e(e);
++            } finally {
++                if (cursor != null) {
++                    cursor.dispose();
++                }
+             }
+ 
+             AndroidUtilities.runOnUIThread(() -> {
+@@ -371,17 +377,24 @@ public class TelegramMediaSession {
+         messagesStorage.getStorageQueue().postRunnable(() -> {
+             ArrayList<MessageObject> arrayList = new ArrayList<>();
+             ArrayList<MediaSessionCompat.QueueItem> queueList = new ArrayList<>();
++            SQLiteCursor cursor = null;
+             try {
+-                SQLiteCursor cursor = messagesStorage.getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid FROM media_v4 WHERE uid = %d AND +mid > 0 AND type = %d ORDER BY date DESC, mid DESC", did, MediaDataController.MEDIA_MUSIC));
++                cursor = messagesStorage.getDatabase().queryFinalized(String.format(Locale.US, "SELECT data, mid FROM media_v4 WHERE uid = %d AND +mid > 0 AND type = %d ORDER BY date DESC, mid DESC", did, MediaDataController.MEDIA_MUSIC));
+                 while (cursor.next()) {
+                     NativeByteBuffer data = cursor.byteBufferValue(0);
+                     if (data == null) {
+                         continue;
+                     }
+-                    TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+-                    message.readAttachPath(data, UserConfig.getInstance(account).clientUserId);
+-                    data.reuse();
+-                    if (!MessageObject.isMusicMessage(message)) {
++                    TLRPC.Message message;
++                    try {
++                        message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
++                        if (message != null) {
++                            message.readAttachPath(data, UserConfig.getInstance(account).clientUserId);
++                        }
++                    } finally {
++                        data.reuse();
++                    }
++                    if (message == null || !MessageObject.isMusicMessage(message)) {
+                         continue;
+                     }
+ 
+@@ -396,10 +409,15 @@ public class TelegramMediaSession {
+                     queueList.add(new MediaSessionCompat.QueueItem(builder.build(), queueList.size()));
+                 }
+                 cursor.dispose();
++                cursor = null;
+                 Collections.reverse(arrayList);
+                 Collections.reverse(queueList);
+             } catch (Exception e) {
+                 FileLog.e(e);
++            } finally {
++                if (cursor != null) {
++                    cursor.dispose();
++                }
+             }
+ 
+             AndroidUtilities.runOnUIThread(() -> {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/audioinfo/AudioInfo.java b/TMessagesProj/src/main/java/org/telegram/messenger/audioinfo/AudioInfo.java
+index 0000000..0000000 100755
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/audioinfo/AudioInfo.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/audioinfo/AudioInfo.java
+@@ -149,9 +149,9 @@ public abstract class AudioInfo {
+ 	public static AudioInfo getAudioInfo(File file) {
+         try (InputStream input = new BufferedInputStream(new FileInputStream(file))) {
+             byte header[] = new byte[12];
+-            RandomAccessFile randomAccessFile = new RandomAccessFile(file, "r");
+-            randomAccessFile.readFully(header, 0, 8);
+-            randomAccessFile.close();
++            try (RandomAccessFile randomAccessFile = new RandomAccessFile(file, "r")) {
++                randomAccessFile.readFully(header, 0, 8);
++            }
+             if (header[4] == 'f' && header[5] == 't' && header[6] == 'y' && header[7] == 'p') {
+                 return new M4AInfo(input);
+             } else if (header[0] == 'f' && header[1] == 'L' && header[2] == 'a' && header[3] == 'c') {
