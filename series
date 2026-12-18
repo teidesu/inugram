@@ -493,3 +493,4 @@ bugfix/photo-paint-quality.patch
 bugfix/emoji-suggestion-icons.patch
 bugfix/about-ripple-origin.patch
 bugfix/scheduled-overwrites-history.patch
+bugfix/story-search-pager-crash.patch

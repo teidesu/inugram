@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Fri, 18 Dec 2026 23:53:32 +0400
+Subject: fix: story viewer crash when more search results load
+
+---
+ .../main/java/org/telegram/ui/Stories/StoriesController.java  | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoriesController.java
+@@ -3027,7 +3027,7 @@ public class StoriesController {
+ 
+         @Override
+         protected ArrayList<ArrayList<Integer>> getDays() {
+-            return fakeDays;
++            return new ArrayList<>(fakeDays);
+         }
+ 
+         @Override
+@@ -3244,7 +3244,7 @@ public class StoriesController {
+ 
+         @Override
+         protected ArrayList<ArrayList<Integer>> getDays() {
+-            return fakeDays;
++            return new ArrayList<>(fakeDays);
+         }
+ 
+         @Override
