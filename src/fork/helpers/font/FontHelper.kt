@@ -287,8 +287,14 @@ object FontHelper {
     @RequiresApi(Build.VERSION_CODES.P)
     fun installGlobal() {
         val map = try {
-            Typeface::class.java.getDeclaredField("sSystemFontMap").apply { isAccessible = true }
-                .get(null) as? MutableMap<String, Typeface>
+            val field = Typeface::class.java.getDeclaredField("sSystemFontMap").apply { isAccessible = true }
+            val systemMap = field.get(null) as? MutableMap<String, Typeface>
+            // Android 9-11 wrap the map in Collections.unmodifiableMap
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                systemMap?.let { HashMap(it) }?.also { trySetStatic(field, it) }
+            } else {
+                systemMap
+            }
         } catch (_: Throwable) {
             null
         }
