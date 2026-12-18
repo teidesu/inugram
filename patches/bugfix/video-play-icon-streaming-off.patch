@@ -1,0 +1,21 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 19 Dec 2026 03:52:16 +0400
+Subject: fix: play icon on videos that only download when streaming is disabled
+
+---
+ .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java     | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
+@@ -14785,6 +14785,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+              documentAttachType == DOCUMENT_ATTACH_TYPE_GIF && autoDownload
+             ) &&
+             currentMessageObject.canStreamVideo() &&
++            (documentAttachType != DOCUMENT_ATTACH_TYPE_VIDEO || SharedConfig.streamMedia || autoPlayingMedia || currentMessageObject.hasVideoQualities()) &&
+             !currentMessageObject.needDrawBluredPreview()
+         );
+         if (
