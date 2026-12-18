@@ -4,31 +4,39 @@ Date: Sat, 19 Dec 2026 02:56:44 +0400
 Subject: fix: reply in another chat erasing the target chat's draft
 
 ---
- .../main/java/org/telegram/ui/ChatActivity.java   | 15 +++++++++++----
- 1 file changed, 11 insertions(+), 4 deletions(-)
+ .../main/java/org/telegram/ui/ChatActivity.java  | 16 ++++++++++------
+ 1 file changed, 10 insertions(+), 6 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -36865,10 +36865,17 @@ public class ChatActivity extends BaseFragment implements
-                 }
+@@ -12045,9 +12045,6 @@ public class ChatActivity extends BaseFragment implements
+             protected void selectAnotherChat(boolean forward) {
+                 dismiss(false);
+                 if (messagePreviewParams != null) {
+-                    if (!forward) {
+-                        ignoreDraft = true;
+-                    }
+                     int hasPoll = 0;
+                     boolean hasInvoice = false;
+                     if (messagePreviewParams.forwardMessages != null) {
+@@ -36866,9 +36863,16 @@ public class ChatActivity extends BaseFragment implements
                  if (presentFragment(chatActivity, true)) {
                      if (fragment.isQuote && replyingMessageObject != null) {
--                        if (chatActivityEnterView != null && chatActivity.chatActivityEnterView != null) {
+                         if (chatActivityEnterView != null && chatActivity.chatActivityEnterView != null) {
 -                            chatActivity.chatActivityEnterView.setFieldText(
 -                                chatActivityEnterView.getFieldText()
 -                            );
-+                        if (chatActivityEnterView != null && chatActivity.chatActivityEnterView != null && chatActivityEnterView.getFieldText() != null) {
-+                            if (chatActivity.chatActivityEnterView.getFieldText() == null && !chatActivity.chatActivityEnterView.isRichDraftActive()) {
-+                                chatActivity.chatActivityEnterView.setFieldText(
-+                                    chatActivityEnterView.getFieldText()
-+                                );
-+                            } else {
++                            final CharSequence inu_text = chatActivityEnterView.getFieldText();
++                            final boolean inu_moveText = inu_text != null && chatActivity.chatActivityEnterView.getFieldText() == null && !chatActivity.chatActivityEnterView.isRichDraftActive();
++                            if (inu_moveText) {
++                                chatActivity.chatActivityEnterView.setFieldText(inu_text);
++                            }
++                            if (pausedDraftSaved && (inu_text == null || inu_moveText)) {
++                                ignoreDraft = true;
++                                saveDraft();
 +                                ignoreDraft = false;
-+                                if (pausedDraftSaved) {
-+                                    saveDraft();
-+                                }
 +                            }
                          }
                          if (replyingQuoteGroup != null) {
