@@ -502,3 +502,4 @@ bugfix/lost-notification-alerts.patch
 bugfix/sent-message-read-race.patch
 bugfix/restored-chat-animations.patch
 bugfix/search-bulletin-keyboard.patch
+bugfix/search-selection-keyboard.patch
