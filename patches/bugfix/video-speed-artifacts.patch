@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3838,6 +3838,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3822,6 +3822,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  clearPlaylist();
              }
              videoPlayer = new VideoPlayer();

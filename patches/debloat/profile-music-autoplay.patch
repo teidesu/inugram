@@ -4,59 +4,447 @@ Date: Wed, 12 Aug 2026 22:30:08 +0400
 Subject: Dont auto-play music when opening the profile music player
 
 ---
- .../org/telegram/messenger/MediaController.java  | 16 ++++++++++++++++
- .../java/org/telegram/ui/ProfileActivity.java    | 14 ++++++++++++--
- 2 files changed, 28 insertions(+), 2 deletions(-)
+ .../telegram/messenger/MediaController.java   |  13 ++
+ .../telegram/ui/Cells/AudioPlayerCell.java    |   6 +-
+ .../ui/Components/AudioPlayerAlert.java       | 139 ++++++++++++++----
+ .../java/org/telegram/ui/ProfileActivity.java |   6 +-
+ 4 files changed, 134 insertions(+), 30 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -3726,6 +3726,22 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -3731,6 +3731,19 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          return playMessage(messageObject, false);
      }
  
-+    public boolean inu_isMessagePreparedOnly() {
-+        return playingMessageObject != null && audioPlayer == null && videoPlayer == null && !downloadingCurrentMessage;
-+    }
-+
-+    public boolean inu_prepareMessage(final MessageObject messageObject) {
-+        if (messageObject == null) {
-+            return false;
++    public void inu_setSavedMusicPlaylist(MessagesController.SavedMusicList list, MessageObject current) {
++        clearPlaylist();
++        voiceMessagesPlaylist = null;
++        voiceMessagesPlaylistMap = null;
++        forceLoopCurrentPlaylist = false;
++        currentSavedMusicList = list;
++        playlist.addAll(list.list);
++        currentPlaylistNum = Math.max(0, playlist.indexOf(current));
++        if (SharedConfig.shuffleMusic) {
++            buildShuffledPlayList();
 +        }
-+        playingMessageObject = messageObject;
-+        downloadingCurrentMessage = false;
-+        isPaused = true;
-+        lastProgress = 0;
-+        NotificationCenter.getInstance(messageObject.currentAccount).postNotificationName(NotificationCenter.messagePlayingPlayStateChanged, messageObject.getId());
-+        return true;
 +    }
 +
      public boolean playMessage(final MessageObject messageObject, boolean silent) {
          if (messageObject == null) {
              return false;
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/AudioPlayerCell.java
+@@ -302,12 +302,16 @@ public class AudioPlayerCell extends FrameLayout implements DownloadController.F
+         }
+     }
+ 
++    protected boolean inu_play(MessageObject messageObject) {
++        return MediaController.getInstance().findMessageInPlaylistAndPlay(messageObject);
++    }
++
+     public void didPressedButton() {
+         if (buttonState == 0) {
+             if (miniButtonState == 0) {
+                 FileLoader.getInstance(currentAccount).loadFile(currentMessageObject.getDocument(), currentMessageObject, FileLoader.PRIORITY_NORMAL, 0);
+             }
+-            if (MediaController.getInstance().findMessageInPlaylistAndPlay(currentMessageObject)) {
++            if (inu_play(currentMessageObject)) {
+                 if (hasMiniProgress == 2 && miniButtonState != 1) {
+                     miniButtonState = 1;
+                     radialProgress.setProgress(0, false);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
+@@ -205,6 +205,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+     }
+ 
+     private ArrayList<MessageObject> playlist;
++    private MessageObject inu_detachedMessage;
+     private MessageObject lastMessageObject;
+     private boolean noforwards;
+ 
+@@ -283,12 +284,52 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         }
+     };
+ 
++    private MessageObject inu_getMessage() {
++        return inu_detachedMessage != null ? inu_detachedMessage : MediaController.getInstance().getPlayingMessageObject();
++    }
++
++    private boolean inu_isPaused() {
++        return inu_detachedMessage != null || MediaController.getInstance().isMessagePaused();
++    }
++
++    private void inu_attach(MessageObject messageObject) {
++        inu_detachedMessage = null;
++        MediaController.getInstance().inu_setSavedMusicPlaylist(savedMusicList, messageObject);
++        playlist = MediaController.getInstance().getPlaylist();
++    }
++
++    private void inu_syncDetachedPlaylist() {
++        playlist.clear();
++        playlist.addAll(savedMusicList.list);
++        if (playlist.isEmpty()) {
++            dismiss();
++        } else if (!playlist.contains(inu_detachedMessage)) {
++            inu_detachedMessage = playlist.get(0);
++            updateTitle(false);
++        }
++    }
++
++    private void inu_loadMoreMusic() {
++        if (inu_detachedMessage != null) {
++            savedMusicList.load();
++        } else {
++            MediaController.getInstance().loadMoreMusic();
++        }
++    }
++
+     public AudioPlayerAlert(final Context context, Theme.ResourcesProvider resourcesProvider) {
++        this(context, resourcesProvider, null);
++    }
++
++    public AudioPlayerAlert(final Context context, Theme.ResourcesProvider resourcesProvider, MessagesController.SavedMusicList inu_detachedList) {
+         super(context, true, resourcesProvider);
++        if (inu_detachedList != null) {
++            inu_detachedMessage = inu_detachedList.list.get(0);
++        }
+         doNotOverlayNavigationBar = true;
+         fixNavigationBar();
+ 
+-        MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
++        MessageObject messageObject = inu_getMessage();
+         if (messageObject != null) {
+             currentAccount = messageObject.currentAccount;
+         } else {
+@@ -306,6 +347,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.fileLoadProgressChanged);
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.musicDidLoad);
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.moreMusicDidLoad);
++        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.musicListLoaded);
+         NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.musicIdsLoaded);
+         NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.messagePlayingSpeedChanged);
+ 
+@@ -712,14 +754,14 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             }
+         };
+         seekBarView.setLineWidth(4);
+-        desu.inugram.helpers.theme.M3SliderHelper.setWavyPlaying(seekBarView, !MediaController.getInstance().isMessagePaused(), false);
++        desu.inugram.helpers.theme.M3SliderHelper.setWavyPlaying(seekBarView, !inu_isPaused(), false);
+         seekBarView.setDelegate(new SeekBarView.SeekBarViewDelegate() {
+             @Override
+             public void onSeekBarDrag(boolean stop, float progress) {
+                 if (stop) {
+-                    MediaController.getInstance().seekToProgress(MediaController.getInstance().getPlayingMessageObject(), progress);
++                    MediaController.getInstance().seekToProgress(inu_getMessage(), progress);
+                 }
+-                MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
++                MessageObject messageObject = inu_getMessage();
+                 if (messageObject != null && messageObject.isMusic()) {
+                     updateProgress(messageObject);
+                 }
+@@ -906,6 +948,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             private final Runnable pressedRunnable = new Runnable() {
+                 @Override
+                 public void run() {
++                    if (inu_detachedMessage != null) {
++                        return;
++                    }
+                     pressedCount++;
+                     if (pressedCount == 1) {
+                         rewindingState = -1;
+@@ -1003,6 +1048,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                         AndroidUtilities.cancelRunOnUIThread(pressedRunnable);
+                         AndroidUtilities.cancelRunOnUIThread(backSeek);
+                         if (rewindingState == 0 && event.getAction() == MotionEvent.ACTION_UP && (System.currentTimeMillis() - startTime < 300)) {
++                            if (inu_detachedMessage != null) {
++                                inu_attach(inu_detachedMessage);
++                            }
+                             MediaController.getInstance().playPreviousMessage();
+                             prevButton.setProgress(0f);
+                             prevButton.playAnimation();
+@@ -1039,11 +1087,17 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         buttons[2] = playButton = new ImageView(context);
+         playButton.setScaleType(ImageView.ScaleType.CENTER);
+         playButton.setImageDrawable(playPauseDrawable = new PlayPauseDrawable(28));
+-        playPauseDrawable.setPause(!MediaController.getInstance().isMessagePaused(), false);
++        playPauseDrawable.setPause(!inu_isPaused(), false);
+         ThemeBind.colorFilter(playButton, Theme.key_player_button, resourcesProvider, PorterDuff.Mode.MULTIPLY);
+         ThemeBind.selectorBackground(playButton, Theme.createSelectorDrawable(getThemedColor(Theme.key_listSelector), 1, dp(24)), null, ThemeBind.of(Theme.key_listSelector), resourcesProvider);
+         bottomView.addView(playButton, LayoutHelper.createFrame(48, 48, Gravity.LEFT | Gravity.TOP));
+         playButton.setOnClickListener(v -> {
++            if (inu_detachedMessage != null) {
++                final MessageObject messageObject1 = inu_detachedMessage;
++                inu_attach(messageObject1);
++                MediaController.getInstance().playMessage(messageObject1);
++                return;
++            }
+             if (MediaController.getInstance().isDownloadingCurrentMessage()) {
+                 return;
+             }
+@@ -1063,7 +1117,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             private final Runnable pressedRunnable = new Runnable() {
+                 @Override
+                 public void run() {
+-                    if (MediaController.getInstance().getPlayingMessageObject() == null) {
++                    if (inu_detachedMessage != null || MediaController.getInstance().getPlayingMessageObject() == null) {
+                         return;
+                     }
+                     rewindingForwardPressedCount++;
+@@ -1118,6 +1172,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                     case MotionEvent.ACTION_CANCEL:
+                     case MotionEvent.ACTION_UP:
+                         if (!pressed && event.getAction() == MotionEvent.ACTION_UP && isPressed()) {
++                            if (inu_detachedMessage != null) {
++                                inu_attach(inu_detachedMessage);
++                            }
+                             MediaController.getInstance().playNextMessage();
+                             nextButton.setProgress(0f);
+                             nextButton.playAnimation();
+@@ -1308,11 +1365,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                     MessageObject playingMessageObject = MediaController.getInstance().getPlayingMessageObject();
+                     if (SharedConfig.playOrderReversed) {
+                         if (firstVisibleItem < 10) {
+-                            MediaController.getInstance().loadMoreMusic();
++                            inu_loadMoreMusic();
+                         }
+                     } else {
+                         if (firstVisibleItem + visibleItemCount > totalItemCount - 10) {
+-                            MediaController.getInstance().loadMoreMusic();
++                            inu_loadMoreMusic();
+                         }
+                     }
+                 }
+@@ -1326,7 +1383,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         sb.append(getString(R.string.AudioAddToProfile));
+         saveToProfileButton.setText(sb);
+         saveToProfileButton.setOnClickListener(v -> {
+-            final MessageObject messageObject1 = MediaController.getInstance().getPlayingMessageObject();
++            final MessageObject messageObject1 = inu_getMessage();
+             if (messageObject1 == null || parentActivity == null) {
+                 return;
+             }
+@@ -1341,7 +1398,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         unsaveFromProfileButton = new ButtonWithCounterView(context, resourcesProvider).setRound().setNeutral();
+         unsaveFromProfileButton.setText(getString(R.string.AudioRemoveFromProfile));
+         unsaveFromProfileButton.setOnClickListener(v -> {
+-            final MessageObject messageObject1 = MediaController.getInstance().getPlayingMessageObject();
++            final MessageObject messageObject1 = inu_getMessage();
+             if (messageObject1 == null || parentActivity == null) {
+                 return;
+             }
+@@ -1353,11 +1410,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         });
+         playerLayout.addView(unsaveFromProfileButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 42, Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 12, 12, 12, 12));
+ 
+-        savedMusicList = MediaController.getInstance().currentSavedMusicList;
++        savedMusicList = inu_detachedList != null ? inu_detachedList : MediaController.getInstance().currentSavedMusicList;
+         isProfilePlaylist = savedMusicList != null;
+         actionBar.menuOccupyBack = isProfilePlaylist;
+         padWithItem = isMyList();
+-        playlist = MediaController.getInstance().getPlaylist();
++        playlist = inu_detachedList != null ? new ArrayList<>(inu_detachedList.list) : MediaController.getInstance().getPlaylist();
+         if (isMyList()) {
+             addItem = menu.addItem(8, R.drawable.msg_add);
+         }
+@@ -1608,7 +1665,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+     }
+ 
+     private boolean scrollToCurrentSong(boolean search) {
+-        MessageObject playingMessageObject = MediaController.getInstance().getPlayingMessageObject();
++        MessageObject playingMessageObject = inu_getMessage();
+         if (playingMessageObject != null) {
+             boolean found = false;
+             if (search) {
+@@ -1631,7 +1688,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                     idx++;
+                 }
+                 if (idx >= 0) {
+-                    if (MediaController.getInstance().isPlaylistOrderReversed()) {
++                    if (savedMusicList != null ? !SharedConfig.playOrderReversed : SharedConfig.playOrderReversed) {
+                         layoutManager.scrollToPosition(idx);
+                     } else {
+                         layoutManager.scrollToPosition(playlist.size() - idx);
+@@ -1762,7 +1819,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+     }
+ 
+     private void onSubItemClick(int id) {
+-        final MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
++        final MessageObject messageObject = inu_getMessage();
+         if (messageObject == null || parentActivity == null) {
+             return;
+         }
+@@ -1803,7 +1860,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                 if (savedMusicList != null) {
+                     savedMusicList.remove(messageObject);
+                     if (savedMusicList.list.isEmpty()) {
+-                        MediaController.getInstance().cleanup();
++                        if (inu_detachedMessage == null) {
++                            MediaController.getInstance().cleanup();
++                        }
+                         dismiss();
+                     } else {
+                         NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.musicListLoaded, savedMusicList);
+@@ -1916,6 +1975,16 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+ 
+     @Override
+     public void didReceivedNotification(int id, int account, Object... args) {
++        if (inu_detachedMessage != null) {
++            if (id == NotificationCenter.musicListLoaded && args[0] == savedMusicList && !playlist.equals(savedMusicList.list)) {
++                final int addedCount = savedMusicList.list.size() - playlist.size();
++                inu_syncDetachedPlaylist();
++                id = NotificationCenter.moreMusicDidLoad;
++                args = new Object[]{addedCount};
++            } else if (id != NotificationCenter.fileLoaded && id != NotificationCenter.fileLoadProgressChanged && id != NotificationCenter.musicIdsLoaded && id != NotificationCenter.messagePlayingSpeedChanged) {
++                return;
++            }
++        }
+         if (id == NotificationCenter.messagePlayingDidStart || id == NotificationCenter.messagePlayingPlayStateChanged || id == NotificationCenter.messagePlayingDidReset) {
+             updateTitle(id == NotificationCenter.messagePlayingDidReset && (Boolean) args[1]);
+             if (id == NotificationCenter.messagePlayingDidReset || id == NotificationCenter.messagePlayingPlayStateChanged) {
+@@ -1974,8 +2043,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             playlist = MediaController.getInstance().getPlaylist();
+             listAdapter.notifyDataSetChanged();
+         } else if (id == NotificationCenter.moreMusicDidLoad) {
+-            savedMusicList = MediaController.getInstance().currentSavedMusicList;
+-            playlist = MediaController.getInstance().getPlaylist();
++            if (inu_detachedMessage == null) {
++                savedMusicList = MediaController.getInstance().currentSavedMusicList;
++                playlist = MediaController.getInstance().getPlaylist();
++            }
+             listAdapter.notifyDataSetChanged();
+             if (SharedConfig.playOrderReversed) {
+                 listView.stopScroll();
+@@ -1997,7 +2068,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         } else if (id == NotificationCenter.fileLoadProgressChanged) {
+             String name = (String) args[0];
+             if (name.equals(currentFile)) {
+-                MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
++                MessageObject messageObject = inu_getMessage();
+                 if (messageObject == null) {
+                     return;
+                 }
+@@ -2149,6 +2220,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.fileLoadProgressChanged);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.musicDidLoad);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.moreMusicDidLoad);
++        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.musicListLoaded);
+         NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.musicIdsLoaded);
+         NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.messagePlayingSpeedChanged);
+         DownloadController.getInstance(currentAccount).removeLoadingFileObserver(this);
+@@ -2306,7 +2378,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             cacheFile = FileLoader.getInstance(currentAccount).getPathToMessage(messageObject.messageOwner);
+         }
+         boolean canStream = SharedConfig.streamMedia && (int) messageObject.getDialogId() != 0 && messageObject.isMusic();
+-        if (!cacheFile.exists() && !canStream) {
++        if (!cacheFile.exists() && !canStream && inu_detachedMessage == null) {
+             String fileName = messageObject.getFileName();
+             DownloadController.getInstance(currentAccount).addLoadingFileObserver(fileName, this);
+             Float progress = ImageLoader.getInstance().getFileProgress(fileName);
+@@ -2323,7 +2395,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+     }
+ 
+     private void updateTitle(boolean shutdown) {
+-        MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
++        MessageObject messageObject = inu_getMessage();
+         if (messageObject == null && shutdown || messageObject != null && !messageObject.isMusic()) {
+             dismiss();
+         } else {
+@@ -2373,8 +2445,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             updateProgress(messageObject, !sameMessageObject);
+             updateCover(messageObject, !sameMessageObject);
+ 
+-            desu.inugram.helpers.theme.M3SliderHelper.setWavyPlaying(seekBarView, !MediaController.getInstance().isMessagePaused(), true);
+-            if (MediaController.getInstance().isMessagePaused()) {
++            desu.inugram.helpers.theme.M3SliderHelper.setWavyPlaying(seekBarView, !inu_isPaused(), true);
++            if (inu_isPaused()) {
+                 playPauseDrawable.setPause(false);
+                 playButton.setContentDescription(LocaleController.getString(R.string.AccActionPlay));
+             } else {
+@@ -2402,7 +2474,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                 playbackSpeedButton.setVisibility(View.GONE);
+             }
+ 
+-            if (!sameMessageObject) {
++            if (!sameMessageObject && inu_detachedMessage == null) {
+                 preloadNeighboringThumbs();
+             }
+         }
+@@ -2410,7 +2482,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+ 
+     private void updateCover(MessageObject messageObject, boolean animated) {
+         final BackupImageView imageView = animated ? coverContainer.getNextImageView() : coverContainer.getImageView();
+-        final AudioInfo audioInfo = MediaController.getInstance().getAudioInfo();
++        final AudioInfo audioInfo = inu_detachedMessage != null ? null : MediaController.getInstance().getAudioInfo();
+         if (animated) {
+             coverContainer.switchImageViews();
+         }
+@@ -2583,7 +2655,15 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                 paddingView.setTag(RecyclerListView.TAG_NOT_SECTION);
+                 return new RecyclerListView.Holder(paddingView);
+             } else {
+-                View view = new AudioPlayerCell(context, MediaController.getInstance().currentPlaylistIsGlobalSearch() ? AudioPlayerCell.VIEW_TYPE_GLOBAL_SEARCH : AudioPlayerCell.VIEW_TYPE_DEFAULT, resourcesProvider);
++                View view = new AudioPlayerCell(context, inu_detachedMessage == null && MediaController.getInstance().currentPlaylistIsGlobalSearch() ? AudioPlayerCell.VIEW_TYPE_GLOBAL_SEARCH : AudioPlayerCell.VIEW_TYPE_DEFAULT, resourcesProvider) {
++                    @Override
++                    protected boolean inu_play(MessageObject messageObject) {
++                        if (inu_detachedMessage != null) {
++                            inu_attach(messageObject);
++                        }
++                        return super.inu_play(messageObject);
++                    }
++                };
+                 return new RecyclerListView.Holder(view);
+             }
+         }
+@@ -2910,7 +2990,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+     }
+ 
+     private void showMenuOptions(View v) {
+-        final MessageObject messageObject = MediaController.getInstance().getPlayingMessageObject();
++        final MessageObject messageObject = inu_getMessage();
+         if (messageObject == null) {
+             return;
+         }
+@@ -2936,7 +3016,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             o.dismiss();
+             onSubItemClick(4);
+         });
+-        if (castAvailable) {
++        if (castAvailable && inu_detachedMessage == null) {
+             castItem = o.add();
+             castItem.setTextAndIcon(getString(R.string.VideoPlayerChromecast), R.drawable.menu_video_chromecast);
+             castItem.setOnClickListener(v2 -> {
+@@ -3005,6 +3085,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                 saveToProfile(messageObject, false, () -> {
+                     savedMusicList.remove(messageObject);
+                     playlist.remove(messageObject);
++                    if (inu_detachedMessage != null) {
++                        inu_syncDetachedPlaylist();
++                    }
+                     listAdapter.notifyDataSetChanged();
+                     o.dismiss();
+ 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -4371,8 +4371,18 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
-                     MediaController.getInstance().currentSavedMusicList = savedMusicList;
-                     MediaController.getInstance().getPlaylist().clear();
-                     MediaController.getInstance().getPlaylist().addAll(savedMusicList.list);
--                    if (!sameList) MediaController.getInstance().playMessage(savedMusicList.list.get(0));
--                    showDialog(new AudioPlayerAlert(getContext(), getResourceProvider()));
-+                    if (!sameList) {
+@@ -4369,9 +4369,13 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                     final MessageObject inu_playingMessage = MediaController.getInstance().getPlayingMessageObject();
+                     if (
+                         MediaController.getInstance().currentSavedMusicList != savedMusicList ||
+-                        !MediaController.getInstance().isPlayingMessage(inu_playingMessage) ||
++                        !MediaController.getInstance().isPlayingMessage(inu_playingMessage) && !MediaController.getInstance().isDownloadingCurrentMessage() ||
+                         !savedMusicList.list.contains(inu_playingMessage)
+                     ) {
 +                        if (desu.inugram.InuConfig.DISABLE_PROFILE_MUSIC_AUTOPLAY.getValue()) {
-+                            MediaController.getInstance().inu_prepareMessage(savedMusicList.list.get(0));
-+                        } else {
-+                            MediaController.getInstance().playMessage(savedMusicList.list.get(0));
++                            showDialog(new AudioPlayerAlert(getContext(), getResourceProvider(), savedMusicList));
++                            return;
 +                        }
-+                    }
-+                    showDialog(new AudioPlayerAlert(getContext(), getResourceProvider()), dialog -> {
-+                        if (MediaController.getInstance().currentSavedMusicList == savedMusicList && MediaController.getInstance().inu_isMessagePreparedOnly()) {
-+                            MediaController.getInstance().cleanup();
-+                        }
-+                    });
-                 }
-             });
- 
+                         MediaController.getInstance().cleanup();
+                     } else {
+                         sameList = true;

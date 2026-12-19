@@ -22,7 +22,7 @@ index 0000000..0000000 100644
              indicatorRect.left = indicatorRect.right - (textWidth + dpf2(16f));
              indicatorRect.top = (actionBar != null && actionBar.getOccupyStatusBar() ? AndroidUtilities.statusBarHeight : 0) + dp(15f);
              indicatorRect.bottom = indicatorRect.top + dp(26);
-@@ -8784,6 +8786,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8774,6 +8776,9 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (sharedMediaLayout != null) {
              sharedMediaLayout.setSimpleMenuItemsAllowed(mediaHeaderVisible, animated, animated && !optionsSwap);
          }
