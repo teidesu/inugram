@@ -4,14 +4,23 @@ Date: Wed, 12 Aug 2026 23:17:45 +0400
 Subject: music sheet bugfixes
 
 ---
- .../ui/Components/AudioPlayerAlert.java       | 66 +++++++++++++++++++
- 1 file changed, 66 insertions(+)
+ .../ui/Components/AudioPlayerAlert.java       | 77 ++++++++++++++++++-
+ 1 file changed, 74 insertions(+), 3 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -316,8 +316,32 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -327,7 +327,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             inu_detachedMessage = inu_detachedList.list.get(0);
+         }
+         doNotOverlayNavigationBar = true;
+-        fixNavigationBar();
++        fixNavigationBarKey(Theme.key_player_background);
+ 
+         MessageObject messageObject = inu_getMessage();
+         if (messageObject != null) {
+@@ -358,8 +358,32 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              private int lastMeasturedHeight;
              private int lastMeasturedWidth;
  
@@ -44,7 +53,7 @@ index 0000000..0000000 100644
                  return !isDismissed() && super.onTouchEvent(e);
              }
  
-@@ -349,6 +373,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -391,6 +415,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  int contentSize = dp(179 + (!isMyList() && !noforwards ? 52 : 0));
                  if (playlist.size() > 1) {
                      contentSize += backgroundPaddingTop + playlist.size() * dp(56);
@@ -54,7 +63,7 @@ index 0000000..0000000 100644
                  }
                  int padding;
                  if (searching || keyboardVisible) {
-@@ -385,6 +412,45 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -427,6 +454,45 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
  
              @Override
              public boolean onInterceptTouchEvent(MotionEvent ev) {
@@ -100,3 +109,33 @@ index 0000000..0000000 100644
                  if (ev.getAction() == MotionEvent.ACTION_DOWN && scrollOffsetY != 0 && actionBar.getAlpha() == 0.0f) {
                      boolean dismiss;
                      if (listAdapter.getItemCount() > 0) {
+@@ -490,7 +556,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+                     y += (int) (AndroidUtilities.statusBarHeight * (1f - moveProgress));
+ 
+                     shadowDrawable.setBounds(0, top, getMeasuredWidth(), height);
++                    canvas.save();
++                    if (playerLayout.getVisibility() == View.VISIBLE) {
++                        canvas.clipRect(0, top, getMeasuredWidth(), getMeasuredHeight());
++                    }
+                     shadowDrawable.draw(canvas);
++                    canvas.restore();
+ 
+                     if (!isProfilePlaylist && rad != 1.0f) {
+                         Theme.dialogs_onlineCirclePaint.setColor(getThemedColor(Theme.key_dialogBackground));
+@@ -1514,14 +1585,14 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+             itemTouchHelper.attachToRecyclerView(listView);
+         }
+ 
++        containerView.addView(actionBarShadow, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 3));
++        containerView.addView(actionBar);
+         containerView.addView(playerLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 179 + (!isMyList() && !noforwards ? 52 : 0), Gravity.LEFT | Gravity.BOTTOM));
+         containerView.addView(playerShadow, new FrameLayout.LayoutParams(LayoutHelper.MATCH_PARENT, AndroidUtilities.getShadowHeight(), Gravity.LEFT | Gravity.BOTTOM));
+         FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) playerLayout.getLayoutParams();
+         layoutParams.height = dp(179 + (!isMyList() && !noforwards ? 52 : 0));
+         layoutParams = (FrameLayout.LayoutParams) playerShadow.getLayoutParams();
+         layoutParams.bottomMargin = dp(179 + (!isMyList() && !noforwards ? 52 : 0));
+-        containerView.addView(actionBarShadow, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 3));
+-        containerView.addView(actionBar);
+ 
+         blurredView = new FrameLayout(context) {
+             @Override

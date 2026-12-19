@@ -253,7 +253,6 @@ bugfix/community-picker-avatar-npe.patch
 feature/remember-poll-settings.patch
 bugfix/reply-bar-revealed-spoiler.patch
 feature/override-forum-mode.patch
-bugfix/profile-music-sheet-layout.patch
 bugfix/edge-to-edge-iv.patch
 bugfix/webm-sticker-speed.patch
 bugfix/call-end-lockscreen-flash.patch
@@ -497,3 +496,4 @@ bugfix/cross-chat-reply-draft-loss.patch
 bugfix/video-play-icon-streaming-off.patch
 bugfix/forwarded-music-reactions-offset.patch
 debloat/profile-music-autoplay.patch
+bugfix/profile-music-sheet-layout.patch

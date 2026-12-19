@@ -130,7 +130,7 @@ index 0000000..0000000 100644
          NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.musicIdsLoaded);
          NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.messagePlayingSpeedChanged);
  
-@@ -712,14 +754,14 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -646,14 +688,14 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              }
          };
          seekBarView.setLineWidth(4);
@@ -148,7 +148,7 @@ index 0000000..0000000 100644
                  if (messageObject != null && messageObject.isMusic()) {
                      updateProgress(messageObject);
                  }
-@@ -906,6 +948,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -840,6 +882,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              private final Runnable pressedRunnable = new Runnable() {
                  @Override
                  public void run() {
@@ -158,7 +158,7 @@ index 0000000..0000000 100644
                      pressedCount++;
                      if (pressedCount == 1) {
                          rewindingState = -1;
-@@ -1003,6 +1048,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -937,6 +982,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                          AndroidUtilities.cancelRunOnUIThread(pressedRunnable);
                          AndroidUtilities.cancelRunOnUIThread(backSeek);
                          if (rewindingState == 0 && event.getAction() == MotionEvent.ACTION_UP && (System.currentTimeMillis() - startTime < 300)) {
@@ -168,7 +168,7 @@ index 0000000..0000000 100644
                              MediaController.getInstance().playPreviousMessage();
                              prevButton.setProgress(0f);
                              prevButton.playAnimation();
-@@ -1039,11 +1087,17 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -973,11 +1021,17 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
          buttons[2] = playButton = new ImageView(context);
          playButton.setScaleType(ImageView.ScaleType.CENTER);
          playButton.setImageDrawable(playPauseDrawable = new PlayPauseDrawable(28));
@@ -187,7 +187,7 @@ index 0000000..0000000 100644
              if (MediaController.getInstance().isDownloadingCurrentMessage()) {
                  return;
              }
-@@ -1063,7 +1117,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -997,7 +1051,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              private final Runnable pressedRunnable = new Runnable() {
                  @Override
                  public void run() {
@@ -196,7 +196,7 @@ index 0000000..0000000 100644
                          return;
                      }
                      rewindingForwardPressedCount++;
-@@ -1118,6 +1172,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1052,6 +1106,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                      case MotionEvent.ACTION_CANCEL:
                      case MotionEvent.ACTION_UP:
                          if (!pressed && event.getAction() == MotionEvent.ACTION_UP && isPressed()) {
@@ -206,7 +206,7 @@ index 0000000..0000000 100644
                              MediaController.getInstance().playNextMessage();
                              nextButton.setProgress(0f);
                              nextButton.playAnimation();
-@@ -1308,11 +1365,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1242,11 +1299,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                      MessageObject playingMessageObject = MediaController.getInstance().getPlayingMessageObject();
                      if (SharedConfig.playOrderReversed) {
                          if (firstVisibleItem < 10) {
@@ -220,7 +220,7 @@ index 0000000..0000000 100644
                          }
                      }
                  }
-@@ -1326,7 +1383,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1260,7 +1317,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
          sb.append(getString(R.string.AudioAddToProfile));
          saveToProfileButton.setText(sb);
          saveToProfileButton.setOnClickListener(v -> {
@@ -229,7 +229,7 @@ index 0000000..0000000 100644
              if (messageObject1 == null || parentActivity == null) {
                  return;
              }
-@@ -1341,7 +1398,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1275,7 +1332,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
          unsaveFromProfileButton = new ButtonWithCounterView(context, resourcesProvider).setRound().setNeutral();
          unsaveFromProfileButton.setText(getString(R.string.AudioRemoveFromProfile));
          unsaveFromProfileButton.setOnClickListener(v -> {
@@ -238,7 +238,7 @@ index 0000000..0000000 100644
              if (messageObject1 == null || parentActivity == null) {
                  return;
              }
-@@ -1353,11 +1410,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1287,11 +1344,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
          });
          playerLayout.addView(unsaveFromProfileButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 42, Gravity.FILL_HORIZONTAL | Gravity.BOTTOM, 12, 12, 12, 12));
  
@@ -252,7 +252,7 @@ index 0000000..0000000 100644
          if (isMyList()) {
              addItem = menu.addItem(8, R.drawable.msg_add);
          }
-@@ -1608,7 +1665,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1542,7 +1599,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
      }
  
      private boolean scrollToCurrentSong(boolean search) {
@@ -261,7 +261,7 @@ index 0000000..0000000 100644
          if (playingMessageObject != null) {
              boolean found = false;
              if (search) {
-@@ -1631,7 +1688,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1565,7 +1622,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                      idx++;
                  }
                  if (idx >= 0) {
@@ -270,7 +270,7 @@ index 0000000..0000000 100644
                          layoutManager.scrollToPosition(idx);
                      } else {
                          layoutManager.scrollToPosition(playlist.size() - idx);
-@@ -1762,7 +1819,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1696,7 +1753,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
      }
  
      private void onSubItemClick(int id) {
@@ -279,7 +279,7 @@ index 0000000..0000000 100644
          if (messageObject == null || parentActivity == null) {
              return;
          }
-@@ -1803,7 +1860,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1737,7 +1794,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  if (savedMusicList != null) {
                      savedMusicList.remove(messageObject);
                      if (savedMusicList.list.isEmpty()) {
@@ -290,7 +290,7 @@ index 0000000..0000000 100644
                          dismiss();
                      } else {
                          NotificationCenter.getInstance(currentAccount).postNotificationName(NotificationCenter.musicListLoaded, savedMusicList);
-@@ -1916,6 +1975,16 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1850,6 +1909,16 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
  
      @Override
      public void didReceivedNotification(int id, int account, Object... args) {
@@ -307,7 +307,7 @@ index 0000000..0000000 100644
          if (id == NotificationCenter.messagePlayingDidStart || id == NotificationCenter.messagePlayingPlayStateChanged || id == NotificationCenter.messagePlayingDidReset) {
              updateTitle(id == NotificationCenter.messagePlayingDidReset && (Boolean) args[1]);
              if (id == NotificationCenter.messagePlayingDidReset || id == NotificationCenter.messagePlayingPlayStateChanged) {
-@@ -1974,8 +2043,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1908,8 +1977,10 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              playlist = MediaController.getInstance().getPlaylist();
              listAdapter.notifyDataSetChanged();
          } else if (id == NotificationCenter.moreMusicDidLoad) {
@@ -320,7 +320,7 @@ index 0000000..0000000 100644
              listAdapter.notifyDataSetChanged();
              if (SharedConfig.playOrderReversed) {
                  listView.stopScroll();
-@@ -1997,7 +2068,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1931,7 +2002,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
          } else if (id == NotificationCenter.fileLoadProgressChanged) {
              String name = (String) args[0];
              if (name.equals(currentFile)) {
@@ -329,7 +329,7 @@ index 0000000..0000000 100644
                  if (messageObject == null) {
                      return;
                  }
-@@ -2149,6 +2220,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2083,6 +2154,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.fileLoadProgressChanged);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.musicDidLoad);
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.moreMusicDidLoad);
@@ -337,7 +337,7 @@ index 0000000..0000000 100644
          NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.musicIdsLoaded);
          NotificationCenter.getGlobalInstance().removeObserver(this, NotificationCenter.messagePlayingSpeedChanged);
          DownloadController.getInstance(currentAccount).removeLoadingFileObserver(this);
-@@ -2306,7 +2378,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2240,7 +2312,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              cacheFile = FileLoader.getInstance(currentAccount).getPathToMessage(messageObject.messageOwner);
          }
          boolean canStream = SharedConfig.streamMedia && (int) messageObject.getDialogId() != 0 && messageObject.isMusic();
@@ -346,7 +346,7 @@ index 0000000..0000000 100644
              String fileName = messageObject.getFileName();
              DownloadController.getInstance(currentAccount).addLoadingFileObserver(fileName, this);
              Float progress = ImageLoader.getInstance().getFileProgress(fileName);
-@@ -2323,7 +2395,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2257,7 +2329,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
      }
  
      private void updateTitle(boolean shutdown) {
@@ -355,7 +355,7 @@ index 0000000..0000000 100644
          if (messageObject == null && shutdown || messageObject != null && !messageObject.isMusic()) {
              dismiss();
          } else {
-@@ -2373,8 +2445,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2307,8 +2379,8 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              updateProgress(messageObject, !sameMessageObject);
              updateCover(messageObject, !sameMessageObject);
  
@@ -366,7 +366,7 @@ index 0000000..0000000 100644
                  playPauseDrawable.setPause(false);
                  playButton.setContentDescription(LocaleController.getString(R.string.AccActionPlay));
              } else {
-@@ -2402,7 +2474,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2336,7 +2408,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  playbackSpeedButton.setVisibility(View.GONE);
              }
  
@@ -375,7 +375,7 @@ index 0000000..0000000 100644
                  preloadNeighboringThumbs();
              }
          }
-@@ -2410,7 +2482,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2344,7 +2416,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
  
      private void updateCover(MessageObject messageObject, boolean animated) {
          final BackupImageView imageView = animated ? coverContainer.getNextImageView() : coverContainer.getImageView();
@@ -384,7 +384,7 @@ index 0000000..0000000 100644
          if (animated) {
              coverContainer.switchImageViews();
          }
-@@ -2583,7 +2655,15 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2517,7 +2589,15 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  paddingView.setTag(RecyclerListView.TAG_NOT_SECTION);
                  return new RecyclerListView.Holder(paddingView);
              } else {
@@ -401,7 +401,7 @@ index 0000000..0000000 100644
                  return new RecyclerListView.Holder(view);
              }
          }
-@@ -2910,7 +2990,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2844,7 +2924,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
      }
  
      private void showMenuOptions(View v) {
@@ -410,7 +410,7 @@ index 0000000..0000000 100644
          if (messageObject == null) {
              return;
          }
-@@ -2936,7 +3016,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2870,7 +2950,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              o.dismiss();
              onSubItemClick(4);
          });
@@ -419,7 +419,7 @@ index 0000000..0000000 100644
              castItem = o.add();
              castItem.setTextAndIcon(getString(R.string.VideoPlayerChromecast), R.drawable.menu_video_chromecast);
              castItem.setOnClickListener(v2 -> {
-@@ -3005,6 +3085,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2939,6 +3019,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  saveToProfile(messageObject, false, () -> {
                      savedMusicList.remove(messageObject);
                      playlist.remove(messageObject);
