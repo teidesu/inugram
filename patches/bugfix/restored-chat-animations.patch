@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 19 Dec 2026 07:01:14 +0400
+Subject: fix: no message animations in a chat restored after activity recreation
+
+---
+ TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -29180,6 +29180,8 @@ public class ChatActivity extends BaseFragment implements
+     @Override
+     public void onBecomeFullyVisible() {
+         isFullyVisible = true;
++        fragmentOpened = true;
++        fragmentBeginToShow = true;
+         super.onBecomeFullyVisible();
+         if (showCloseChatDialogLater) {
+             showDialog(closeChatDialog);

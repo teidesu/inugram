@@ -500,3 +500,4 @@ bugfix/profile-music-sheet-layout.patch
 bugfix/live-captions-codec-crash.patch
 bugfix/lost-notification-alerts.patch
 bugfix/sent-message-read-race.patch
+bugfix/restored-chat-animations.patch
