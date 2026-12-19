@@ -883,7 +883,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsCon
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -1410,7 +1410,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -1409,7 +1409,7 @@ public class NotificationsController extends BaseController implements Notificat
                  if (messageObject.isReactionPush) {
                      SparseBooleanArray sparseBooleanArray = new SparseBooleanArray();
                      sparseBooleanArray.put(mid, true);

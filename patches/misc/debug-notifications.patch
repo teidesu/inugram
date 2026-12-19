@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsCon
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
-@@ -1221,6 +1221,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -1220,6 +1220,7 @@ public class NotificationsController extends BaseController implements Notificat
              for (int a = 0; a < messageObjects.size(); a++) {
                  MessageObject messageObject = messageObjects.get(a);
                  if (desu.inugram.helpers.NotificationsHelper.shouldSuppressMessageNotification(messageObject)) {
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
                              }
                              if (avatar == null && dialogId == UserObject.VERIFY && messageObject.getForwardedFromId() != null) {
                                  if (uid >= 0) {
-@@ -6038,6 +6044,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6041,6 +6047,7 @@ public class NotificationsController extends BaseController implements Notificat
              }
              FileLog.d("showExtraNotifications: holders["+a+"].call()");
              holder.call();
@@ -54,7 +54,7 @@ index 0000000..0000000 100644
              if (!unsupportedNotificationShortcut() && !ids.isEmpty()) {
                  ShortcutManagerCompat.removeDynamicShortcuts(ApplicationLoader.applicationContext, ids);
              }
-@@ -6135,8 +6142,8 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6138,8 +6145,8 @@ public class NotificationsController extends BaseController implements Notificat
                  });
                  IconCompat icon = IconCompat.createWithBitmap(bitmap);
                  personBuilder.setIcon(icon);

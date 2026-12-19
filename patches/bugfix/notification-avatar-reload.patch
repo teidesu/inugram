@@ -35,7 +35,7 @@ index 0000000..0000000 100644
          });
      }
  
-@@ -3491,8 +3494,14 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -3490,8 +3493,14 @@ public class NotificationsController extends BaseController implements Notificat
              notificationsQueue.postRunnable(() -> {
                  if (pendingVoiceLoads.remove(path)) {
                      showOrUpdateNotification(true);
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -4897,7 +4906,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -4896,7 +4905,7 @@ public class NotificationsController extends BaseController implements Notificat
                      mBuilder.setLargeIcon(img.getBitmap());
                  } else {
                      try {
@@ -101,7 +101,7 @@ index 0000000..0000000 100644
                                      }
                                  }
                              }
-@@ -6083,7 +6092,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6086,7 +6095,7 @@ public class NotificationsController extends BaseController implements Notificat
              if (user1 != null) {
                  username = UserObject.getUserName(user1);
                  if (user1 != null && user1.photo != null && user1.photo.photo_small != null && user1.photo.photo_small.volume_id != 0 && user1.photo.photo_small.local_id != 0) {
@@ -110,7 +110,7 @@ index 0000000..0000000 100644
                      if (!file.exists()) {
                          file = null;
                          if (user1.photo.photo_big != null) {
-@@ -6118,6 +6127,18 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -6121,6 +6130,18 @@ public class NotificationsController extends BaseController implements Notificat
          return new Pair<>(storiesCount, hidden);
      }
  

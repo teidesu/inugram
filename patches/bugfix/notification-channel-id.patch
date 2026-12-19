@@ -4,8 +4,8 @@ Date: Thu, 13 Aug 2026 03:22:06 +0400
 Subject: correctly handle notification channels on android 16+, fixes heads-up notifications when there are multiple unread chats
 
 ---
- .../messenger/NotificationsController.java    | 406 ++++++++++++------
- 1 file changed, 263 insertions(+), 143 deletions(-)
+ .../messenger/NotificationsController.java    | 410 ++++++++++++------
+ 1 file changed, 267 insertions(+), 143 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 index 0000000..0000000 100644
@@ -430,34 +430,38 @@ index 0000000..0000000 100644
  
              Intent intent = new Intent(ApplicationLoader.applicationContext, LaunchActivity.class);
              intent.setAction("com.tmessages.openchat" + Math.random() + Integer.MAX_VALUE);
-@@ -5000,6 +5099,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5000,6 +5099,8 @@ public class NotificationsController extends BaseController implements Notificat
          }
  
          ArrayList<NotificationHolder> holders = new ArrayList<>();
 +        SparseArray<String> inu_signatures = new SparseArray<>();
++        HashSet<Integer> inu_alertingIds = new HashSet<>();
  
          boolean useSummaryNotification = Build.VERSION.SDK_INT <= Build.VERSION_CODES.O_MR1 || sortedDialogs.size() > (storyPushMessages.isEmpty() ? 1 : 2);
          if (useSummaryNotification && Build.VERSION.SDK_INT >= 26) {
-@@ -5787,18 +5887,33 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5787,18 +5888,36 @@ public class NotificationsController extends BaseController implements Notificat
                  builder.addPerson("tel:+" + user.phone);
              }
  
++            boolean inu_alerts = !isSilent && (dialogKey.story ? chatType == TYPE_STORIES : chatType != TYPE_STORIES && dialogId == lastDialogId && topicId == lastTopicId);
 +            String inu_channelId = null;
              if (Build.VERSION.SDK_INT >= 26) {
 -                setNotificationChannel(mainNotification, builder, useSummaryNotification);
++                inu_channelId = inu_validateChannelIdForDialog(dialogId, topicId, dialogKey.story, lastMessageObject, chat != null ? chat.id : 0, chat == null ? dialogId : 0, isChannel, name);
 +                if (useSummaryNotification) {
-+                    boolean inu_alerts = !isSilent && (dialogKey.story ? chatType == TYPE_STORIES : chatType != TYPE_STORIES && dialogId == lastDialogId && topicId == lastTopicId);
 +                    builder.setGroupAlertBehavior(inu_alerts ? NotificationCompat.GROUP_ALERT_CHILDREN : NotificationCompat.GROUP_ALERT_SUMMARY);
 +                    builder.setOnlyAlertOnce(!inu_alerts);
-+                    builder.setChannelId(inu_channelId = inu_validateChannelIdForDialog(dialogId, topicId, dialogKey.story, lastMessageObject, chat != null ? chat.id : 0, chat == null ? dialogId : 0, isChannel, name));
++                    builder.setChannelId(inu_channelId);
 +                } else {
 +                    setNotificationChannel(mainNotification, builder, useSummaryNotification);
-+                    inu_channelId = mainNotification.getChannelId();
 +                }
              }
              FileLog.d("showExtraNotifications: holders.add " + dialogId);
              holders.add(new NotificationHolder(internalId, dialogId, dialogKey.story, topicId, name, user, chat, builder));
              wearNotificationsIds.put(dialogId, internalId);
++            if (inu_alerts) {
++                inu_alertingIds.add(internalId);
++            }
 +            inu_signatures.put(internalId, NotificationsHelper.computeNotificationSignature(inu_channelId, name, dialogKey.story ? null : messageObjects, dialogKey.story ? storyPushMessages.size() : 0, maxId, waitingForPasscode, avatarBitmap != null));
          }
  
@@ -473,7 +477,7 @@ index 0000000..0000000 100644
              try {
                  notificationManager.notify(notificationId, mainNotification);
              } catch (SecurityException e) {
-@@ -5823,6 +5938,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5823,6 +5942,7 @@ public class NotificationsController extends BaseController implements Notificat
              if (BuildVars.LOGS_ENABLED) {
                  FileLog.d("cancel notification id " + id);
              }
@@ -481,11 +485,11 @@ index 0000000..0000000 100644
              notificationManager.cancel(id);
          }
  
-@@ -5830,6 +5946,10 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5830,6 +5950,10 @@ public class NotificationsController extends BaseController implements Notificat
          FileLog.d("showExtraNotifications: holders.size()=" + holders.size());
          for (int a = 0, size = holders.size(); a < size; a++) {
              NotificationHolder holder = holders.get(a);
-+            if (NotificationsHelper.shouldSkipNotify(currentAccount, holder.id, inu_signatures.get(holder.id))) {
++            if (NotificationsHelper.shouldSkipNotify(currentAccount, holder.id, inu_signatures.get(holder.id), inu_alertingIds.contains(holder.id))) {
 +                FileLog.d("showExtraNotifications: holders["+a+"] skipped, unchanged");
 +                continue;
 +            }

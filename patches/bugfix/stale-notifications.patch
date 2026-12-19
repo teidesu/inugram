@@ -6,10 +6,10 @@ Subject: hopefully fix stale notifications for chats read on another device
 ---
  .../messenger/MessagesController.java         |  2 +
  .../telegram/messenger/MessagesStorage.java   | 10 ++
- .../messenger/NotificationsController.java    | 92 +++++++++++++++++--
+ .../messenger/NotificationsController.java    | 91 +++++++++++++++++--
  .../messenger/PushListenerController.java     |  1 +
  .../ui/Stories/StoriesController.java         |  1 +
- 5 files changed, 100 insertions(+), 6 deletions(-)
+ 5 files changed, 99 insertions(+), 6 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 index 0000000..0000000 100644
@@ -187,17 +187,16 @@ index 0000000..0000000 100644
                              if (isPersonalMessage(messageObject)) {
                                  personalCount--;
                              }
-@@ -985,6 +1059,9 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -985,6 +1059,8 @@ public class NotificationsController extends BaseController implements Notificat
                  }
              }
              if (!popupArrayRemove.isEmpty()) {
 +                inu_deletePushMessagesFromStorage(popupArrayRemove);
-+                delayedPushMessages.clear();
 +                showOrUpdateNotification(false);
                  AndroidUtilities.runOnUIThread(() -> {
                      for (int a = 0, size = popupArrayRemove.size(); a < size; a++) {
                          popupMessages.remove(popupArrayRemove.get(a));
-@@ -1523,7 +1600,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -1523,7 +1599,7 @@ public class NotificationsController extends BaseController implements Notificat
                      pushDialogsOverrideMention.remove(dialogId);
                      for (int a = 0; a < pushMessages.size(); a++) {
                          MessageObject messageObject = pushMessages.get(a);
@@ -206,7 +205,7 @@ index 0000000..0000000 100644
                              if (isPersonalMessage(messageObject)) {
                                  personalCount--;
                              }
-@@ -1565,7 +1642,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -1565,7 +1641,7 @@ public class NotificationsController extends BaseController implements Notificat
                      NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.pushMessagesUpdated);
                  });
              }
@@ -215,7 +214,7 @@ index 0000000..0000000 100644
                  if (!notifyCheck) {
                      delayedPushMessages.clear();
                      showOrUpdateNotification(notifyCheck);
-@@ -3371,6 +3448,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -3371,6 +3447,7 @@ public class NotificationsController extends BaseController implements Notificat
              }
              wearNotificationsIds.clear();
              NotificationsHelper.clearPostedSignatures(currentAccount);
@@ -223,7 +222,7 @@ index 0000000..0000000 100644
          });
      }
  
-@@ -3390,6 +3468,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -3390,6 +3467,7 @@ public class NotificationsController extends BaseController implements Notificat
              }
              wearNotificationsIds.clear();
              NotificationsHelper.clearPostedSignatures(currentAccount);
@@ -231,7 +230,7 @@ index 0000000..0000000 100644
              AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.pushMessagesUpdated));
          } catch (Exception e) {
              FileLog.e(e);
-@@ -5963,6 +6042,7 @@ public class NotificationsController extends BaseController implements Notificat
+@@ -5967,6 +6045,7 @@ public class NotificationsController extends BaseController implements Notificat
                  ShortcutManagerCompat.removeDynamicShortcuts(ApplicationLoader.applicationContext, ids);
              }
          }

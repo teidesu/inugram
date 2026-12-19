@@ -96,7 +96,9 @@ object NotificationsHelper {
     // (Mi Fitness etc.) re-forward every onNotificationPosted without deduping by key or respecting
     // FLAG_ONLY_ALERT_ONCE — so unchanged reposts must be skipped on our side. Signatures are keyed by
     // notification id; per-account maps are only touched from that account's notificationsQueue.
-    private val postedSignatures = ConcurrentHashMap<Int, MutableMap<Int, String>>()
+    private val postedSignatures = ConcurrentHashMap<Int, MutableMap<Int, PostedSignature>>()
+
+    private data class PostedSignature(val content: String, val alerted: Boolean)
 
     @JvmStatic
     fun computeNotificationSignature(
@@ -116,11 +118,12 @@ object NotificationsHelper {
     }
 
     @JvmStatic
-    fun shouldSkipNotify(account: Int, notificationId: Int, signature: String?): Boolean {
+    fun shouldSkipNotify(account: Int, notificationId: Int, signature: String?, alerts: Boolean): Boolean {
         if (signature == null) return false
         val map = postedSignatures.getOrPut(account) { HashMap() }
-        if (map[notificationId] == signature) return true
-        map[notificationId] = signature
+        val posted = map[notificationId]
+        if (posted?.content == signature && (posted.alerted || !alerts)) return true
+        map[notificationId] = PostedSignature(signature, alerts)
         return false
     }
 

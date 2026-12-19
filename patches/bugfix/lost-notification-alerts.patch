@@ -1,0 +1,75 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 19 Dec 2026 06:49:05 +0400
+Subject: fix: messages arriving without a heads-up after a reaction or when another chat is read
+
+---
+ .../telegram/messenger/NotificationsController.java | 13 +++++++++----
+ 1 file changed, 9 insertions(+), 4 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
+@@ -730,7 +730,6 @@ public class NotificationsController extends BaseController implements Notificat
+             }
+             if (old_unread_count != total_unread_count || !popupArrayRemove.isEmpty()) {
+                 if (!notifyCheck) {
+-                    delayedPushMessages.clear();
+                     showOrUpdateNotification(notifyCheck);
+                 } else {
+                     scheduleNotificationDelay(lastOnlineFromOtherDevice > getConnectionsManager().getCurrentTime());
+@@ -817,7 +816,6 @@ public class NotificationsController extends BaseController implements Notificat
+             }
+             if (old_unread_count != total_unread_count || !popupArrayRemove.isEmpty()) {
+                 if (!notifyCheck) {
+-                    delayedPushMessages.clear();
+                     showOrUpdateNotification(notifyCheck);
+                 } else {
+                     scheduleNotificationDelay(lastOnlineFromOtherDevice > getConnectionsManager().getCurrentTime());
+@@ -1219,6 +1217,7 @@ public class NotificationsController extends BaseController implements Notificat
+             boolean allowPinned = preferences.getBoolean("PinnedMessages", true);
+             int popup = 0;
+             boolean hasScheduled = false;
++            int inu_delayedCount = delayedPushMessages.size();
+ 
+             for (int a = 0; a < messageObjects.size(); a++) {
+                 MessageObject messageObject = messageObjects.get(a);
+@@ -1442,7 +1441,9 @@ public class NotificationsController extends BaseController implements Notificat
+                     if (BuildVars.LOGS_ENABLED) {
+                         FileLog.d("NotificationsController processNewMessages: edited branch, showOrUpdateNotification " + notifyCheck);
+                     }
+-                    delayedPushMessages.clear();
++                    if (notifyCheck) {
++                        delayedPushMessages.clear();
++                    }
+                     showOrUpdateNotification(notifyCheck);
+                 } else if (added) {
+                     if (BuildVars.LOGS_ENABLED) {
+@@ -1510,6 +1511,8 @@ public class NotificationsController extends BaseController implements Notificat
+                         setBadge(getTotalAllUnreadCount());
+                     }
+                 }
++            } else if (isLast && delayedPushMessages.size() > inu_delayedCount) {
++                scheduleNotificationDelay(lastOnlineFromOtherDevice > getConnectionsManager().getCurrentTime());
+             }
+             if (storiesUpdated) {
+                 updateStoryPushesRunnable();
+@@ -1647,7 +1650,6 @@ public class NotificationsController extends BaseController implements Notificat
+             }
+             if (old_unread_count != total_unread_count || !popupArrayToRemove.isEmpty()) {
+                 if (!notifyCheck) {
+-                    delayedPushMessages.clear();
+                     showOrUpdateNotification(notifyCheck);
+                 } else {
+                     scheduleNotificationDelay(lastOnlineFromOtherDevice > getConnectionsManager().getCurrentTime());
+@@ -1850,6 +1852,9 @@ public class NotificationsController extends BaseController implements Notificat
+                 }
+             }
+ 
++            Collections.reverse(pushMessages);
++            Collections.sort(pushMessages, (o1, o2) -> Integer.compare(o2.messageOwner.date, o1.messageOwner.date));
++
+             if (storyPushes != null) {
+                 for (StoryNotification notification : storyPushes) {
+                     long dialogId = notification.dialogId;
