@@ -497,3 +497,4 @@ bugfix/video-play-icon-streaming-off.patch
 bugfix/forwarded-music-reactions-offset.patch
 debloat/profile-music-autoplay.patch
 bugfix/profile-music-sheet-layout.patch
+bugfix/live-captions-codec-crash.patch
