@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                      getNotificationCenter().postNotificationName(NotificationCenter.joinedGroup, chatId);
                  });
              }
-+            if (request instanceof TLRPC.TL_channels_joinChannel) {
++            if (request instanceof TLRPC.TL_channels_joinChannel && !forNews) {
 +                AndroidUtilities.runOnUIThread(() -> desu.inugram.helpers.dialogs.FolderHelper.suggestJoinFolder(currentAccount, chatId, fragment));
 +            }
          });
