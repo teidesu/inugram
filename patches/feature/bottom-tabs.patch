@@ -5,7 +5,6 @@ Subject: bottom tabs tweaks: compact mode, custom tab order and set, hiding it c
 
 ---
  .../java/org/telegram/ui/CallLogActivity.java |   7 +-
- .../ui/Components/BulletinFactory.java        |   9 +
  .../ui/Components/glass/GlassTabView.java     |  35 ++-
  .../org/telegram/ui/ContactsActivity.java     |   5 +-
  .../java/org/telegram/ui/DialogsActivity.java |  19 +-
@@ -15,7 +14,7 @@ Subject: bottom tabs tweaks: compact mode, custom tab order and set, hiding it c
  .../org/telegram/ui/SettingsActivity.java     |   4 +-
  .../java/org/telegram/ui/TopicsFragment.java  |   9 +-
  .../org/telegram/ui/ViewPagerActivity.java    |   4 +-
- 11 files changed, 215 insertions(+), 113 deletions(-)
+ 10 files changed, 206 insertions(+), 113 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/CallLogActivity.java
 index 0000000..0000000 100644
@@ -49,40 +48,6 @@ index 0000000..0000000 100644
  				items.add(UItem.asButton(ID_SHOW_IN_MAIN_TABS, R.drawable.menu_add_tab_24, getString(R.string.GroupCallShowInMainTabs)).accent());
  			}
  			items.add(UItem.asShadow(null));
-diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
-index 0000000..0000000 100644
---- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
-+++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
-@@ -59,6 +59,7 @@ import org.telegram.ui.Stories.recorder.HintView2;
- import java.util.ArrayList;
- import java.util.Arrays;
- import java.util.List;
-+import desu.inugram.helpers.dialogs.MainTabsHelper;
- 
- public final class BulletinFactory {
- 
-@@ -1112,6 +1113,10 @@ public final class BulletinFactory {
- 
-     public Bulletin create(Bulletin.Layout layout, int duration) {
-         if (fragment != null) {
-+            FrameLayout containerLayout = MainTabsHelper.resolveBulletinContainer(fragment);
-+            if (containerLayout != null) {
-+                return Bulletin.make(containerLayout, layout, duration);
-+            }
-             return Bulletin.make(fragment, layout, duration);
-         } else {
-             return Bulletin.make(containerLayout, layout, duration);
-@@ -1192,6 +1197,10 @@ public final class BulletinFactory {
-         }
- 
-         layout.textView.setText(text);
-+        FrameLayout containerLayout = MainTabsHelper.resolveBulletinContainer(fragment);
-+        if (containerLayout != null) {
-+            return Bulletin.make(containerLayout, layout, Bulletin.DURATION_SHORT);
-+        }
-         return Bulletin.make(fragment, layout, Bulletin.DURATION_SHORT);
-     }
- 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java

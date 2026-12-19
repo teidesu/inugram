@@ -1,0 +1,117 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 19 Dec 2026 07:21:29 +0400
+Subject: fix: bulletins on the chats screen showing behind the keyboard
+
+---
+ .../java/org/telegram/ui/DialogsActivity.java | 31 +++++++++++++++----
+ .../org/telegram/ui/MainTabsActivity.java     |  8 +++--
+ 2 files changed, 30 insertions(+), 9 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
+@@ -7477,10 +7477,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+ 
+             @Override
+             public int getBottomOffset(int tag) {
+-                if (communityId != 0) {
+-                    return navigationBarHeight + dp(12 + 48);
+-                }
+-                return calculateListViewPaddingBottom();
++                return inu_getBulletinBottomOffset();
+             }
+         });
+         if (searchIsShowed) {
+@@ -7770,6 +7767,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             searchAnimator = null;
+         }
+         searchIsShowed = show;
++        if (fragmentView != null) {
++            fragmentView.requestLayout();
++        }
+         glassEngine.invalidate();
+         if (!show) {
+             updateFilterTabs(false, animated);
+@@ -10744,7 +10744,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             };
+ 
+             FrameLayout.LayoutParams lp = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.LEFT, 8, 0, 8, 8);
+-            lp.bottomMargin += navigationBarHeight + additionNavigationBarHeight + inu_getBottomFilterTabsHeight();
++            lp.bottomMargin = inu_getUndoViewBottomMargin();
+             ((ContentView) fragmentView).addView(undoView[a], ++undoViewIndex, lp);
+         }
+     }
+@@ -14173,11 +14173,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+     private boolean inu_filterTabsAtBottom;
+     private View inu_filterTabsBottomFill;
+ 
++    private int inu_getUndoViewBottomMargin() {
++        final float offset = navigationBarHeight + (additionNavigationBarHeight + inu_getBottomFilterTabsHeight()) * (1f - animatorSearchVisible.getFloatValue());
++        return dp(8) + (int) Math.max(offset, windowInsetsStateHolder.getAnimatedMaxBottomInset());
++    }
++
+     private void inu_updateUndoViewMargins() {
+         ViewGroup.MarginLayoutParams lp;
+         for (UndoView undoView : undoView) {
+             if (undoView != null) {
+-                final int bottomMargin = navigationBarHeight + additionNavigationBarHeight + inu_getBottomFilterTabsHeight();
++                final int bottomMargin = inu_getUndoViewBottomMargin();
+                 lp = (ViewGroup.MarginLayoutParams) undoView.getLayoutParams();
+                 if (lp != null && lp.bottomMargin != bottomMargin) {
+                     lp.bottomMargin = bottomMargin;
+@@ -14229,6 +14234,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         return inu_filterTabsAtBottom && NonIslandHelper.foldersBar() ? getFilterTabsVisibilityFactor(true) : 0f;
+     }
+ 
++    public int inu_getBulletinBottomOffset() {
++        final int offset;
++        if (communityId != 0) {
++            offset = navigationBarHeight + dp(12 + 48);
++        } else if (commentView == null && animatorSearchVisible.getValue()) {
++            offset = navigationBarHeight;
++        } else {
++            offset = calculateListViewPaddingBottom();
++        }
++        return Math.max(offset, imeInsetHeight);
++    }
++
+     public int inu_getBottomFilterTabsHeight() {
+         if (!inu_filterTabsAtBottom || filterTabsView == null) {
+             return 0;
+@@ -14258,6 +14275,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+             checkUi_searchFiltersVisibility();
+             checkUi_searchFieldStyle();
+             checkUi_communityAvatarImageVisibility();
++            inu_updateUndoViewMargins();
+         } else if (id == ANIMATOR_ID_DONE_BUTTON_VISIBLE) {
+             checkUi_menuItems();
+             checkUi_searchFieldVisibility();
+@@ -14704,6 +14722,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         }
+         checkUi_chatListViewPaddingsBottom();
+         checkUi_fadeView();
++        inu_updateUndoViewMargins();
+ 
+         if (writeButton != null) {
+             writeButton.setTranslationY(-windowInsetsStateHolder.getAnimatedMaxBottomInset());
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
+@@ -325,9 +325,11 @@ public class MainTabsActivity extends ViewPagerActivity implements NotificationC
+             @Override
+             public int getBottomOffset(int tag) {
+                 final BaseFragment inu_fragment = getCurrentVisibleFragment();
+-                final int inu_folderTabs = inu_fragment instanceof DialogsActivity ? ((DialogsActivity) inu_fragment).inu_getBottomFilterTabsHeight() : 0;
+-                if (MainTabsHelper.isHidden()) return navigationBarHeight + inu_folderTabs;
+-                return navigationBarHeight + inu_folderTabs + dp(MainTabsHelper.getMainTabsHeight() + MainTabsHelper.getMainTabsMargin());
++                if (inu_fragment instanceof DialogsActivity) {
++                    return ((DialogsActivity) inu_fragment).inu_getBulletinBottomOffset() + ((ViewGroup.MarginLayoutParams) viewPager.getLayoutParams()).bottomMargin;
++                }
++                if (MainTabsHelper.isHidden()) return navigationBarHeight;
++                return navigationBarHeight + dp(MainTabsHelper.getMainTabsHeight() + MainTabsHelper.getMainTabsMargin());
+             }
+         };
+ 

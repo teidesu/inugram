@@ -6,7 +6,6 @@ import android.os.SystemClock
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
-import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import desu.inugram.InuConfig
 import desu.inugram.helpers.menu.BottomTabsConfig
@@ -18,7 +17,6 @@ import org.telegram.messenger.UserConfig
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.ChatActivity
-import org.telegram.ui.Components.Bulletin
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.DialogsActivity
 import org.telegram.ui.LaunchActivity
@@ -213,19 +211,5 @@ object MainTabsHelper {
         if (target == current) return false
         LaunchActivity.instance?.switchToAccount(target, true) ?: return false
         return true
-    }
-
-    @JvmStatic
-    fun resolveBulletinContainer(fragment: BaseFragment?): FrameLayout? {
-        if (fragment is DialogsActivity && fragment.hasMainTabs) {
-            return Bulletin.BulletinWindow.make(
-                fragment.getParentActivity(),
-                object : Bulletin.Delegate {
-                    override fun getBottomOffset(tag: Int): Int {
-                        return if (isHidden) 0 else dp(mainTabsHeightWithMargins.toFloat())
-                    }
-                })
-        }
-        return null
     }
 }
