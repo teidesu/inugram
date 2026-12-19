@@ -84,6 +84,8 @@ object ChatActionsHelper {
     const val ACTION_INVITE_LINKS = 520
     const val ACTION_PLUGIN_ACTIONS = 521
     const val ACTION_SHOW_HIDDEN_MESSAGES = 522
+    const val ACTION_ADD_TO_NEWS = 523
+    const val ACTION_REMOVE_FROM_NEWS = 524
 
     // selection action mode
     const val ACTION_SELECT_RANGE = 1500
@@ -137,6 +139,17 @@ object ChatActionsHelper {
                 LocaleController.getString(R.string.InuShowFilteredMessages),
             )
             updateRevealItem(activity)
+        }
+        if (InuConfig.CLASSIC_CHANNEL_BOTTOM_BAR.value && activity.inu_canUseNews()) {
+            headerItem.lazilyAddSubItem(
+                ACTION_ADD_TO_NEWS, R.drawable.inu_news_outline,
+                LocaleController.getString(R.string.ChannelAddToNews),
+            )
+            headerItem.lazilyAddSubItem(
+                ACTION_REMOVE_FROM_NEWS, R.drawable.msg_leave,
+                LocaleController.getString(R.string.ChannelRemoveFromNews),
+            )
+            updateNewsItems(activity)
         }
         if (canViewAdminLog(activity.currentChat)) {
             headerItem.lazilyAddSubItem(
@@ -219,12 +232,25 @@ object ChatActionsHelper {
     private val revealItems = WeakHashMap<ChatActivity, ActionBarMenuItem.Item>()
 
     @JvmStatic
+    fun onShowHeaderMenu(activity: ChatActivity) {
+        updateRevealItem(activity)
+        updateNewsItems(activity)
+    }
+
     fun updateRevealItem(activity: ChatActivity) {
         val item = revealItems[activity] ?: return
         val revealed = BlockedMessagesHelper.isRevealed(activity.currentAccount, activity.dialogId)
         item.setText(LocaleController.getString(if (revealed) R.string.InuHideFilteredMessages else R.string.InuShowFilteredMessages))
         item.setIcon(if (revealed) R.drawable.menu_hide_gift else R.drawable.msg_message)
         activity.headerItem?.setSubItemShown(ACTION_SHOW_HIDDEN_MESSAGES, revealed || BlockedMessagesHelper.hasFiltered(activity.messages))
+    }
+
+    private fun updateNewsItems(activity: ChatActivity) {
+        val headerItem = activity.headerItem ?: return
+        val chat = activity.currentChat ?: return
+        val canAdd = !chat.in_news && !ChatObject.canWriteToChat(chat) && !(ChatObject.isNotInChat(chat) && chat.join_request)
+        headerItem.setSubItemShown(ACTION_ADD_TO_NEWS, canAdd)
+        headerItem.setSubItemShown(ACTION_REMOVE_FROM_NEWS, chat.in_news)
     }
 
     fun onFragmentDestroy(activity: ChatActivity) {
@@ -473,6 +499,7 @@ object ChatActionsHelper {
             )
             ACTION_PINNED_UNPIN_ALL -> activity.bottomOverlayChatText?.callOnClick()
             ACTION_OPEN_IN_DISCUSSION -> openInDiscussionGroup(activity)
+            ACTION_ADD_TO_NEWS, ACTION_REMOVE_FROM_NEWS -> activity.inu_toggleNews()
 
             ACTION_SELECT_RANGE -> fillSelectionGaps(activity)
             ACTION_SEL_SAVE, ACTION_SEL_FORWARD_NO_QUOTE, ACTION_SEL_GALLERY, ACTION_SEL_DOWNLOADS ->

@@ -426,6 +426,9 @@ object InuConfig {
     val HIDE_BOTTOM_BAR_PINNED = BoolItem("hide_bottom_bar_pinned", false)
 
     @JvmField
+    val CLASSIC_CHANNEL_BOTTOM_BAR = BoolItem("classic_channel_bottom_bar", false)
+
+    @JvmField
     val HIDE_BOT_SLASH_GROUPS = BoolItem("hide_bot_slash_groups", true)
 
     @JvmField

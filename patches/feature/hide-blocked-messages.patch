@@ -249,7 +249,7 @@ index 0000000..0000000 100644
                  @Override
                  public void onShowSubMenu() {
                      updateScrimSourceBitmap();
-+                    desu.inugram.helpers.chat.ChatActionsHelper.updateRevealItem(ChatActivity.this);
++                    ChatActionsHelper.onShowHeaderMenu(ChatActivity.this);
                  }
  
                  @Override

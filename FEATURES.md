@@ -105,6 +105,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - show a "Deleted message" placeholder for deleted messages
 - hide pinned panel
 - hide channel, group preview (🐶) and replies (🐶) bottom bar (mute/join/etc)
+- classic channel bottom bar (join/mute/unmute instead of the news menu), with "add to/remove from news" moved to the chat menu
 - send message to discussion group without joining
 - 🐶 member count on private invite sheets (instead of "private group/channel"; like tdesktop)
 - 🐶 search: media-type filters, combined sender + media filtering, and "show only matches"

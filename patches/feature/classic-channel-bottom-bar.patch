@@ -1,0 +1,129 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sun, 20 Dec 2026 02:36:43 +0400
+Subject: feat: classic channel bottom bar
+
+---
+ .../java/org/telegram/ui/ChatActivity.java    | 57 +++++++++++++++++--
+ 1 file changed, 51 insertions(+), 6 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -8931,6 +8931,10 @@ public class ChatActivity extends BaseFragment implements
+             } else {
+                 if (ChatObject.isChannel(currentChat) && !(currentChat instanceof TLRPC.TL_channelForbidden)) {
+                     if (channelMembershipRequest) return;
++                    if (inu_isClassicNewsOnly()) {
++                        changeChannelNews(false, false);
++                        return;
++                    }
+                     if (ChatObject.isNotInChat(currentChat) && !(isNewsChannel() && currentChat.in_news)) {
+                         if (currentChat.join_request) {
+ //                            showDialog(new JoinGroupAlert(context, currentChat, null, this));
+@@ -8965,6 +8969,7 @@ public class ChatActivity extends BaseFragment implements
+                             getMessagesController().addUserToChat(currentChat.id, getUserConfig().getCurrentUser(), 0, null, ChatActivity.this,
+                                     false, () -> {
+                                         currentChat = getMessagesController().getChat(currentChat.id);
++                                        if (!ChatObject.isNotInChat(currentChat)) channelRemovedFromNews = false;
+                                         if (isNewsChannel() && (currentChat.in_news || !ChatObject.isNotInChat(currentChat))) {
+                                             channelRemovedFromNews = false;
+                                             if (addToNews && !currentChat.in_news) {
+@@ -13291,8 +13296,8 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     public void showBottomOverlayProgress(boolean show, boolean animated) {
+-        if (bottomOverlayProgress != null && isNewsChannel()) {
+-            bottomOverlayProgressColorKey = currentChat.in_news || !ChatObject.isNotInChat(currentChat)
++        if (bottomOverlayProgress != null && inu_canUseNews()) {
++            bottomOverlayProgressColorKey = !inu_isClassicNewsOnly() && (currentChat.in_news || !ChatObject.isNotInChat(currentChat))
+                     ? Theme.key_featuredStickers_addButton : Theme.key_featuredStickers_buttonText;
+             bottomOverlayProgress.setProgressColor(getThemedColor(bottomOverlayProgressColorKey));
+         }
+@@ -17928,9 +17933,42 @@ public class ChatActivity extends BaseFragment implements
+ 
+     /** A channel with the News membership button and menu; without News for this user (news_feed app config) it's the plain Join / Mute button. */
+     private boolean isNewsChannel() {
++        return inu_canUseNews() && !InuConfig.CLASSIC_CHANNEL_BOTTOM_BAR.getValue();
++    }
++
++    public boolean inu_canUseNews() {
+         return ChatObject.isChannelAndNotMegaGroup(currentChat) && !isThreadChat() && chatMode == MODE_DEFAULT && getMessagesController().newsFeedAllowed();
+     }
+ 
++    private boolean inu_isClassicNewsOnly() {
++        return InuConfig.CLASSIC_CHANNEL_BOTTOM_BAR.getValue() && inu_canUseNews() && currentChat.in_news;
++    }
++
++    public void inu_toggleNews() {
++        if (channelMembershipRequest || !inu_canUseNews() || getMessagesController().isJoiningChannel(currentChat.id)) return;
++        if (currentChat.in_news) {
++            changeChannelNews(false, true);
++            return;
++        }
++        if (!ChatObject.isNotInChat(currentChat)) {
++            changeChannelNews(true, false, true);
++            return;
++        }
++        showBottomOverlayProgress(true, true);
++        getMessagesController().addUserToChat(currentChat.id, getUserConfig().getCurrentUser(), 0, null, this, false, () -> {
++            currentChat = getMessagesController().getChat(currentChat.id);
++            if (currentChat.in_news) {
++                channelRemovedFromNews = false;
++                showChannelMembershipBulletin(R.string.ChannelAddedToNewsToast);
++            } else if (!ChatObject.isNotInChat(currentChat)) {
++                channelRemovedFromNews = false;
++                changeChannelNews(true, false, true);
++                return;
++            }
++            updateBottomOverlay();
++        }, null, null, true);
++    }
++
+     // MARK: [NEWS-ADD-CHATS]
+ 
+     private void startAddToChatsOffer() {
+@@ -18104,7 +18142,7 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     private void changeChannelNews(boolean news, boolean leave, boolean addedToNews) {
+-        if (channelMembershipRequest || !isNewsChannel()) return;
++        if (channelMembershipRequest || !inu_canUseNews()) return;
+         channelMembershipRequest = true;
+         if (leave) channelRemovedFromNews = true;
+         bottomOverlayChatText.setEnabled(false);
+@@ -24639,7 +24677,7 @@ public class ChatActivity extends BaseFragment implements
+             }
+         } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
+             long did = (Long) args[0];
+-            if (did == dialog_id && channelRemovedFromNews && isNewsChannel()) return;
++            if (did == dialog_id && channelRemovedFromNews && inu_canUseNews()) return;
+             if (dialog_id == did) {
+                 setFilterMessages(false);
+                 if (threadMessageId != 0) {
+@@ -26059,7 +26097,7 @@ public class ChatActivity extends BaseFragment implements
+             }
+         } else if (id == NotificationCenter.dialogDeleted) {
+             long did = (Long) args[0];
+-            if (did == dialog_id && channelRemovedFromNews && isNewsChannel()) return;
++            if (did == dialog_id && channelRemovedFromNews && inu_canUseNews()) return;
+             long topicId = args[1] instanceof Long ? (Long) args[1]: 0;
+             if (did == dialog_id && getTopicId() == topicId) {
+                 if (parentLayout != null && parentLayout.getLastFragment() == this) {
+@@ -29944,7 +29982,14 @@ public class ChatActivity extends BaseFragment implements
+             long requestedTime = MessagesController.getNotificationsSettings(currentAccount).getLong("dialog_join_requested_time_" + dialog_id, -1);
+             boolean shouldApply = false;
+             if (ChatObject.isChannel(currentChat) && !(currentChat instanceof TLRPC.TL_channelForbidden)) {
+-                if (!ChatHelper.isEffectivelyInChat(currentChat) && !(isNewsChannel() && currentChat.in_news) && !UserObject.isBotForum(currentUser) && (ChatObject.isForum(currentChat) || !isThreadChat() || currentChat.join_to_send)) {
++                if (inu_isClassicNewsOnly()) {
++                    bottomOverlayChatText.setText(LocaleController.getString(R.string.ChannelJoinNoCaps));
++                    bottomOverlayChatText.setEnabled(!channelMembershipRequest);
++                    showGiftButton = chatInfo != null && chatInfo.stargifts_available;
++                    showSuggestButton = currentChat.broadcast_messages_allowed && currentChat.linked_monoforum_id != 0;
++                    accentTextButton = true;
++                    showBottomOverlayProgress(channelMembershipRequest, false);
++                } else if (!ChatHelper.isEffectivelyInChat(currentChat) && !(isNewsChannel() && currentChat.in_news) && !UserObject.isBotForum(currentUser) && (ChatObject.isForum(currentChat) || !isThreadChat() || currentChat.join_to_send)) {
+                     if (getMessagesController().isJoiningChannel(currentChat.id)) {
+                         showBottomOverlayProgress(true, false);
+                     } else {

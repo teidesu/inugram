@@ -246,6 +246,12 @@ class ChatsSettingsActivity : SettingsPageActivity() {
         )
         hideBottomBarGroup.addTo(items) { listView.adapter.update(true) }
         items.add(
+            UItem.asCheck(
+                TOGGLE_CLASSIC_CHANNEL_BOTTOM_BAR,
+                LocaleController.getString(R.string.InuClassicChannelBottomBar),
+            ).setChecked(InuConfig.CLASSIC_CHANNEL_BOTTOM_BAR.value)
+        )
+        items.add(
             mkTwoLineCheckItem(
                 TOGGLE_SEARCH_FROM_GLOBAL,
                 R.string.InuSearchFromGlobal,
@@ -336,6 +342,7 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 }
             }
 
+            TOGGLE_CLASSIC_CHANNEL_BOTTOM_BAR -> (view as? TextCheckCell)?.isChecked = InuConfig.CLASSIC_CHANNEL_BOTTOM_BAR.toggle()
             TOGGLE_SEARCH_FROM_GLOBAL -> (view as? SettingButtonCell)?.isChecked = InuConfig.SEARCH_FROM_GLOBAL.toggle()
             TOGGLE_HIDE_CALL_ACTION_BUTTON -> (view as? TextCheckCell)?.isChecked = InuConfig.HIDE_CALL_ACTION_BUTTON.toggle()
             BUTTON_CHAT_MENU_ORDER -> presentFragment(ChatMenuOrderActivity())
@@ -366,6 +373,7 @@ class ChatsSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_SEND_TO_DISCUSS_WITHOUT_JOIN = InuUtils.generateId()
         private val TOGGLE_SUGGEST_CUSTOM_EMOJI_AFTER = InuUtils.generateId()
         private val TOGGLE_EMOJI_PANEL_KEYWORD_SEARCH = InuUtils.generateId()
+        private val TOGGLE_CLASSIC_CHANNEL_BOTTOM_BAR = InuUtils.generateId()
         private val TOGGLE_SEARCH_FROM_GLOBAL = InuUtils.generateId()
         private val TOGGLE_HIDE_CALL_ACTION_BUTTON = InuUtils.generateId()
         private val BUTTON_CHAT_MENU_ORDER = InuUtils.generateId()
@@ -425,6 +433,7 @@ class ChatsSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("search-from-global", R.string.InuSearchFromGlobal, TOGGLE_SEARCH_FROM_GLOBAL),
                 SearchRegistry.Entry("hide-call-action-button", R.string.InuHideCallActionButton, TOGGLE_HIDE_CALL_ACTION_BUTTON),
                 SearchRegistry.Entry("chat-menu-order", R.string.InuChatMenuOrder, BUTTON_CHAT_MENU_ORDER),
+                SearchRegistry.Entry("classic-channel-bottom-bar", R.string.InuClassicChannelBottomBar, TOGGLE_CLASSIC_CHANNEL_BOTTOM_BAR),
                 SearchRegistry.Entry("hide-bottom-bar", R.string.InuHideBottomBar, SECTION_HIDE_BOTTOM_BAR),
                 SearchRegistry.Entry("hide-bot-slash", R.string.InuHideBotSlash, SECTION_HIDE_BOT_SLASH),
             ),

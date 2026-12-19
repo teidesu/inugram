@@ -179,6 +179,12 @@ class ChatMenuConfig(key: String) : MenuOrderConfig<ChatMenuConfig.Item>(key, It
             R.string.InuShowFilteredMessages,
             R.drawable.msg_message
         ),
+        NEWS(
+            "news",
+            listOf(ChatActionsHelper.ACTION_ADD_TO_NEWS, ChatActionsHelper.ACTION_REMOVE_FROM_NEWS),
+            R.string.ChannelAddToNews,
+            R.drawable.inu_news_outline
+        ),
         RECENT_ACTIONS("recent_actions", listOf(ChatActionsHelper.ACTION_RECENT_ACTIONS), R.string.EventLog, R.drawable.msg_log),
         GO_TO_BEGINNING("go_to_beginning", listOf(ChatActionsHelper.ACTION_GO_TO_BEGINNING), R.string.InuJumpToBeginning, R.drawable.msg_go_up),
         GO_TO_MESSAGE("go_to_message", listOf(ChatActionsHelper.ACTION_GO_TO_MESSAGE), R.string.InuGoToMessage, R.drawable.msg_message),

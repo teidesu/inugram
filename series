@@ -504,3 +504,4 @@ bugfix/restored-chat-animations.patch
 bugfix/search-bulletin-keyboard.patch
 bugfix/search-selection-keyboard.patch
 bugfix/alert-dialog-dim-flash.patch
+feature/classic-channel-bottom-bar.patch
