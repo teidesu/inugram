@@ -474,6 +474,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - crash in the story viewer when the next page of hashtag/location story search results loads (pager shared the list's live data, so it grew without being notified)
 - "reply in another chat" erasing the draft in the target chat, or in the source chat when no chat was picked
 - play icon on videos that a tap would only download, when streaming is disabled in data settings
+- reactions sticking out of the bubble on your own forwarded music with a caption
 - chat wallpaper stuck as a smeared/see-through dark-theme pattern after the system theme flipped while the app was in the background or killed (a pending wallpaper load for the old theme committed after the new theme's load, which then kept it)
 - expanded story reactions no longer remain above the app after dismissing the reply keyboard with the system back gesture
 - stop spamming doomed admin-list requests (`COMMUNITY_FILTER_INVALID`) on every open of a community you're not an admin of

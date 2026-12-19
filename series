@@ -496,3 +496,4 @@ bugfix/scheduled-overwrites-history.patch
 bugfix/story-search-pager-crash.patch
 bugfix/cross-chat-reply-draft-loss.patch
 bugfix/video-play-icon-streaming-off.patch
+bugfix/forwarded-music-reactions-offset.patch
