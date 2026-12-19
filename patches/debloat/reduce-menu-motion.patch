@@ -10,9 +10,11 @@ Subject: reduce menu motion (disable stagger in some menus, simplify chat contex
  .../ui/ActionBar/GlassPillMenuHost.java       |  2 +-
  .../ui/ActionBar/SimpleActionBar.java         | 25 ++++++++++++++++++-
  .../java/org/telegram/ui/ChatActivity.java    |  6 ++++-
+ .../ui/Components/BulletinFactory.java        |  6 ++++-
  .../ChatAttachAlertPhotoLayout.java           |  2 +-
  .../Components/ReactionsContainerLayout.java  | 10 ++++++--
- 8 files changed, 72 insertions(+), 8 deletions(-)
+ .../java/org/telegram/ui/NewsActivity.java    |  2 +-
+ 10 files changed, 78 insertions(+), 10 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 index 0000000..0000000 100644
@@ -214,6 +216,28 @@ index 0000000..0000000 100644
                  scrimPopupWindow.setAnimationStyle(R.style.PopupContextAnimation);
              } else {
                  scrimPopupWindow.setAnimationStyle(0);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
+@@ -501,12 +501,16 @@ public final class BulletinFactory {
+     }
+ 
+     public Bulletin createSimpleBulletin(int iconRawId, CharSequence text, boolean pillStyle) {
+-        if (!pillStyle) return createSimpleBulletin(iconRawId, text);
++        if (!pillStyle || desu.inugram.helpers.theme.MenuMotionHelper.getEnabled()) return createSimpleBulletin(iconRawId, text);
+         return create(new PillBulletinLayout(getContext(), resourcesProvider, iconRawId, text), 1780)
+                 .setPillStyle(true).setTag(Bulletin.TAG_CHANNEL_MEMBERSHIP);
+     }
+ 
+     public Bulletin createSimpleBulletin(Drawable drawable, CharSequence text, boolean pillStyle) {
++        if (pillStyle && desu.inugram.helpers.theme.MenuMotionHelper.getEnabled()) {
++            drawable.setColorFilter(new PorterDuffColorFilter(Theme.getColor(Theme.key_undo_infoColor, resourcesProvider), PorterDuff.Mode.SRC_IN));
++            return createSimpleBulletin(drawable, text);
++        }
+         if (!pillStyle) return createSimpleBulletin(drawable, text);
+         return create(new PillBulletinLayout(getContext(), resourcesProvider, drawable, text), 1780)
+                 .setPillStyle(true).setTag(Bulletin.TAG_CHANNEL_MEMBERSHIP);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
@@ -262,3 +286,16 @@ index 0000000..0000000 100644
          setTransitionProgress(0);
          setAlpha(1f);
          notificationsLocker.lock();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -1934,7 +1934,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+                 }
+                 update(feeds[0]);
+                 // A compact centred pill hugging its text (glass radius 24 = half its 48dp height).
+-                Bulletin saved = BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.NewsInterestsSaved)).setPillStyle(true);
++                Bulletin saved = BulletinFactory.of(this).createSimpleBulletin(R.raw.contact_check, getString(R.string.NewsInterestsSaved)).setPillStyle(!desu.inugram.helpers.theme.MenuMotionHelper.getEnabled());
+                 if (saved.getLayout() instanceof Bulletin.LottieLayout) {
+                     // contact_check fakes its check's cut-out with a black stroke over the white disc, which shows black on
+                     // the glass toast; brightness becomes alpha, so the check is see-through and the disc takes the tint.
