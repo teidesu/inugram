@@ -130,6 +130,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - per-message statistics from message menu
 - remove single message's file from cache from the message menu
 - "Repeat" in message menu - re-send the same message to the same chat
+- "Save to Profile" for music in message menu (off by default), grouped with "Save to Downloads" into a submenu when both are enabled
 - "Save to Downloads" for stickers & custom emoji (both in chat and in egs/sheets)
 - "Save to Gallery" / "Save to Downloads" for not yet downloaded media (downloads first, also in albums and selection mode; documents no longer need a second attempt)
 - "Send without pack" in the sticker preview menu: re-uploads the sticker (once, later sends reuse the upload) so it arrives without a link to its pack

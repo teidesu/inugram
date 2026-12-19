@@ -318,7 +318,7 @@ index 0000000..0000000 100644
                      newUnreadMessageCount++;
                  }
                  if (obj.type == 10 || obj.type == MessageObject.TYPE_ACTION_PHOTO) {
-@@ -38773,6 +38784,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -38774,6 +38785,8 @@ public class ChatActivity extends BaseFragment implements
              }
          }
  
@@ -327,7 +327,7 @@ index 0000000..0000000 100644
          public boolean isFrozen;
          public ArrayList<MessageObject> frozenMessages = new ArrayList<>();
  
-@@ -38846,6 +38859,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -38847,6 +38860,7 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  messages = ChatActivity.this.messages;
              }
@@ -335,7 +335,7 @@ index 0000000..0000000 100644
              if (chatMode == MODE_SAVED && isInsideContainer) {
                  hintRow = rowCount++;
              } else {
-@@ -39369,6 +39383,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -39370,6 +39384,8 @@ public class ChatActivity extends BaseFragment implements
                  ChatMessageUnsupportedCell cell = new ChatMessageUnsupportedCell(mContext, themeDelegate);
                  cell.setDelegate(getChatMessageCellDelegate());
                  view = cell;
@@ -344,7 +344,7 @@ index 0000000..0000000 100644
              }
              view.setLayoutParams(new RecyclerView.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT));
              return new RecyclerListView.Holder(view);
-@@ -39448,7 +39464,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -39449,7 +39465,9 @@ public class ChatActivity extends BaseFragment implements
                  MessageObject message = messages.get(position - messagesStartRow);
                  View view = holder.itemView;
  
@@ -355,7 +355,7 @@ index 0000000..0000000 100644
                      final ChatMessageCell messageCell = (ChatMessageCell) view;
                      MessageObject.GroupedMessages groupedMessages = getValidGroupedMessage(message);
                      messageCell.isChat = currentChat != null || UserObject.isUserSelf(currentUser) || UserObject.isReplyUser(currentUser) || (chatMode == MODE_SEARCH);
-@@ -39997,7 +40015,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -39998,7 +40016,7 @@ public class ChatActivity extends BaseFragment implements
                  } else {
                      messages = ChatActivity.this.messages;
                  }

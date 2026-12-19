@@ -362,7 +362,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -48638,7 +48638,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48639,7 +48639,7 @@ public class ChatActivity extends BaseFragment implements
      private void loadLastUnreadMention() {
          wasManualScroll = true;
          if (hasAllMentionsLocal) {

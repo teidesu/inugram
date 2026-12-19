@@ -206,6 +206,7 @@
     <string name="InuDisableBotDraftTop">Keep bot drafts at bottom</string>
     <string name="InuChatRememberAllReplies">Remember all clicked replies</string>
     <string name="InuSaveToSavedMessages">Save</string>
+    <string name="InuSaveToProfilePlaylist">Save to Profile playlist</string>
     <string name="InuHideSuggestions">Hide suggestions</string>
     <string name="InuHideSuggestionBirthdaySetup">Birthday setup</string>
     <string name="InuHideSuggestionBirthdayContacts">Contact birthday</string>

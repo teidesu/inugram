@@ -76,7 +76,7 @@ index 0000000..0000000 100644
          }
  
          // [DICTATION] hidden while dictating (the growing field scrolls the list), without dropping what it returns to
-@@ -48634,6 +48654,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -48635,6 +48655,8 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void goToNextOrPrevSearchMessage(boolean searchUp) {
@@ -85,7 +85,7 @@ index 0000000..0000000 100644
          if (chatMode == MODE_SEARCH) {
              HashtagSearchController.getInstance(currentAccount).jumpToMessage(classGuid, hashtagSearchSelectedIndex + (searchUp ? 1 : -1), searchType);
          } else {
-@@ -48694,6 +48716,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -48695,6 +48717,13 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean onSideControlButtonOnLongClick(int buttonId, View view) {

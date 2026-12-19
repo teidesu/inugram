@@ -56,7 +56,7 @@ index 0000000..0000000 100644
              allowChatActions = false;
          }
  
-@@ -35549,7 +35549,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35550,7 +35550,7 @@ public class ChatActivity extends BaseFragment implements
                  break;
              }
              case OPTION_REPLY: {
@@ -65,7 +65,7 @@ index 0000000..0000000 100644
                      if (selectedObject.messageOwner != null && selectedObject.messageOwner.noforwards) {
                          return;
                      }
-@@ -47008,7 +47008,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -47009,7 +47009,7 @@ public class ChatActivity extends BaseFragment implements
              final boolean suggestUpdate = (currentChat != null && currentChat.broadcast_messages_allowed && currentChat.linked_monoforum_id != 0)
                  != (bottomChannelButtonsLayout != null && bottomChannelButtonsLayout.isButtonVisible(ChatActivityChannelButtonsLayout.BUTTON_DIRECT));
  
@@ -74,7 +74,7 @@ index 0000000..0000000 100644
                  updateBottomOverlay(true);
              }
          }
-@@ -47561,7 +47561,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -47562,7 +47562,7 @@ public class ChatActivity extends BaseFragment implements
              allowChatActions = false;
          }
  

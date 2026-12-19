@@ -63,7 +63,7 @@ index 0000000..0000000 100644
                      pressTime = -1;
                  }
              }
-@@ -42728,12 +42731,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -42729,12 +42732,12 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public boolean canPerformActions() {

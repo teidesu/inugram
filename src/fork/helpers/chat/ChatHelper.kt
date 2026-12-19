@@ -51,6 +51,7 @@ import desu.inugram.helpers.cloud.SettingsBackupHelper
 import desu.inugram.helpers.font.FontImportHelper
 import desu.inugram.helpers.icons.IconPackHelper
 import desu.inugram.helpers.media.MediaSendDebugHelper
+import desu.inugram.helpers.media.ProfileMusicHelper
 import desu.inugram.helpers.menu.MessageMenuConfig
 import desu.inugram.helpers.menu.reorderByMenu
 import desu.inugram.helpers.menu.reorderByKeys
@@ -159,6 +160,9 @@ object ChatHelper {
     const val OPTION_SHOW_JSON = 517
     const val OPTION_SAVE_STICKER_TO_DOWNLOADS = 521
     const val OPTION_PLUGIN_ACTIONS = 522
+    const val OPTION_SAVE_MUSIC_TO = 523
+    const val OPTION_SAVE_TO_PROFILE = 524
+    const val OPTION_REMOVE_FROM_PROFILE = 525
 
     private fun getForwardsCount(msg: MessageObject?): Int {
         if (msg == null || !InuConfig.SHOW_FORWARDS_COUNT.value) return 0
@@ -429,6 +433,24 @@ object ChatHelper {
             }
         }
 
+        val saveIndex = options.indexOf(ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC)
+        if (saveIndex >= 0 && isMenuItemEnabled(MessageMenuConfig.Item.SAVE_TO_PROFILE) &&
+            ProfileMusicHelper.canSave(selectedObject)
+            // #if PLUGINS
+            && !PluginChatHistory.isSynthetic(activity, selectedObject)
+            // #endif
+        ) {
+            val saved = ProfileMusicHelper.isSaved(activity.currentAccount, selectedObject)
+            if (isInMainMenu(MessageMenuConfig.Item.SAVE_TO_DOWNLOADS) && isInMainMenu(MessageMenuConfig.Item.SAVE_TO_PROFILE)) {
+                items[saveIndex] = LocaleController.getString(R.string.AudioSaveTo)
+                options[saveIndex] = OPTION_SAVE_MUSIC_TO
+            } else {
+                items.add(saveIndex + 1, LocaleController.getString(if (saved) R.string.AudioRemoveFromProfile else R.string.SaveToProfile))
+                options.add(saveIndex + 1, if (saved) OPTION_REMOVE_FROM_PROFILE else OPTION_SAVE_TO_PROFILE)
+                icons.add(saveIndex + 1, if (saved) R.drawable.msg_delete else R.drawable.left_status_profile)
+            }
+        }
+
         if (!options.contains(ChatActivity.OPTION_COPY_LINK) &&
             !selectedObject.isEphemeral && !selectedObject.isSponsored && !activity.isInScheduleMode &&
             ChatObject.isChannel(activity.currentChat) && !ChatObject.isMonoForum(activity.currentChat) &&
@@ -451,6 +473,32 @@ object ChatHelper {
         reservePluginItems(items, options, icons, activity, selectedObject, selectedObjectGroup)
         // #endif
         applyMessageMenuOrder(items, options, icons)
+    }
+
+    @JvmStatic
+    fun bindMenuCell(cell: ActionBarMenuSubItem, option: Int) {
+        if (option == OPTION_SAVE_MUSIC_TO) {
+            cell.setRightIcon(R.drawable.msg_arrowright)
+            return
+        }
+        // #if PLUGINS
+        if (option == OPTION_PLUGIN_ACTIONS) {
+            val menu = messageMenu ?: return
+            cell.setRightIcon(R.drawable.msg_arrowright)
+            if (menu.done) bindActionsCell(menu, cell) else menu.actionsCell = cell
+            return
+        }
+        if (option < PluginActions.OPTION_BASE) return
+        val menu = messageMenu ?: return
+        val key = PluginActions.keyForOption(option)
+        val cached = key?.let(menu.registered::get)
+        if (cached != null) {
+            PluginIcons.setIcon(cell, cached.text ?: "…", cached.icon, cached.owner, R.drawable.msg_settings_old)
+        }
+        // a menu the budget already gave up on is built *after* it settled, so its cells have
+        // nobody left to fill them in and would sit there reading "…"
+        if (menu.done) bindRow(menu, option, cell) else menu.cells[option] = cell
+        // #endif
     }
 
     // #if PLUGINS
@@ -524,26 +572,6 @@ object ChatHelper {
             menu.rows = rows
             finishPluginItems(menu)
         }
-    }
-
-    @JvmStatic
-    fun bindMenuCell(cell: ActionBarMenuSubItem, option: Int) {
-        if (option == OPTION_PLUGIN_ACTIONS) {
-            val menu = messageMenu ?: return
-            cell.setRightIcon(R.drawable.msg_arrowright)
-            if (menu.done) bindActionsCell(menu, cell) else menu.actionsCell = cell
-            return
-        }
-        if (option < PluginActions.OPTION_BASE) return
-        val menu = messageMenu ?: return
-        val key = PluginActions.keyForOption(option)
-        val cached = key?.let(menu.registered::get)
-        if (cached != null) {
-            PluginIcons.setIcon(cell, cached.text ?: "…", cached.icon, cached.owner, R.drawable.msg_settings_old)
-        }
-        // a menu the budget already gave up on is built *after* it settled, so its cells have
-        // nobody left to fill them in and would sit there reading "…"
-        if (menu.done) bindRow(menu, option, cell) else menu.cells[option] = cell
     }
 
     /**
@@ -948,6 +976,12 @@ object ChatHelper {
                 }
             }
 
+            OPTION_SAVE_MUSIC_TO -> activity.processSelectedOption(ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC)
+
+            OPTION_SAVE_TO_PROFILE -> ProfileMusicHelper.setSaved(activity, selectedObject, true)
+
+            OPTION_REMOVE_FROM_PROFILE -> ProfileMusicHelper.setSaved(activity, selectedObject, false)
+
             OPTION_SAVE_STICKER_TO_DOWNLOADS -> {
                 val parent = activity.parentActivity ?: return true
                 val document = selectedObject.document ?: return true
@@ -1273,6 +1307,11 @@ object ChatHelper {
 
     private fun isMenuItemEnabled(item: MessageMenuConfig.Item): Boolean =
         InuConfig.MESSAGE_MENU_ITEMS.value.any { it.item == item && it.enabled }
+
+    private fun isInMainMenu(item: MessageMenuConfig.Item): Boolean =
+        InuConfig.MESSAGE_MENU_ITEMS.value.any {
+            it.item == item && it.enabled && !(it.bottom && InuConfig.MESSAGE_MENU_BOTTOM_ROW.value)
+        }
 
     private fun messageDocuments(message: MessageObject): List<TLRPC.Document> {
         val out = ArrayList<TLRPC.Document>(2)
@@ -1763,6 +1802,23 @@ object ChatHelper {
             }
         }
         // #endif
+        if (option == OPTION_SAVE_MUSIC_TO) {
+            val saved = ProfileMusicHelper.isSaved(activity.currentAccount, message)
+            return openLongTapSubmenu(activity, popupLayout, cell) { swb ->
+                swb.add(R.drawable.msg_download, LocaleController.getString(R.string.DownloadsTabs)) {
+                    activity.processSelectedOption(ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC)
+                }
+                if (saved) {
+                    swb.add(R.drawable.msg_delete, LocaleController.getString(R.string.AudioRemoveFromProfile)) {
+                        activity.processSelectedOption(OPTION_REMOVE_FROM_PROFILE)
+                    }
+                } else {
+                    swb.add(R.drawable.left_status_profile, LocaleController.getString(R.string.MyProfile)) {
+                        activity.processSelectedOption(OPTION_SAVE_TO_PROFILE)
+                    }
+                }
+            }
+        }
         if (option != OPTION_REPEAT) return false
         if (InuConfig.REPEAT_MODE.value != InuConfig.RepeatModeItem.ASK) return false
         // with a single mode available there's nothing to ask about
@@ -1850,6 +1906,11 @@ object ChatHelper {
 
             OPTION_DETAILS -> {
                 activity.processSelectedOption(OPTION_SHOW_JSON)
+                true
+            }
+
+            OPTION_SAVE_MUSIC_TO -> {
+                activity.processSelectedOption(ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC)
                 true
             }
 

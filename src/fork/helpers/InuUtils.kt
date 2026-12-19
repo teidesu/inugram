@@ -13,12 +13,18 @@ import android.text.style.URLSpan
 import android.view.View
 import androidx.core.content.FileProvider
 import org.lsposed.hiddenapibypass.HiddenApiBypass
+import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
+import org.telegram.messenger.ChatObject
+import org.telegram.messenger.DialogObject
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.MessageObject
+import org.telegram.messenger.MessagesController
+import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.NativeByteBuffer
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLObject
+import org.telegram.tgnet.TLRPC
 import java.io.File
 import java.lang.reflect.Field
 import kotlin.system.exitProcess
@@ -100,6 +106,23 @@ public object InuUtils {
             )
         }
         return result
+    }
+
+    fun fetchMessage(accountId: Int, dialogId: Long, messageId: Int, callback: (TLRPC.Message?) -> Unit) {
+        val controller = MessagesController.getInstance(accountId)
+        val chat = if (DialogObject.isChatDialog(dialogId)) controller.getChat(-dialogId) else null
+        val req: TLObject = if (ChatObject.isChannel(chat)) {
+            TLRPC.TL_channels_getMessages().apply {
+                channel = controller.getInputChannel(-dialogId)
+                id.add(messageId)
+            }
+        } else {
+            TLRPC.TL_messages_getMessages().apply { id.add(messageId) }
+        }
+        ConnectionsManager.getInstance(accountId).sendRequest(req) { response, _ ->
+            val message = (response as? TLRPC.messages_Messages)?.messages?.firstOrNull { it.id == messageId }
+            AndroidUtilities.runOnUIThread { callback(message) }
+        }
     }
 
     /** Sets the system clipboard to a content URI for the given file. Caller handles bulletins. */

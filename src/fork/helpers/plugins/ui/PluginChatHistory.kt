@@ -481,6 +481,7 @@ object PluginChatHistory : SessionResource {
     /** routed to `realId` and the message's own chat, so they work on real entries */
     private val REAL_MESSAGE_OPTIONS = setOf(
         ChatActivity.OPTION_FORWARD, ChatHelper.OPTION_FORWARD_NO_QUOTE, ChatHelper.OPTION_SAVE,
+        ChatHelper.OPTION_SAVE_MUSIC_TO, ChatHelper.OPTION_SAVE_TO_PROFILE, ChatHelper.OPTION_REMOVE_FROM_PROFILE,
         ChatHelper.OPTION_REPLY_IN, ChatHelper.OPTION_SHOW_IN_CHAT,
         ChatActivity.OPTION_VIEW_REPLIES_OR_THREAD, ChatActivity.OPTION_COPY_LINK, ChatActivity.OPTION_SEND_MONEY,
     )

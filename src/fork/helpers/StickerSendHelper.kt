@@ -3,16 +3,13 @@ package desu.inugram.helpers
 import android.content.Context
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.ApplicationLoader
-import org.telegram.messenger.ChatObject
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.MessageObject
-import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
-import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.ui.ContentPreviewViewer
 import java.io.File
@@ -127,7 +124,7 @@ object StickerSendHelper {
             delegate.sendSticker(createPacklessCopy(accountId, document, local), query, parentObject, true, 0, 0)
             return
         }
-        fetchSentMessage(accountId, dialogId, messageId) { message ->
+        InuUtils.fetchMessage(accountId, dialogId, messageId) { message ->
             val sent = message?.media?.document
             if (sent == null || sent.id != sentDocumentId) {
                 delegate.sendSticker(createPacklessCopy(accountId, document, local), query, parentObject, true, 0, 0)
@@ -135,23 +132,6 @@ object StickerSendHelper {
                 sent.localPath = local.absolutePath
                 delegate.sendSticker(sent, query, MessageObject(accountId, message, false, false), true, 0, 0)
             }
-        }
-    }
-
-    private fun fetchSentMessage(accountId: Int, dialogId: Long, messageId: Int, callback: (TLRPC.Message?) -> Unit) {
-        val controller = MessagesController.getInstance(accountId)
-        val chat = if (DialogObject.isChatDialog(dialogId)) controller.getChat(-dialogId) else null
-        val req: TLObject = if (ChatObject.isChannel(chat)) {
-            TLRPC.TL_channels_getMessages().apply {
-                channel = controller.getInputChannel(-dialogId)
-                id.add(messageId)
-            }
-        } else {
-            TLRPC.TL_messages_getMessages().apply { id.add(messageId) }
-        }
-        ConnectionsManager.getInstance(accountId).sendRequest(req) { response, _ ->
-            val message = (response as? TLRPC.messages_Messages)?.messages?.firstOrNull { it.id == messageId }
-            AndroidUtilities.runOnUIThread { callback(message) }
         }
     }
 

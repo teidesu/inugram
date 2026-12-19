@@ -238,9 +238,19 @@ class MessageMenuConfig(key: String) : MenuOrderConfig<MessageMenuConfig.Item>(k
         ),
         SAVE_TO_DOWNLOADS(
             "save_to_downloads",
-            listOf(ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC, ChatHelper.OPTION_SAVE_STICKER_TO_DOWNLOADS),
+            listOf(
+                ChatActivity.OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC,
+                ChatHelper.OPTION_SAVE_STICKER_TO_DOWNLOADS,
+                ChatHelper.OPTION_SAVE_MUSIC_TO,
+            ),
             R.string.SaveToDownloads,
             R.drawable.msg_download
+        ),
+        SAVE_TO_PROFILE(
+            "save_to_profile",
+            listOf(ChatHelper.OPTION_SAVE_TO_PROFILE, ChatHelper.OPTION_REMOVE_FROM_PROFILE),
+            R.string.InuSaveToProfilePlaylist,
+            R.drawable.left_status_profile
         ),
         FORWARD("forward", listOf(ChatActivity.OPTION_FORWARD), R.string.Forward, R.drawable.msg_forward),
         FORWARD_NO_QUOTE("forward_no_quote", listOf(ChatHelper.OPTION_FORWARD_NO_QUOTE), R.string.InuForwardNoQuote, R.drawable.msg_forward_noquote),
@@ -288,7 +298,10 @@ class MessageMenuConfig(key: String) : MenuOrderConfig<MessageMenuConfig.Item>(k
     override fun itemByKey(key: String): Item? = Item.forKey(key)
 
     companion object {
-        private val OFF_BY_DEFAULT = setOf(Item.REPLY_IN, Item.DETAILS, Item.FORWARD_NO_QUOTE, Item.SUMMARIZE, Item.REMOVE_FROM_CACHE, Item.REPEAT)
+        private val OFF_BY_DEFAULT = setOf(
+            Item.REPLY_IN, Item.DETAILS, Item.FORWARD_NO_QUOTE, Item.SUMMARIZE, Item.REMOVE_FROM_CACHE, Item.REPEAT,
+            Item.SAVE_TO_PROFILE,
+        )
     }
 }
 

@@ -1317,7 +1317,7 @@ index 0000000..0000000 100644
              }
  
              @Override
-@@ -34391,7 +34438,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34392,7 +34439,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          if (selectedMessagesCountTextView != null) {
@@ -1326,7 +1326,7 @@ index 0000000..0000000 100644
          }
          updateVisibleRows();
          if (chatActivityEnterView != null) {
-@@ -45944,6 +45991,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -45945,6 +45992,8 @@ public class ChatActivity extends BaseFragment implements
              }
              return ColorUtils.calculateLuminance(color) > 0.7f;
          }
@@ -1335,7 +1335,7 @@ index 0000000..0000000 100644
          if (actionBar == null) {
              return !Theme.isCurrentThemeDark();
          }
-@@ -48127,7 +48176,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48128,7 +48177,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          final float margin = windowInsetsStateHolder.getAnimatedMaxBottomInset() +
@@ -1344,7 +1344,7 @@ index 0000000..0000000 100644
  
          topicsTabs.setSideMenuBackgroundMarginBottom(margin);
      }
-@@ -48135,13 +48184,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -48136,13 +48185,13 @@ public class ChatActivity extends BaseFragment implements
      private void checkUi_botMenuPosition() {
          final float margin = windowInsetsStateHolder.getAnimatedMaxBottomInset()
              + getTopicTabsSideSize(TopicsTabsView.Position.BOTTOM)
@@ -1360,7 +1360,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -48165,9 +48214,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -48166,9 +48215,9 @@ public class ChatActivity extends BaseFragment implements
  
      private float calculateInputIslandHeight(boolean target) {
          final float enterViewIslandHeight = Math.max(
@@ -1372,7 +1372,7 @@ index 0000000..0000000 100644
          final float enterViewFactor;
          float visibility;
          float pollAddVisibility;
-@@ -48183,7 +48232,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48184,7 +48233,7 @@ public class ChatActivity extends BaseFragment implements
          }
  
          if (!isInsideContainer && !isInPreviewMode()) {
@@ -1381,7 +1381,7 @@ index 0000000..0000000 100644
          } else {
              return lerp(defaultIslandHeight, enterViewIslandHeight, enterViewFactor) * visibility;
          }
-@@ -48201,10 +48250,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -48202,10 +48251,15 @@ public class ChatActivity extends BaseFragment implements
              return;
          }
  
@@ -1397,7 +1397,7 @@ index 0000000..0000000 100644
          updatePagedownButtonsPosition();
          updateBotforumTabsBottomMargin();
          checkUi_botMenuPosition();
-@@ -48219,7 +48273,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48220,7 +48274,7 @@ public class ChatActivity extends BaseFragment implements
              + dp(9) + chatInputViewsContainer.getInputBubbleHeight() + dp(7)
              + getTopicTabsSideSize(TopicsTabsView.Position.BOTTOM);
  
@@ -1406,7 +1406,7 @@ index 0000000..0000000 100644
  
          int clipBound = contentView.getMeasuredHeight() - (int) inputHeight + dp(36);
          clipBound = androidx.core.math.MathUtils.clamp(clipBound, 0, contentView.getMeasuredHeight());
-@@ -48245,6 +48299,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -48246,6 +48300,10 @@ public class ChatActivity extends BaseFragment implements
          if (parentChatActivity != null) {
              parentChatActivity.checkUi_topFade();
          }
@@ -1417,7 +1417,7 @@ index 0000000..0000000 100644
  
          float fadeHeight = 0;
          if (!isInsideContainer) {
-@@ -48280,7 +48338,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48281,7 +48339,7 @@ public class ChatActivity extends BaseFragment implements
          if (hashtagHistoryView != null) {
              hashtagHistoryView.setTopBottomPadding(top, bottom);
          }
@@ -1426,7 +1426,7 @@ index 0000000..0000000 100644
              messagesSearchListContainer.setFade(top, bottom);
          }
          if (hashtagLoadingView != null) {
-@@ -48309,6 +48367,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -48310,6 +48368,10 @@ public class ChatActivity extends BaseFragment implements
                  * (1f - animatorSearchResultAsListVisibility.getFloatValue())
                  * (1f - getHashtagTabsShownT());
  
@@ -1437,7 +1437,7 @@ index 0000000..0000000 100644
              topPanelLayout.setPadding(dp(7) + (int) sideMenu, dp(7), dp(7), dp(7));
          }
      }
-@@ -48486,25 +48548,27 @@ public class ChatActivity extends BaseFragment implements
+@@ -48487,25 +48549,27 @@ public class ChatActivity extends BaseFragment implements
          final float actionFactor = bottomViewsVisibilityController.getVisibility(MESSAGE_ACTION_CONTAINER);
  
          final float hideFactor = 1f - ((1f - actionFactor) * (1f - pollAddOptionVisibility));
@@ -1471,7 +1471,7 @@ index 0000000..0000000 100644
          }
          updateEnterViewGestureExclusionRects();
  
-@@ -48984,7 +49048,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -48985,7 +49049,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private float getTopicTabsSideSize(TopicsTabsView.Position position) {
@@ -1480,7 +1480,7 @@ index 0000000..0000000 100644
      }
  
      private void invalidateBlurCaptures(int flags) {
-@@ -49081,7 +49145,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49082,7 +49146,7 @@ public class ChatActivity extends BaseFragment implements
              if (bottomChannelButtonsLayout != null) {
                  bottomChannelButtonsLayout.setAccentColor(getThemedColor(Theme.key_featuredStickers_addButton));
              }
