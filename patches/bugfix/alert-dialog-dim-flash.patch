@@ -1,0 +1,24 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sun, 20 Dec 2026 01:36:44 +0400
+Subject: fix: alert dialog backdrop flashing darker while opening and closing on Android 17
+
+---
+ .../src/main/java/org/telegram/ui/ActionBar/AlertDialog.java  | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
+@@ -1871,7 +1871,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+         final ValueAnimator animator = dimAnimator = ValueAnimator.ofFloat(window.getAttributes().dimAmount, dim);
+         animator.addUpdateListener(a -> {
+             if (dimAnimator == animator) {
+-                window.setDimAmount((float) a.getAnimatedValue());
++                // Android 17 renders a dim of 0.4999 as 0.25, and WM ignores changes under 1e-4,
++                // so the final 0.5 may never be applied
++                window.setDimAmount(Math.round((float) a.getAnimatedValue() * 256f) / 256f);
+             }
+         });
+         animator.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(CubicBezierInterpolator.EASE_BOTH);
