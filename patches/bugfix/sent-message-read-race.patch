@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 19 Dec 2026 06:54:12 +0400
+Subject: fix: sent message staying unread when it was read before the send was confirmed
+
+---
+ .../java/org/telegram/messenger/SendMessagesHelper.java     | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
+@@ -8012,6 +8012,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                                         getMessagesController().dialogs_read_outbox_max.put(message.dialog_id, value);
+                                     }
+                                     message.unread = value < message.id;
++                                    if (!message.unread) {
++                                        newMsgObj.unread = false;
++                                    }
+                                 }
+                             } else {
+                                 isSentError = true;
+@@ -8534,6 +8537,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+                                         getMessagesController().dialogs_read_outbox_max.put(message.dialog_id, value);
+                                     }
+                                     message.unread = value < message.id;
++                                    if (!message.unread) {
++                                        newMsgObj.unread = false;
++                                    }
+                                 }
+                                 msgObj.messageOwner.post_author = message.post_author;
+                                 if ((message.flags & 33554432) != 0) {

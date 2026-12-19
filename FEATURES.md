@@ -476,6 +476,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - native crash in live captions when quickly swiping through videos (audio was read straight into a codec buffer that could get unmapped mid-read)
 - crash tapping the story privacy badge on a story from a user with no first name (e.g. deleted account)
 - crash in the story viewer when the next page of hashtag/location story search results loads (pager shared the list's live data, so it grew without being notified)
+- sent message staying unread in the open chat when it was read before the server confirmed the send
 - "reply in another chat" erasing the draft in the target chat, or in the source chat when no chat was picked
 - play icon on videos that a tap would only download, when streaming is disabled in data settings
 - reactions sticking out of the bubble on your own forwarded music with a caption
