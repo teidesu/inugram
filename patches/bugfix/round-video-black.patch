@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sun, 20 Dec 2026 04:48:06 +0400
+Subject: fix: round video playing as a black circle after the floating player closes
+
+---
+ .../main/java/org/telegram/utils/pip/PipTextureView.java    | 6 ++++++
+ 1 file changed, 6 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/utils/pip/PipTextureView.java b/TMessagesProj/src/main/java/org/telegram/utils/pip/PipTextureView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/utils/pip/PipTextureView.java
++++ b/TMessagesProj/src/main/java/org/telegram/utils/pip/PipTextureView.java
+@@ -67,6 +67,12 @@ public class PipTextureView extends TextureView implements TextureView.SurfaceTe
+         externalListener = listener;
+     }
+ 
++    // ExoPlayer only clears its listener if the getter returns it
++    @Override
++    public @Nullable SurfaceTextureListener getSurfaceTextureListener() {
++        return externalListener;
++    }
++
+     @Override
+     public void onSurfaceTextureAvailable(@NonNull SurfaceTexture surface, int width, int height) {
+         // created by this view: keep it from now on
