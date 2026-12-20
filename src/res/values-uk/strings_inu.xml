@@ -108,6 +108,7 @@
     <string name="InuHideBottomBarNonJoinedGroups">Непідписані групи</string>
     <string name="InuHideBottomBarReplies">Відповіді</string>
     <string name="InuHideBottomBarPinned">Закріплені повідомлення</string>
+    <string name="InuClassicChannelBottomBar">Класична нижня панель у каналах</string>
     <string name="InuHideBotSlash">Приховати кнопку меню команд бота</string>
     <string name="InuHideBotSlashGroups">У групових чатах</string>
     <string name="InuHideBotSlashBots">У чатах з ботами</string>
@@ -206,6 +207,7 @@
     <string name="InuDisableBotDraftTop">Тримати чернетки ботів знизу</string>
     <string name="InuChatRememberAllReplies">Пам\'ятати всі натиснуті відповіді</string>
     <string name="InuSaveToSavedMessages">Зберегти</string>
+    <string name="InuSaveToProfilePlaylist">Зберегти до плейлиста профілю</string>
     <string name="InuHideSuggestions">Приховати підказки</string>
     <string name="InuHideSuggestionBirthdaySetup">Налаштування дня народження</string>
     <string name="InuHideSuggestionBirthdayContacts">Дні народження контактів</string>

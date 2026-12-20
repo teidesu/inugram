@@ -69,6 +69,7 @@
     <string name="InuHideBottomBarNonJoined">未加入的频道</string>
     <string name="InuHideBottomBarReplies">回复</string>
     <string name="InuHideBottomBarPinned">置顶消息</string>
+    <string name="InuClassicChannelBottomBar">经典频道底部栏</string>
     <string name="InuHideBotSlash">隐藏机器人命令菜单按钮</string>
     <string name="InuHideBotSlashGroups">在群组聊天中</string>
     <string name="InuHideBotSlashBots">在与机器人的聊天中</string>
@@ -149,6 +150,7 @@
     <string name="InuDisableBotDraftTop">将机器人草稿保持在底部</string>
     <string name="InuChatRememberAllReplies">记住所有点击过的回复</string>
     <string name="InuSaveToSavedMessages">保存</string>
+    <string name="InuSaveToProfilePlaylist">保存到个人资料播放列表</string>
     <string name="InuHideSuggestions">隐藏建议</string>
     <string name="InuHideSuggestionBirthdaySetup">设置生日</string>
     <string name="InuHideSuggestionBirthdayContacts">联系人生日</string>

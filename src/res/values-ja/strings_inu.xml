@@ -69,6 +69,7 @@
     <string name="InuHideBottomBarNonJoined">未参加のチャンネル</string>
     <string name="InuHideBottomBarReplies">返信</string>
     <string name="InuHideBottomBarPinned">ピン留めメッセージ</string>
+    <string name="InuClassicChannelBottomBar">クラシックなチャンネル下部バー</string>
     <string name="InuHideBotSlash">ボットのコマンドメニューボタンを非表示</string>
     <string name="InuHideBotSlashGroups">グループチャットで</string>
     <string name="InuHideBotSlashBots">ボットとのチャットで</string>
@@ -149,6 +150,7 @@
     <string name="InuDisableBotDraftTop">ボットの下書きを下部に留める</string>
     <string name="InuChatRememberAllReplies">タップしたすべての返信を記憶</string>
     <string name="InuSaveToSavedMessages">保存</string>
+    <string name="InuSaveToProfilePlaylist">プロフィールのプレイリストに保存</string>
     <string name="InuHideSuggestions">提案を非表示</string>
     <string name="InuHideSuggestionBirthdaySetup">誕生日設定</string>
     <string name="InuHideSuggestionBirthdayContacts">連絡先の誕生日</string>

@@ -69,6 +69,7 @@
     <string name="InuHideBottomBarNonJoined">В каналах без подписки</string>
     <string name="InuHideBottomBarReplies">В ответах</string>
     <string name="InuHideBottomBarPinned">В закреплённых сообщениях</string>
+    <string name="InuClassicChannelBottomBar">Классическая нижняя панель в каналах</string>
     <string name="InuHideBotSlash">Скрыть кнопку меню команд бота</string>
     <string name="InuHideBotSlashGroups">В групповых чатах</string>
     <string name="InuHideBotSlashBots">В чатах с ботами</string>
@@ -149,6 +150,7 @@
     <string name="InuDisableBotDraftTop">Держать черновики ботов внизу</string>
     <string name="InuChatRememberAllReplies">Запоминать все нажатые ответы</string>
     <string name="InuSaveToSavedMessages">Сохранить</string>
+    <string name="InuSaveToProfilePlaylist">Сохранить в плейлист профиля</string>
     <string name="InuHideSuggestions">Скрыть предложения</string>
     <string name="InuHideSuggestionBirthdaySetup">Указать день рождения</string>
     <string name="InuHideSuggestionBirthdayContacts">Дни рождения контактов</string>

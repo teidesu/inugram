@@ -108,6 +108,7 @@
     <string name="InuHideBottomBarNonJoinedGroups">Katılınmayan gruplar</string>
     <string name="InuHideBottomBarReplies">Yanıtlar</string>
     <string name="InuHideBottomBarPinned">Sabitlenmiş mesajlar</string>
+    <string name="InuClassicChannelBottomBar">Klasik kanal alt çubuğu</string>
     <string name="InuHideBotSlash">Bot komut menüsü düğmesini gizle</string>
     <string name="InuHideBotSlashGroups">Grup sohbetlerinde</string>
     <string name="InuHideBotSlashBots">Botlarla olan sohbetlerde</string>
@@ -206,6 +207,7 @@
     <string name="InuDisableBotDraftTop">Bot taslaklarını en altta tut</string>
     <string name="InuChatRememberAllReplies">Tıklanan tüm yanıtları hatırla</string>
     <string name="InuSaveToSavedMessages">Kaydet</string>
+    <string name="InuSaveToProfilePlaylist">Profil oynatma listesine kaydet</string>
     <string name="InuHideSuggestions">Önerileri gizle</string>
     <string name="InuHideSuggestionBirthdaySetup">Doğum günü kurulumu</string>
     <string name="InuHideSuggestionBirthdayContacts">Kişinin doğum günü</string>
