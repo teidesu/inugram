@@ -509,3 +509,4 @@ bugfix/round-video-overscroll.patch
 bugfix/round-video-black.patch
 bugfix/converted-video-upload.patch
 bugfix/video-size-estimate.patch
+bugfix/archived-secret-chats-in-folders.patch
