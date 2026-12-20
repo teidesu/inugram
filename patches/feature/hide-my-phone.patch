@@ -4,9 +4,9 @@ Date: Tue, 21 Apr 2026 11:36:42 +0300
 Subject: hide the current user's phone number from the ui
 
 ---
- .../src/main/java/org/telegram/ui/ProfileActivity.java          | 2 +-
- .../src/main/java/org/telegram/ui/SettingsActivity.java         | 2 +-
- 2 files changed, 2 insertions(+), 2 deletions(-)
+ .../src/main/java/org/telegram/ui/ProfileActivity.java         | 2 +-
+ .../src/main/java/org/telegram/ui/SettingsActivity.java        | 3 ++-
+ 2 files changed, 3 insertions(+), 2 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 index 0000000..0000000 100644
@@ -25,7 +25,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -532,7 +532,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -532,11 +532,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          titleView.setText(Emoji.replaceEmoji(UserObject.getUserName(user), titleView.getPaint().getFontMetricsInt(), false));
          final StringBuilder sb = new StringBuilder();
          if (user != null) {
@@ -34,3 +34,8 @@ index 0000000..0000000 100644
          }
          final String username = UserObject.getPublicUsername(user);
          if (username != null) {
+             sb.append(" • @").append(username);
++            if (desu.inugram.InuConfig.HIDE_MY_PHONE_NUMBER.getValue()) sb.replace(0, sb.length(), "@" + username);
+         }
+         subtitleView.setText(sb);
+ 

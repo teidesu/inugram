@@ -173,7 +173,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -657,13 +657,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -658,13 +658,14 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          final float hiddenY = avatarGooey.getHiddenAvatarCenterY(-dp(16));
          // the avatar goes with the list, it must not run into the name below it
          final float shown = MathUtils.clamp((y - hiddenY) / Math.max(1, shownY - hiddenY), 0f, 1f);
@@ -190,7 +190,7 @@ index 0000000..0000000 100644
          final float translationX = avatarGooey.getWidth() / 2f - size * scale / 2f;
          if (centerY == avatarHideCenterY && scale == avatarHideScale && shown == avatarHideShown && alpha == avatarGooey.getAlpha() && translationX == avatarContainer.getTranslationX()) {
              return; // called on each draw: no invalidation without changes
-@@ -676,12 +677,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -677,12 +678,12 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          avatarContainer.setScaleY(scale);
          avatarContainer.setTranslationX(translationX);
          avatarContainer.setTranslationY(centerY - size * scale / 2f);

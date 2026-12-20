@@ -255,7 +255,7 @@ class DrawerProfileCell(
         }
         status.setColor(Theme.getColor(Theme.key_chats_verifiedBackground))
         phoneTextView.text = if (InuConfig.HIDE_MY_PHONE_NUMBER.value) {
-            LocaleController.getString(R.string.MobileHidden)
+            UserObject.getPublicUsername(user)?.let { "@$it" } ?: LocaleController.getString(R.string.MobileHidden)
         } else {
             PhoneFormat.getInstance().format("+" + user.phone)
         }
