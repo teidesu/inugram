@@ -1,0 +1,53 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sun, 20 Dec 2026 04:48:03 +0400
+Subject: fix: playing round video not following the overscroll stretch
+
+---
+ .../main/java/org/telegram/ui/ChatActivity.java | 17 +++++++++++++++++
+ 1 file changed, 17 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -5824,6 +5824,12 @@ public class ChatActivity extends BaseFragment implements
+             protected void dispatchDraw(Canvas canvas) {
+                 drawLaterRoundProgressCell = null;
+                 invalidated = false;
++                if (contentView.inu_isVideoStretched()) {
++                    canvas.save();
++                    canvas.translate(-getX(), -getY());
++                    contentView.drawChildUnpushed(canvas, videoPlayerContainer, getDrawingTime());
++                    canvas.restore();
++                }
+ 
+                 canvas.save();
+                 if ((fragmentTransition == null || (fromPullingDownTransition && !toPullingDownTransition)) && !isInsideContainer) {
+@@ -6720,6 +6726,7 @@ public class ChatActivity extends BaseFragment implements
+         chatListView.setInstantClick(true);
+         chatListView.setDisableHighlightState(true);
+         chatListView.setTag(1);
++        chatListView.addEdgeEffectListener(contentView::invalidate);
+         chatListView.setVerticalScrollBarEnabled(!SharedConfig.chatBlurEnabled());
+         chatListView.setAdapter(chatAdapter = new ChatActivityAdapter(context));
+         chatListView.setClipToPadding(false);
+@@ -19224,8 +19231,18 @@ public class ChatActivity extends BaseFragment implements
+             super.onDraw(canvas);
+         }
+ 
++        /** The overscroll stretch applies only to what the list draws itself. */
++        private boolean inu_isVideoStretched() {
++            return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && videoPlayerContainer != null && videoPlayerContainer.getParent() == this && videoPlayerContainer.getVisibility() == VISIBLE
++                && chatListView.hasActiveEdgeEffects() && chatListView.getOverScrollMode() != View.OVER_SCROLL_NEVER;
++        }
++
+         @Override
+         protected boolean drawChild(Canvas canvas, View child, long drawingTime) {
++            if (child == videoPlayerContainer && inu_isVideoStretched()) {
++                chatListView.invalidate();
++                return false;
++            }
+             // the topics panel pushes the chat to the left
+             // the wallpaper and its top and bottom fades stay: they show behind the panel's rounded corners;
+             // the chat's menu stays too: it is opened over the panel, from its button
