@@ -11,6 +11,8 @@ on:
         value: ${{ jobs.build.outputs.apk-full-name }}
       apk-pluginless-name:
         value: ${{ jobs.build.outputs.apk-pluginless-name }}
+      apk-fdroid-name:
+        value: ${{ jobs.build.outputs.apk-fdroid-name }}
       ver-name:
         value: ${{ jobs.build.outputs.ver-name }}
       ver-code:
@@ -55,9 +57,12 @@ jobs:
             worktree: worktree
           - variant: pluginless
             worktree: worktree-pluginless
+          - variant: fdroid
+            worktree: worktree
     outputs:
       apk-full-name: ${{ steps.info.outputs.apk-full-name }}
       apk-pluginless-name: ${{ steps.info.outputs.apk-pluginless-name }}
+      apk-fdroid-name: ${{ steps.info.outputs.apk-fdroid-name }}
       ver-name: ${{ steps.info.outputs.ver-name }}
       ver-code: ${{ steps.info.outputs.ver-code }}
       app-ver-code: ${{ steps.info.outputs.app-ver-code }}
@@ -207,7 +212,7 @@ jobs:
         env:
           COMMIT_ID: ${{ github.sha }}
           INU_BUILD: ${{ steps.info.outputs.build-num }}
-          INU_BUILD_TYPE: release
+          INU_BUILD_TYPE: ${{ matrix.variant == 'fdroid' && 'fdroid' || 'release' }}
           CCACHE_COMPILERCHECK: content
           CCACHE_SLOPPINESS: time_macros,file_macro,include_file_mtime,include_file_ctime,locale,system_headers
           CCACHE_BASEDIR: ${{ github.workspace }}/${{ matrix.worktree }}
@@ -220,7 +225,7 @@ jobs:
       - name: stage artifacts
         run: |
           mkdir -p out
-          apk='${{ matrix.variant == 'full' && steps.info.outputs.apk-full-name || steps.info.outputs.apk-pluginless-name }}'
+          apk='${{ matrix.variant == 'full' && steps.info.outputs.apk-full-name || (matrix.variant == 'fdroid' && steps.info.outputs.apk-fdroid-name || steps.info.outputs.apk-pluginless-name) }}'
           cp '${{ matrix.worktree }}/TMessagesProj_App/build/outputs/apk/release/app.apk' "out/$apk"
           if [ '${{ matrix.variant }}' != full ]; then
             exit 0
