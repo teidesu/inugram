@@ -1,0 +1,49 @@
+diff --git a/tgcalls/platform/android/AndroidInterface.cpp b/tgcalls/platform/android/AndroidInterface.cpp
+index 186860f..39ea01f 100644
+--- a/tgcalls/platform/android/AndroidInterface.cpp
++++ b/tgcalls/platform/android/AndroidInterface.cpp
+@@ -79,6 +79,9 @@ std::unique_ptr<webrtc::VideoEncoderFactory> AndroidInterface::makeVideoEncoderF
+                                 eglContext /* shared_context */,
+                                 false /* enable_intel_vp8_encoder */,
+                                 true /* enable_h264_high_profile */));
++    if (eglContext != nullptr) {
++        env->DeleteLocalRef(eglContext);
++    }
+ 
+     return std::make_unique<SimulcastVideoEncoderFactory>(webrtc::JavaToNativeVideoEncoderFactory(env, factory_object.obj()));
+ }
+@@ -100,6 +103,9 @@ std::unique_ptr<webrtc::VideoDecoderFactory> AndroidInterface::makeVideoDecoderF
+     webrtc::ScopedJavaLocalRef<jobject> factory_object = webrtc::ScopedJavaLocalRef<jobject>::Adopt(
+             env, env->NewObject(factory_class.obj(), factory_constructor,
+                                 eglContext /* shared_context */));
++    if (eglContext != nullptr) {
++        env->DeleteLocalRef(eglContext);
++    }
+     return webrtc::JavaToNativeVideoDecoderFactory(env, factory_object.obj());
+ }
+ 
+@@ -140,6 +146,9 @@ bool AndroidInterface::supportsEncoding(const std::string &codecName) {
+                                     eglContext,
+                                     false,
+                                     true));
++        if (eglContext != nullptr) {
++            env->DeleteLocalRef(eglContext);
++        }
+         hardwareVideoEncoderFactory = webrtc::JavaToNativeVideoEncoderFactory(env, factory_object.obj());
+     }
+     auto formats = hardwareVideoEncoderFactory->GetSupportedFormats();
+diff --git a/tgcalls/platform/android/VideoCameraCapturer.cpp b/tgcalls/platform/android/VideoCameraCapturer.cpp
+index 54ce0f4..5a6520d 100644
+--- a/tgcalls/platform/android/VideoCameraCapturer.cpp
++++ b/tgcalls/platform/android/VideoCameraCapturer.cpp
+@@ -14,7 +14,9 @@ VideoCameraCapturer::VideoCameraCapturer(webrtc::scoped_refptr<webrtc::JavaVideo
+     AndroidContext *context = (AndroidContext *) platformContext.get();
+     JNIEnv *env = webrtc::AttachCurrentThreadIfNeeded();
+     jmethodID methodId = env->GetMethodID(context->getJavaCapturerClass(), "init", "(JLjava/lang/String;)V");
+-    env->CallVoidMethod(context->getJavaCapturer(), methodId, (jlong) (intptr_t) this, env->NewStringUTF(deviceId.c_str()));
++    jstring deviceIdString = env->NewStringUTF(deviceId.c_str());
++    env->CallVoidMethod(context->getJavaCapturer(), methodId, (jlong) (intptr_t) this, deviceIdString);
++    env->DeleteLocalRef(deviceIdString);
+ }
+ 
+ void VideoCameraCapturer::setState(VideoState state) {

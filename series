@@ -521,3 +521,6 @@ bugfix/dictation-and-pkpass-leaks.patch
 bugfix/mediacodec-video-leaks.patch
 bugfix/animated-file-drawable-leak.patch
 bugfix/story-leaks.patch
+bugfix/tgnet-native-leaks.patch
+bugfix/jni-native-leaks.patch
+bugfix/webm-encoder-leaks.patch

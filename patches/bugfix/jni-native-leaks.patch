@@ -1,0 +1,134 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:22:36 +0300
+Subject: fix native JNI resource, bitmap lock, and local ref leaks
+
+---
+ TMessagesProj/jni/SqliteWrapper.cpp           |  5 +++++
+ TMessagesProj/jni/audio.c                     |  5 +++++
+ TMessagesProj/jni/secureid_ocr.cpp            |  5 +++++
+ .../org_telegram_messenger_voip_Instance.cpp  | 20 +++++++++++++++----
+ 4 files changed, 31 insertions(+), 4 deletions(-)
+
+diff --git a/TMessagesProj/jni/SqliteWrapper.cpp b/TMessagesProj/jni/SqliteWrapper.cpp
+index 0000000..0000000 100755
+--- a/TMessagesProj/jni/SqliteWrapper.cpp
++++ b/TMessagesProj/jni/SqliteWrapper.cpp
+@@ -231,6 +231,10 @@ JNIEXPORT jlong Java_org_telegram_SQLite_SQLiteDatabase_opendb(JNIEnv *env, jobj
+     int err = sqlite3_open(fileNameStr, &handle);
+     if (SQLITE_OK != err) {
+         throw_sqlite3_exception(env, handle, err);
++        if (handle != nullptr) {
++            sqlite3_close(handle);
++            handle = 0;
++        }
+     } else {
+         // Since 3.53 a REAL turns into text with 17 significant digits; keep the 15 of
+         // earlier versions so values stored or compared as text do not change.
+@@ -321,6 +325,7 @@ JNIEXPORT jlong Java_org_telegram_SQLite_SQLiteCursor_columnByteBufferValue(JNIE
+     }
+     const char *buf = (const char *) sqlite3_column_blob(handle, columnIndex);
+     if (buf == nullptr) {
++        buffer->reuse();
+         return 0;
+     }
+     memcpy(buffer->bytes(), buf, length);
+diff --git a/TMessagesProj/jni/audio.c b/TMessagesProj/jni/audio.c
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/audio.c
++++ b/TMessagesProj/jni/audio.c
+@@ -292,6 +292,10 @@ void cleanupRecorder() {
+         free(_filePath);
+         _filePath = 0;
+     }
++    if (inopt.comments) {
++        free(inopt.comments);
++        inopt.comments = 0;
++    }
+     memset(&os, 0, sizeof(ogg_stream_state));
+     memset(&inopt, 0, sizeof(oe_enc_opt));
+     memset(&header, 0, sizeof(OpusHeader));
+@@ -432,6 +436,7 @@ int initRecorder(const char *path, opus_int32 sampleRate) {
+     }
+     
+     free(inopt.comments);
++    inopt.comments = 0;
+     
+     return 1;
+ }
+diff --git a/TMessagesProj/jni/secureid_ocr.cpp b/TMessagesProj/jni/secureid_ocr.cpp
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/secureid_ocr.cpp
++++ b/TMessagesProj/jni/secureid_ocr.cpp
+@@ -508,6 +508,9 @@ extern "C" JNIEXPORT jobjectArray Java_org_telegram_messenger_MrzRecognizer_bina
+ 							break;
+ 						}else{
+ 							// restart the search because now we've (hopefully) found the real padding
++							for(jobject rect : rects){
++								env->DeleteLocalRef(rect);
++							}
+ 							rects.erase(rects.begin(), rects.end());
+ 						}
+ 					}
+@@ -551,6 +554,7 @@ extern "C" JNIEXPORT jobjectArray Java_org_telegram_messenger_MrzRecognizer_bina
+ 				int i=0;
+ 				for(std::vector<jobject>::iterator r=rects.begin();r!=rects.end();++r){
+ 					env->SetObjectArrayElement(lineArray, i, *r);
++					env->DeleteLocalRef(*r);
+ 					i++;
+ 				}
+ 				result.push_back(lineArray);
+@@ -617,6 +621,7 @@ extern "C" JNIEXPORT jstring Java_org_telegram_messenger_MrzRecognizer_performRe
+ 		if(row!=numRows-1)
+ 			res+="\n";
+ 	}
++	AndroidBitmap_unlockPixels(env, bitmap);
+ 	genann_free(ann);
+ 	return env->NewStringUTF(res.c_str());
+ }
+diff --git a/TMessagesProj/jni/voip/org_telegram_messenger_voip_Instance.cpp b/TMessagesProj/jni/voip/org_telegram_messenger_voip_Instance.cpp
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/voip/org_telegram_messenger_voip_Instance.cpp
++++ b/TMessagesProj/jni/voip/org_telegram_messenger_voip_Instance.cpp
+@@ -510,7 +510,11 @@ jobject asJavaFinalState(JNIEnv *env, const FinalState &finalState) {
+     jstring debugLog = env->NewStringUTF(finalState.debugLog.c_str());
+     jobject trafficStats = asJavaTrafficStats(env, finalState.trafficStats);
+     auto isRatingSuggested = static_cast<jboolean>(finalState.isRatingSuggested);
+-    return env->NewObject(FinalStateClass, FinalStateInitMethod, persistentState, debugLog, trafficStats, isRatingSuggested);
++    jobject result = env->NewObject(FinalStateClass, FinalStateInitMethod, persistentState, debugLog, trafficStats, isRatingSuggested);
++    env->DeleteLocalRef(persistentState);
++    env->DeleteLocalRef(debugLog);
++    env->DeleteLocalRef(trafficStats);
++    return result;
+ }
+ 
+ jobject asJavaFingerprint(JNIEnv *env, const std::string& hash, const std::string& setup, const std::string& fingerprint) {
+@@ -846,7 +850,9 @@ JNIEXPORT void JNICALL Java_org_telegram_messenger_voip_NativeInstance_prepareFo
+ void onEmitJoinPayload(const std::shared_ptr<PlatformContext>& platformContext, const GroupJoinPayload& payload) {
+     JNIEnv *env = webrtc::AttachCurrentThreadIfNeeded();
+     jobject globalRef = ((AndroidContext *) platformContext.get())->getJavaGroupInstance();
+-    env->CallVoidMethod(globalRef, env->GetMethodID(NativeInstanceClass, "onEmitJoinPayload", "(Ljava/lang/String;I)V"), env->NewStringUTF(payload.json.c_str()), (jint) payload.audioSsrc);
++    jstring json = env->NewStringUTF(payload.json.c_str());
++    env->CallVoidMethod(globalRef, env->GetMethodID(NativeInstanceClass, "onEmitJoinPayload", "(Ljava/lang/String;I)V"), json, (jint) payload.audioSsrc);
++    env->DeleteLocalRef(json);
+ }
+ 
+ extern "C"
+@@ -1268,9 +1274,15 @@ JNIEXPORT void JNICALL Java_org_telegram_messenger_voip_NativeInstance_stopNativ
+     instance->nativeInstance->stop([instance](const FinalState& finalState) {
+         JNIEnv *env = webrtc::AttachCurrentThreadIfNeeded();
+         jobject globalRef = ((AndroidContext *) instance->_platformContext.get())->getJavaPeerInstance();
+-        const std::string &path = tgvoip::jni::JavaStringToStdString(env, JavaObject(env, globalRef).getStringField("persistentStateFilePath"));
++        jclass globalClass = env->GetObjectClass(globalRef);
++        jstring pathString = JavaObject(env, globalRef, globalClass).getStringField("persistentStateFilePath");
++        const std::string path = tgvoip::jni::JavaStringToStdString(env, pathString);
++        env->DeleteLocalRef(pathString);
++        env->DeleteLocalRef(globalClass);
+         savePersistentState(path.c_str(), finalState.persistentState);
+-        env->CallVoidMethod(globalRef, env->GetMethodID(NativeInstanceClass, "onStop", "(Lorg/telegram/messenger/voip/Instance$FinalState;)V"), asJavaFinalState(env, finalState));
++        jobject javaFinalState = asJavaFinalState(env, finalState);
++        env->CallVoidMethod(globalRef, env->GetMethodID(NativeInstanceClass, "onStop", "(Lorg/telegram/messenger/voip/Instance$FinalState;)V"), javaFinalState);
++        env->DeleteLocalRef(javaFinalState);
+         delete instance;
+     });
+ }

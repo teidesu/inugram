@@ -1,0 +1,148 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:21:21 +0300
+Subject: fix tgnet native buffer and handshake leaks
+
+---
+ TMessagesProj/jni/tgnet/ConnectionSession.cpp       |  6 +++---
+ TMessagesProj/jni/tgnet/Handshake.cpp               | 11 ++++++++++-
+ .../java/org/telegram/tgnet/ConnectionsManager.java | 13 ++++++++++++-
+ 3 files changed, 25 insertions(+), 5 deletions(-)
+
+diff --git a/TMessagesProj/jni/tgnet/ConnectionSession.cpp b/TMessagesProj/jni/tgnet/ConnectionSession.cpp
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/tgnet/ConnectionSession.cpp
++++ b/TMessagesProj/jni/tgnet/ConnectionSession.cpp
+@@ -123,13 +123,13 @@ NetworkMessage *ConnectionSession::generateConfirmationRequest() {
+     if (!messagesIdsForConfirmation.empty()) {
+         TL_msgs_ack *msgAck = new TL_msgs_ack();
+         msgAck->msg_ids.insert(msgAck->msg_ids.begin(), messagesIdsForConfirmation.begin(), messagesIdsForConfirmation.end());
+-        NativeByteBuffer *os = new NativeByteBuffer(true);
+-        msgAck->serializeToStream(os);
++        NativeByteBuffer os(true);
++        msgAck->serializeToStream(&os);
+         networkMessage = new NetworkMessage();
+         networkMessage->message = std::unique_ptr<TL_message>(new TL_message);
+         networkMessage->message->msg_id = ConnectionsManager::getInstance(instanceNum).generateMessageId();
+         networkMessage->message->seqno = generateMessageSeqNo(false);
+-        networkMessage->message->bytes = os->capacity();
++        networkMessage->message->bytes = os.capacity();
+         networkMessage->message->body = std::unique_ptr<TLObject>(msgAck);
+         messagesIdsForConfirmation.clear();
+     }
+diff --git a/TMessagesProj/jni/tgnet/Handshake.cpp b/TMessagesProj/jni/tgnet/Handshake.cpp
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/tgnet/Handshake.cpp
++++ b/TMessagesProj/jni/tgnet/Handshake.cpp
+@@ -646,6 +646,7 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
+ 
+         if (!hashVerified) {
+             if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: can't decode DH params, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
++            tmpAesKeyAndIv->reuse();
+             beginHandshake(false);
+             return;
+         }
+@@ -653,11 +654,12 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
+         bool error = false;
+         NativeByteBuffer *answerWithHash = new NativeByteBuffer(result->encrypted_answer->bytes + SHA_DIGEST_LENGTH, result->encrypted_answer->length - SHA_DIGEST_LENGTH);
+         uint32_t constructor = answerWithHash->readUint32(&error);
+-        TL_server_DH_inner_data *dhInnerData = TL_server_DH_inner_data::TLdeserialize(answerWithHash, constructor, currentDatacenter->instanceNum, error);
++        std::unique_ptr<TL_server_DH_inner_data> dhInnerData(TL_server_DH_inner_data::TLdeserialize(answerWithHash, constructor, currentDatacenter->instanceNum, error));
+         delete answerWithHash;
+ 
+         if (error || dhInnerData == nullptr) {
+             if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: can't parse decoded DH params, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
++            tmpAesKeyAndIv->reuse();
+             beginHandshake(false);
+             return;
+         }
+@@ -667,18 +669,21 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
+             dhInnerData->dh_prime == nullptr ||
+             dhInnerData->g_a == nullptr) {
+             if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: incomplete decoded DH params, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
++            tmpAesKeyAndIv->reuse();
+             beginHandshake(false);
+             return;
+         }
+ 
+         if (!authNonce->isEqualTo(dhInnerData->nonce.get())) {
+             if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: invalid DH nonce, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
++            tmpAesKeyAndIv->reuse();
+             beginHandshake(false);
+             return;
+         }
+ 
+         if (!authServerNonce->isEqualTo(dhInnerData->server_nonce.get())) {
+             if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: invalid DH server nonce, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
++            tmpAesKeyAndIv->reuse();
+             beginHandshake(false);
+             return;
+         }
+@@ -690,6 +695,7 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
+         }
+         if (!Handshake::isGoodPrime(p, dhInnerData->g)) {
+             if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: bad prime, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
++            tmpAesKeyAndIv->reuse();
+             beginHandshake(false);
+             BN_free(p);
+             return;
+@@ -703,6 +709,7 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
+         BN_bin2bn(dhInnerData->g_a->bytes, dhInnerData->g_a->length, g_a);
+         if (!isGoodGaAndGb(g_a, p)) {
+             if (LOGS_ENABLED) DEBUG_E("account%u dc%u handshake: bad prime and g_a, type = %d", currentDatacenter->instanceNum, currentDatacenter->datacenterId, handshakeType);
++            tmpAesKeyAndIv->reuse();
+             beginHandshake(false);
+             BN_free(p);
+             BN_free(g_a);
+@@ -716,6 +723,7 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
+         }
+         if (!BN_set_word(g, dhInnerData->g)) {
+             if (LOGS_ENABLED) DEBUG_E("OpenSSL error at BN_set_word(g_b, dhInnerData->g)");
++            tmpAesKeyAndIv->reuse();
+             beginHandshake(false);
+             BN_free(g);
+             BN_free(g_a);
+@@ -733,6 +741,7 @@ void Handshake::processHandshakeResponse_serverDHParams(TLObject *message, int64
+         BIGNUM *g_b = BN_new();
+         if (!BN_mod_exp(g_b, g, b, p, bnContext)) {
+             if (LOGS_ENABLED) DEBUG_E("OpenSSL error at BN_mod_exp(g_b, g, b, p, bnContext)");
++            tmpAesKeyAndIv->reuse();
+             beginHandshake(false);
+             BN_free(g);
+             BN_free(g_a);
+diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
++++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
+@@ -450,10 +450,13 @@ public class ConnectionsManager extends BaseController {
+         if (BuildVars.LOGS_ENABLED) {
+             FileLog.d("send request " + object + " with token = " + requestToken);
+         }
++        NativeByteBuffer buffer = null;
++        boolean resourcesFreed = false;
+         try {
+-            NativeByteBuffer buffer = new NativeByteBuffer(object.getObjectSize());
++            buffer = new NativeByteBuffer(object.getObjectSize());
+             object.serializeToStream(buffer);
+             object.freeResources();
++            resourcesFreed = true;
+ 
+             long startRequestTime = 0;
+             if (BuildVars.DEBUG_PRIVATE_VERSION && BuildVars.LOGS_ENABLED || (connectionType & ConnectionTypeDownload) != 0) {
+@@ -537,8 +540,16 @@ public class ConnectionsManager extends BaseController {
+                 }
+             }
+             native_sendRequest(currentAccount, buffer.address, flags, datacenterId, connectionType, immediate, requestToken, downloadSize);
++            buffer = null;
+         } catch (Exception e) {
+             FileLog.e(e);
++            if (buffer != null) {
++                buffer.reuse();
++                requestCallbacks.remove(requestToken);
++            }
++            if (!resourcesFreed && object != null) {
++                object.freeResources();
++            }
+         }
+     }
+ 
