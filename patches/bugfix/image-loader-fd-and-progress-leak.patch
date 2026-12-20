@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:16:07 +0300
+Subject: close RandomAccessFile in fillPhotoSizeWithBytes and clear HttpFileTask fileProgresses
+
+---
+ .../src/main/java/org/telegram/messenger/ImageLoader.java    | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageLoader.java
+@@ -4013,10 +4013,12 @@ public class ImageLoader {
+                         AndroidUtilities.runOnUIThread(runnable, 1000);
+                     } else {
+                         httpFileLoadTasksByKeys.remove(oldTask.url);
++                        Utilities.stageQueue.postRunnable(() -> fileProgresses.remove(oldTask.url));
+                         NotificationCenter.getInstance(oldTask.currentAccount).postNotificationName(NotificationCenter.httpFileDidFailedLoad, oldTask.url, 0);
+                     }
+                 } else if (reason == 2) {
+                     httpFileLoadTasksByKeys.remove(oldTask.url);
++                    Utilities.stageQueue.postRunnable(() -> fileProgresses.remove(oldTask.url));
+                     File file = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), Utilities.MD5(oldTask.url) + "." + oldTask.ext);
+                     String result = oldTask.tempFile.renameTo(file) ? file.toString() : oldTask.tempFile.toString();
+                     NotificationCenter.getInstance(oldTask.currentAccount).postNotificationName(NotificationCenter.httpFileDidLoad, oldTask.url, result);
+@@ -4210,8 +4212,7 @@ public class ImageLoader {
+             return;
+         }
+         File file = FileLoader.getInstance(UserConfig.selectedAccount).getPathToAttach(photoSize, true);
+-        try {
+-            RandomAccessFile f = new RandomAccessFile(file, "r");
++        try (RandomAccessFile f = new RandomAccessFile(file, "r")) {
+             int len = (int) f.length();
+             if (len < 20000) {
+                 photoSize.bytes = new byte[(int) f.length()];

@@ -1,0 +1,85 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:11:12 +0300
+Subject: clear static LaunchActivity alerts ref, destroy PhotoViewer captions, and destroy showAsSheet child fragments
+
+---
+ .../org/telegram/ui/ActionBar/BaseFragment.java    | 14 ++++++++++++++
+ .../main/java/org/telegram/ui/LaunchActivity.java  |  3 +++
+ .../src/main/java/org/telegram/ui/PhotoViewer.java | 10 ++++++++++
+ 3 files changed, 27 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
+@@ -1179,6 +1179,7 @@ public abstract class BaseFragment {
+         actionBarLayout[0].setIsSheet(true);
+         LaunchActivity.instance.sheetFragmentsStack.add(actionBarLayout[0]);
+         fragment.onTransitionAnimationStart(true, false);
++        final INavigationLayout sheetLayout = actionBarLayout[0];
+         bottomSheet[0] = new BottomSheet(getParentActivity(), true, fragment.getResourceProvider()) {
+             {
+                 occupyNavigationBar = params != null && params.occupyNavigationBar;
+@@ -1191,6 +1192,19 @@ public abstract class BaseFragment {
+                 containerView = view;
+                 setApplyBottomPadding(false);
+                 setOnDismissListener(dialog -> {
++                    java.util.List<BaseFragment> sheetStack = sheetLayout.getFragmentStack();
++                    if (sheetStack != null && !sheetStack.isEmpty()) {
++                        ArrayList<BaseFragment> remaining = new ArrayList<>(sheetStack);
++                        for (int i = remaining.size() - 1; i >= 0; i--) {
++                            BaseFragment child = remaining.get(i);
++                            if (child == null || child == fragment || child.isFinished) {
++                                continue;
++                            }
++                            child.onPause();
++                            child.onFragmentDestroy();
++                        }
++                        sheetStack.clear();
++                    }
+                     fragment.onPause();
+                     fragment.onFragmentDestroy();
+                     if (params != null && params.onDismiss != null) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
+@@ -7204,6 +7204,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+             debugThemeReceiver = null;
+         }
+ 
++        if (staticInstanceForAlerts == this) {
++            staticInstanceForAlerts = null;
++        }
+         if (activeInstanceCount == 0) {
+             onDestroyStaticResources();
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -4836,6 +4836,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         }
+         desu.inugram.helpers.media.CropDebugHelper.onReparent(parentActivity, activity, photoCropView, containerView);
+         inBubbleMode = activity instanceof BubbleActivity;
++        AndroidUtilities.cancelRunOnUIThread(retryPlayerCaptionsVideo);
++        if (playerCaptions != null) {
++            playerCaptions.destroy();
++            playerCaptions = null;
++        }
+         parentActivity = activity;
+         activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
+         touchSlop = ViewConfiguration.get(parentActivity).getScaledTouchSlop();
+@@ -19094,6 +19099,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             session.dismiss();
+         }
+         removeObservers();
++        AndroidUtilities.cancelRunOnUIThread(retryPlayerCaptionsVideo);
++        if (playerCaptions != null) {
++            playerCaptions.destroy();
++            playerCaptions = null;
++        }
+         releasePlayer(false);
+         try {
+             if (windowView.getParent() != null) {

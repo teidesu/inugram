@@ -1,0 +1,370 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:16:07 +0300
+Subject: fix parentObjectReferences, DownloadController observer, file stream, and upload buffer leaks
+
+---
+ .../messenger/DownloadController.java         | 62 ++++++++-----
+ .../telegram/messenger/FileLoadOperation.java | 30 ++++---
+ .../org/telegram/messenger/FileLoader.java    | 86 +++++++++++++++----
+ .../messenger/FileUploadOperation.java        |  5 ++
+ 4 files changed, 130 insertions(+), 53 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/DownloadController.java
+@@ -32,8 +32,11 @@ import org.telegram.ui.LaunchActivity;
+ import java.io.File;
+ import java.lang.ref.WeakReference;
+ import java.util.ArrayList;
++import java.util.Collections;
+ import java.util.HashMap;
+ import java.util.Locale;
++import java.util.Set;
++import java.util.WeakHashMap;
+ 
+ public class DownloadController extends BaseController implements NotificationCenter.NotificationCenterDelegate {
+ 
+@@ -69,7 +72,7 @@ public class DownloadController extends BaseController implements NotificationCe
+     private HashMap<Pair<Long, Integer>, DownloadObject> downloadQueuePairs = new HashMap<>();
+ 
+     private HashMap<String, ArrayList<WeakReference<FileDownloadProgressListener>>> loadingFileObservers = new HashMap<>();
+-    private HashMap<String, ArrayList<MessageObject>> loadingFileMessagesObservers = new HashMap<>();
++    private HashMap<String, Set<MessageObject>> loadingFileMessagesObservers = new HashMap<>();
+     private SparseArray<String> observersByTag = new SparseArray<>();
+     private boolean listenerInProgress = false;
+     private HashMap<String, FileDownloadProgressListener> addLaterArray = new HashMap<>();
+@@ -455,6 +458,7 @@ public class DownloadController extends BaseController implements NotificationCe
+         videoDownloadQueue.clear();
+         downloadQueueKeys.clear();
+         downloadQueuePairs.clear();
++        loadingFileMessagesObservers.clear();
+         typingTimes.clear();
+     }
+ 
+@@ -1247,9 +1251,10 @@ public class DownloadController extends BaseController implements NotificationCe
+         }
+         arrayList.add(new WeakReference<>(observer));
+         if (messageObject != null) {
+-            ArrayList<MessageObject> messageObjects = loadingFileMessagesObservers.get(fileName);
++            Set<MessageObject> messageObjects = loadingFileMessagesObservers.get(fileName);
+             if (messageObjects == null) {
+-                messageObjects = new ArrayList<>();
++                loadingFileMessagesObservers.values().removeIf(Set::isEmpty);
++                messageObjects = Collections.newSetFromMap(new WeakHashMap<>());
+                 loadingFileMessagesObservers.put(fileName, messageObjects);
+             }
+             messageObjects.add(messageObject);
+@@ -1320,10 +1325,9 @@ public class DownloadController extends BaseController implements NotificationCe
+         } else if (id == NotificationCenter.fileLoaded || id == NotificationCenter.httpFileDidLoad) {
+             listenerInProgress = true;
+             String fileName = (String) args[0];
+-            ArrayList<MessageObject> messageObjects = loadingFileMessagesObservers.get(fileName);
++            Set<MessageObject> messageObjects = loadingFileMessagesObservers.get(fileName);
+             if (messageObjects != null) {
+-                for (int a = 0, size = messageObjects.size(); a < size; a++) {
+-                    MessageObject messageObject = messageObjects.get(a);
++                for (MessageObject messageObject : messageObjects) {
+                     messageObject.mediaExists = true;
+                 }
+                 loadingFileMessagesObservers.remove(fileName);
+@@ -1472,11 +1476,13 @@ public class DownloadController extends BaseController implements NotificationCe
+             if (!contains) {
+                 downloadingFiles.add(0, parentObject);
+                 getMessagesStorage().getStorageQueue().postRunnable(() -> {
++                    NativeByteBuffer data = null;
++                    SQLitePreparedStatement state = null;
+                     try {
+-                        NativeByteBuffer data = new NativeByteBuffer(parentObject.messageOwner.getObjectSize());
++                        data = new NativeByteBuffer(parentObject.messageOwner.getObjectSize());
+                         parentObject.messageOwner.serializeToStream(data);
+ 
+-                        SQLitePreparedStatement state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO downloading_documents VALUES(?, ?, ?, ?, ?)");
++                        state = getMessagesStorage().getDatabase().executeFast("REPLACE INTO downloading_documents VALUES(?, ?, ?, ?, ?)");
+                         state.bindByteBuffer(1, data);
+                         state.bindInteger(2, parentObject.getDocument().dc_id);
+                         state.bindLong(3, parentObject.getDocument().id);
+@@ -1484,10 +1490,15 @@ public class DownloadController extends BaseController implements NotificationCe
+                         state.bindLong(5, System.currentTimeMillis());
+ 
+                         state.step();
+-                        state.dispose();
+-                        data.reuse();
+                     } catch (Exception e) {
+                         FileLog.e(e);
++                    } finally {
++                        if (state != null) {
++                            state.dispose();
++                        }
++                        if (data != null) {
++                            data.reuse();
++                        }
+                     }
+                 });
+             }
+@@ -1613,30 +1624,37 @@ public class DownloadController extends BaseController implements NotificationCe
+             ArrayList<MessageObject> downloadingMessages = new ArrayList<>();
+             ArrayList<MessageObject> recentlyDownloadedMessages = new ArrayList<>();
+             ArrayList<MessageObject> newMessages = new ArrayList<>();
++            SQLiteCursor cursor2 = null;
+             try {
+                 getMessagesStorage().getDatabase().executeFast("DELETE FROM downloading_documents WHERE state = 1 AND rowid NOT IN (SELECT rowid FROM downloading_documents WHERE state = 1 ORDER BY date DESC LIMIT 100)").stepThis().dispose();
+-                SQLiteCursor cursor2 = getMessagesStorage().getDatabase().queryFinalized("SELECT data, state FROM downloading_documents ORDER BY date DESC");
++                cursor2 = getMessagesStorage().getDatabase().queryFinalized("SELECT data, state FROM downloading_documents ORDER BY date DESC");
+                 while (cursor2.next()) {
+                     NativeByteBuffer data = cursor2.byteBufferValue(0);
+                     int state = cursor2.intValue(1);
+                     if (data != null) {
+-                        TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
+-                        if (message != null) {
+-                            message.readAttachPath(data, UserConfig.getInstance(currentAccount).clientUserId);
+-                            MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
+-                            newMessages.add(messageObject);
+-                            if (state == 0) {
+-                                downloadingMessages.add(messageObject);
+-                            } else {
+-                                recentlyDownloadedMessages.add(messageObject);
++                        try {
++                            TLRPC.Message message = TLRPC.Message.TLdeserialize(data, data.readInt32(false), false);
++                            if (message != null) {
++                                message.readAttachPath(data, UserConfig.getInstance(currentAccount).clientUserId);
++                                MessageObject messageObject = new MessageObject(currentAccount, message, false, false);
++                                newMessages.add(messageObject);
++                                if (state == 0) {
++                                    downloadingMessages.add(messageObject);
++                                } else {
++                                    recentlyDownloadedMessages.add(messageObject);
++                                }
+                             }
++                        } finally {
++                            data.reuse();
+                         }
+-                        data.reuse();
+                     }
+                 }
+-                cursor2.dispose();
+             } catch (Exception e) {
+                 FileLog.e(e);
++            } finally {
++                if (cursor2 != null) {
++                    cursor2.dispose();
++                }
+             }
+ 
+             getFileLoader().checkMediaExistance(downloadingMessages);
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
+@@ -654,8 +654,18 @@ public class FileLoadOperation {
+                             }
+                             filePartsStream.seek(0);
+                             filePartsStream.write(filesQueueByteBuffer.buf, 0, bufferSize);
++                        }
++                    } catch (Exception e) {
++                        FileLog.e(e, false);
++                        if (AndroidUtilities.isENOSPC(e)) {
++                            LaunchActivity.checkFreeDiscSpaceStatic(1);
++                        } else if (AndroidUtilities.isEROFS(e)) {
++                            SharedConfig.checkSdCard(cacheFileFinal);
++                        }
++                    } finally {
++                        synchronized (FileLoadOperation.this) {
+                             writingToFilePartsStream = false;
+-                            if (closeFilePartsStreamOnWriteEnd) {
++                            if (closeFilePartsStreamOnWriteEnd && filePartsStream != null) {
+                                 try {
+                                     filePartsStream.getFD().sync();
+                                 } catch (Exception e) {
+@@ -666,17 +676,14 @@ public class FileLoadOperation {
+                                 } catch (Exception e) {
+                                     FileLog.e(e);
+                                 }
+-                                filePartsStream.close();
++                                try {
++                                    filePartsStream.close();
++                                } catch (Exception e) {
++                                    FileLog.e(e);
++                                }
+                                 filePartsStream = null;
+                             }
+                         }
+-                    } catch (Exception e) {
+-                        FileLog.e(e, false);
+-                        if (AndroidUtilities.isENOSPC(e)) {
+-                            LaunchActivity.checkFreeDiscSpaceStatic(1);
+-                        } else if (AndroidUtilities.isEROFS(e)) {
+-                            SharedConfig.checkSdCard(cacheFileFinal);
+-                        }
+                     }
+                     totalTime += System.currentTimeMillis() - time;
+                 });
+@@ -1652,10 +1659,9 @@ public class FileLoadOperation {
+                 File cacheFileTempLocal = cacheFileTempFinal;
+                 if (cacheFileTempLocal != null) {
+                     if (ungzip) {
+-                        try {
+-                            GZIPInputStream gzipInputStream = new GZIPInputStream(new FileInputStream(cacheFileTempLocal));
++                        try (FileInputStream fileInputStream = new FileInputStream(cacheFileTempLocal);
++                             GZIPInputStream gzipInputStream = new GZIPInputStream(fileInputStream)) {
+                             FileLoader.copyFile(gzipInputStream, cacheFileGzipTemp, 1024 * 1024 * 2);
+-                            gzipInputStream.close();
+                             cacheFileTempLocal.delete();
+                             cacheFileTempLocal = cacheFileGzipTemp;
+                             ungzip = false;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
+@@ -22,9 +22,14 @@ import java.io.FileOutputStream;
+ import java.io.IOException;
+ import java.io.InputStream;
+ import java.nio.ByteBuffer;
++import java.lang.ref.Reference;
++import java.lang.ref.ReferenceQueue;
++import java.lang.ref.WeakReference;
+ import java.util.ArrayList;
+ import java.util.HashMap;
++import java.util.LinkedHashMap;
+ import java.util.LinkedList;
++import java.util.Map;
+ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.concurrent.CountDownLatch;
+ import java.util.regex.Matcher;
+@@ -225,8 +230,27 @@ public class FileLoader extends BaseController {
+     private static SparseArray<File> mediaDirs = null;
+     private FileLoaderDelegate delegate = null;
+ 
++    private static final int MAX_RECENT_PARENT_OBJECTS = 128;
++
++    private static final class ParentObjectReference extends WeakReference<Object> {
++        private final int reference;
++
++        private ParentObjectReference(int reference, Object referent, ReferenceQueue<Object> queue) {
++            super(referent, queue);
++            this.reference = reference;
++        }
++    }
++
+     private int lastReferenceId;
+-    private final ConcurrentHashMap<Integer, Object> parentObjectReferences = new ConcurrentHashMap<>();
++    private final Object parentObjectReferencesLock = new Object();
++    private final HashMap<Integer, ParentObjectReference> parentObjectReferences = new HashMap<>();
++    private final ReferenceQueue<Object> parentObjectReferenceQueue = new ReferenceQueue<>();
++    private final LinkedHashMap<Integer, Object> recentParentObjects = new LinkedHashMap<Integer, Object>(16, 0.75f, true) {
++        @Override
++        protected boolean removeEldestEntry(Map.Entry<Integer, Object> eldest) {
++            return size() > MAX_RECENT_PARENT_OBJECTS;
++        }
++    };
+ 
+     private static final FileLoader[] Instance = new FileLoader[UserConfig.MAX_ACCOUNT_COUNT];
+ 
+@@ -279,13 +303,37 @@ public class FileLoader extends BaseController {
+     }
+ 
+     public int getFileReference(Object parentObject) {
+-        int reference = lastReferenceId++;
+-        parentObjectReferences.put(reference, parentObject);
+-        return reference;
++        synchronized (parentObjectReferencesLock) {
++            purgeParentObjectReferences();
++            int reference = lastReferenceId++;
++            if (parentObject != null) {
++                parentObjectReferences.put(reference, new ParentObjectReference(reference, parentObject, parentObjectReferenceQueue));
++                recentParentObjects.put(reference, parentObject);
++            }
++            return reference;
++        }
+     }
+ 
+     public Object getParentObject(int reference) {
+-        return parentObjectReferences.get(reference);
++        synchronized (parentObjectReferencesLock) {
++            purgeParentObjectReferences();
++            ParentObjectReference parentObjectReference = parentObjectReferences.get(reference);
++            Object parentObject = parentObjectReference != null ? parentObjectReference.get() : null;
++            if (parentObject != null) {
++                recentParentObjects.put(reference, parentObject);
++            }
++            return parentObject;
++        }
++    }
++
++    private void purgeParentObjectReferences() {
++        Reference<?> polled;
++        while ((polled = parentObjectReferenceQueue.poll()) != null) {
++            ParentObjectReference parentObjectReference = (ParentObjectReference) polled;
++            if (parentObjectReferences.get(parentObjectReference.reference) == parentObjectReference) {
++                parentObjectReferences.remove(parentObjectReference.reference);
++            }
++        }
+     }
+ 
+     public void setLoadingVideoInternal(TLRPC.Document document, boolean player) {
+@@ -1788,20 +1836,20 @@ public class FileLoader extends BaseController {
+     }
+ 
+     public static boolean copyFile(InputStream sourceFile, File destFile, int maxSize) throws IOException {
+-        FileOutputStream out = new FileOutputStream(destFile);
+-        byte[] buf = new byte[4096];
+-        int len;
+-        int totalLen = 0;
+-        while ((len = sourceFile.read(buf)) > 0) {
+-            Thread.yield();
+-            out.write(buf, 0, len);
+-            totalLen += len;
+-            if (maxSize > 0 && totalLen >= maxSize) {
+-                break;
+-            }
+-        }
+-        out.getFD().sync();
+-        out.close();
++        try (FileOutputStream out = new FileOutputStream(destFile)) {
++            byte[] buf = new byte[4096];
++            int len;
++            int totalLen = 0;
++            while ((len = sourceFile.read(buf)) > 0) {
++                Thread.yield();
++                out.write(buf, 0, len);
++                totalLen += len;
++                if (maxSize > 0 && totalLen >= maxSize) {
++                    break;
++                }
++            }
++            out.getFD().sync();
++        }
+         return true;
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
+@@ -305,6 +305,7 @@ public class FileUploadOperation {
+ 
+         final int currentRequestBytes;
+         final byte[] currentRequestIv;
++        NativeByteBuffer requestBuffer = null;
+         try {
+             started = true;
+             if (stream == null) {
+@@ -513,6 +514,7 @@ public class FileUploadOperation {
+                 toAdd += 16 - currentRequestBytes % 16;
+             }
+             NativeByteBuffer sendBuffer = new NativeByteBuffer(currentRequestBytes + toAdd);
++            requestBuffer = sendBuffer;
+             if (nextPartFirst || currentRequestBytes != uploadChunkSize || estimatedSize == 0 && totalPartsCount == currentPartNum + 1) {
+                 if (uploadFirstPartLater) {
+                     nextPartFirst = true;
+@@ -559,6 +561,9 @@ public class FileUploadOperation {
+             readBytesCount += currentRequestBytes;
+         } catch (Exception e) {
+             FileLog.e(e);
++            if (requestBuffer != null) {
++                requestBuffer.reuse();
++            }
+             desu.inugram.helpers.media.MediaSendDebugHelper.onUploadFailed(uploadingFilePath, e);
+             state = 4;
+             delegate.didFailedUploadingFile(this);

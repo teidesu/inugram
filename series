@@ -511,3 +511,13 @@ bugfix/converted-video-upload.patch
 bugfix/video-size-estimate.patch
 bugfix/archived-secret-chats-in-folders.patch
 bugfix/attach-hd-chip-deselect.patch
+bugfix/shared-media-leaks.patch
+bugfix/activity-and-sheet-leaks.patch
+bugfix/ui-emoji-and-spoiler-leaks.patch
+bugfix/storage-cursor-leaks.patch
+bugfix/file-loader-leaks.patch
+bugfix/image-loader-fd-and-progress-leak.patch
+bugfix/dictation-and-pkpass-leaks.patch
+bugfix/mediacodec-video-leaks.patch
+bugfix/animated-file-drawable-leak.patch
+bugfix/story-leaks.patch

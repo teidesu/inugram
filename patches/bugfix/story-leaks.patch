@@ -1,0 +1,203 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:19:22 +0300
+Subject: fix StoryWaveEffectView GL/SurfaceTexture/window and StoryCaptions stream/codec leaks
+
+---
+ .../ui/Stories/StoryWaveEffectView.java       | 85 ++++++++++++++-----
+ .../ui/Stories/recorder/StoryCaptions.java    | 42 +++++++--
+ 2 files changed, 98 insertions(+), 29 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryWaveEffectView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryWaveEffectView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryWaveEffectView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryWaveEffectView.java
+@@ -25,6 +25,7 @@ import androidx.annotation.NonNull;
+ 
+ import org.telegram.messenger.AndroidUtilities;
+ import org.telegram.messenger.DispatchQueue;
++import org.telegram.messenger.FileLog;
+ import org.telegram.messenger.LiteMode;
+ import org.telegram.messenger.SharedConfig;
+ import org.telegram.messenger.Utilities;
+@@ -271,20 +272,25 @@ public class StoryWaveEffectView extends TextureView implements TextureView.Surf
+         @Override
+         public void run() {
+             running = true;
+-            eglSetup(surfaceTexture);
+-            final long maxdt = (long) (1000L / Math.max(30, AndroidUtilities.screenRefreshRate));
+-            start = System.currentTimeMillis();
+-            while (running) {
+-                long start = System.currentTimeMillis();
+-                drawFrame();
+-                long dt = System.currentTimeMillis() - start;
+-                if (dt < maxdt - 1) {
+-                    try {
+-                        Thread.sleep(maxdt - 1 - dt);
+-                    } catch (Exception ignore) {}
++            try {
++                eglSetup(surfaceTexture);
++                final long maxdt = (long) (1000L / Math.max(30, AndroidUtilities.screenRefreshRate));
++                start = System.currentTimeMillis();
++                while (running) {
++                    long start = System.currentTimeMillis();
++                    drawFrame();
++                    long dt = System.currentTimeMillis() - start;
++                    if (dt < maxdt - 1) {
++                        try {
++                            Thread.sleep(maxdt - 1 - dt);
++                        } catch (Exception ignore) {}
++                    }
+                 }
++            } catch (Throwable e) {
++                FileLog.e(e);
++            } finally {
++                cleanup();
+             }
+-            cleanup();
+         }
+ 
+         private void eglSetup(SurfaceTexture surface) {
+@@ -446,16 +452,55 @@ public class StoryWaveEffectView extends TextureView implements TextureView.Surf
+         private void cleanup() {
+             running = false;
+ 
+-            egl.eglMakeCurrent(eglDisplay, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_CONTEXT);
+-            egl.eglDestroySurface(eglDisplay, eglSurface);
+-            egl.eglDestroyContext(eglDisplay, eglContext);
+-            egl.eglTerminate(eglDisplay);
+-
+-            GLES20.glDeleteProgram(program);
++            if (bitmap != null) {
++                if (!bitmap.isRecycled()) {
++                    bitmap.recycle();
++                }
++                bitmap = null;
++            }
++            if (inited) {
++                if (program != 0) {
++                    GLES20.glDeleteProgram(program);
++                    program = 0;
++                }
++                if (textureId[0] != 0) {
++                    GLES20.glDeleteTextures(1, textureId, 0);
++                    textureId[0] = 0;
++                }
++                inited = false;
++            }
++            if (egl != null && eglDisplay != null && eglDisplay != EGL10.EGL_NO_DISPLAY) {
++                egl.eglMakeCurrent(eglDisplay, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_CONTEXT);
++                if (eglSurface != null && eglSurface != EGL10.EGL_NO_SURFACE) {
++                    egl.eglDestroySurface(eglDisplay, eglSurface);
++                    eglSurface = null;
++                }
++                if (eglContext != null && eglContext != EGL10.EGL_NO_CONTEXT) {
++                    egl.eglDestroyContext(eglDisplay, eglContext);
++                    eglContext = null;
++                }
++                egl.eglTerminate(eglDisplay);
++                eglDisplay = null;
++            }
+ 
++            final SurfaceTexture st = surfaceTexture;
++            surfaceTexture = null;
+             AndroidUtilities.runOnUIThread(() -> {
+-                WindowManager windowManager = (WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE);
+-                windowManager.removeView(StoryWaveEffectView.this);
++                try {
++                    WindowManager windowManager = (WindowManager) getContext().getSystemService(Context.WINDOW_SERVICE);
++                    if (windowManager != null && StoryWaveEffectView.this.getParent() != null) {
++                        windowManager.removeView(StoryWaveEffectView.this);
++                    }
++                } catch (Exception e) {
++                    FileLog.e(e);
++                }
++                if (st != null) {
++                    try {
++                        st.release();
++                    } catch (Exception e) {
++                        FileLog.e(e);
++                    }
++                }
+             });
+         }
+     }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
+@@ -62,6 +62,10 @@ public class StoryCaptions {
+         String key();
+         /** Gives {@code extractor} the video; returns what to close when it's done with (or null). */
+         java.io.Closeable open(MediaExtractor extractor) throws java.io.IOException;
++        /** Gives {@code extractor} the video, notifying {@code onCreated} before {@code setDataSource} so callers can close it on throw or destroy. */
++        default java.io.Closeable open(MediaExtractor extractor, org.telegram.messenger.Utilities.Callback<java.io.Closeable> onCreated) throws java.io.IOException {
++            return open(extractor);
++        }
+     }
+ 
+     /** A video that is all on the device. */
+@@ -97,7 +101,13 @@ public class StoryCaptions {
+ 
+             @Override
+             public java.io.Closeable open(MediaExtractor extractor) throws java.io.IOException {
++                return open(extractor, null);
++            }
++
++            @Override
++            public java.io.Closeable open(MediaExtractor extractor, org.telegram.messenger.Utilities.Callback<java.io.Closeable> onCreated) throws java.io.IOException {
+                 final StreamSource source = new StreamSource(uri, size);
++                if (onCreated != null) onCreated.run(source);
+                 extractor.setDataSource(source);
+                 return source;
+             }
+@@ -808,12 +818,21 @@ public class StoryCaptions {
+         final MediaExtractor extractor = new MediaExtractor();
+         MediaCodec codec = null;
+         java.io.Closeable source = null;
++        final java.io.Closeable[] created = new java.io.Closeable[1];
+         try {
+-            source = file.open(extractor);
+-            if (owner != null && source != null) {
+-                owner.activeSources.add(source);
+-                if (owner.destroyed) source.close();
+-            }
++            if (owner != null && owner.destroyed) return null;
++            source = file.open(extractor, c -> {
++                created[0] = c;
++                if (owner != null) {
++                    owner.activeSources.add(c);
++                    if (owner.destroyed) {
++                        try {
++                            c.close();
++                        } catch (Throwable ignore) {}
++                    }
++                }
++            });
++            if (owner != null && owner.destroyed) return null;
+             MediaFormat format = null;
+             for (int i = 0; i < extractor.getTrackCount(); i++) {
+                 final MediaFormat f = extractor.getTrackFormat(i);
+@@ -896,13 +915,18 @@ public class StoryCaptions {
+             }
+             return count == 0 ? null : Arrays.copyOf(out, count);
+         } finally {
+-            try {
+-                if (codec != null) {
++            if (codec != null) {
++                try {
+                     codec.stop();
+-                    codec.release();
++                } catch (Throwable ignore) {
++                } finally {
++                    try {
++                        codec.release();
++                    } catch (Throwable ignore) {}
+                 }
+-            } catch (Throwable ignore) {}
++            }
+             extractor.release();
++            if (source == null) source = created[0];
+             if (source != null) {
+                 if (owner != null) owner.activeSources.remove(source);
+                 try {

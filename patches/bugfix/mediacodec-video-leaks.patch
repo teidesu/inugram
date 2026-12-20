@@ -1,0 +1,326 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: w2ppx <very@eepy.today>
+Date: Sat, 12 Dec 2026 22:17:44 +0300
+Subject: release MediaCodec, AudioRecoder, MediaMuxer, OutputSurface SurfaceTexture, and CameraView write queue
+
+---
+ .../telegram/messenger/MediaController.java   |  9 ++-
+ .../telegram/messenger/camera/CameraView.java | 55 +++++++++++++------
+ .../messenger/video/AudioDecoder.java         | 27 +++++++--
+ .../messenger/video/AudioRecoder.java         | 16 +++++-
+ .../video/MediaCodecVideoConvertor.java       | 15 ++++-
+ .../messenger/video/OutputSurface.java        | 37 ++++++++-----
+ 6 files changed, 115 insertions(+), 44 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
+@@ -7171,8 +7171,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+         String cacheKey = width + "" + height + "" + bitrate + tryHevc;
+         Integer cachedBitrate = cachedEncoderBitrates.get(cacheKey);
+         if (cachedBitrate != null) return cachedBitrate;
++        MediaCodec encoder = null;
+         try {
+-            MediaCodec encoder = null;
+             if (tryHevc) {
+                 try {
+                     encoder = MediaCodec.createEncoderByType("video/hevc");
+@@ -7190,10 +7190,15 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+             encoder.configure(outputFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+             int encoderBitrate = (int) (encoder.getOutputFormat().getInteger(MediaFormat.KEY_BIT_RATE));
+             cachedEncoderBitrates.put(cacheKey, encoderBitrate);
+-            encoder.release();
+             return encoderBitrate;
+         } catch (Exception e) {
+             return bitrate;
++        } finally {
++            if (encoder != null) {
++                try {
++                    encoder.release();
++                } catch (Exception ignore) {}
++            }
+         }
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/camera/CameraView.java
+@@ -2882,35 +2882,48 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
+             if (videoEncoder != null) {
+                 try {
+                     videoEncoder.stop();
+-                    videoEncoder.release();
+-                    videoEncoder = null;
+                 } catch (Exception e) {
+                     FileLog.e(e);
++                } finally {
++                    try {
++                        videoEncoder.release();
++                    } catch (Exception e) {
++                        FileLog.e(e);
++                    }
++                    videoEncoder = null;
+                 }
+             }
+             if (audioEncoder != null) {
+                 try {
+                     audioEncoder.stop();
+-                    audioEncoder.release();
+-                    audioEncoder = null;
+                 } catch (Exception e) {
+                     FileLog.e(e);
++                } finally {
++                    try {
++                        audioEncoder.release();
++                    } catch (Exception e) {
++                        FileLog.e(e);
++                    }
++                    audioEncoder = null;
+                 }
+             }
+-            CountDownLatch countDownLatch = new CountDownLatch(1);
+-            fileWriteQueue.postRunnable(() -> {
++            if (fileWriteQueue != null && mediaMuxer != null) {
++                CountDownLatch countDownLatch = new CountDownLatch(1);
++                fileWriteQueue.postRunnable(() -> {
++                    try {
++                        mediaMuxer.finishMovie();
++                    } catch (Exception e) {
++                        e.printStackTrace();
++                    }
++                    countDownLatch.countDown();
++                });
+                 try {
+-                    mediaMuxer.finishMovie();
+-                } catch (Exception e) {
++                    countDownLatch.await();
++                } catch (InterruptedException e) {
+                     e.printStackTrace();
+                 }
+-                countDownLatch.countDown();
+-            });
+-            try {
+-                countDownLatch.await();
+-            } catch (InterruptedException e) {
+-                e.printStackTrace();
+             }
++            releaseFileWriteQueue();
+ 
+             if (writingToDifferentFile) {
+                 if (!fileToWrite.renameTo(videoFile)) {
+@@ -3302,12 +3315,17 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
+             }
+         }
+ 
++        private void releaseFileWriteQueue() {
++            DispatchQueue queue = fileWriteQueue;
++            fileWriteQueue = null;
++            if (queue != null) {
++                queue.postRunnable(queue::recycle);
++            }
++        }
++
+         @Override
+         protected void finalize() throws Throwable {
+-            if (fileWriteQueue != null) {
+-                fileWriteQueue.recycle();
+-                fileWriteQueue = null;
+-            }
++            releaseFileWriteQueue();
+             try {
+                 if (eglDisplay != EGL14.EGL_NO_DISPLAY) {
+                     EGL14.eglMakeCurrent(eglDisplay, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_SURFACE, EGL14.EGL_NO_CONTEXT);
+@@ -3356,6 +3374,7 @@ public class CameraView extends FrameLayout implements TextureView.SurfaceTextur
+                     } catch (Exception e) {
+                         FileLog.e(e);
+                         encoder.handleStopRecording(0);
++                        encoder.releaseFileWriteQueue();
+                         Looper.myLooper().quit();
+                     }
+                     break;
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/AudioDecoder.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/AudioDecoder.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/video/AudioDecoder.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/AudioDecoder.java
+@@ -286,7 +286,13 @@ public class AudioDecoder {
+                 // Did we get all output from decoder?
+                 if ((outputBufferInfo.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0)
+                     decodingDone = true;
+-                if (data.byteBuffer.remaining() > 0) currentOutputDone = true;
++                if (data.byteBuffer.remaining() > 0) {
++                    currentOutputDone = true;
++                } else if (!decodingDone) {
++                    decoder.releaseOutputBuffer(outputBufferIndex, false);
++                    data.byteBuffer = null;
++                    data.index = -1;
++                }
+             }
+ 
+         }
+@@ -309,9 +315,22 @@ public class AudioDecoder {
+     }
+ 
+     public void release() {
+-        stop();
+-        decoder.release();
+-        extractor.release();
++        try {
++            stop();
++        } catch (Exception ignore) {
++        } finally {
++            try {
++                decoder.release();
++            } catch (Exception e) {
++                FileLog.e(e);
++            } finally {
++                try {
++                    extractor.release();
++                } catch (Exception e) {
++                    FileLog.e(e);
++                }
++            }
++        }
+     }
+ 
+     public static class DecodedBufferData {
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/AudioRecoder.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/AudioRecoder.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/video/AudioRecoder.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/AudioRecoder.java
+@@ -77,11 +77,21 @@ public class AudioRecoder {
+     public void release() {
+         try {
+             encoder.stop();
+-            for (int i = 0; i < audioInputs.size(); i++) {
+-                audioInputs.get(i).release();
+-            }
+         } catch (Exception e) {
+             FileLog.e(e);
++        } finally {
++            try {
++                encoder.release();
++            } catch (Exception e) {
++                FileLog.e(e);
++            }
++            for (int i = 0; i < audioInputs.size(); i++) {
++                try {
++                    audioInputs.get(i).release();
++                } catch (Exception e) {
++                    FileLog.e(e);
++                }
++            }
+         }
+     }
+ 
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java
+@@ -121,6 +121,7 @@ public class MediaCodecVideoConvertor {
+         MediaCodec decoder = null;
+         InputSurface inputSurface = null;
+         OutputSurface outputSurface = null;
++        AudioRecoder audioRecoder = null;
+         MediaCodec.BufferInfo info = null;
+         try {
+             info = new MediaCodec.BufferInfo();
+@@ -130,7 +131,6 @@ public class MediaCodecVideoConvertor {
+             int prependHeaderSize = 0;
+             endPresentationTime = duration * 1000;
+             checkConversionCanceled();
+-            AudioRecoder audioRecoder = null;
+ 
+             if (isPhoto) {
+                 try {
+@@ -356,6 +356,7 @@ public class MediaCodecVideoConvertor {
+                 }
+                 if (audioRecoder != null) {
+                     audioRecoder.release();
++                    audioRecoder = null;
+                 }
+                 checkConversionCanceled();
+             } else {
+@@ -923,6 +924,7 @@ public class MediaCodecVideoConvertor {
+                     }
+                     if (audioRecoder != null) {
+                         audioRecoder.release();
++                        audioRecoder = null;
+                     }
+                     checkConversionCanceled();
+                 } else {
+@@ -978,6 +980,10 @@ public class MediaCodecVideoConvertor {
+                 }
+                 inputSurface = null;
+             }
++            if (audioRecoder != null) {
++                audioRecoder.release();
++                audioRecoder = null;
++            }
+         }
+ 
+         if (error && !legacyCodecSetup && (callback == null || !callback.checkConversionCanceled())) {
+@@ -1266,8 +1272,11 @@ public class MediaCodecVideoConvertor {
+ 
+         public void finishMovie() throws Exception {
+             if (mediaMuxer != null) {
+-                mediaMuxer.stop();
+-                mediaMuxer.release();
++                try {
++                    mediaMuxer.stop();
++                } finally {
++                    mediaMuxer.release();
++                }
+             } else if (mp4Builder != null) {
+                 mp4Builder.finishMovie();
+             }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/OutputSurface.java b/TMessagesProj/src/main/java/org/telegram/messenger/video/OutputSurface.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/video/OutputSurface.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/OutputSurface.java
+@@ -116,21 +116,30 @@ public class OutputSurface implements SurfaceTexture.OnFrameAvailableListener {
+ //            EGL14.eglDestroyContext(mEGLDisplay, mEGLContext);
+ //        }
+ //        }
+-        if (mTextureRender != null) {
+-            mTextureRender.release();
+-        }
+-        mSurface.release();
+-        if (frameAvailableThread != null) {
+-            frameAvailableThread.quitSafely();
+-            frameAvailableThread = null;
++        try {
++            if (mTextureRender != null) {
++                mTextureRender.release();
++            }
++        } finally {
++            if (mSurface != null) {
++                mSurface.release();
++            }
++            if (mSurfaceTexture != null) {
++                mSurfaceTexture.setOnFrameAvailableListener(null);
++                mSurfaceTexture.release();
++            }
++            if (frameAvailableThread != null) {
++                frameAvailableThread.quitSafely();
++                frameAvailableThread = null;
++            }
++            mEGLDisplay = null;
++            mEGLContext = null;
++            mEGLSurface = null;
++            mEGL = null;
++            mTextureRender = null;
++            mSurface = null;
++            mSurfaceTexture = null;
+         }
+-        mEGLDisplay = null;
+-        mEGLContext = null;
+-        mEGLSurface = null;
+-        mEGL = null;
+-        mTextureRender = null;
+-        mSurface = null;
+-        mSurfaceTexture = null;
+     }
+ 
+ //    public void makeCurrent() {
