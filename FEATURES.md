@@ -461,6 +461,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - playing round video staying in place while the messages stretch on overscroll
 - round video playing as a black circle and never ending when the floating player had just handed it over to the chat
 - converted videos failing to send (and to resend) when they come out much larger than estimated
+- estimated size of converted videos not including the audio
 - phantom message selection after back-gesture swipe over a reply header (leaked long-press timer)
 - fix deeplinking to a non-primary album member sometimes mis-anchoring
 - a bunch of stock memory/resource leaks (incl. `NativeByteBuffer` wrapper pool growing unbounded on write-heavy threads, reply-line sticker emoji never detaching and pinning closed chats via the global emoji cache, story viewer input/mention observers, `BotLocation` caching an activity context, saved messages tag hint timers re-posting forever after the chat is closed, detached/measuring message cells registering animated emoji in the global cache, instant view sheets never unregistering their observers)

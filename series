@@ -508,3 +508,4 @@ feature/classic-channel-bottom-bar.patch
 bugfix/round-video-overscroll.patch
 bugfix/round-video-black.patch
 bugfix/converted-video-upload.patch
+bugfix/video-size-estimate.patch
