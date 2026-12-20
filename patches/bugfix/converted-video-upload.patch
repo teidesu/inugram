@@ -1,0 +1,107 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sun, 20 Dec 2026 16:09:24 +0400
+Subject: fix converted videos failing to upload when they come out larger than estimated
+
+---
+ .../org/telegram/messenger/FileLoader.java    |  4 +-
+ .../messenger/FileUploadOperation.java        | 61 +++++++++++--------
+ 2 files changed, 39 insertions(+), 26 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
+@@ -418,7 +418,9 @@ public class FileLoader extends BaseController {
+             if (esimated != 0) {
+                 Long finalSize = uploadSizes.get(location);
+                 if (finalSize != null) {
+-                    esimated = 0;
++                    if (new File(location).length() == finalSize) {
++                        esimated = 0;
++                    }
+                     uploadSizes.remove(location);
+                 }
+             }
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
+@@ -155,34 +155,40 @@ public class FileUploadOperation {
+                 if (BuildVars.LOGS_ENABLED) {
+                     FileLog.d("network changed to slow = " + slowNetwork);
+                 }
+-                for (int a = 0; a < requestTokens.size(); a++) {
+-                    ConnectionsManager.getInstance(currentAccount).cancelRequest(requestTokens.valueAt(a), true);
+-                }
+-                requestTokens.clear();
+-                cleanup();
+-                isLastPart = false;
+-                nextPartFirst = false;
+-                requestNum = 0;
+-                currentPartNum = 0;
+-                readBytesCount = 0;
+-                uploadedBytesCount = 0;
+-                saveInfoTimes = 0;
+-                key = null;
+-                iv = null;
+-                ivChange = null;
+-                currentUploadRequetsCount = 0;
+-                Arrays.fill(uploadRequestsPerConnection, 0);
+-                lastSavedPartNum = 0;
+-                uploadFirstPartLater = false;
+-                cachedResults.clear();
+-
+-                operationGuid++;
+-                for (int a = 0, count = (slowNetwork ? initialRequestsSlowNetworkCount : initialRequestsCount); a < count; a++) {
+-                    startUploadRequest();
+-                }
++                inu_restartUpload();
+             }
+         });
++    }
++
++    private void inu_restartUpload() {
+         AndroidUtilities.runOnUIThread(() -> uiRequestTokens.clear());
++        for (int a = 0; a < requestTokens.size(); a++) {
++            ConnectionsManager.getInstance(currentAccount).cancelRequest(requestTokens.valueAt(a), true);
++        }
++        requestTokens.clear();
++        cleanup();
++        AutoDeleteMediaTask.lockFile(uploadingFilePath);
++        isLastPart = false;
++        nextPartFirst = false;
++        requestNum = 0;
++        currentPartNum = 0;
++        readBytesCount = 0;
++        uploadedBytesCount = 0;
++        saveInfoTimes = 0;
++        key = null;
++        iv = null;
++        ivChange = null;
++        fingerprint = 0;
++        currentUploadRequetsCount = 0;
++        Arrays.fill(uploadRequestsPerConnection, 0);
++        lastSavedPartNum = 0;
++        uploadFirstPartLater = estimatedSize != 0 && !isEncrypted;
++        cachedResults.clear();
++
++        operationGuid++;
++        for (int a = 0, count = (slowNetwork ? initialRequestsSlowNetworkCount : initialRequestsCount); a < count; a++) {
++            startUploadRequest();
++        }
+     }
+ 
+     public void cancel() {
+@@ -248,6 +254,11 @@ public class FileUploadOperation {
+                 }
+             }
+             availableSize = finalSize > 0 ? finalSize : newAvailableSize;
++            if (state == 1 && started && !isBigFile && !forceSmallFile && availableSize > 10 * 1024 * 1024) {
++                isBigFile = true;
++                inu_restartUpload();
++                return;
++            }
+             if (currentUploadRequetsCount < maxRequestsCount) {
+                 startUploadRequest();
+             }
