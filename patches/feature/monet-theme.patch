@@ -7,7 +7,7 @@ Subject: monet theme, almost directly ported from NagramX
  .../org/telegram/messenger/MessageObject.java | 10 +--
  .../messenger/MessagesController.java         | 24 +++---
  .../telegram/messenger/RichMessageLayout.java |  2 +-
- .../java/org/telegram/ui/ActionBar/Theme.java | 77 ++++++++++++++++++-
+ .../java/org/telegram/ui/ActionBar/Theme.java | 78 ++++++++++++++++++-
  .../telegram/ui/ActionBar/ThemeColors.java    | 16 ++++
  .../telegram/ui/Adapters/DialogsAdapter.java  |  8 +-
  .../telegram/ui/Cells/ChatMessageCell.java    |  4 +-
@@ -18,7 +18,7 @@ Subject: monet theme, almost directly ported from NagramX
  .../java/org/telegram/ui/DialogsActivity.java | 13 +++-
  .../org/telegram/ui/MainTabsActivity.java     |  2 +-
  .../code/highlight/CodeHighlighting.java      | 50 ++++++++----
- 14 files changed, 177 insertions(+), 51 deletions(-)
+ 14 files changed, 178 insertions(+), 51 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 index 0000000..0000000 100644
@@ -253,7 +253,15 @@ index 0000000..0000000 100644
                  }
              }
              if (oldEditor != null) {
-@@ -7308,6 +7371,12 @@ public class Theme {
+@@ -5899,6 +5962,7 @@ public class Theme {
+         applyDialogsTheme();
+         applyProfileTheme();
+         applyChatTheme(false, bg);
++        org.telegram.ui.Stories.StoriesUtilities.updateColors();
+         boolean checkNavigationBarColor = !hasPreviousTheme;
+         AndroidUtilities.runOnUIThread(() -> NotificationCenter.getGlobalInstance().postNotificationName(NotificationCenter.didSetNewTheme, false, checkNavigationBarColor));
+     }
+@@ -7308,6 +7372,12 @@ public class Theme {
              int currentPosition = 0;
              if (assetName != null) {
                  file = getAssetFile(assetName);
@@ -266,7 +274,7 @@ index 0000000..0000000 100644
              }
              stream = new FileInputStream(file);
              int idx;
-@@ -7340,6 +7409,10 @@ public class Theme {
+@@ -7340,6 +7410,10 @@ public class Theme {
                                      } catch (Exception ignore) {
                                          value = Utilities.parseInt(param);
                                      }
