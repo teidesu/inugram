@@ -186,6 +186,10 @@ export const forkSyncFiles: ForkSyncFile[] = [
     target: 'TMessagesProj/src/main/res/values-zh-rCN',
   },
   {
+    source: 'src/res/values-zh-rTW/strings_inu.xml',
+    target: 'TMessagesProj/src/main/res/values-zh-rTW',
+  },
+  {
     source: 'src/res/values-tr/strings_inu.xml',
     target: 'TMessagesProj/src/main/res/values-tr',
   },
