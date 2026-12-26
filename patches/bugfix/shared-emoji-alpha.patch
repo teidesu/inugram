@@ -1,0 +1,77 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sun, 27 Dec 2026 02:53:11 +0400
+Subject: fix: emojis disappear after one is faded out
+
+---
+ .../java/org/telegram/messenger/CompoundEmoji.java   | 12 +++---------
+ .../src/main/java/org/telegram/messenger/Emoji.java  |  4 +++-
+ 2 files changed, 6 insertions(+), 10 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/CompoundEmoji.java b/TMessagesProj/src/main/java/org/telegram/messenger/CompoundEmoji.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/CompoundEmoji.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/CompoundEmoji.java
+@@ -170,6 +170,7 @@ public class CompoundEmoji {
+         private View parent;
+         private AnimatedFloat leftUpdateT, rightUpdateT;
+         private DrawableInfo newLeft, newRight;
++        private int inu_alpha = 255;
+ 
+         public CompoundEmojiDrawable(DrawableInfo left, DrawableInfo right) {
+             this.left = left;
+@@ -273,15 +274,8 @@ public class CompoundEmoji {
+             final Bitmap leftBitmap = info.getBitmap();
+             if (leftBitmap != null) {
+                 Paint currentPaint = info.placeholder ? placeholderPaint : paint;
+-                int wasAlpha = 0xFF;
+-                if (alpha < 1) {
+-                    wasAlpha = currentPaint.getAlpha();
+-                    currentPaint.setAlpha((int) (wasAlpha * alpha));
+-                }
++                currentPaint.setAlpha((int) (inu_alpha * alpha));
+                 canvas.drawBitmap(leftBitmap, null, bounds, currentPaint);
+-                if (alpha < 1) {
+-                    currentPaint.setAlpha(wasAlpha);
+-                }
+             }
+         }
+ 
+@@ -292,7 +286,7 @@ public class CompoundEmoji {
+ 
+         @Override
+         public void setAlpha(int alpha) {
+-            paint.setAlpha(alpha);
++            inu_alpha = alpha;
+         }
+ 
+         @Override
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java b/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java
+@@ -295,6 +295,7 @@ public class Emoji {
+         private static Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
+         private static Rect rect = new Rect();
+         private boolean invert;
++        private int inu_alpha = 255;
+ 
+         public SimpleEmojiDrawable(DrawableInfo i, boolean invert) {
+             info = i;
+@@ -337,6 +338,7 @@ public class Emoji {
+                     canvas.save();
+                     canvas.scale(-1, 1, b.centerX(), b.centerY());
+                 }
++                paint.setAlpha(inu_alpha);
+                 canvas.drawBitmap(emojiBmp[info.page][info.page2], null, b, paint);
+                 if (invert) {
+                     canvas.restore();
+@@ -351,7 +353,7 @@ public class Emoji {
+ 
+         @Override
+         public void setAlpha(int alpha) {
+-            paint.setAlpha(alpha);
++            inu_alpha = alpha;
+         }
+ 
+         @Override
