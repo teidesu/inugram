@@ -13,3 +13,4 @@ CLAUDE.local.md
 src/native/target
 src/native/vendor
 out
+.direnv
