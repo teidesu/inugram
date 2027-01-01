@@ -9,6 +9,7 @@ Subject: change app name to Inugram
  .../messenger/ContactsController.java         | 10 +++---
  .../telegram/messenger/LocaleController.java  | 15 +++++++--
  .../telegram/messenger/MediaController.java   | 22 ++++++-------
+ .../org/telegram/ui/ActionBar/ActionBar.java  |  4 +--
  .../java/org/telegram/ui/DialogsActivity.java |  6 +++-
  .../telegram/ui/LauncherIconController.java   |  6 ++--
  .../ui/Stories/DialogStoriesCell.java         | 23 ++++++++-----
@@ -31,7 +32,7 @@ Subject: change app name to Inugram
  TMessagesProj/src/main/res/xml/auth.xml       |  2 +-
  .../src/main/res/xml/sync_contacts.xml        |  2 +-
  .../org/telegram/tasks/TelegramStringsTask.kt |  8 +++--
- 27 files changed, 148 insertions(+), 79 deletions(-)
+ 28 files changed, 150 insertions(+), 81 deletions(-)
  create mode 100644 TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_stock.xml
  create mode 100644 TMessagesProj/src/main/res/mipmap-anydpi-v26/ic_launcher_stock_round.xml
 
@@ -280,6 +281,21 @@ index 0000000..0000000 100644
                  contentValues.put(MediaStore.MediaColumns.RELATIVE_PATH, dirDest + File.separator);
                  uriToInsert = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
                  contentValues.put(MediaStore.Audio.Media.DISPLAY_NAME, filename);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
+@@ -545,8 +545,8 @@ public class ActionBar extends FrameLayout implements FactorAnimator.Target, The
+                     TextPaint textPaint = titleView.getTextPaint();
+                     textPaint.getFontMetricsInt(fontMetricsInt);
+                     textPaint.getTextBounds((String) titleView.getText(), 0, 1, rect);
+-                    int x = titleView.getTextStartX() + Theme.getCurrentHolidayDrawableXOffset() + (rect.width() - (drawable.getIntrinsicWidth() + Theme.getCurrentHolidayDrawableXOffset())) / 2;
+-                    int y = titleView.getTextStartY() + Theme.getCurrentHolidayDrawableYOffset() + (int) Math.ceil((titleView.getTextHeight() - rect.height()) / 2.0f) + (int) (dp(8) * (1f - titlesContainer.getScaleY()));
++                    int x = titleView.getTextStartX() + (int) titlesContainer.getTranslationX() + Theme.getCurrentHolidayDrawableXOffset() + (rect.width() - (drawable.getIntrinsicWidth() + Theme.getCurrentHolidayDrawableXOffset())) / 2;
++                    int y = titleView.getTextStartY() + (int) titlesContainer.getTranslationY() + Theme.getCurrentHolidayDrawableYOffset() + (int) Math.ceil((titleView.getTextHeight() - rect.height()) / 2.0f) + (int) (dp(8) * (1f - titlesContainer.getScaleY()));
+                     drawable.setBounds(x, y - drawable.getIntrinsicHeight(), x + drawable.getIntrinsicWidth(), y);
+                     drawable.setAlpha((int) (255 * titlesContainer.getAlpha() * titleView.getAlpha()));
+                     drawable.draw(canvas);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
