@@ -1,0 +1,39 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 03:37:17 +0400
+Subject: fix: wrong recent chats shown as selected in share sheet search
+
+---
+ .../src/main/java/org/telegram/ui/Components/ShareAlert.java | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
+@@ -2124,6 +2124,9 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+         if (searchAdapter != null && searchAdapter.categoryAdapter != null) {
+             searchAdapter.categoryAdapter.notifyItemRangeChanged(0, searchAdapter.categoryAdapter.getItemCount());
+         }
++        if (searchAdapter != null && searchAdapter.recentDialogsStartRow >= 0) {
++            searchAdapter.notifyItemRangeChanged(searchAdapter.recentDialogsStartRow, recentSearchObjects.size());
++        }
+     }
+ 
+     private boolean isBotForumWithNotEmptyTopics(TLGen_User user) {
+@@ -3730,6 +3733,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                     if (holder.itemView instanceof ProfileSearchCell) {
+                         ((ProfileSearchCell) holder.itemView).setData(object, ec, name, null, false, false);
+                         ((ProfileSearchCell) holder.itemView).useSeparator = position < getItemCount() - 2;
++                        ((ProfileSearchCell) holder.itemView).setChecked(ec == null && selectedDialogs.indexOfKey(id) >= 0, false);
+                     } else if (holder.itemView instanceof ShareDialogCell) {
+                         ((ShareDialogCell) holder.itemView).setDialog(id, selectedDialogs.indexOfKey(id) >= 0, name);
+                     }
+@@ -3766,6 +3770,7 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+                 if (holder.itemView instanceof ProfileSearchCell) {
+                     ((ProfileSearchCell) holder.itemView).setData(object, ec, name, null, false, false);
+                     ((ProfileSearchCell) holder.itemView).useSeparator = position < getItemCount() - 2;
++                    ((ProfileSearchCell) holder.itemView).setChecked(selectedDialogs.indexOfKey(id) >= 0, false);
+                 } else if (holder.itemView instanceof ShareDialogCell) {
+                     ((ShareDialogCell) holder.itemView).setDialog(id, selectedDialogs.indexOfKey(id) >= 0, name);
+                 }

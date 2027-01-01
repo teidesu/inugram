@@ -523,3 +523,4 @@ bugfix/inline-music-covers.patch
 feature/paint-paste-image.patch
 bugfix/paint-clear-all-selection.patch
 bugfix/paint-photo-picker-theme.patch
+bugfix/share-alert-recent-selection.patch
