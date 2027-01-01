@@ -1,0 +1,57 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 02:38:47 +0400
+Subject: fix chat keyboard getting lost after opening a photo from the attach sheet
+
+---
+ .../main/java/org/telegram/ui/ChatActivity.java  | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -9412,7 +9412,7 @@ public class ChatActivity extends BaseFragment implements
+     @Nullable
+     private WindowInsetsCompat getChatWindowInsets(@Nullable WindowInsetsCompat insets) {
+         if (insets != null && (chatAttachAlert != null
+-                && (chatAttachAlert.isShowing() && !chatAttachAlert.isDismissed() || chatAttachAlert.isGramSendDismissalInProgress()) || inu_isImeOwnedByVisibleDialog())) {
++                && (inu_isAttachAlertOpen() && !chatAttachAlert.isDismissed() || chatAttachAlert.isGramSendDismissalInProgress()) || inu_isImeOwnedByVisibleDialog())) {
+             // The attachment sheet owns this IME; it must not move the chat behind it.
+             return new WindowInsetsCompat.Builder(insets)
+                 .setInsets(WindowInsetsCompat.Type.ime(), Insets.NONE)
+@@ -9422,6 +9422,14 @@ public class ChatActivity extends BaseFragment implements
+         return insets;
+     }
+ 
++    private boolean inu_isAttachAlertOpen() {
++        if (chatAttachAlert == null) return false;
++        if (chatAttachAlert.isShowing()) return true;
++        // Dialog.isShowing() is false while the decor view is hidden, even though the window is still there
++        final View decorView = chatAttachAlert.getWindow() == null ? null : chatAttachAlert.getWindow().peekDecorView();
++        return decorView != null && decorView.isAttachedToWindow();
++    }
++
+     private boolean inu_isImeOwnedByVisibleDialog() {
+         if (visibleDialog == null || !visibleDialog.isShowing() || visibleDialog.getWindow() == null) return false;
+         final int flags = visibleDialog.getWindow().getAttributes().flags;
+@@ -13876,6 +13884,10 @@ public class ChatActivity extends BaseFragment implements
+ 
+     public boolean needEnterText() {
+         boolean keyboardVisible = chatActivityEnterView.isKeyboardVisible();
++        if (!keyboardVisible && inu_isAttachAlertOpen() && !chatAttachAlert.isFocusable()) {
++            final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(fragmentView);
++            keyboardVisible = insets != null && insets.isVisible(WindowInsetsCompat.Type.ime());
++        }
+         if (keyboardVisible) {
+             chatActivityEnterView.showEmojiView();
+             openKeyboardOnAttachMenuClose = true;
+@@ -19149,7 +19161,7 @@ public class ChatActivity extends BaseFragment implements
+ 
+         @Override
+         public int measureKeyboardHeight() {
+-            if (chatAttachAlert != null && chatAttachAlert.isShowing()) {
++            if (inu_isAttachAlertOpen()) {
+                 return keyboardHeight = 0;
+             }
+             return super.measureKeyboardHeight();
