@@ -18,6 +18,7 @@ const verName = `${appVerName}-${shortSha}`
 const verCode = buildNum
 const apkFullName = `inugram-${verName}-${verCode}-full.apk`
 const apkPluginlessName = `inugram-${verName}-${verCode}-pluginless.apk`
+const apkFdroidName = `inugram-${verName}-${verCode}-fdroid.apk`
 const tag = `v${appVerName}-${buildNum}`
 
 const out = {
@@ -28,6 +29,7 @@ const out = {
   'ver-code': String(verCode),
   'apk-full-name': apkFullName,
   'apk-pluginless-name': apkPluginlessName,
+  'apk-fdroid-name': apkFdroidName,
   tag,
 }
 
