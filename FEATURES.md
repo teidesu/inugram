@@ -136,6 +136,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - "Save to Gallery" / "Save to Downloads" for not yet downloaded media (downloads first, also in albums and selection mode; documents no longer need a second attempt)
 - "Send without pack" in the sticker preview menu: re-uploads the sticker (once, later sends reuse the upload) so it arrives without a link to its pack
 - customizable message context menu - reorder and hide items + long-tap forward/reply items + quick actions row (*ported from [NagramX](https://github.com/risin42/NagramX)*)
+- long-tap "Copy Link" in the message menu to copy the private `t.me/c/…` link, even in public groups/channels
 - customizable chat menu + extra actions:
   - Recent actions
   - Go to beginning

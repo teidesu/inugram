@@ -1918,6 +1918,8 @@ object ChatHelper {
                 true
             }
 
+            ChatActivity.OPTION_COPY_LINK -> copyPrivateMessageLink(activity, message)
+
             // #if PLUGINS
             ChatActivity.OPTION_TRANSLATE -> {
                 val providers = PluginTranslation.providers.filter { it.session.canDispatch() }
@@ -1973,6 +1975,33 @@ object ChatHelper {
         }
     }
 
+    private fun copyPrivateMessageLink(activity: ChatActivity, message: MessageObject): Boolean {
+        val controller = MessagesController.getInstance(activity.currentAccount)
+        val isCommentsHeader = activity.isComments && message === activity.replyingMessageObject
+        var chat = if (isCommentsHeader) activity.replyOriginalChat else activity.currentChat
+        var id = if (isCommentsHeader) activity.replyOriginalMessageId else message.id
+        // #if PLUGINS
+        if (activity.chatMode == ChatActivity.inu_MODE_PLUGIN_HISTORY) {
+            chat = controller.getChat(-message.dialogId)
+            id = message.realId
+        }
+        // #endif
+        if (!ChatObject.isChannel(chat) || id <= 0) return false
+
+        val threadId = activity.threadId
+        val path = when {
+            isCommentsHeader || ChatObject.isMonoForum(chat) -> "$id"
+            activity.isTopic && threadId != 0L && threadId != id.toLong() -> "$threadId/$id"
+            activity.isReplyChatComment -> "$id?thread=$threadId"
+            else -> "$id"
+        }
+        val copied = AndroidUtilities.addToClipboard("https://${controller.linkPrefix}/c/${chat.id}/$path")
+        activity.closeMenu()
+        if (copied && BulletinFactory.canShowBulletin(activity)) {
+            BulletinFactory.of(activity).createCopyLinkBulletin(!activity.isThreadChat).show()
+        }
+        return true
+    }
 
     private inline fun openLongTapSubmenu(
         activity: ChatActivity,
