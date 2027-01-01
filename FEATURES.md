@@ -434,6 +434,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - admin logs scroll jumping when loading events
 - fix glitch when quickly dismissing photo editor after cropping
 - persist crop when rotating photo in photo editor
+- photo picker opened from the photo editor having a light background when using a light theme
 - "Clear all" in the photo and story editors leaving the selection frame of the removed item on screen
 - photo viewer crop showing a black screen, captions going missing and broken pip transitions after the viewer moves to another activity
 - chat preview no longer marks visible reactions/poll votes as read

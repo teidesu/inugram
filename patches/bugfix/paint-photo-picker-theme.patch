@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 03:29:57 +0400
+Subject: fix: light background in the photo picker opened from photo editor
+
+---
+ .../ui/Components/Paint/Views/LPhotoPaintView.java    | 11 +++++++++--
+ 1 file changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
+@@ -107,6 +107,7 @@ import org.telegram.ui.Components.SizeNotifierFrameLayoutPhoto;
+ import org.telegram.ui.Components.ThanosEffect;
+ import org.telegram.ui.Components.blur3.drawable.BlurredBackgroundDrawable;
+ import org.telegram.ui.PhotoViewer;
++import org.telegram.ui.Stories.DarkThemeResourceProvider;
+ import org.telegram.ui.Stories.recorder.CaptionsController;
+ import org.telegram.ui.Stories.recorder.EmojiBottomSheet;
+ 
+@@ -1602,6 +1603,12 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+     }
+ 
+     private void showPhotoAlert() {
++        final Theme.ResourcesProvider pickerResourcesProvider = new DarkThemeResourceProvider() {
++            @Override
++            public boolean isDark() {
++                return true;
++            }
++        };
+         ChatAttachAlert chatAttachAlert = new ChatAttachAlert(getContext(), new ChatActivity(null) {
+             @Override
+             public long getDialogId() {
+@@ -1610,7 +1617,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+ 
+             @Override
+             public Theme.ResourcesProvider getResourceProvider() {
+-                return resourcesProvider;
++                return pickerResourcesProvider;
+             }
+ 
+             @Override
+@@ -1633,7 +1640,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+                 return false;
+             }
+ 
+-        }, false, false, false, resourcesProvider);
++        }, false, false, false, pickerResourcesProvider);
+         chatAttachAlert.setupPhotoPicker(LocaleController.getString(R.string.AddImage));
+         chatAttachAlert.setDelegate(new ChatAttachAlert.ChatAttachViewDelegate() {
+             long start;
