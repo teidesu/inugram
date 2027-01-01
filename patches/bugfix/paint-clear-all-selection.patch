@@ -1,0 +1,56 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 03:25:59 +0400
+Subject: fix: clear all in photo editor not deselecting the current item
+
+---
+ .../telegram/ui/Components/Paint/Views/LPhotoPaintView.java  | 5 ++++-
+ .../java/org/telegram/ui/Stories/recorder/PaintView.java     | 5 ++++-
+ 2 files changed, 8 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
+@@ -656,6 +656,9 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+                 onBrushSelected(Brush.BRUSHES_LIST.get(0));
+             }
+             renderView.clearAll();
++            if (currentEntityView != null) {
++                selectEntity(null);
++            }
+             undoStore.reset();
+             entitiesView.removeAllViews();
+         });
+@@ -1676,7 +1679,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+         view.setScaleY(scaleY * .5f);
+         view.setAlpha(0f);
+         view.animate().scaleX(scaleX).scaleY(scaleY).alpha(1f).setInterpolator(new OvershootInterpolator(3f)).setDuration(240).withEndAction(() -> {
+-            if (view instanceof EntityView) {
++            if (view instanceof EntityView && view.getParent() != null) {
+                 ((EntityView) view).updateSelectionView();
+                 selectEntity((EntityView) view);
+             }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
+@@ -1538,6 +1538,9 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+         if (renderView != null) {
+             renderView.clearAll();
+         }
++        if (currentEntityView != null) {
++            selectEntity(null);
++        }
+         undoStore.reset();
+         entitiesView.removeAllViews();
+     }
+@@ -4770,7 +4773,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+         view.setScaleY(scaleY * .5f);
+         view.setAlpha(0f);
+         view.animate().scaleX(scaleX).scaleY(scaleY).alpha(1f).setInterpolator(new OvershootInterpolator(3f)).setDuration(240).withEndAction(() -> {
+-            if (view instanceof EntityView) {
++            if (view instanceof EntityView && view.getParent() != null) {
+                 ((EntityView) view).updateSelectionView();
+                 selectEntity((EntityView) view);
+             }
