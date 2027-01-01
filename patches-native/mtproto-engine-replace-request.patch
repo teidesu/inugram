@@ -1,0 +1,230 @@
+diff --git a/crates/mtproto-core/src/rpc/mod.rs b/crates/mtproto-core/src/rpc/mod.rs
+index fea1d28..8d1cb11 100644
+--- a/crates/mtproto-core/src/rpc/mod.rs
++++ b/crates/mtproto-core/src/rpc/mod.rs
+@@ -275,6 +275,19 @@ impl PendingRequest {
+         self.0.request
+     }
+ 
++    pub fn replace(&mut self, body: Vec<u8>) -> bool {
++        if self.0.sends != 0
++            || self.0.reached_server
++            || self.0.pending_decision.is_some()
++            || self.0.pending_verification
++            || refusal(self.0.request.id, &body).is_some()
++        {
++            return false;
++        }
++        self.0.request.body = body;
++        true
++    }
++
+     /// The host's answer to a retry question an earlier session asked. With `retry` the request goes
+     /// once its delay passed; without, the failure the question was about, to report. None, and
+     /// nothing changes, when no question is open.
+@@ -566,6 +579,44 @@ impl RpcClient {
+         }
+     }
+ 
++    pub fn replace(&mut self, id: RequestId, body: Vec<u8>) -> bool {
++        if self.handover || refusal(id, &body).is_some() {
++            return false;
++        }
++        let Some(state) = self.requests.get(&id) else {
++            return false;
++        };
++        if state.sends != 0 || state.reached_server || state.pending_decision.is_some() || state.pending_verification {
++            return false;
++        }
++        if state.in_session {
++            let initialize = state.init_generation.is_some();
++            let anonymous = if initialize && self.role == SessionRole::Cdn {
++                self.environment.as_ref().map(ApiEnvironment::anonymous)
++            } else {
++                None
++            };
++            let environment = anonymous.as_ref().or(self.environment.as_ref());
++            let without_updates = state.request.flags.without_updates
++                || environment.is_some_and(|environment| environment.disable_updates);
++            let wrapped = wrap_request(
++                &body,
++                if initialize { environment } else { None },
++                without_updates,
++                state.verification.as_ref(),
++            );
++            if !self.session.replace_pending(id.into(), wrapped) {
++                return false;
++            }
++        }
++        if let Some(state) = self.requests.get_mut(&id) {
++            state.request.body = body;
++            true
++        } else {
++            false
++        }
++    }
++
+     pub fn cancel(&mut self, id: RequestId, now: Now) -> bool {
+         let Some(state) = self.remove_request(id) else {
+             return false;
+diff --git a/crates/mtproto-core/src/session/mod.rs b/crates/mtproto-core/src/session/mod.rs
+index fd41bd5..32a7911 100644
+--- a/crates/mtproto-core/src/session/mod.rs
++++ b/crates/mtproto-core/src/session/mod.rs
+@@ -1485,6 +1485,21 @@ impl Session {
+         self.send_before(now.mono + QUERY_DELAY);
+     }
+ 
++    pub fn replace_pending(&mut self, id: QueryId, body: Vec<u8>) -> bool {
++        debug_assert!(body.len().is_multiple_of(4), "query body must be 4-byte aligned");
++        if self.sends.get(&id).copied().unwrap_or(0) != 0 {
++            return false;
++        }
++        let Some(query) = self.queries.get_mut(&id) else {
++            return false;
++        };
++        if query.state != QueryState::Pending || query.may_have_arrived || query.maybe_ran_before {
++            return false;
++        }
++        query.body = body;
++        true
++    }
++
+     pub fn cancel(&mut self, id: QueryId) -> CancelOutcome {
+         let was_full = self.in_flight_is_full();
+         // A lead stays marked: the RPC layer also takes queries back to send them again (a new initConnection
+diff --git a/crates/mtproto-engine/src/lib.rs b/crates/mtproto-engine/src/lib.rs
+index bac12ee..ea5e488 100644
+--- a/crates/mtproto-engine/src/lib.rs
++++ b/crates/mtproto-engine/src/lib.rs
+@@ -171,6 +171,16 @@ impl Engine {
+         self.post(handle, Command::Send(handle, request));
+     }
+ 
++    pub fn replace(
++        &self,
++        handle: SessionHandle,
++        id: RequestId,
++        body: Vec<u8>,
++        callback: impl FnOnce(bool) + Send + 'static,
++    ) {
++        self.post(handle, Command::Replace(handle, id, body, worker::ReplaceResponder::new(callback)));
++    }
++
+     pub fn cancel(&self, handle: SessionHandle, id: RequestId) {
+         self.post(handle, Command::Cancel(handle, id));
+     }
+diff --git a/crates/mtproto-engine/src/session_runtime.rs b/crates/mtproto-engine/src/session_runtime.rs
+index 0ebf3a1..a648268 100644
+--- a/crates/mtproto-engine/src/session_runtime.rs
++++ b/crates/mtproto-engine/src/session_runtime.rs
+@@ -526,6 +526,13 @@ impl SessionRuntime {
+         }
+     }
+ 
++    pub fn replace(&mut self, id: RequestId, body: Vec<u8>) -> bool {
++        if let Some(pending) = self.queued.iter_mut().find(|pending| pending.id() == id) {
++            return pending.replace(body);
++        }
++        self.rpc.as_mut().is_some_and(|rpc| rpc.replace(id, body))
++    }
++
+     pub fn cancel(&mut self, id: RequestId, now: Now, registry: &Registry, callbacks: &Arc<dyn EngineCallbacks>) {
+         if let Some(position) = self.queued.iter().position(|pending| pending.id() == id) {
+             self.queued.remove(position);
+diff --git a/crates/mtproto-engine/src/worker.rs b/crates/mtproto-engine/src/worker.rs
+index deae63f..e78eb0a 100644
+--- a/crates/mtproto-engine/src/worker.rs
++++ b/crates/mtproto-engine/src/worker.rs
+@@ -26,10 +26,33 @@ fn session_token(token: Token) -> Token {
+ const MAX_POLL_WAIT: f64 = 60.0;
+ const SHRINK_INTERVAL: f64 = 30.0;
+ 
++pub struct ReplaceResponder(Option<Box<dyn FnOnce(bool) + Send + 'static>>);
++
++impl ReplaceResponder {
++    pub fn new(callback: impl FnOnce(bool) + Send + 'static) -> Self {
++        Self(Some(Box::new(callback)))
++    }
++
++    pub fn respond(mut self, replaced: bool) {
++        if let Some(callback) = self.0.take() {
++            callback(replaced);
++        }
++    }
++}
++
++impl Drop for ReplaceResponder {
++    fn drop(&mut self) {
++        if let Some(callback) = self.0.take() {
++            callback(false);
++        }
++    }
++}
++
+ pub enum Command {
+     Create { handle: SessionHandle, setup: Box<SessionSetup> },
+     Destroy(SessionHandle),
+     Send(SessionHandle, RpcRequest),
++    Replace(SessionHandle, RequestId, Vec<u8>, ReplaceResponder),
+     Cancel(SessionHandle, RequestId),
+     SetPaused(SessionHandle, bool),
+     SetOnline(SessionHandle, bool),
+@@ -356,6 +379,10 @@ impl Worker {
+                         );
+                     }
+                 }
++                Command::Replace(handle, id, body, responder) => {
++                    let replaced = self.sessions.get_mut(&handle).is_some_and(|session| session.replace(id, body));
++                    responder.respond(replaced);
++                }
+                 Command::Cancel(handle, id) => {
+                     if let Some(session) = self.sessions.get_mut(&handle) {
+                         session.cancel(id, now, self.poll.registry(), &self.callbacks);
+diff --git a/crates/mtproto-ffi/include/mtproto_engine.h b/crates/mtproto-ffi/include/mtproto_engine.h
+index a812881..e02a3b3 100644
+--- a/crates/mtproto-ffi/include/mtproto_engine.h
++++ b/crates/mtproto-ffi/include/mtproto_engine.h
+@@ -331,6 +331,7 @@ void mt_stream_closed(MTEngine *engine, uint64_t stream, MTString error);
+ MTSessionHandle mt_session_create(MTEngine *engine, const MTSessionSetup *setup);
+ void mt_session_destroy(MTEngine *engine, MTSessionHandle session);
+ void mt_session_send(MTEngine *engine, MTSessionHandle session, const MTRequest *request);
++void mt_session_replace(MTEngine *engine, MTSessionHandle session, MTRequestId request, MTBytes body, void (*callback)(void *context, uint8_t replaced), void *context);
+ void mt_session_cancel(MTEngine *engine, MTSessionHandle session, MTRequestId request);
+ void mt_session_set_paused(MTEngine *engine, MTSessionHandle session, uint8_t paused);
+ void mt_session_set_online(MTEngine *engine, MTSessionHandle session, uint8_t online);
+diff --git a/crates/mtproto-ffi/src/lib.rs b/crates/mtproto-ffi/src/lib.rs
+index 62863ec..ae6cf60 100644
+--- a/crates/mtproto-ffi/src/lib.rs
++++ b/crates/mtproto-ffi/src/lib.rs
+@@ -987,6 +987,30 @@ pub unsafe extern "C" fn mt_session_send(pointer: *mut MTEngine, session: u64, v
+     }
+ }
+ 
++#[unsafe(no_mangle)]
++pub unsafe extern "C" fn mt_session_replace(
++    pointer: *mut MTEngine,
++    session: u64,
++    id: u64,
++    body: MTBytes,
++    callback: Option<unsafe extern "C" fn(*mut c_void, u8)>,
++    context: *mut c_void,
++) {
++    let Some(engine) = (unsafe { engine(pointer) }) else {
++        if let Some(cb) = callback {
++            unsafe { cb(context, 0) };
++        }
++        return;
++    };
++    let bytes = unsafe { bytes(body) };
++    let ctx = context as usize;
++    engine.replace(SessionHandle(session), RequestId(id), bytes, move |replaced| {
++        if let Some(cb) = callback {
++            unsafe { cb(ctx as *mut c_void, u8::from(replaced)) };
++        }
++    });
++}
++
+ #[unsafe(no_mangle)]
+ pub unsafe extern "C" fn mt_session_cancel(pointer: *mut MTEngine, session: u64, id: u64) {
+     if let Some(engine) = unsafe { engine(pointer) } {

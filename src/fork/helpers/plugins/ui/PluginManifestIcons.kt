@@ -14,6 +14,7 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_InputStickerSet_inputStickerSetShortName
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AnimatedEmojiDrawable
 import org.telegram.ui.Components.BackupImageView
@@ -77,7 +78,7 @@ object PluginManifestIcons {
         view.setColorFilter(null)
         val documentId = uri.getQueryParameter("id")?.toLongOrNull()
         val index = uri.getQueryParameter("idx")?.toIntOrNull()
-        val input = TLRPC.TL_inputStickerSetShortName().apply { short_name = slug }
+        val input = TLGen_InputStickerSet_inputStickerSetShortName().apply { short_name = slug }
         val set = MediaDataController.getInstance(UserConfig.selectedAccount)
             .getStickerSet(input, null, false) { fetched ->
                 if (view.tag == spec && fetched != null) showSticker(view, fetched, documentId, index)

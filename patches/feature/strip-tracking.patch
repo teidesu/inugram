@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -4445,6 +4445,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -4437,6 +4437,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      public void sendMessage(SendMessageParams sendMessageParams) {
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
          final SendMessageChatArguments sendMessageChatArguments = sendMessageParams.sendMessageChatArguments != null ?
                  sendMessageParams.sendMessageChatArguments : SendMessageChatArguments.EMPTY;
          String message = sendMessageParams.message;
-@@ -7744,6 +7745,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -7741,6 +7742,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          for (int a = 0, size = msgObjs.size(); a < size; a++) {
              putToSendingMessages(msgObjs.get(a).messageOwner, scheduled);
          }
@@ -34,7 +34,7 @@ index 0000000..0000000 100644
          if (!StarsController.getInstance(currentAccount).beforeSendingFinalRequest(request, msgObjs, () -> performSendMessageRequestMulti(request, msgObjs, originalPaths, parentObjects, delayedMessage, scheduled))) {
              return;
          }
-@@ -8135,6 +8139,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8132,6 +8136,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          }
          final TLRPC.Message newMsgObj = msgObj.messageOwner;
          putToSendingMessages(newMsgObj, scheduled);
@@ -74,21 +74,21 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -15019,6 +15019,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -15123,6 +15123,9 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {
 +        if (desu.inugram.helpers.UrlCleanerHelper.hasPendingRedirects(charSequence)) {
 +            return;
 +        }
-         if (currentEncryptedChat != null && getMessagesController().secretWebpagePreview == 0 || !inu_force && editingMessageObject != null && (!editingMessageObject.isWebpage() || editingMessageObject.messageOwner.media.webpage instanceof TLRPC.TL_webPagePending)) {
+         if (currentEncryptedChat != null && getMessagesController().secretWebpagePreview == 0 || !inu_force && editingMessageObject != null && (!editingMessageObject.isWebpage() || editingMessageObject.messageOwner.media.webpage instanceof TLGen_WebPage_webPagePending)) {
              return;
          }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -8460,6 +8460,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8850,6 +8850,7 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
              messageEditText.setLocalePreferredLineHeightForMinimumUsed(false);
          }
@@ -96,7 +96,7 @@ index 0000000..0000000 100644
          messageEditText.setDelegate(() -> {
              messageEditText.invalidateEffects();
              if (delegate != null) {
-@@ -11961,6 +11962,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12546,6 +12547,9 @@ public class ChatActivityEnterView extends FrameLayout implements
                  sendRichDraft(notify, scheduleDate, scheduleRepeatPeriod, payStars);
                  return;
              }
@@ -105,8 +105,8 @@ index 0000000..0000000 100644
 +            }
              CharSequence message = messageEditText == null ? "" : messageEditText.getTextToUse();
              if (parentFragment != null) {
-                 TLRPC.Chat chat = parentFragment.getCurrentChat();
-@@ -12223,6 +12227,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+                 TLGen_Chat chat = parentFragment.getCurrentChat();
+@@ -12816,6 +12820,9 @@ public class ChatActivityEnterView extends FrameLayout implements
          if (editingMessageObject == null) {
              return;
          }
@@ -228,7 +228,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -1744,7 +1744,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -1840,7 +1840,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                              if ((text.startsWith("http://") || text.startsWith("https://")) && !TextUtils.isEmpty(subject)) {
                                  text = subject + "\n" + text;
                              }

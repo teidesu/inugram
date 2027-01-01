@@ -157,7 +157,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperatio
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -654,8 +654,18 @@ public class FileLoadOperation {
+@@ -656,8 +656,18 @@ public class FileLoadOperation {
                              }
                              filePartsStream.seek(0);
                              filePartsStream.write(filesQueueByteBuffer.buf, 0, bufferSize);
@@ -177,7 +177,7 @@ index 0000000..0000000 100644
                                  try {
                                      filePartsStream.getFD().sync();
                                  } catch (Exception e) {
-@@ -666,17 +676,14 @@ public class FileLoadOperation {
+@@ -668,17 +678,14 @@ public class FileLoadOperation {
                                  } catch (Exception e) {
                                      FileLog.e(e);
                                  }
@@ -200,7 +200,7 @@ index 0000000..0000000 100644
                      }
                      totalTime += System.currentTimeMillis() - time;
                  });
-@@ -1652,10 +1659,9 @@ public class FileLoadOperation {
+@@ -1632,10 +1639,9 @@ public class FileLoadOperation {
                  File cacheFileTempLocal = cacheFileTempFinal;
                  if (cacheFileTempLocal != null) {
                      if (ungzip) {
@@ -217,7 +217,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -22,9 +22,14 @@ import java.io.FileOutputStream;
+@@ -23,9 +23,14 @@ import java.io.FileOutputStream;
  import java.io.IOException;
  import java.io.InputStream;
  import java.nio.ByteBuffer;
@@ -232,7 +232,7 @@ index 0000000..0000000 100644
  import java.util.concurrent.ConcurrentHashMap;
  import java.util.concurrent.CountDownLatch;
  import java.util.regex.Matcher;
-@@ -225,8 +230,27 @@ public class FileLoader extends BaseController {
+@@ -226,8 +231,27 @@ public class FileLoader extends BaseController {
      private static SparseArray<File> mediaDirs = null;
      private FileLoaderDelegate delegate = null;
  
@@ -261,7 +261,7 @@ index 0000000..0000000 100644
  
      private static final FileLoader[] Instance = new FileLoader[UserConfig.MAX_ACCOUNT_COUNT];
  
-@@ -279,13 +303,37 @@ public class FileLoader extends BaseController {
+@@ -280,13 +304,37 @@ public class FileLoader extends BaseController {
      }
  
      public int getFileReference(Object parentObject) {
@@ -303,7 +303,7 @@ index 0000000..0000000 100644
      }
  
      public void setLoadingVideoInternal(TLRPC.Document document, boolean player) {
-@@ -1788,20 +1836,20 @@ public class FileLoader extends BaseController {
+@@ -1797,20 +1845,20 @@ public class FileLoader extends BaseController {
      }
  
      public static boolean copyFile(InputStream sourceFile, File destFile, int maxSize) throws IOException {
@@ -342,7 +342,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperat
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-@@ -305,6 +305,7 @@ public class FileUploadOperation {
+@@ -311,6 +311,7 @@ public class FileUploadOperation {
  
          final int currentRequestBytes;
          final byte[] currentRequestIv;
@@ -350,7 +350,7 @@ index 0000000..0000000 100644
          try {
              started = true;
              if (stream == null) {
-@@ -513,6 +514,7 @@ public class FileUploadOperation {
+@@ -519,6 +520,7 @@ public class FileUploadOperation {
                  toAdd += 16 - currentRequestBytes % 16;
              }
              NativeByteBuffer sendBuffer = new NativeByteBuffer(currentRequestBytes + toAdd);
@@ -358,7 +358,7 @@ index 0000000..0000000 100644
              if (nextPartFirst || currentRequestBytes != uploadChunkSize || estimatedSize == 0 && totalPartsCount == currentPartNum + 1) {
                  if (uploadFirstPartLater) {
                      nextPartFirst = true;
-@@ -559,6 +561,9 @@ public class FileUploadOperation {
+@@ -565,6 +567,9 @@ public class FileUploadOperation {
              readBytesCount += currentRequestBytes;
          } catch (Exception e) {
              FileLog.e(e);

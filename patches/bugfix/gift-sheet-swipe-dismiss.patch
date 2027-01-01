@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
-@@ -375,7 +375,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
+@@ -514,7 +514,7 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
  
              @Override
              protected boolean canScroll(MotionEvent e) {

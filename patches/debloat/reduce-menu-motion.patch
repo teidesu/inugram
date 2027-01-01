@@ -20,7 +20,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenu
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
-@@ -884,7 +884,7 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -885,7 +885,7 @@ public class ActionBarMenuItem extends FrameLayout {
      private boolean toggleSubMenuInOverlay() {
          final MenuOverlayHost host = getSubMenuOverlayHost();
          final SimpleActionBarMenuOverlay overlay = host != null ? getSubMenuOverlay() : null;
@@ -29,7 +29,7 @@ index 0000000..0000000 100644
              return false;
          }
          layoutLazyItems();
-@@ -1070,6 +1070,13 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -1071,6 +1071,13 @@ public class ActionBarMenuItem extends FrameLayout {
          toggleSubMenu(null, null);
      }
  
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
      public void setOnMenuDismiss(Utilities.Callback<Boolean> onMenuDismiss) {
          if (popupWindow != null) {
              popupWindow.setOnDismissListener(() -> {
-@@ -2103,6 +2110,17 @@ public class ActionBarMenuItem extends FrameLayout {
+@@ -2104,6 +2111,17 @@ public class ActionBarMenuItem extends FrameLayout {
              popupLayout.scrollToTop();
          }
          View fromView = showSubMenuFrom == null ? this : showSubMenuFrom;
@@ -196,7 +196,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -34020,6 +34020,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -34418,6 +34418,10 @@ public class ChatActivity extends BaseFragment implements
  
                              @Override
                              public void onSwipeBackProgress(PopupSwipeBackLayout layout, float toProgress, float progress) {
@@ -207,7 +207,7 @@ index 0000000..0000000 100644
                                  if (toProgress == 0 && !isEnter) {
                                      finalReactionsLayout.startEnterAnimation(false);
                                      isEnter = true;
-@@ -34206,7 +34210,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -34604,7 +34608,7 @@ public class ChatActivity extends BaseFragment implements
              scrimPopupWindow.setDismissAnimationDuration(220);
              scrimPopupWindow.setOutsideTouchable(true);
              scrimPopupWindow.setClippingEnabled(true);
@@ -220,7 +220,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFact
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/BulletinFactory.java
-@@ -501,12 +501,16 @@ public final class BulletinFactory {
+@@ -505,12 +505,16 @@ public final class BulletinFactory {
      }
  
      public Bulletin createSimpleBulletin(int iconRawId, CharSequence text, boolean pillStyle) {
@@ -242,7 +242,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -2001,7 +2001,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2087,7 +2087,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          updateHeaderTitle(false);
      }
  
@@ -255,7 +255,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsCon
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ReactionsContainerLayout.java
-@@ -813,7 +813,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
+@@ -814,7 +814,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
                  } else {
                      if (child == premiumLockContainer) {
                          if (child.getX() + child.getMeasuredWidth() / 2f > 0 && child.getX() + child.getMeasuredWidth() / 2f < recyclerListView.getWidth()) {
@@ -264,7 +264,7 @@ index 0000000..0000000 100644
                                  if (transitionProgress != 1f) {
                                      premiumLockIconView.resetAnimation();
                                  }
-@@ -827,7 +827,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
+@@ -828,7 +828,7 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
                      }
                      if (child == customReactionsContainer) {
                          if (child.getX() + child.getMeasuredWidth() / 2f > 0 && child.getX() + child.getMeasuredWidth() / 2f < recyclerListView.getWidth()) {
@@ -273,7 +273,7 @@ index 0000000..0000000 100644
                                  if (transitionProgress != 1f) {
                                      customEmojiReactionsIconView.resetAnimation();
                                  }
-@@ -1539,6 +1539,12 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
+@@ -1540,6 +1540,12 @@ public class ReactionsContainerLayout extends FrameLayout implements Notificatio
  
      public void startEnterAnimation(boolean animatePopup) {
          this.animatePopup = animatePopup;
@@ -290,7 +290,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -1934,7 +1934,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -1979,7 +1979,7 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  }
                  update(feeds[0]);
                  // A compact centred pill hugging its text (glass radius 24 = half its 48dp height).

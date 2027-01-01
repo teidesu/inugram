@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/jni/gifvideo.cpp b/TMessagesProj/jni/gifvideo.cpp
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/gifvideo.cpp
 +++ b/TMessagesProj/jni/gifvideo.cpp
-@@ -483,6 +483,7 @@ extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNa
+@@ -540,6 +540,7 @@ extern "C" JNIEXPORT void JNICALL Java_org_telegram_ui_Components_AnimatedFileNa
                      info->audio_stream->codecpar->codec_id == AV_CODEC_ID_ADPCM_IMA_WAV ||
                      info->audio_stream->codecpar->codec_id == AV_CODEC_ID_OPUS;
              dataArr[PARAM_NUM_HAS_AUDIO] = 1;

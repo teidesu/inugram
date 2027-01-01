@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -7433,6 +7433,15 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -7461,6 +7461,15 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
      public void deleteMessages(ArrayList<Integer> messages, ArrayList<Long> randoms, TLRPC.EncryptedChat encryptedChat, long dialogId, boolean forAll, int mode, boolean cacheOnly, long taskId, TLObject taskRequest, int topicId, boolean movedToScheduled, int movedToScheduledMessageId) {
@@ -32,10 +32,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -1835,11 +1835,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -1843,11 +1843,7 @@ public class ChatActivity extends BaseFragment implements
                          return;
                      }
-                     if (messageObject.contentType == 0) {
+                     if (messageObject.contentType == ChatItemType.MESSAGE) {
 -                        if (selected && selectedMessagesIds[0].size() + selectedMessagesIds[1].size() >= 100) {
 -                            limitReached = true;
 -                        } else {
@@ -45,7 +45,7 @@ index 0000000..0000000 100644
                          RecyclerView.ViewHolder holder = chatListView.findViewHolderForAdapterPosition(position);
                          if (holder != null && holder.itemView instanceof ChatMessageCell) {
                              processRowSelect(holder.itemView, false, x, y);
-@@ -20604,14 +20600,6 @@ public class ChatActivity extends BaseFragment implements
+@@ -20954,14 +20950,6 @@ public class ChatActivity extends BaseFragment implements
                      }
                  }
              } else {

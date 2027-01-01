@@ -1,4 +1,5 @@
 import type { JavaClass, JavaField, ParseWarning } from './tl-parser.js'
+import { spawnSync } from 'node:child_process'
 import fs from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -11,6 +12,10 @@ import { parseJavaFile } from './tl-parser.js'
 // both are gitignored; see docs at the top of each generated file.
 
 const tgnetDir = join(worktreeDir, 'TMessagesProj/src/main/java/org/telegram/tgnet')
+// upstream builds most TL classes with this task, one top-level class per file
+const generatorTask = ':TMessagesProj:generateTlMethods'
+const tlgenDir = join(worktreeDir, 'TMessagesProj/build/generated/java/generateTlMethods/org/telegram/tlgen')
+const TLGEN = 'tlgen'
 const schemaDir = join(worktreeDir, 'TMessagesProj_AppTests/tlscheme')
 const outFile = join(rootDir, 'sdk/types/android.tl.d.ts')
 const tablesFile = join(rootDir, 'src/core/src/main/resources/tl_tables.txt')
@@ -77,7 +82,7 @@ const LAYER_SUFFIX = /_layer\d+$/
  */
 function classNameToTlName(container: string, className: string, namespaces: ReadonlySet<string>, overrides: ReadonlyMap<string, string>) {
   const stripped = className.replace(LAYER_SUFFIX, '')
-  const override = overrides.get(`${container}.${stripped}`)
+  const override = overrides.get(`${container}.${className}`) ?? overrides.get(`${container}.${stripped}`)
   if (override !== undefined) return override
 
   const body = stripped.replace(/^TL_/, '')
@@ -91,19 +96,59 @@ function upperFirst(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1)
 }
 
+/** field -> `[flag word, bit, whether serializeToStream sets the bit from the field]` */
+/** 0 = bit-gated, 1 = truthy/non-empty (*), 2 = non-null (?) */
+type DerivedKind = 0 | 1 | 2
+type FlagLayout = Map<string, [string, number, DerivedKind]>
+
 interface TlClass extends JavaClass {
   /** wire name, for serializable classes only */
   tlName: string | null
   /** the schema entry this class's constructor id matches, if stock ships one */
   schema: SchemaEntry | null
-  /** flag-gated field -> `[flag word, bit]`, for serializable classes */
-  flags: Map<string, [string, number]>
+  /** flag-gated field -> its gate, for serializable classes */
+  flags: FlagLayout
   /** long fields crossing as a js number, for serializable classes */
   int53: Set<string>
   /** `[namespace, identifier]` of the emitted interface/alias */
   ref: [string | null, string]
   parent: TlClass | null
   children: TlClass[]
+}
+
+function generateStockSources() {
+  step(`running ${generatorTask}`)
+  const { status } = spawnSync(process.execPath, ['--import', 'tsx', join(rootDir, 'scripts/gradle.ts'), '-q', generatorTask], {
+    cwd: rootDir,
+    stdio: 'inherit',
+  })
+  if (status !== 0) throw new Error(`${generatorTask} failed`)
+}
+
+/** a type whose constructors have no params is a java enum: spelled out as the classes it stands for */
+function expandEnum(cls: JavaClass): JavaClass[] {
+  if (!cls.enumConstants) return [cls]
+  const namespace = /^TLGen_([a-z]\w*?)_/.exec(cls.name)?.[1]
+  const base: JavaClass = { ...cls, superName: 'TLObject', isAbstract: true, enumConstants: null }
+  return [base, ...[...cls.enumConstants].map(([name, id]): JavaClass => ({
+    ...base,
+    name: `${cls.name}_${name}`,
+    superName: cls.name,
+    isAbstract: false,
+    constructorHash: id,
+    schemeName: namespace ? `${namespace}.${name}` : name,
+    enumConstants: new Map(),
+  }))]
+}
+
+async function parseTlgen(warnings: ParseWarning[]) {
+  const classes: JavaClass[] = []
+  for (const file of (await fs.readdir(tlgenDir)).sort()) {
+    if (!file.endsWith('.java')) continue
+    classes.push(...parseJavaFile(await fs.readFile(join(tlgenDir, file), 'utf8'), TLGEN, file, warnings).flatMap(expandEnum))
+  }
+  // `invokeWith*` wrappers carry another request, which a grant for the wrapper would let through unchecked
+  return classes.filter(cls => cls.responseType !== 'T')
 }
 
 async function parseAll(warnings: ParseWarning[]) {
@@ -119,7 +164,7 @@ async function parseAll(warnings: ParseWarning[]) {
   // their warnings are discarded though - "unparsed public member" only means something for a file
   // that is meant to be schema
   const auxFiles = (await glob('*.java', { cwd: tgnetDir, absolute: true }))
-    .filter(f => !schemaFiles.includes(f))
+    .filter(f => !schemaFiles.includes(f) && basename(f) !== 'TLEnumObject.java')
 
   const classes: JavaClass[] = []
   for (const file of schemaFiles) {
@@ -128,6 +173,7 @@ async function parseAll(warnings: ParseWarning[]) {
   for (const file of auxFiles) {
     classes.push(...parseJavaFile(await fs.readFile(file, 'utf8'), basename(file, '.java'), basename(file), []))
   }
+  classes.push(...await parseTlgen(warnings))
   return classes
 }
 
@@ -135,8 +181,10 @@ function buildGraph(raw: JavaClass[], warnings: ParseWarning[]) {
   const byContainer = new Map<string, Map<string, TlClass>>()
   const all: TlClass[] = []
 
+  // stock still sends some requests in an old layout only, so those have no current class to stand for them
+  const generatedNames = new Set(raw.filter(cls => cls.container === TLGEN).map(cls => cls.name))
   for (const cls of raw) {
-    if (LAYER_SUFFIX.test(cls.name)) continue
+    if (LAYER_SUFFIX.test(cls.name) && (cls.container !== TLGEN || generatedNames.has(cls.name.replace(LAYER_SUFFIX, '')))) continue
     const entry: TlClass = { ...cls, tlName: null, schema: null, flags: new Map(), int53: new Set(), ref: [null, ''], parent: null, children: [] }
     let bucket = byContainer.get(cls.container)
     if (!bucket) byContainer.set(cls.container, bucket = new Map())
@@ -196,31 +244,73 @@ function buildGraph(raw: JavaClass[], warnings: ParseWarning[]) {
   return { kept, keptSet, resolve }
 }
 
+function createRawResolver(raw: JavaClass[]) {
+  const byContainer = new Map<string, Map<string, JavaClass>>()
+  for (const cls of raw) {
+    let bucket = byContainer.get(cls.container)
+    if (!bucket) byContainer.set(cls.container, bucket = new Map())
+    if (!bucket.has(cls.name)) bucket.set(cls.name, cls)
+  }
+  const topLevel = new Map<string, JavaClass>()
+  for (const cls of raw) {
+    if (cls.path.length === 0 && !topLevel.has(cls.name)) topLevel.set(cls.name, cls)
+  }
+  // mirrors buildGraph's resolve(), over the unfiltered raw class index instead of the kept graph
+  return (container: string, name: string): JavaClass | null => {
+    const dot = name.lastIndexOf('.')
+    if (dot >= 0) {
+      const owner = name.slice(0, dot).split('.').pop()!
+      return byContainer.get(owner)?.get(name.slice(dot + 1)) ?? null
+    }
+    return byContainer.get(container)?.get(name)
+      ?? byContainer.get('TLRPC')?.get(name)
+      ?? topLevel.get(name)
+      ?? null
+  }
+}
+
 /**
  * flag layouts for *every* serializable class, layer variants included. the typings drop those
  * (they collapse onto the current constructor's name), but the bridge can still hand a plugin one
  * read out of local storage, and an unmanaged object there would leak its raw flag word.
  */
 function buildFlagTable(raw: JavaClass[]) {
-  const byName = new Map<string, JavaClass>()
-  for (const cls of raw) {
-    if (!byName.has(cls.name)) byName.set(cls.name, cls)
-  }
+  const resolve = createRawResolver(raw)
+  const parentOf = (cls: JavaClass) => cls.superName && cls.superName !== 'TLObject' ? resolve(cls.container, cls.superName) : null
 
   const fieldNamesOf = (cls: JavaClass) => {
     const names = new Set<string>()
     const seen = new Set<JavaClass>()
-    for (let cur: JavaClass | undefined = cls; cur && !seen.has(cur); cur = cur.superName ? byName.get(cur.superName) : undefined) {
+    for (let cur: JavaClass | null = cls; cur && !seen.has(cur); cur = parentOf(cur)) {
       seen.add(cur)
       for (const f of cur.fields) names.add(f.name)
+      for (const word of cur.hiddenWords) names.add(word)
     }
     return names
   }
+  const findSerializeBody = (cls: JavaClass) => {
+    const seen = new Set<JavaClass>()
+    for (let cur: JavaClass | null = cls; cur && !seen.has(cur); cur = parentOf(cur)) {
+      if (cur.serializeBody) return cur.serializeBody
+      seen.add(cur)
+    }
+    return null
+  }
+  const findReadBody = (cls: JavaClass) => {
+    const seen = new Set<JavaClass>()
+    for (let cur: JavaClass | null = cls; cur && !seen.has(cur); cur = parentOf(cur)) {
+      if (cur.readBody) return cur.readBody
+      seen.add(cur)
+    }
+    return null
+  }
 
-  const out = new Map<number, Map<string, [string, number]>>()
+  const out = new Map<number, FlagLayout>()
   for (const cls of raw) {
-    if (cls.isAbstract || !cls.constructorHash || !cls.serializeBody) continue
-    const layout = parseFlagLayout(cls.serializeBody, fieldNamesOf(cls))
+    if (cls.isAbstract || !cls.constructorHash) continue
+    const body = findSerializeBody(cls)
+    if (!body) continue
+    const layout = parseFlagLayout(body, findReadBody(cls), fieldNamesOf(cls))
     if (layout.size > 0) out.set(parseConstructorId(cls.constructorHash), layout)
   }
   return out
@@ -233,7 +323,7 @@ function isSerializable(cls: TlClass) {
 
 function isUpdateDescendant(cls: TlClass): boolean {
   for (let cur: TlClass | null = cls; cur; cur = cur.parent) {
-    if (cur.container === 'TLRPC' && cur.name === 'Update') return true
+    if (cur.name === 'TLGen_Update') return true
   }
   return false
 }
@@ -256,28 +346,7 @@ interface CtorIdRow {
  * walking the raw java inheritance chain by hand.
  */
 function buildCtorIdTable(raw: JavaClass[], serializable: TlClass[]): CtorIdRow[] {
-  const byContainer = new Map<string, Map<string, JavaClass>>()
-  for (const cls of raw) {
-    let bucket = byContainer.get(cls.container)
-    if (!bucket) byContainer.set(cls.container, bucket = new Map())
-    if (!bucket.has(cls.name)) bucket.set(cls.name, cls)
-  }
-  const topLevel = new Map<string, JavaClass>()
-  for (const cls of raw) {
-    if (cls.path.length === 0 && !topLevel.has(cls.name)) topLevel.set(cls.name, cls)
-  }
-  // mirrors buildGraph's resolve(), over the unfiltered raw class index instead of the kept graph
-  const resolve = (container: string, name: string): JavaClass | null => {
-    const dot = name.lastIndexOf('.')
-    if (dot >= 0) {
-      const owner = name.slice(0, dot).split('.').pop()!
-      return byContainer.get(owner)?.get(name.slice(dot + 1)) ?? null
-    }
-    return byContainer.get(container)?.get(name)
-      ?? byContainer.get('TLRPC')?.get(name)
-      ?? topLevel.get(name)
-      ?? null
-  }
+  const resolve = createRawResolver(raw)
 
   const byContainerName = new Map<string, TlClass>()
   const ids = new Map<string, Set<number>>()
@@ -297,7 +366,7 @@ function buildCtorIdTable(raw: JavaClass[], serializable: TlClass[]): CtorIdRow[
       const parent = resolve(cur.container, cur.superName)
       if (!parent || seen.has(parent)) break
       seen.add(parent)
-      const target = byContainerName.get(`${parent.container} ${parent.name}`)
+      const target = byContainerName.get(`${parent.container}\u0000${parent.name}`)
       if (target) ids.get(target.tlName!)!.add(id)
       cur = parent
     }
@@ -330,15 +399,30 @@ function bitOf(token: string): number | null {
  * several fields legitimately share one bit (`codeSettings.token` and `.app_sandbox` are both
  * `flags.8`), so this is many-to-one by design.
  */
-function parseFlagLayout(body: string, fieldNames: ReadonlySet<string>) {
-  const out = new Map<string, [string, number]>()
+function parseFlagLayout(body: string, readBody: string | null, fieldNames: ReadonlySet<string>) {
+  const out: FlagLayout = new Map()
 
-  // bare bits, which are the boolean's own value: `flags = setFlag(flags, FLAG_3, spoiler);`
+  // bits stock sets itself: `flags = setFlag(flags, FLAG_3, spoiler);`, or `photo != null` for an object
   // the assignment target has to be a real field - a few constructors build a *local* flag word
   // from scratch (`int flags = setFlag(0, FLAG_0, proofread)`), which is stock managing it already
-  for (const m of body.matchAll(/(\w+)\s*=\s*setFlag\(\s*\w+\s*,\s*(\w+)\s*,\s*(\w+)\s*\)/g)) {
+  for (const m of body.matchAll(/(?:this\.)?(\w+)\s*=\s*setFlag\(\s*\w+\s*,\s*(\w+)\s*,\s*([^;\n]+?)\s*\)\s*;/g)) {
+    const word = m[1]
     const bit = bitOf(m[2])
-    if (bit !== null && fieldNames.has(m[1]) && fieldNames.has(m[3])) out.set(m[3], [m[1], bit])
+    if (bit === null || !fieldNames.has(word)) continue
+    const expr = m[3].trim()
+    const truthy = /^(\w+)$/.exec(expr)
+      ?? /^(\w+)\s*!=\s*0$/.exec(expr)
+      ?? /^(\w+)\s*!=\s*null\s*&&\s*\1$/.exec(expr)
+      ?? /^(\w+)\s*!=\s*null\s*&&\s*!\1\.isEmpty\(\)$/.exec(expr)
+      ?? /^!TextUtils\.isEmpty\((\w+)\)$/.exec(expr)
+    if (truthy && fieldNames.has(truthy[1])) {
+      out.set(truthy[1], [word, bit, 1])
+      continue
+    }
+    const nonNull = /^(\w+)\s*!=\s*null$/.exec(expr)
+    if (nonNull && fieldNames.has(nonNull[1])) {
+      out.set(nonNull[1], [word, bit, 2])
+    }
   }
 
   // the same, in the idiom stock used before setFlag: `flags = push ? (flags | 1) : (flags & ~1);`
@@ -346,7 +430,7 @@ function parseFlagLayout(body: string, fieldNames: ReadonlySet<string>) {
   // which field the bit belongs to)
   for (const m of body.matchAll(/(\w+) = (\w+) \? \(?\1 \| (\w+)\)? :/g)) {
     const bit = bitOf(m[3])
-    if (bit !== null && fieldNames.has(m[1]) && fieldNames.has(m[2])) out.set(m[2], [m[1], bit])
+    if (bit !== null && fieldNames.has(m[1]) && fieldNames.has(m[2])) out.set(m[2], [m[1], bit, 1])
   }
 
   // gated writes: `if (hasFlag(flags, FLAG_0)) { photo.serializeToStream(stream); }`, and the older
@@ -364,7 +448,19 @@ function parseFlagLayout(body: string, fieldNames: ReadonlySet<string>) {
       else if (body[i] === '}') depth--
     }
     for (const id of new Set([...body.slice(start, i - 1).matchAll(/\b\w+\b/g)].map(x => x[0]))) {
-      if (fieldNames.has(id)) out.set(id, [word, bit])
+      if (fieldNames.has(id) && !out.get(id)?.[2]) out.set(id, [word, bit, 0])
+    }
+  }
+
+  // manual/shared-bit `flags.N?true` fields never appear in serializeToStream; readParams carries their bit
+  if (readBody) {
+    for (const m of readBody.matchAll(/(?:this\.)?(\w+)\s*=\s*(?:hasFlag\(\s*(\w+)\s*,\s*(\w+)\s*\)|\((\w+)\s*&\s*(\w+)\)\s*(?:!=|>)\s*0)\s*;/g)) {
+      const field = m[1]
+      const word = m[2] ?? m[4]
+      const bit = bitOf(m[3] ?? m[5])
+      if (bit !== null && fieldNames.has(word) && fieldNames.has(field) && !out.has(field)) {
+        out.set(field, [word, bit, 0])
+      }
     }
   }
   return out
@@ -394,16 +490,23 @@ function assignTlNames(kept: TlClass[], schema: Map<number, SchemaEntry>, namesp
   // got. those keep their derived name, which is unique precisely because it embeds the java
   // spelling.
   const taken = new Set<string>()
+  const overrides = new Map<string, string>()
+  for (const cls of serializable) {
+    if (!cls.schemeName || cls.container !== TLGEN) continue
+    taken.add(cls.schemeName)
+    overrides.set(`${TLGEN}.${cls.name}`, cls.schemeName)
+  }
   for (const cls of serializable) {
     const entry = schema.get(parseConstructorId(cls.constructorHash!))
     if (entry) cls.schema = entry
+    if (cls.container === TLGEN) continue
     if (!entry || entry.name === classNameToTlName(cls.container, cls.name, namespaces, none)) {
       taken.add(classNameToTlName(cls.container, cls.name, namespaces, none))
     }
   }
 
-  const overrides = new Map<string, string>()
   for (const cls of serializable) {
+    if (cls.container === TLGEN) continue
     const derived = classNameToTlName(cls.container, cls.name, namespaces, none)
     if (!cls.schema || cls.schema.name === derived) continue
     if (taken.has(cls.schema.name)) {
@@ -531,7 +634,7 @@ function assignRefs(kept: TlClass[]) {
       else claim(cls, null, `Raw${upperFirst(tlName)}`)
     } else {
       // base classes carry no wire name; their java name may still embed a namespace
-      const name = cls.name.replace(/^TL_/, '')
+      const name = cls.name.replace(/^TL(?:Gen)?_/, '')
       const idx = name.indexOf('_')
       const ns = idx > 0 && name.slice(0, idx) === name.slice(0, idx).toLowerCase() ? name.slice(0, idx) : null
       claim(cls, ns, `Type${upperFirst(ns ? name.slice(idx + 1) : name)}`)
@@ -686,7 +789,7 @@ async function readStamp() {
 }
 
 function makeHeader(stamp: { layer: string, appVersion: string }) {
-  return `// GENERATED by \`pnpm run generate-tl\` from worktree/TMessagesProj/src/main/java/org/telegram/tgnet.
+  return `// GENERATED by \`pnpm run generate-tl\` from stock's TL classes: org.telegram.tgnet and what its gradle build generates.
 // do not edit by hand - \`pnpm run setup\` regenerates it, or run the script after a rebase.
 //
 // @layer ${stamp.layer}
@@ -730,6 +833,7 @@ function makeHeader(stamp: { layer: string, appVersion: string }) {
  */
 export async function generateTl(int53CandidatesFile?: string): Promise<boolean> {
   const warnings: ParseWarning[] = []
+  generateStockSources()
   step('parsing tgnet sources')
   const raw = await parseAll(warnings)
   const { kept, keptSet, resolve } = buildGraph(raw, warnings)
@@ -955,6 +1059,10 @@ export async function generateTl(int53CandidatesFile?: string): Promise<boolean>
   }
   step(`int53 table: ${int53ById.size} constructors, ${unmatchedInt53.length} overrides unmatched`)
 
+  const enumMembers = raw.filter(cls => cls.enumConstants && !cls.isAbstract)
+  const enumBases = new Set(enumMembers.map(cls => cls.superName))
+  const enumConstants = new Set(enumMembers.map(cls => `${cls.container}.${cls.name}`))
+
   const rows = new Map<number, string[]>()
   const tokensOf = (id: number) => {
     let tokens = rows.get(id)
@@ -965,7 +1073,10 @@ export async function generateTl(int53CandidatesFile?: string): Promise<boolean>
     for (const id of row.ids) tokensOf(id).push(`${row.kind}:${row.name}`)
   }
   for (const [id, layout] of flagTable) {
-    for (const [name, [word, bit]] of layout) tokensOf(id).push(`f:${name}=${words.indexOf(word) === 0 ? '' : '+'}${bit}`)
+    for (const [name, [word, bit, derived]] of layout) {
+      const suffix = derived === 1 ? '*' : derived === 2 ? '?' : ''
+      tokensOf(id).push(`f:${name}=${words.indexOf(word) === 0 ? '' : '+'}${bit}${suffix}`)
+    }
   }
   for (const [id, fields] of int53ById) {
     for (const field of [...fields].sort()) tokensOf(id).push(`i:${field}`)
@@ -976,7 +1087,12 @@ export async function generateTl(int53CandidatesFile?: string): Promise<boolean>
     '# do not edit by hand - `pnpm run setup` regenerates it, or run the script after a rebase.',
     `words ${words.join(' ')}`,
     `ns ${[...namespaces].sort().join(' ')}`,
-    ...[...overrides].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `name ${k} ${v}`),
+    `enums ${raw.filter(cls => cls.isAbstract && enumBases.has(cls.name)).map(cls => cls.name).join(' ')}`,
+    // generated classes are top-level, so the host sees them without a container
+    ...[...overrides]
+      .filter(([key]) => !enumConstants.has(key))
+      .sort(([a], [b]) => a.localeCompare(b))
+      .map(([k, v]) => `name ${k.replace(/^tlgen\./, '.')} ${v}`),
     ...[...rows]
       .sort(([a], [b]) => (a >>> 0) - (b >>> 0))
       .map(([id, tokens]) => `${(id >>> 0).toString(16)} ${tokens.join(' ')}`),

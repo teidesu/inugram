@@ -7,11 +7,36 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.json.JSONObject
+import org.junit.After
 import org.junit.Before
 import org.junit.Test
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_forum
+import org.telegram.tlgen.TLGen_Dialog_dialog
+import org.telegram.tlgen.TLGen_InputChannel_inputChannel
+import org.telegram.tlgen.TLGen_InputMessage
+import org.telegram.tlgen.TLGen_InputMessage_inputMessageID
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerChannel
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerEmpty
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerUser
+import org.telegram.tlgen.TLGen_InputUser_inputUser
+import org.telegram.tlgen.TLGen_Peer
+import org.telegram.tlgen.TLGen_UserFull_userFull
+import org.telegram.tlgen.TLGen_messages_Dialogs_dialogs
+import org.telegram.tlgen.TLGen_messages_Dialogs_dialogsSlice
+import org.telegram.tlgen.TLGen_messages_ForumTopics
+import org.telegram.tlgen.TLGen_messages_Messages_messages
+import org.telegram.tlgen.TLGen_messages_Messages_messagesSlice
+import org.telegram.tlgen.TLGen_users_UserFull
+import org.telegram.tlgen.TLMethod_channels_getFullChannel
+import org.telegram.tlgen.TLMethod_channels_getMessages
+import org.telegram.tlgen.TLMethod_messages_getDialogs
+import org.telegram.tlgen.TLMethod_messages_getForumTopics
+import org.telegram.tlgen.TLMethod_messages_getFullChat
+import org.telegram.tlgen.TLMethod_messages_getHistory
+import org.telegram.tlgen.TLMethod_messages_getMessages
+import org.telegram.tlgen.TLMethod_messages_getReplies
+import org.telegram.tlgen.TLMethod_users_getFullUser
 
 class PluginReadsAsyncTest {
     private val self = 100L
@@ -23,11 +48,23 @@ class PluginReadsAsyncTest {
     @Before
     fun setUp() {
         resetBridge()
+        clearHistoryTables()
         TestApp.signInAs(0, user(self, "selfuser"))
         TestApp.putUser(user(alice, "alice"))
         TestApp.putChat(broadcast(channel, "newschan"))
         TestApp.putChat(basicGroup(group))
         TestApp.putChat(broadcast(forum, "forumchan").apply { megagroup = true; this.forum = true })
+    }
+
+    @After
+    fun tearDown() {
+        clearHistoryTables()
+    }
+
+    private fun clearHistoryTables() = onStorage { db ->
+        db.executeFast("DELETE FROM messages_v2 WHERE uid IN ($alice, 777000)").stepThis().dispose()
+        db.executeFast("DELETE FROM messages_holes WHERE uid IN ($alice, 777000)").stepThis().dispose()
+        db.executeFast("DELETE FROM dialogs WHERE did IN ($alice, 777000)").stepThis().dispose()
     }
 
     private fun granted(vararg extra: String) =
@@ -56,7 +93,7 @@ class PluginReadsAsyncTest {
 
     private fun awaitSent() = awaitValue("the fetch never reached the network") { connections().lastSent() }
 
-    private fun message(id: Int, peer: TLRPC.Peer, text: String, date: Int = 0) =
+    private fun message(id: Int, peer: TLGen_Peer, text: String, date: Int = 0) =
         TLRPC.TL_message().apply {
             this.id = id
             peer_id = peer
@@ -65,7 +102,7 @@ class PluginReadsAsyncTest {
         }.synced()
 
     private fun answerMessages(vararg messages: TLRPC.Message) {
-        answerWith(TLRPC.TL_messages_messages().apply { this.messages.addAll(messages) })
+        answerWith(TLGen_messages_Messages_messages().apply { this.messages.addAll(messages) })
     }
 
     private fun awaitSettled(plugin: Plugin) =
@@ -101,14 +138,16 @@ class PluginReadsAsyncTest {
         assertEquals("hi", decodeString(readTlField(plugin, settled(plugin), "message")))
     }
 
+    private fun readMessageIds(ids: List<TLGen_InputMessage>) = ids.map { (it as TLGen_InputMessage_inputMessageID).id }
+
     @Test
     fun an_uncached_message_is_fetched_and_a_miss_stays_null_in_place() {
         val plugin = granted()
         assertNull(fetch(plugin, PluginReads.OP_FETCH_MESSAGES, "D$alice", "{\"ids\":[7,8]}"))
 
         val sent = awaitSent()
-        val request = sent.request as TLRPC.TL_messages_getMessages
-        assertEquals(listOf(7, 8), request.id.toList(), "a user dialog's ids are common-box ids")
+        val request = sent.request as TLMethod_messages_getMessages
+        assertEquals(listOf(7, 8), readMessageIds(request.id), "a user dialog's ids are common-box ids")
 
         answerMessages(message(7, peerUser(alice), "found"))
         val wires = settled(plugin).split("\n")
@@ -122,9 +161,9 @@ class PluginReadsAsyncTest {
         val plugin = granted()
         assertNull(fetch(plugin, PluginReads.OP_FETCH_MESSAGES, "D${PeerSpecs.ZERO_CHANNEL_ID - channel}", "{\"ids\":[9]}"))
 
-        val request = awaitSent().request as TLRPC.TL_channels_getMessages
-        assertEquals(channel, (request.channel as TLRPC.TL_inputChannel).channel_id)
-        assertEquals(listOf(9), request.id.toList())
+        val request = awaitSent().request as TLMethod_channels_getMessages
+        assertEquals(channel, (request.channel as TLGen_InputChannel_inputChannel).channel_id)
+        assertEquals(listOf(9), readMessageIds(request.id))
 
         answerMessages(message(9, peerChannel(channel), "chan"))
         assertEquals("chan", decodeString(readTlField(plugin, settled(plugin), "message")))
@@ -135,8 +174,8 @@ class PluginReadsAsyncTest {
         val plugin = granted()
         assertNull(fetch(plugin, PluginReads.OP_FETCH_MESSAGES, "D0", "{\"ids\":[7]}"))
 
-        val request = awaitSent().request as TLRPC.TL_messages_getMessages
-        assertEquals(listOf(7), request.id.toList())
+        val request = awaitSent().request as TLMethod_messages_getMessages
+        assertEquals(listOf(7), readMessageIds(request.id))
 
         answerMessages(message(7, peerUser(alice), "boxed"))
         assertEquals("boxed", decodeString(readTlField(plugin, settled(plugin), "message")))
@@ -155,7 +194,7 @@ class PluginReadsAsyncTest {
     @Test
     fun getUserFull_answers_from_the_app_s_own_cache_without_sending_anything() {
         val plugin = granted()
-        val full = TLRPC.TL_userFull().apply { id = alice; about = "bio" }.synced()
+        val full = TLGen_UserFull_userFull().apply { id = alice; about = "bio" }.synced()
         TestApp.putUserFull(alice, full)
 
         assertNull(fetch(plugin, PluginReads.OP_USER_FULL, "D$alice"))
@@ -168,15 +207,15 @@ class PluginReadsAsyncTest {
         val plugin = granted()
         assertNull(fetch(plugin, PluginReads.OP_USER_FULL, "D$alice"))
 
-        val sent = connections().lastSent()!!
-        assertTrue(sent.request is TLRPC.TL_users_getFullUser)
-        assertEquals(alice, ((sent.request as TLRPC.TL_users_getFullUser).id as TLRPC.TL_inputUser).user_id)
+        val sent = awaitSent()
+        assertTrue(sent.request is TLMethod_users_getFullUser)
+        assertEquals(alice, ((sent.request as TLMethod_users_getFullUser).id as TLGen_InputUser_inputUser).user_id)
 
-        answerWith(TLRPC.TL_users_userFull().apply {
-            full_user = TLRPC.TL_userFull().apply { id = alice; about = "bio" }.synced()
+        answerWith(TLGen_users_UserFull().apply {
+            full_user = TLGen_UserFull_userFull().apply { id = alice; about = "bio" }.synced()
             users.add(user(alice, "alice"))
         })
-        val wire = settled(plugin)
+        val wire = awaitSettled(plugin)
         assertTrue(decodeHandle(wire).readOnly)
         assertEquals("bio", decodeString(readTlField(plugin, wire, "about")))
     }
@@ -185,13 +224,14 @@ class PluginReadsAsyncTest {
     fun a_full_chat_is_one_rpc_for_a_channel_and_another_for_a_basic_group() {
         val plugin = granted()
         assertNull(fetch(plugin, PluginReads.OP_CHAT_FULL, "D${PeerSpecs.ZERO_CHANNEL_ID - channel}"))
-        assertTrue(connections().lastSent()!!.request is TLRPC.TL_channels_getFullChannel)
+        assertTrue(awaitSent().request is TLMethod_channels_getFullChannel)
 
+        connections().sent.clear()
         val second = granted()
         assertNull(fetch(second, PluginReads.OP_CHAT_FULL, "D-$group"))
-        val request = connections().lastSent()!!.request
-        assertTrue(request is TLRPC.TL_messages_getFullChat)
-        assertEquals(group, (request as TLRPC.TL_messages_getFullChat).chat_id)
+        val request = awaitSent().request
+        assertTrue(request is TLMethod_messages_getFullChat)
+        assertEquals(group, (request as TLMethod_messages_getFullChat).chat_id)
     }
 
     @Test
@@ -206,8 +246,9 @@ class PluginReadsAsyncTest {
     fun a_server_error_rejects_with_the_server_s_own_code() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_USER_FULL, "D$alice")
+        awaitSent()
         answerWith(null, TLRPC.TL_error().apply { code = 420; text = "FLOOD_WAIT_5" })
-        val decoded = PluginWire.decode(settled(plugin)) as PluginWire.Value.RpcError
+        val decoded = PluginWire.decode(awaitSettled(plugin)) as PluginWire.Value.RpcError
         assertEquals(420, decoded.code)
         assertEquals("FLOOD_WAIT_5", decoded.text)
     }
@@ -215,18 +256,18 @@ class PluginReadsAsyncTest {
     @Test
     fun getHistory_sends_messages_getHistory_and_answers_one_wire_per_message() {
         val plugin = granted()
-        assertNull(fetch(plugin, PluginReads.OP_HISTORY, "D$alice", "{\"limit\":7,\"offsetId\":42}"))
+        assertNull(fetch(plugin, PluginReads.OP_HISTORY, "D$alice", "{\"limit\":12,\"offsetId\":42}"))
 
-        val request = connections().lastSent()!!.request as TLRPC.TL_messages_getHistory
-        assertEquals(alice, (request.peer as TLRPC.TL_inputPeerUser).user_id)
-        assertEquals(7, request.limit)
+        val request = awaitSent().request as TLMethod_messages_getHistory
+        assertEquals(alice, (request.peer as TLGen_InputPeer_inputPeerUser).user_id)
+        assertEquals(12, request.limit)
         assertEquals(42, request.offset_id)
 
-        answerWith(TLRPC.TL_messages_messagesSlice().apply {
+        answerWith(TLGen_messages_Messages_messagesSlice().apply {
             messages.add(message(9, peerUser(alice), "hi"))
             messages.add(message(8, peerUser(alice), "there"))
         })
-        val wires = settled(plugin).split("\n")
+        val wires = awaitSettled(plugin).split("\n")
         assertEquals(2, wires.size)
         assertEquals("hi", decodeString(readTlField(plugin, wires[0], "message")))
         assertEquals("there", decodeString(readTlField(plugin, wires[1], "message")))
@@ -236,15 +277,16 @@ class PluginReadsAsyncTest {
     fun an_empty_history_is_an_empty_wire_rather_than_one_empty_element() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_HISTORY, "D$alice", "{\"limit\":0}")
-        answerWith(TLRPC.TL_messages_messages())
-        assertEquals("", settled(plugin))
+        awaitSent()
+        answerWith(TLGen_messages_Messages_messages())
+        assertEquals("", awaitSettled(plugin))
     }
 
     @Test
     fun a_topic_s_history_is_messages_getReplies() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_HISTORY, "D${PeerSpecs.ZERO_CHANNEL_ID - forum}", "{\"limit\":10,\"topicId\":5}")
-        val request = connections().lastSent()!!.request as TLRPC.TL_messages_getReplies
+        val request = awaitSent().request as TLMethod_messages_getReplies
         assertEquals(5, request.msg_id)
         assertEquals(10, request.limit)
     }
@@ -253,7 +295,7 @@ class PluginReadsAsyncTest {
     fun a_limit_past_what_telegram_accepts_is_clamped_rather_than_sent() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_HISTORY, "D$alice", "{\"limit\":5000}")
-        assertEquals(100, (connections().lastSent()!!.request as TLRPC.TL_messages_getHistory).limit)
+        assertEquals(100, (awaitSent().request as TLMethod_messages_getHistory).limit)
     }
 
     @Test
@@ -277,7 +319,8 @@ class PluginReadsAsyncTest {
         val plugin = granted()
         TestApp.putUser(account = 0, user = user(777000L, "telegram"))
         assertNull(fetch(plugin, PluginReads.OP_HISTORY, "D777000", "{\"limit\":10}"))
-        answerWith(TLRPC.TL_messages_messages().apply {
+        awaitSent()
+        answerWith(TLGen_messages_Messages_messages().apply {
             messages.add(TLRPC.TL_message().apply {
                 id = 9
                 message = "Login code: 12345"
@@ -290,12 +333,12 @@ class PluginReadsAsyncTest {
                 peer_id = peerUser(777000L)
             }.synced())
         })
-        val wires = settled(plugin).split("\n")
+        val wires = awaitSettled(plugin).split("\n")
         assertEquals("Login code: *****", decodeString(readTlField(plugin, wires[0], "message")))
         assertEquals("mine, and also 12345", decodeString(readTlField(plugin, wires[1], "message")))
     }
 
-    private fun dialog(dialogId: Long, topMessage: Int) = TLRPC.TL_dialog().apply {
+    private fun dialog(dialogId: Long, topMessage: Int) = TLGen_Dialog_dialog().apply {
         peer = peerUser(dialogId)
         top_message = topMessage
     }
@@ -305,12 +348,12 @@ class PluginReadsAsyncTest {
         val plugin = granted()
         assertNull(fetch(plugin, PluginReads.OP_DIALOGS, "", "{\"folderId\":1,\"limit\":2}"))
 
-        val request = connections().lastSent()!!.request as TLRPC.TL_messages_getDialogs
+        val request = connections().lastSent()!!.request as TLMethod_messages_getDialogs
         assertEquals(1, request.folder_id)
         assertEquals(2, request.limit)
-        assertTrue(request.offset_peer is TLRPC.TL_inputPeerEmpty, "an unpaged call starts from the top")
+        assertTrue(request.offset_peer is TLGen_InputPeer_inputPeerEmpty, "an unpaged call starts from the top")
 
-        answerWith(TLRPC.TL_messages_dialogsSlice().apply {
+        answerWith(TLGen_messages_Dialogs_dialogsSlice().apply {
             dialogs.add(dialog(self, 4))
             dialogs.add(dialog(alice, 9))
             messages.add(message(9, peerUser(alice), "hi", date = 1715540640))
@@ -326,12 +369,12 @@ class PluginReadsAsyncTest {
     fun a_short_slice_and_a_non_slice_both_end_the_list() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_DIALOGS, "", "{\"limit\":5}")
-        answerWith(TLRPC.TL_messages_dialogsSlice().apply { dialogs.add(dialog(alice, 9)) })
+        answerWith(TLGen_messages_Dialogs_dialogsSlice().apply { dialogs.add(dialog(alice, 9)) })
         assertEquals("", settled(plugin).split("\n")[0], "a slice shorter than the limit is the end")
 
         val second = granted()
         fetch(second, PluginReads.OP_DIALOGS, "", "{\"limit\":1}")
-        answerWith(TLRPC.TL_messages_dialogs().apply { dialogs.add(dialog(alice, 9)) })
+        answerWith(TLGen_messages_Dialogs_dialogs().apply { dialogs.add(dialog(alice, 9)) })
         assertEquals("", settled(second).split("\n")[0], "a non-slice answer is the whole list")
     }
 
@@ -339,10 +382,10 @@ class PluginReadsAsyncTest {
     fun a_cursor_s_offsets_are_what_the_next_page_is_asked_with() {
         val plugin = granted()
         assertNull(fetch(plugin, PluginReads.OP_DIALOGS, "", "{\"limit\":2}", "1715540640,9,$alice"))
-        val request = connections().lastSent()!!.request as TLRPC.TL_messages_getDialogs
+        val request = connections().lastSent()!!.request as TLMethod_messages_getDialogs
         assertEquals(1715540640, request.offset_date)
         assertEquals(9, request.offset_id)
-        assertEquals(alice, (request.offset_peer as TLRPC.TL_inputPeerUser).user_id)
+        assertEquals(alice, (request.offset_peer as TLGen_InputPeer_inputPeerUser).user_id)
     }
 
     // stock's getInputPeer would invent a zero access_hash the server refuses
@@ -350,8 +393,8 @@ class PluginReadsAsyncTest {
     fun a_cursor_whose_peer_left_the_cache_pages_from_the_date_alone() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_DIALOGS, "", "{\"limit\":2}", "1715540640,9,4242")
-        val request = connections().lastSent()!!.request as TLRPC.TL_messages_getDialogs
-        assertTrue(request.offset_peer is TLRPC.TL_inputPeerEmpty)
+        val request = connections().lastSent()!!.request as TLMethod_messages_getDialogs
+        assertTrue(request.offset_peer is TLGen_InputPeer_inputPeerEmpty)
         assertEquals(1715540640, request.offset_date)
     }
 
@@ -359,7 +402,7 @@ class PluginReadsAsyncTest {
     fun a_paged_dialog_read_projects_the_fields_it_was_asked_for() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_DIALOGS, "", "{\"limit\":5,\"fields\":[\"top_message\",\"peer\"]}")
-        answerWith(TLRPC.TL_messages_dialogs().apply { dialogs.add(dialog(alice, 9)) })
+        answerWith(TLGen_messages_Dialogs_dialogs().apply { dialogs.add(dialog(alice, 9)) })
         val element = settled(plugin).substringAfter("\n")
         val projection = JSONObject(element.substringAfter('|'))
         assertEquals(9, projection.getInt("top_message"))
@@ -373,7 +416,7 @@ class PluginReadsAsyncTest {
     fun an_empty_page_is_a_bare_separator_rather_than_one_empty_element() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_DIALOGS, "", "{\"limit\":5}")
-        answerWith(TLRPC.TL_messages_dialogs())
+        answerWith(TLGen_messages_Dialogs_dialogs())
         assertEquals("\n", settled(plugin))
     }
 
@@ -391,11 +434,11 @@ class PluginReadsAsyncTest {
         val plugin = granted()
         assertNull(fetch(plugin, PluginReads.OP_TOPICS, "D${PeerSpecs.ZERO_CHANNEL_ID - forum}", "{\"limit\":2}"))
 
-        val request = connections().lastSent()!!.request as TL_forum.TL_messages_getForumTopics
-        assertEquals(forum, (request.peer as TLRPC.TL_inputPeerChannel).channel_id)
+        val request = connections().lastSent()!!.request as TLMethod_messages_getForumTopics
+        assertEquals(forum, (request.peer as TLGen_InputPeer_inputPeerChannel).channel_id)
         assertEquals(2, request.limit)
 
-        answerWith(TLRPC.TL_messages_forumTopics().apply {
+        answerWith(TLGen_messages_ForumTopics().apply {
             topics.add(TLRPC.TL_forumTopic().apply { id = 1; top_message = 3; title = "General" }.synced())
             topics.add(TLRPC.TL_forumTopic().apply { id = 7; top_message = 11; title = "Chat" }.synced())
             messages.add(message(11, peerUser(-forum), "hi", date = 1715540000))
@@ -410,7 +453,7 @@ class PluginReadsAsyncTest {
     fun a_topic_cursor_s_offsets_are_what_the_next_page_is_asked_with() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_TOPICS, "D${PeerSpecs.ZERO_CHANNEL_ID - forum}", "{\"limit\":2}", "1715540000,11,7")
-        val request = connections().lastSent()!!.request as TL_forum.TL_messages_getForumTopics
+        val request = connections().lastSent()!!.request as TLMethod_messages_getForumTopics
         assertEquals(1715540000, request.offset_date)
         assertEquals(11, request.offset_id)
         assertEquals(7, request.offset_topic)
@@ -420,11 +463,12 @@ class PluginReadsAsyncTest {
     fun an_answer_that_arrives_after_a_reload_settles_nothing() {
         val plugin = granted()
         fetch(plugin, PluginReads.OP_USER_FULL, "D$alice")
+        awaitSent()
         val stale = plugin.js
         plugin.session = PluginSession(plugin, RecordingQuickJs())
         attachBridge(plugin.session!!)
 
-        answerWith(TLRPC.TL_users_userFull().apply { full_user = TLRPC.TL_userFull() })
+        answerWith(TLGen_users_UserFull().apply { full_user = TLGen_UserFull_userFull() })
         drain()
         assertTrue(stale.readResults.isEmpty())
         assertTrue(plugin.js.readResults.isEmpty())

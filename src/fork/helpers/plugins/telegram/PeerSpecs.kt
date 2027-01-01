@@ -7,7 +7,12 @@ import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_InputChannel_inputChannelEmpty
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerSelf
+import org.telegram.tlgen.TLGen_InputUser_inputUserSelf
+import org.telegram.tlgen.TLGen_Peer
+import org.telegram.tlgen.TLGen_User
 
 // InputPeerLike on the wire
 object PeerSpecs {
@@ -31,7 +36,7 @@ object PeerSpecs {
     fun toMarkedPeerId(controller: MessagesController, dialogId: Long): Long =
         if (dialogId < 0 && ChatObject.isChannel(controller.getChat(-dialogId))) ZERO_CHANNEL_ID + dialogId else dialogId
 
-    fun toMarkedPeerId(peer: TLRPC.Peer): Long = when {
+    fun toMarkedPeerId(peer: TLGen_Peer): Long = when {
         peer.channel_id != 0L -> ZERO_CHANNEL_ID - peer.channel_id
         peer.chat_id != 0L -> -peer.chat_id
         else -> peer.user_id
@@ -49,8 +54,8 @@ object PeerSpecs {
             SPEC_SELF -> UserConfig.getInstance(accountId).getClientUserId()
             SPEC_DIALOG_ID -> payload.toLongOrNull()?.let(::toSimpleDialogId)
             SPEC_USERNAME -> when (val found = controller.getUserOrChat(payload)) {
-                is TLRPC.User -> found.id
-                is TLRPC.Chat -> -found.id
+                is TLGen_User -> found.id
+                is TLGen_Chat -> -found.id
                 else -> null
             }
             else -> null
@@ -82,8 +87,8 @@ object PeerSpecs {
             // built: the logged-in user is not always cached, and stock's getInputUser answers TL_inputUserEmpty then
             return when (kind) {
                 KIND_CHANNEL -> Built.WrongKind(kind)
-                KIND_USER -> Built.Peer(TLRPC.TL_inputUserSelf())
-                else -> Built.Peer(TLRPC.TL_inputPeerSelf())
+                KIND_USER -> Built.Peer(TLGen_InputUser_inputUserSelf())
+                else -> Built.Peer(TLGen_InputPeer_inputPeerSelf())
             }
         }
         if (controller.getUserOrChat(id) == null) return Built.Missing
@@ -91,7 +96,7 @@ object PeerSpecs {
             KIND_USER -> if (id > 0) Built.Peer(controller.getInputUser(id)) else Built.WrongKind(kind)
             KIND_CHANNEL -> {
                 val channel = if (id < 0) controller.getInputChannel(-id) else null
-                if (channel == null || channel is TLRPC.TL_inputChannelEmpty) Built.WrongKind(kind)
+                if (channel == null || channel is TLGen_InputChannel_inputChannelEmpty) Built.WrongKind(kind)
                 else Built.Peer(channel)
             }
             else -> Built.Peer(controller.getInputPeer(id))

@@ -9,7 +9,7 @@ import org.telegram.messenger.AccountInstance
 import org.telegram.messenger.ImageReceiver
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Dialog_dialog
 import org.telegram.ui.Adapters.DialogsAdapter
 import org.telegram.ui.Adapters.DialogsSearchAdapter
 import org.telegram.ui.Cells.DialogCell
@@ -17,7 +17,7 @@ import org.telegram.ui.DialogsActivity
 
 object DialogEntriesHelper {
     /** a chat list row that is not one of the account's own dialogs; `pinned` and `last_message_date` place it */
-    abstract class Entry(@JvmField val account: Int, @JvmField val key: String) : TLRPC.TL_dialog() {
+    abstract class Entry(@JvmField val account: Int, @JvmField val key: String) : TLGen_Dialog_dialog() {
         open fun isForum(): Boolean = false
 
         /** a tap that leaves the list hides the ripple, so only such rows wait out the tap timeout before showing it */

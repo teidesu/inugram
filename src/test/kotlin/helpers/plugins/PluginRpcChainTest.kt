@@ -1,6 +1,7 @@
 package desu.inugram.helpers.plugins
 
 import desu.inugram.core.plugins.PluginWire
+import org.telegram.tgnet.InputSerializedData
 import desu.inugram.helpers.plugins.telegram.PluginRpc
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,26 +10,44 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.telegram.tgnet.TLEnumObject
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.Vector
+import org.telegram.tlgen.TLGen_Bool
+import org.telegram.tlgen.TLGen_InputUser
+import org.telegram.tlgen.TLGen_User
+import org.telegram.tlgen.TLGen_UserFull_userFull
+import org.telegram.tlgen.TLGen_User_user
+import org.telegram.tlgen.TLMethod_users_getUsers
 
 class PluginRpcChainTest {
     // mirrors the `disableFree` check of a stock subclass owning a `NativeByteBuffer`. The name
     // matters: `TlNames.classNameToTlName` reads the class
     @Suppress("ClassName")
-    class TL_users_getUsers : TLRPC.TL_users_getUsers() {
+    class TL_users_getUsers : TLMethod<Vector<TLGen_User>>() {
+        @JvmField val id = ArrayList<TLGen_InputUser>()
         var freeCount = 0
+
+        override fun getName(): String = "users.getUsers"
+
+        override fun deserializeResponseT(stream: InputSerializedData, constructor: Int, exception: Boolean): Vector<TLGen_User>? =
+            Vector.TLDeserialize(stream, constructor, exception, TLGen_User::TLdeserialize)
 
         override fun freeResources() {
             if (disableFree) return
             freeCount++
             super.freeResources()
         }
+
+        companion object {
+            const val constructor = TLMethod_users_getUsers.constructor
+        }
     }
 
     @Suppress("ClassName")
-    class TL_userFull : TLRPC.TL_userFull() {
+    class TL_userFull : TLGen_UserFull_userFull() {
         var freeCount = 0
 
         override fun freeResources() {
@@ -305,7 +324,7 @@ class PluginRpcChainTest {
 
         val sent = connections().lastSent()!!
         assertFalse(app.answered)
-        val response = TLRPC.TL_boolTrue()
+        val response = TLEnumObject(TLGen_Bool.boolTrue)
         sent.answer(response, null, 7L)
         drain()
 
@@ -347,7 +366,7 @@ class PluginRpcChainTest {
 
         assertEquals(1, connections().sent.size)
         assertFalse(app.answered)
-        val response = TLRPC.TL_boolTrue()
+        val response = TLEnumObject(TLGen_Bool.boolTrue)
         connections().lastSent()!!.answer(response, null, 8L)
         drain()
 
@@ -359,8 +378,8 @@ class PluginRpcChainTest {
     @Test
     fun a_vector_response_is_an_array_to_the_plugin_and_a_Vector_to_the_app() {
         val plugin = passthroughPlugin()
-        val response = Vector<TLRPC.User>(TLRPC.User::TLdeserialize)
-        response.objects.add(TLRPC.TL_user().apply { id = 42L })
+        val response = Vector<TLGen_User>(TLGen_User::TLdeserialize)
+        response.objects.add(TLGen_User_user().apply { id = 42L })
         var answer: (String) -> String = { it }
         plugin.js.onCompleteNext = {
             val handle = PluginWire.decode(it.resultWire) as PluginWire.Value.Handle
@@ -382,7 +401,7 @@ class PluginRpcChainTest {
         drain()
         connections().lastSent()!!.answer(response, null, 8L)
         drain()
-        assertEquals(listOf(7L), (replaced.response as Vector<*>).objects.map { (it as TLRPC.User).id })
+        assertEquals(listOf(7L), (replaced.response as Vector<*>).objects.map { (it as TLGen_User).id })
     }
 
     @Test
@@ -417,7 +436,7 @@ class PluginRpcChainTest {
     fun a_read_only_handle_is_refused_wherever_a_request_is_decoded() {
         val plugin = startPlugin("p", "interceptRpc(users.getUsers)", "invokeRpc(users.getUsers)")
         assertNull(plugin.interceptRpc("users.getUsers"))
-        val appOwned = getTlHandles(plugin)!!.mintForPlugin(TLRPC.TL_users_getUsers(), readOnly = true)
+        val appOwned = getTlHandles(plugin)!!.mintForPlugin(TLMethod_users_getUsers(), readOnly = true)
         val readOnlyWire = PluginWire.encodeHandle(vector = false, id = appOwned, readOnly = true)
 
         var refusal: String? = null
@@ -483,7 +502,7 @@ class PluginRpcChainTest {
         drain()
 
         assertTrue(app.answered)
-        assertTrue(app.response is TLRPC.TL_boolTrue, "the app is answered by the stage that short-circuited")
+        assertTrue(TLGen_Bool.boolTrue.`is`(app.response), "the app is answered by the stage that short-circuited")
         assertEquals(0, connections().sent.size, "the abandoned sub-chain must not send after the app was answered")
     }
 

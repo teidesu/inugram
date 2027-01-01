@@ -4,6 +4,7 @@ import desu.inugram.helpers.DebugLogUtils
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.MessageObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_MessageReactions
 import org.telegram.ui.Cells.BaseCell
 import org.telegram.ui.Cells.ChatActionCell
 import org.telegram.ui.Cells.ChatMessageCell
@@ -24,7 +25,7 @@ object ReactionDebugHelper {
     }
 
     @JvmStatic
-    fun describe(reactions: TLRPC.MessageReactions?): String {
+    fun describe(reactions: TLGen_MessageReactions?): String {
         if (reactions == null) return "reactions=null"
         val results = reactions.results.joinToString(",") { "${describe(it.reaction)}x${it.count}${if (it.chosen) "*" else ""}" }
         val recent = reactions.recent_reactions.joinToString(",") {

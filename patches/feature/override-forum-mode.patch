@@ -12,10 +12,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatObject.java
-@@ -2629,11 +2629,19 @@ public class ChatObject {
+@@ -2626,11 +2626,19 @@ public class ChatObject {
      }
  
-     public static boolean areTabsEnabled(TLRPC.Chat chat) {
+     public static boolean areTabsEnabled(TLGen_Chat chat) {
 +        final int inuOverride = chat == null ? 0 : desu.inugram.helpers.chat.ForumDisplayHelper.getOverride(chat.id);
 +        if (inuOverride != 0) {
 +            return inuOverride == desu.inugram.helpers.chat.ForumDisplayHelper.MODE_TABS;
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
      }
  
      /** The topics in a panel that slides in from the right: a forum's own choice, apart from its tabs; always in direct messages. */
-     public static boolean isSidebarEnabled(TLRPC.Chat chat) {
+     public static boolean isSidebarEnabled(TLGen_Chat chat) {
 +        final int inuOverride = chat == null || !chat.forum ? 0 : desu.inugram.helpers.chat.ForumDisplayHelper.getOverride(chat.id);
 +        if (inuOverride != 0) {
 +            return inuOverride == desu.inugram.helpers.chat.ForumDisplayHelper.MODE_SIDEBAR;
@@ -36,8 +36,8 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -20402,7 +20402,7 @@ public class MessagesStorage extends BaseController {
-                 TLRPC.Chat chat = getChat(-dialogId);
+@@ -20767,7 +20767,7 @@ public class MessagesStorage extends BaseController {
+                 TLGen_Chat chat = getChat(-dialogId);
                  if (chat != null && chat.forum) {
                      value |= FORUM_TYPE_CHAT;
 -                    if (chat.forum_tabs) {
@@ -45,7 +45,7 @@ index 0000000..0000000 100644
                          value |= FORUM_TYPE_CHAT_TABS;
                      }
                  }
-@@ -20434,7 +20434,7 @@ public class MessagesStorage extends BaseController {
+@@ -20799,7 +20799,7 @@ public class MessagesStorage extends BaseController {
          return (value & type) != 0;
      }
  

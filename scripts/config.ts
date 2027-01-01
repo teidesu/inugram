@@ -55,6 +55,10 @@ export const submodulePatches: SubmodulePatch[] = [
     submodule: 'TMessagesProj/jni/tgcalls',
     patch: join(rootDir, 'patches-native/tgcalls-jni-ref-leaks.patch'),
   },
+  {
+    submodule: 'TMessagesProj/jni/mtproto-engine',
+    patch: join(rootDir, 'patches-native/mtproto-engine-replace-request.patch'),
+  },
 ]
 
 export interface VendoredCrate {

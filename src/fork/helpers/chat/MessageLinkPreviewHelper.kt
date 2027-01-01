@@ -12,7 +12,16 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.TopicsController
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_forum
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_InputChannel_inputChannel
+import org.telegram.tlgen.TLGen_InputMessage_inputMessageID
+import org.telegram.tlgen.TLGen_User
+import org.telegram.tlgen.TLGen_messages_Chats
+import org.telegram.tlgen.TLGen_messages_ForumTopics
+import org.telegram.tlgen.TLGen_messages_Messages
+import org.telegram.tlgen.TLMethod_channels_getChannels
+import org.telegram.tlgen.TLMethod_channels_getMessages
+import org.telegram.tlgen.TLMethod_messages_getForumTopicsByID
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ActionBar.AlertDialog
@@ -62,8 +71,8 @@ object MessageLinkPreviewHelper {
 
         if (target.username != null) {
             val dialogId = when (val peer = controller.getUserOrChat(target.username)) {
-                is TLRPC.User -> peer.id
-                is TLRPC.Chat -> -peer.id
+                is TLGen_User -> peer.id
+                is TLGen_Chat -> -peer.id
                 else -> 0L
             }
             if (dialogId != 0L) {
@@ -90,12 +99,12 @@ object MessageLinkPreviewHelper {
     }
 
     private fun loadChannel(fragment: ChatActivity, target: Target, progress: Progress) {
-        val req = TLRPC.TL_channels_getChannels()
-        req.id.add(TLRPC.TL_inputChannel().apply { channel_id = target.channelId })
+        val req = TLMethod_channels_getChannels()
+        req.id.add(TLGen_InputChannel_inputChannel().apply { channel_id = target.channelId })
         fragment.connectionsManager.sendRequest(req) { response, _ ->
             AndroidUtilities.runOnUIThread {
                 if (!progress.finish()) return@runOnUIThread
-                val chats = (response as? TLRPC.TL_messages_chats)?.chats
+                val chats = (response as? TLGen_messages_Chats)?.chats
                 if (chats.isNullOrEmpty()) {
                     showNotFound(fragment)
                     return@runOnUIThread
@@ -127,13 +136,13 @@ object MessageLinkPreviewHelper {
         showPreview(fragment, ChatActivity(args))
     }
 
-    private fun loadForumMessage(fragment: ChatActivity, target: Target, chat: TLRPC.Chat, progress: Progress) {
-        val req = TLRPC.TL_channels_getMessages()
+    private fun loadForumMessage(fragment: ChatActivity, target: Target, chat: TLGen_Chat, progress: Progress) {
+        val req = TLMethod_channels_getMessages()
         req.channel = MessagesController.getInputChannel(chat)
-        req.id.add(target.messageId)
+        req.id.add(TLGen_InputMessage_inputMessageID().apply { id = target.messageId })
         fragment.connectionsManager.sendRequest(req) { response, _ ->
             AndroidUtilities.runOnUIThread {
-                val message = (response as? TLRPC.messages_Messages)?.messages?.find { it.id == target.messageId }
+                val message = (response as? TLGen_messages_Messages)?.messages?.find { it.id == target.messageId }
                 if (message == null || message is TLRPC.TL_messageEmpty) {
                     if (progress.finish()) showNotFound(fragment)
                     return@runOnUIThread
@@ -149,15 +158,15 @@ object MessageLinkPreviewHelper {
         }
     }
 
-    private fun loadForumTopic(fragment: ChatActivity, target: Target, chat: TLRPC.Chat, topicId: Long, progress: Progress) {
-        val req = TL_forum.TL_messages_getForumTopicsByID()
+    private fun loadForumTopic(fragment: ChatActivity, target: Target, chat: TLGen_Chat, topicId: Long, progress: Progress) {
+        val req = TLMethod_messages_getForumTopicsByID()
         req.peer = MessagesController.getInputPeer(chat)
         req.topics.add(topicId.toInt())
         fragment.connectionsManager.sendRequest(req) { response, _ ->
             AndroidUtilities.runOnUIThread {
                 if (!progress.finish()) return@runOnUIThread
                 val controller = fragment.messagesController
-                if (response is TLRPC.TL_messages_forumTopics) {
+                if (response is TLGen_messages_ForumTopics) {
                     val messages = LongSparseArray<TLRPC.Message>()
                     response.messages.forEach { messages.put(it.id.toLong(), it) }
                     controller.putUsers(response.users, false)
@@ -174,7 +183,7 @@ object MessageLinkPreviewHelper {
         }
     }
 
-    private fun presentTopic(fragment: ChatActivity, target: Target, chat: TLRPC.Chat, topic: TLRPC.TL_forumTopic) {
+    private fun presentTopic(fragment: ChatActivity, target: Target, chat: TLGen_Chat, topic: TLRPC.TL_forumTopic) {
         val messageId = if (target.messageId == topic.id) 0 else target.messageId
         val preview = ForumUtilities.getChatActivityForTopic(fragment, chat.id, topic, messageId, Bundle()) ?: return
         showPreview(fragment, preview)

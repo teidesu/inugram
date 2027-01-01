@@ -14,27 +14,27 @@ index 0000000..0000000 100644
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/NotificationsController.java
 @@ -2250,7 +2250,7 @@ public class NotificationsController extends BaseController implements Notificat
                          return messageObject.messageText.toString();
-                     } else if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionGiveawayResults) {
+                     } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionGiveawayResults) {
                          return messageObject.messageText.toString();
--                    } else if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSuggestBirthday) {
-+                    } else if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSuggestBirthday || messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSuggestProfilePhoto) {
+-                    } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionSuggestBirthday) {
++                    } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionSuggestBirthday || messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionSuggestProfilePhoto) {
                          return messageObject.messageText.toString();
-                     } else if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionPinMessage) {
+                     } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPinMessage) {
                          if (chat != null && (!ChatObject.isChannel(chat) || chat.megagroup)) {
 @@ -2787,7 +2787,7 @@ public class NotificationsController extends BaseController implements Notificat
                              msg = messageObject.messageText.toString();
-                         } else if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftUnique || messageObject.messageOwner.action instanceof TLRPC.TL_messageActionStarGiftOnchainOffer) {
+                         } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionStarGiftUnique || messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionStarGiftOnchainOffer) {
                              msg = messageObject.messageText.toString();
--                        } else if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSuggestBirthday) {
-+                        } else if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSuggestBirthday || messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSuggestProfilePhoto) {
+-                        } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionSuggestBirthday) {
++                        } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionSuggestBirthday || messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionSuggestProfilePhoto) {
                              msg = messageObject.messageText.toString();
-                         } else if (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionPaidMessagesRefunded || messageObject.messageOwner.action instanceof TLRPC.TL_messageActionPaidMessagesPrice) {
+                         } else if (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPaidMessagesRefunded || messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionPaidMessagesPrice) {
                              msg = messageObject.messageText.toString();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
-@@ -819,6 +819,10 @@ public class PushListenerController {
+@@ -838,6 +838,10 @@ public class PushListenerController {
                                              messageText = LocaleController.formatString(R.string.NotificationMessageSuggestBirthday, args[0]);
                                              break;
                                          }

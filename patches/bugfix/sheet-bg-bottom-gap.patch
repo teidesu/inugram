@@ -26,7 +26,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookSha
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/PhonebookShareAlert.java
-@@ -442,7 +442,6 @@ public class PhonebookShareAlert extends BottomSheet {
+@@ -443,7 +443,6 @@ public class PhonebookShareAlert extends BottomSheet {
  
                  if (Build.VERSION.SDK_INT >= 21) {
                      top += AndroidUtilities.statusBarHeight;

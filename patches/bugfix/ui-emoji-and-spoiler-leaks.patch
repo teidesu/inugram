@@ -30,15 +30,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotBut
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageBotButtons.java
-@@ -43,6 +43,7 @@ import java.util.HashMap;
- class ChatMessageBotButtons {
+@@ -46,6 +46,7 @@ class ChatMessageBotButtons {
+     private static final int COMPACT_KEYBOARD_BOTTOM = 4;
  
      private final ChatMessageCell cell;
 +    private final org.telegram.ui.Components.AnimatedEmojiSpan.InvalidateHolder invalidateHolder;
  
      private Path path = new Path();
      private float[] radii = new float[8];
-@@ -54,6 +55,31 @@ class ChatMessageBotButtons {
+@@ -57,6 +58,31 @@ class ChatMessageBotButtons {
  
      ChatMessageBotButtons(ChatMessageCell cell) {
          this.cell = cell;
@@ -70,7 +70,7 @@ index 0000000..0000000 100644
      }
  
      void layoutButtons(MessageObject messageObject, BotInlineKeyboard.Source inlineButtons, int separatorHeight, boolean drawAvatar) {
-@@ -101,6 +127,7 @@ class ChatMessageBotButtons {
+@@ -109,6 +135,7 @@ class ChatMessageBotButtons {
              oldByPosition = null;
          }
          buttonsByData.clear();
@@ -78,7 +78,7 @@ index 0000000..0000000 100644
          if (inlineButtons != null) {
              int separatorsHeight = 0;
              for (int row = 0; row < rows; row++) {
-@@ -126,7 +153,9 @@ class ChatMessageBotButtons {
+@@ -134,7 +161,9 @@ class ChatMessageBotButtons {
                      final int iconRes = inlineButton.getIconRes();
                      if (emojiId != 0) {
                          botButton.animatedEmojiDrawable = new AnimatedEmojiDrawable(AnimatedEmojiDrawable.CACHE_TYPE_MESSAGES, cell.currentAccount, emojiId);
@@ -93,7 +93,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -5954,6 +5954,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6580,6 +6580,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              getDelegate().getTextSelectionHelper().onChatMessageCellDetached(this);
          }
  
@@ -103,7 +103,7 @@ index 0000000..0000000 100644
          transitionParams.onDetach();
          if (MediaController.getInstance().isPlayingMessage(currentMessageObject)) {
              Theme.getCurrentAudiVisualizerDrawable().setParentView(null);
-@@ -6101,6 +6104,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6727,6 +6730,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if (groupMedia != null) {
              groupMedia.onAttachedToWindow();
          }
@@ -117,7 +117,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransi
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageTransitionParams.java
-@@ -911,6 +911,12 @@ public class ChatMessageTransitionParams {
+@@ -918,6 +918,12 @@ public class ChatMessageTransitionParams {
  
      public void onDetach() {
          wasDraw = false;
@@ -130,7 +130,7 @@ index 0000000..0000000 100644
      }
  
      public void resetAnimation() {
-@@ -960,6 +966,8 @@ public class ChatMessageTransitionParams {
+@@ -968,6 +974,8 @@ public class ChatMessageTransitionParams {
          animateOutCaptionLayout = null;
          AnimatedEmojiSpan.release(cell, animateOutAnimateEmoji);
          animateOutAnimateEmoji = null;
@@ -139,7 +139,7 @@ index 0000000..0000000 100644
          moveCaption = false;
          animateDrawingTimeAlpha = false;
          transitionBotButtons.clear();
-@@ -1010,6 +1018,7 @@ public class ChatMessageTransitionParams {
+@@ -1018,6 +1026,7 @@ public class ChatMessageTransitionParams {
          cell.reactionsLayoutInBubble.resetAnimation();
          animateTitleLayout = null;
          AnimatedEmojiSpan.release(cell, animateTitleLayoutEmoji);
@@ -151,7 +151,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -6572,12 +6572,23 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -6616,12 +6616,23 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              }
          }
  
@@ -166,7 +166,7 @@ index 0000000..0000000 100644
 +            }
 +        }
 +
-         private void formatTopicsNames(int currentAccount, MessageObject message, TLRPC.Chat chat) {
+         private void formatTopicsNames(int currentAccount, MessageObject message, TLGen_Chat chat) {
              int messageId = message == null || chat == null ? 0 : message.getId();
              if (lastMessageId == messageId && !isLoadingState) {
                  return;

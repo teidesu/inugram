@@ -29,7 +29,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -12318,6 +12318,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12338,6 +12338,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  animatorX.addUpdateListener(animation -> photoPaintView.setOffsetTranslationX((Float) animation.getAnimatedValue()));
                  paintingOverlay.showAll();
                  containerView.invalidate();
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
                  photoPaintView.shutdown();
                  animators.add(animatorY);
                  animators.add(animatorX);
-@@ -18411,6 +18418,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18447,6 +18454,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  editorDoneLayout.setVisibility(View.GONE);
                  photoCropView.setVisibility(View.GONE);
              } else if (currentEditMode == EDIT_MODE_PAINT) {
@@ -57,7 +57,7 @@ index 0000000..0000000 100644
                  photoPaintView.shutdown();
                  containerView.removeView(photoPaintView.getView());
                  photoPaintView = null;
-@@ -18945,6 +18959,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18981,6 +18995,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              currentThumb = null;
          }
          animatingImageView.setImageBitmap(null);

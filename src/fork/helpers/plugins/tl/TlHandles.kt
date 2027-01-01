@@ -16,6 +16,9 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.json.JSONTokener
 import org.telegram.tgnet.SerializedData
+import org.telegram.tgnet.TLEnum
+import org.telegram.tgnet.TLEnumObject
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.Vector
 
@@ -60,6 +63,7 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
 
     /** scalars go too because rust caches them on a plugin-lifetime view */
     fun mintWireForPlugin(target: TLObject, readOnly: Boolean, owned: Boolean = false, fields: List<String>? = null): String {
+        if (target is TLEnumObject<*>) return encodeEnum(target.value)
         mintVectorWire(target, PLUGIN_SCOPE, readOnly, owned)?.let { return it }
         val id = mintForPlugin(target, readOnly, owned)
         return PluginWire.encodeHandle(vector = false, id = id, readOnly = readOnly, projection = project(id, fields), classId = getClassId(target.javaClass))
@@ -67,8 +71,11 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
 
     /** a dispatch view caches nothing, so it gets no scalars */
     fun mintWireForScope(target: TLObject, scopeId: Long): String =
-        mintVectorWire(target, scopeId, readOnly = false)
+        (target as? TLEnumObject<*>)?.let { encodeEnum(it.value) } ?: mintVectorWire(target, scopeId, readOnly = false)
             ?: PluginWire.encodeHandle(vector = false, id = mintForScope(target, scopeId), readOnly = false, classId = getClassId(target.javaClass))
+
+    /** an enum constant has no fields to view, so it crosses as a plain object */
+    private fun encodeEnum(value: TLEnum): String = PluginWire.encodeJson(TlJson.enumToJson(value).toString())
 
     private fun mintVectorWire(target: TLObject, scopeId: Long, readOnly: Boolean, owned: Boolean = false): String? {
         val items = getVectorItems(target) ?: return null
@@ -126,12 +133,12 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
     fun resolveTlObject(handle: Long): TLObject? = table[handle]?.tlObject
 
     /** null unless [request] is answered with a vector */
-    private fun createEmptyVector(request: TLObject): TLObject? =
+    private fun createEmptyVector(request: TLMethod<*>): TLObject? =
         // stock keeps no response type to look up, so it parses a vector of zero items
-        request.deserializeResponse(SerializedData(ByteArray(4)), Vector.constructor, false)?.takeIf { getVectorItems(it) != null }
+        request.deserializeResponseT(SerializedData(ByteArray(4)), Vector.constructor, false)?.takeIf { getVectorItems(it) != null }
 
     /** a plugin answering [request] with its own array, or with a list read off another object */
-    fun constructVectorResponse(request: TLObject, decoded: PluginWire.Value): TLObject? {
+    fun constructVectorResponse(request: TLMethod<*>, decoded: PluginWire.Value): TLObject? {
         val source: Any = when (decoded) {
             is PluginWire.Value.Handle -> table[decoded.id]?.target as? ArrayList<*> ?: return null
             is PluginWire.Value.Json -> if (decoded.json.startsWith('[')) JSONArray(decoded.json) else return null
@@ -160,6 +167,12 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
         }
         is PluginWire.Value.Json -> constructTlObject(JSONObject(decoded.json))
         else -> PluginWire.refuse("invalid-argument", "expected a TL object")
+    }
+
+    fun requestFromWire(wire: String): TLMethod<*> {
+        val request = objectFromWire(wire)
+        return request as? TLMethod<*>
+            ?: PluginWire.refuse("invalid-argument", "'${TlNames.getTlName(request)}' is not an rpc method")
     }
 
     fun constructTlObject(json: JSONObject): TLObject {
@@ -445,7 +458,7 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
         val resolved = resolveSetValue(source, info.genericType, info.type, key, allowPrimitiveClear = info.gate != null)
         if (resolved.isError) return resolved.error
         return try {
-            info.field.set(target, resolved.value)
+            info.field.set(target, info.normalize(resolved.value))
             // only this bit: untouched fields of a live object may hold placeholders a full recompute would flag
             TlReflect.syncFlagBit(target, key, written = (source as? SetSource.Wire)?.decoded !is PluginWire.Value.Null)
             null
@@ -471,7 +484,7 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
             } ?: return PluginWire.encodePluginError("invalid-argument", "vector length must be an integer")
             if (newLength < 0 || newLength > target.size) return PluginWire.encodePluginError("invalid-argument", "vector length can only shrink (${target.size} -> $newLength not allowed)")
             while (target.size > newLength) target.removeAt(target.size - 1)
-            entry.flagOwner?.let { (obj, name) -> TlReflect.syncFlagBit(obj, name) }
+            entry.flagOwner?.let { (obj, name) -> TlReflect.syncVectorField(obj, name, target) }
             return null
         }
         val index = key.toIntOrNull() ?: return PluginWire.encodePluginError("invalid-argument", "no such property '$key' on a TL vector")
@@ -480,7 +493,7 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
         val resolved = resolveSetValue(source, elementType, getRawClass(elementType), "[$index]")
         if (resolved.isError) return resolved.error
         if (index == target.size) target.add(resolved.value) else target[index] = resolved.value
-        entry.flagOwner?.let { (obj, name) -> TlReflect.syncFlagBit(obj, name) }
+        entry.flagOwner?.let { (obj, name) -> TlReflect.syncVectorField(obj, name, target) }
         return null
     }
 
@@ -515,6 +528,7 @@ class TlHandles(val policy: TlFilter.Policy) : TlListener {
                 readOnly = readOnly,
                 classId = getClassId(value.javaClass),
             )
+            is TLEnum -> encodeEnum(value)
             is ArrayList<*> -> PluginWire.encodeHandle(
                 vector = true,
                 id = mint(

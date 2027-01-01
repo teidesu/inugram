@@ -9,7 +9,7 @@ import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_WebPage
 import org.telegram.ui.Components.URLSpanReplacement
 
 object WebPreviewHelper {
@@ -56,7 +56,7 @@ object WebPreviewHelper {
     }
 
     @JvmStatic
-    fun shouldShowAllLines(webPage: TLRPC.WebPage?): Boolean {
+    fun shouldShowAllLines(webPage: TLGen_WebPage?): Boolean {
         if (webPage?.site_name == null) return false
 
         // crutch to make the admin log "original message" (which is a fake web preview lol) to show all lines

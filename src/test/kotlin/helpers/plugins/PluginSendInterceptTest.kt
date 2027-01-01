@@ -26,7 +26,18 @@ import org.telegram.messenger.SendMessagesHelper.SendMessageParams
 import org.telegram.messenger.VideoEditedInfo
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.TLGen_InputDocument_inputDocument
+import org.telegram.tlgen.TLGen_InputFile_inputFile
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerUser
+import org.telegram.tlgen.TLGen_InputPhoto_inputPhoto
+import org.telegram.tlgen.TLGen_InputStickerSet_inputStickerSetEmpty
+import org.telegram.tlgen.TLGen_Peer_peerUser
+import org.telegram.tlgen.TLGen_Update_updateMessageID
+import org.telegram.tlgen.TLGen_Update_updateNewMessage
+import org.telegram.tlgen.TLGen_Updates_updates
+import org.telegram.tlgen.TLMethod_messages_forwardMessages
+import org.telegram.tlgen.TLMethod_messages_sendMultiMedia
+import org.telegram.tlgen.TLMethod_messages_uploadMedia
 
 class PluginSendInterceptTest {
     private val self = 100L
@@ -65,8 +76,8 @@ class PluginSendInterceptTest {
 
     private fun fromBob(id: Int) = MessageObject(0, TLRPC.TL_message().apply {
         this.id = id
-        peer_id = TLRPC.TL_peerUser().apply { user_id = bob }
-        from_id = TLRPC.TL_peerUser().apply { user_id = bob }
+        peer_id = TLGen_Peer_peerUser().apply { user_id = bob }
+        from_id = TLGen_Peer_peerUser().apply { user_id = bob }
         dialog_id = bob
         message = "forwarded $id"
         date = 1_700_000_000
@@ -90,7 +101,7 @@ class PluginSendInterceptTest {
 
     private fun sentRequests() = connections().sent.map { it.request }.filter {
         it is TLRPC.TL_messages_sendMessage || it is TLRPC.TL_messages_sendMedia ||
-            it is TLRPC.TL_messages_sendMultiMedia || it is TLRPC.TL_messages_forwardMessages
+            it is TLMethod_messages_sendMultiMedia || it is TLMethod_messages_forwardMessages
     }
 
     private val patterned = """{"pattern":true}"""
@@ -98,7 +109,7 @@ class PluginSendInterceptTest {
     private fun text(value: String) = JSONObject().put("text", value).put("entities", JSONArray())
 
     private fun uploadedPhoto(id: Long) = TLRPC.TL_inputMediaUploadedPhoto().apply {
-        file = TLRPC.TL_inputFile().apply {
+        file = TLGen_InputFile_inputFile().apply {
             this.id = id
             parts = 1
             name = "$id.jpg"
@@ -109,14 +120,14 @@ class PluginSendInterceptTest {
     /** a media send as stock binds it once uploaded, and the message it drew for it */
     private fun bindMediaSend(caption: String): TLRPC.TL_messages_sendMedia {
         val request = TLRPC.TL_messages_sendMedia().apply {
-            peer = TLRPC.TL_inputPeerUser().apply { user_id = alice }
+            peer = TLGen_InputPeer_inputPeerUser().apply { user_id = alice }
             media = uploadedPhoto(1L)
             message = caption
             random_id = 42L
         }
         val message = MessageObject(0, TLRPC.TL_message().apply {
             id = -5
-            peer_id = TLRPC.TL_peerUser().apply { user_id = alice }
+            peer_id = TLGen_Peer_peerUser().apply { user_id = alice }
             dialog_id = alice
             message = caption
             out = true
@@ -253,8 +264,8 @@ class PluginSendInterceptTest {
             id = -77
             local_id = id
             out = true
-            peer_id = TLRPC.TL_peerUser().apply { user_id = alice }
-            from_id = TLRPC.TL_peerUser().apply { user_id = self }
+            peer_id = TLGen_Peer_peerUser().apply { user_id = alice }
+            from_id = TLGen_Peer_peerUser().apply { user_id = self }
             dialog_id = alice
             message = "held"
             date = 1_700_000_000
@@ -317,7 +328,7 @@ class PluginSendInterceptTest {
         assertEquals("look", message.getJSONObject("text").getString("text"))
         assertEquals(5, message.getJSONObject("forward").getJSONArray("messageIds").getInt(0))
         val (comment, forward) = sentRequests()
-        assertTrue(comment is TLRPC.TL_messages_sendMessage && forward is TLRPC.TL_messages_forwardMessages)
+        assertTrue(comment is TLRPC.TL_messages_sendMessage && forward is TLMethod_messages_forwardMessages)
     }
 
     @Test
@@ -345,7 +356,7 @@ class PluginSendInterceptTest {
         sendWithComment(null, 5)
         val forward = awaitValue("the forward never went out") { sentRequests().singleOrNull() }
 
-        assertEquals(listOf(5), (forward as TLRPC.TL_messages_forwardMessages).id)
+        assertEquals(listOf(5), (forward as TLMethod_messages_forwardMessages).id)
         assertEquals(0, filtered.js.sendDispatches.size, "a text filter matched a forward that has no text")
     }
 
@@ -387,7 +398,7 @@ class PluginSendInterceptTest {
             id = 41
             access_hash = 42
             mime_type = "image/webp"
-            attributes.add(TLRPC.TL_documentAttributeSticker().apply { alt = "x"; stickerset = TLRPC.TL_inputStickerSetEmpty() })
+            attributes.add(TLRPC.TL_documentAttributeSticker().apply { alt = "x"; stickerset = TLGen_InputStickerSet_inputStickerSetEmpty() })
         }
 
         onUi {
@@ -412,7 +423,7 @@ class PluginSendInterceptTest {
 
         val (comment, forward) = sentRequests()
         assertEquals("look", (comment as TLRPC.TL_messages_sendMessage).message)
-        assertEquals(listOf(5), (forward as TLRPC.TL_messages_forwardMessages).id)
+        assertEquals(listOf(5), (forward as TLMethod_messages_forwardMessages).id)
     }
 
     @Test
@@ -651,7 +662,7 @@ class PluginSendInterceptTest {
     private fun completeUploads(uploads: List<String>, answered: HashSet<RecordingConnectionsManager.Sent>) {
         onUi {
             for ((at, location) in uploads.withIndex()) {
-                val file = TLRPC.TL_inputFile().apply {
+                val file = TLGen_InputFile_inputFile().apply {
                     id = at + 1L
                     parts = 1
                     name = "part$at.txt"
@@ -661,7 +672,7 @@ class PluginSendInterceptTest {
             }
         }
         settle()
-        for (pending in connections().sent.filter { it.request is TLRPC.TL_messages_uploadMedia && answered.add(it) }) {
+        for (pending in connections().sent.filter { it.request is TLMethod_messages_uploadMedia && answered.add(it) }) {
             pending.answer(TLRPC.TL_messageMediaDocument().apply {
                 document = TLRPC.TL_document().apply {
                     id = 100L + answered.size
@@ -691,8 +702,8 @@ class PluginSendInterceptTest {
             sentRequests().takeIf { it.size == 2 }
         }
 
-        assertEquals(2, (sent[0] as TLRPC.TL_messages_sendMultiMedia).multi_media.size)
-        assertEquals(listOf(5), (sent[1] as TLRPC.TL_messages_forwardMessages).id)
+        assertEquals(2, (sent[0] as TLMethod_messages_sendMultiMedia).multi_media.size)
+        assertEquals(listOf(5), (sent[1] as TLMethod_messages_forwardMessages).id)
     }
 
     @Test
@@ -714,19 +725,19 @@ class PluginSendInterceptTest {
         val sent = awaitValue("the album never went out") {
             completeUploads(uploads, answered)
             sentRequests().singleOrNull()
-        } as TLRPC.TL_messages_sendMultiMedia
+        } as TLMethod_messages_sendMultiMedia
 
-        val ids = sent.multi_media.map { ((it.media as TLRPC.TL_inputMediaDocument).id as TLRPC.TL_inputDocument).id }
+        val ids = sent.multi_media.map { ((it.media as TLRPC.TL_inputMediaDocument).id as TLGen_InputDocument_inputDocument).id }
         assertEquals(listOf(9L, 101L), ids)
         assertEquals(listOf("look", ""), sent.multi_media.map { it.message })
 
         val request = connections().sent.single { it.request === sent }
-        request.answer(TLRPC.TL_updates().apply {
+        request.answer(TLGen_Updates_updates().apply {
             for ((at, single) in sent.multi_media.withIndex()) {
                 val message = TLRPC.TL_message().apply {
                     id = 1001 + at
-                    peer_id = TLRPC.TL_peerUser().apply { user_id = alice }
-                    from_id = TLRPC.TL_peerUser().apply { user_id = self }
+                    peer_id = TLGen_Peer_peerUser().apply { user_id = alice }
+                    from_id = TLGen_Peer_peerUser().apply { user_id = self }
                     out = true
                     message = single.message
                     date = 1_700_000_000
@@ -742,11 +753,11 @@ class PluginSendInterceptTest {
                         flags = flags or 1
                     }
                 }
-                updates.add(TL_update.TL_updateMessageID().apply {
+                updates.add(TLGen_Update_updateMessageID().apply {
                     id = message.id
                     random_id = single.random_id
                 })
-                updates.add(TL_update.TL_updateNewMessage().apply { this.message = message })
+                updates.add(TLGen_Update_updateNewMessage().apply { this.message = message })
             }
         }, null)
         // the chat cannot pull the file it drew alone into the album
@@ -775,7 +786,7 @@ class PluginSendInterceptTest {
         uploaded.passSend(held!!)
         val sent = awaitValue("the comment and its forward never went out") { sentRequests().takeIf { it.size == 2 } }
         assertTrue(sent[0] is TLRPC.TL_messages_sendMedia, "the comment did not go first: $sent")
-        assertEquals(listOf(5), (sent[1] as TLRPC.TL_messages_forwardMessages).id)
+        assertEquals(listOf(5), (sent[1] as TLMethod_messages_forwardMessages).id)
     }
 
     @Test
@@ -801,7 +812,7 @@ class PluginSendInterceptTest {
 
         val request = bindMediaSend("cap")
         // stock fills send_as on every send and flags it only where the chat takes one
-        request.send_as = TLRPC.TL_inputPeerUser().apply { user_id = self }
+        request.send_as = TLGen_InputPeer_inputPeerUser().apply { user_id = self }
         assertTrue(sendThroughPlugins(request))
         val sent = awaitValue("the send never went out") { sentRequests().singleOrNull() } as TLRPC.TL_messages_sendMedia
 
@@ -855,7 +866,7 @@ class PluginSendInterceptTest {
         val request = bindMediaSend("cap")
         assertTrue(sendThroughPlugins(request))
         val upload = awaitValue("the uploaded photo never went through messages.uploadMedia") {
-            connections().sent.singleOrNull { it.request is TLRPC.TL_messages_uploadMedia }
+            connections().sent.singleOrNull { it.request is TLMethod_messages_uploadMedia }
         }
         upload.answer(TLRPC.TL_messageMediaPhoto().apply {
             photo = TLRPC.TL_photo().apply {
@@ -864,12 +875,12 @@ class PluginSendInterceptTest {
             }
             flags = flags or 1
         }, null)
-        val sent = awaitValue("the album never went out") { sentRequests().singleOrNull() } as TLRPC.TL_messages_sendMultiMedia
+        val sent = awaitValue("the album never went out") { sentRequests().singleOrNull() } as TLMethod_messages_sendMultiMedia
 
         assertEquals(2, sent.multi_media.size)
-        assertEquals(77L, ((sent.multi_media[0].media as TLRPC.TL_inputMediaPhoto).id as TLRPC.TL_inputPhoto).id)
+        assertEquals(77L, ((sent.multi_media[0].media as TLRPC.TL_inputMediaPhoto).id as TLGen_InputPhoto_inputPhoto).id)
         assertEquals("cap", sent.multi_media[0].message)
-        assertEquals(9L, ((sent.multi_media[1].media as TLRPC.TL_inputMediaPhoto).id as TLRPC.TL_inputPhoto).id)
+        assertEquals(9L, ((sent.multi_media[1].media as TLRPC.TL_inputMediaPhoto).id as TLGen_InputPhoto_inputPhoto).id)
     }
 
     @Test

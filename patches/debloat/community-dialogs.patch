@@ -11,10 +11,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
-@@ -212,11 +212,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -214,11 +214,17 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
      public final StoriesUtilities.AvatarStoryParams storyParams = new StoriesUtilities.AvatarStoryParams(false) {
          @Override
-         public boolean isAvatarClickable(long dialogId, TLRPC.Chat chat, TLRPC.User user) {
+         public boolean isAvatarClickable(long dialogId, TLGen_Chat chat, TLGen_User user) {
 +            if (desu.inugram.helpers.dialogs.CommunityDisplayHelper.isInvisible()) {
 +                return false;
 +            }
@@ -28,8 +28,8 @@ index 0000000..0000000 100644
 +            }
              if (parentFragment != null && !insideCommunityList) {
                  if (dialogId > 0) {
-                     final TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(dialogId);
-@@ -255,6 +261,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                     final TLGen_User user = MessagesController.getInstance(currentAccount).getUser(dialogId);
+@@ -257,6 +263,9 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
              if (delegate == null) {
                  return;
              }
@@ -39,7 +39,7 @@ index 0000000..0000000 100644
              delegate.showChatPreview(DialogCell.this);
          }
      };
-@@ -4872,7 +4881,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+@@ -4882,7 +4891,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
                  storyParams.forceState = s;
              }
  

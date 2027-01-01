@@ -2,16 +2,19 @@ package desu.inugram.helpers.plugins.telegram
 
 import org.telegram.tgnet.InputSerializedData
 import org.telegram.tgnet.OutputSerializedData
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 
 /**
  * Stock's `sendRequestInternal` writes the payload verbatim. [RawTlResponse] copies the response out of
  * the buffer stock reuses when the delegate returns.
  */
-class RawTlRequest(private val payload: ByteArray) : TLObject() {
+class RawTlRequest(private val payload: ByteArray) : TLMethod<RawTlResponse>() {
+    override fun getName(): String = "invokeRaw(${payload.size} bytes)"
+
     override fun serializeToStream(stream: OutputSerializedData) = stream.writeBytes(payload)
 
-    override fun deserializeResponse(stream: InputSerializedData, constructor: Int, exception: Boolean): TLObject {
+    override fun deserializeResponseT(stream: InputSerializedData, constructor: Int, exception: Boolean): RawTlResponse {
         val rest = stream.readData(stream.remaining(), exception) ?: ByteArray(0)
         val bytes = ByteArray(Int.SIZE_BYTES + rest.size)
         bytes[0] = constructor.toByte()
@@ -21,8 +24,6 @@ class RawTlRequest(private val payload: ByteArray) : TLObject() {
         rest.copyInto(bytes, Int.SIZE_BYTES)
         return RawTlResponse(bytes)
     }
-
-    override fun toString(): String = "invokeRaw(${payload.size} bytes)"
 }
 
 class RawTlResponse(@JvmField val bytes: ByteArray) : TLObject() {

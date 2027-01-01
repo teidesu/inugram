@@ -29,6 +29,13 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.tgnet.SerializedData
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_MessageAction_messageActionGameScore
+import org.telegram.tlgen.TLGen_MessageAction_messageActionPaymentSent
+import org.telegram.tlgen.TLGen_MessageAction_messageActionPaymentSentMe
+import org.telegram.tlgen.TLGen_MessageAction_messageActionPinMessage
+import org.telegram.tlgen.TLGen_MessageAction_messageActionSuggestedPostApproval
+import org.telegram.tlgen.TLGen_User
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.ChatActivity
@@ -733,11 +740,11 @@ object PluginChatHistory : SessionResource {
             message.replyMessageObject = target
             message.applyTimestampsHighlightForReplyMsg()
             when (message.messageOwner.action) {
-                is TLRPC.TL_messageActionPinMessage -> message.generatePinMessageText(null, null)
-                is TLRPC.TL_messageActionGameScore -> message.generateGameMessageText(null)
-                is TLRPC.TL_messageActionPaymentSent -> message.generatePaymentSentMessageText(null, false)
-                is TLRPC.TL_messageActionPaymentSentMe -> message.generatePaymentSentMessageText(null, true)
-                is TLRPC.TL_messageActionSuggestedPostApproval -> message.generateSuggestionApprovalMessageText()
+                is TLGen_MessageAction_messageActionPinMessage -> message.generatePinMessageText(null, null)
+                is TLGen_MessageAction_messageActionGameScore -> message.generateGameMessageText(null)
+                is TLGen_MessageAction_messageActionPaymentSent -> message.generatePaymentSentMessageText(null, false)
+                is TLGen_MessageAction_messageActionPaymentSentMe -> message.generatePaymentSentMessageText(null, true)
+                is TLGen_MessageAction_messageActionSuggestedPostApproval -> message.generateSuggestionApprovalMessageText()
             }
             changed = true
         }
@@ -880,13 +887,13 @@ object PluginChatHistory : SessionResource {
      */
     private fun decodeEntries(screen: Screen, page: JSONObject): List<Entry> {
         val controller = MessagesController.getInstance(screen.accountId)
-        val users = ArrayList<TLRPC.User>()
-        val chats = ArrayList<TLRPC.Chat>()
+        val users = ArrayList<TLGen_User>()
+        val chats = ArrayList<TLGen_Chat>()
         page.optJSONArray("users")?.let { array ->
-            for (i in 0 until array.length()) users.add(TlJson.fromJson(array.getJSONObject(i)) as? TLRPC.User ?: throw IllegalArgumentException("'users' must hold TL users"))
+            for (i in 0 until array.length()) users.add(TlJson.fromJson(array.getJSONObject(i)) as? TLGen_User ?: throw IllegalArgumentException("'users' must hold TL users"))
         }
         page.optJSONArray("chats")?.let { array ->
-            for (i in 0 until array.length()) chats.add(TlJson.fromJson(array.getJSONObject(i)) as? TLRPC.Chat ?: throw IllegalArgumentException("'chats' must hold TL chats"))
+            for (i in 0 until array.length()) chats.add(TlJson.fromJson(array.getJSONObject(i)) as? TLGen_Chat ?: throw IllegalArgumentException("'chats' must hold TL chats"))
         }
         controller.putUsers(users, false)
         controller.putChats(chats, false)

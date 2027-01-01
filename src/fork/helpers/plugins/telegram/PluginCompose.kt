@@ -31,8 +31,20 @@ import org.telegram.messenger.SendMessagesHelper.SendMessageParams
 import org.telegram.messenger.SendMessagesHelper.SendingMediaInfo
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_GeoPoint
+import org.telegram.tlgen.TLGen_InputDocument_inputDocument
+import org.telegram.tlgen.TLGen_InputGeoPoint
+import org.telegram.tlgen.TLGen_InputGeoPoint_inputGeoPoint
+import org.telegram.tlgen.TLGen_InputPhoto_inputPhoto
+import org.telegram.tlgen.TLGen_InputReplyTo
+import org.telegram.tlgen.TLGen_InputReplyTo_inputReplyToMessage
+import org.telegram.tlgen.TLGen_InputSingleMedia
+import org.telegram.tlgen.TLGen_Updates
+import org.telegram.tlgen.TLMethod_messages_forwardMessages
+import org.telegram.tlgen.TLMethod_messages_sendMultiMedia
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.AlertsCreator
 import org.telegram.ui.Components.BulletinFactory
@@ -418,7 +430,7 @@ object PluginCompose {
      * the request stock built for files this stage sent, which [onSent] then reports, and the media it is to
      * carry, see [Bound.splice]. Any thread
      */
-    internal fun onBound(request: TLObject, account: Int, messages: List<MessageObject>): List<JSONObject?>? {
+    internal fun onBound(request: TLMethod<*>, account: Int, messages: List<MessageObject>): List<JSONObject?>? {
         val message = messages.firstOrNull { it.messageOwner?.params?.containsKey(BOUND_KEY) == true } ?: return null
         val entry = bound.remove(message.messageOwner.params[BOUND_KEY]) ?: return null
         entry.media?.takeIf { it.upload.owned }?.let { AndroidUtilities.runOnUIThread { PluginSentFiles.track(account, message.id, it.path) } }
@@ -433,7 +445,7 @@ object PluginCompose {
      * [request] reached the network, or never will. A forward waiting on it goes then: requests reach the
      * server in the order they reach the network, which an interceptor's stages can delay. Stage queue
      */
-    internal fun onSent(request: TLObject) {
+    internal fun onSent(request: TLMethod<*>) {
         if (!hasSending) return
         val entry = synchronized(sending) {
             sending.remove(request).also { hasSending = sending.isNotEmpty() }
@@ -942,7 +954,7 @@ object PluginCompose {
         val peer = MessagesController.getInstance(account).getInputPeer(target.dialogId)
         val replyTo = createReplyTo(account, target)
         val single = medias.singleOrNull()
-        val request: TLObject = if (single != null) {
+        val request: TLMethod<*> = if (single != null) {
             TLRPC.TL_messages_sendMedia().apply {
                 this.peer = peer
                 media = single
@@ -954,13 +966,13 @@ object PluginCompose {
                 reply_to = replyTo
             }
         } else {
-            TLRPC.TL_messages_sendMultiMedia().apply {
+            TLMethod_messages_sendMultiMedia().apply {
                 this.peer = peer
                 silent = !target.notify
                 schedule_date = target.scheduleDate
                 reply_to = replyTo
                 for ((at, media) in medias.withIndex()) {
-                    multi_media.add(TLRPC.TL_inputSingleMedia().apply {
+                    multi_media.add(TLGen_InputSingleMedia().apply {
                         this.media = media
                         random_id = Utilities.random.nextLong()
                         message = if (at == 0) caption else ""
@@ -980,21 +992,21 @@ object PluginCompose {
         finishSendTransition(account, target.dialogId)
     }
 
-    private fun sendPlain(account: Int, request: TLObject, done: () -> Unit = {}) {
+    private fun sendPlain(account: Int, request: TLMethod<*>, done: () -> Unit = {}) {
         val flags = ConnectionsManager.RequestFlagCanCompress or ConnectionsManager.RequestFlagInvokeAfter
         PluginRpc.sendWithoutInterceptors(account, request, flags) { response, error ->
-            if (response is TLRPC.Updates) MessagesController.getInstance(account).processUpdates(response, false)
+            if (response is TLGen_Updates) MessagesController.getInstance(account).processUpdates(response, false)
             if (error != null) AndroidUtilities.runOnUIThread { AlertsCreator.processError(account, error, null, request) }
             done()
         }
     }
 
-    private fun createReplyTo(account: Int, target: Target): TLRPC.InputReplyTo? {
+    private fun createReplyTo(account: Int, target: Target): TLGen_InputReplyTo? {
         val replied = target.replyToMsg ?: target.replyToTopMsg ?: return null
         val controller = MessagesController.getInstance(account)
         val peer = controller.getInputPeer(target.dialogId)
         val replyTo = SendMessagesHelper.getInstance(account).createReplyInput(peer, replied.id, target.replyToTopMsg?.id ?: 0, target.quote)
-        if (replyTo is TLRPC.TL_inputReplyToMessage && replyTo.reply_to_peer_id == null && replied.dialogId != target.dialogId) {
+        if (replyTo is TLGen_InputReplyTo_inputReplyToMessage && replyTo.reply_to_peer_id == null && replied.dialogId != target.dialogId) {
             replyTo.reply_to_peer_id = controller.getInputPeer(replied.dialogId)
         }
         return replyTo
@@ -1072,7 +1084,7 @@ object PluginCompose {
     private fun sendPlainForward(account: Int, sourceDialogId: Long, ids: List<Int>, target: Target, mode: String) {
         val controller = MessagesController.getInstance(account)
         for (batch in ids.chunked(FORWARD_BATCH)) {
-            val request = TLRPC.TL_messages_forwardMessages()
+            val request = TLMethod_messages_forwardMessages()
             request.from_peer = controller.getInputPeer(sourceDialogId)
             request.to_peer = controller.getInputPeer(target.dialogId)
             request.id.addAll(batch)
@@ -1101,7 +1113,7 @@ object PluginCompose {
         val scheduleDate = message.optInt("scheduleDate")
         val controller = MessagesController.getInstance(account)
         val reply = message.optJSONObject("reply")
-        val input = TLRPC.TL_inputReplyToMessage()
+        val input = TLGen_InputReplyTo_inputReplyToMessage()
         val dialogId = try {
             val dialogId = readCachedPeer(controller, message.opt("peer"), "peer")
             input.top_msg_id = if (message.isNull("topicId")) 0 else readMessageId(message.opt("topicId"), "topicId")
@@ -1160,12 +1172,12 @@ object PluginCompose {
         dialogId: Long,
         text: String,
         entities: List<TLRPC.MessageEntity>?,
-        replyTo: TLRPC.InputReplyTo?,
+        replyTo: TLGen_InputReplyTo?,
         notify: Boolean,
         scheduleDate: Int,
     ): JSONObject {
         val controller = MessagesController.getInstance(account)
-        val reply = replyTo as? TLRPC.TL_inputReplyToMessage
+        val reply = replyTo as? TLGen_InputReplyTo_inputReplyToMessage
         val quoted = !reply?.quote_text.isNullOrEmpty()
         val replied = reply?.takeIf { it.reply_to_msg_id != it.top_msg_id || quoted }?.let {
             val peer = it.reply_to_peer_id?.let { peer -> PeerSpecs.toMarkedPeerId(controller, PluginRpc.getDialogId(account, peer)) }
@@ -1217,7 +1229,7 @@ object PluginCompose {
                 ),
             )
             photo != null -> TLRPC.TL_inputMediaPhoto().apply {
-                id = TLRPC.TL_inputPhoto().apply {
+                id = TLGen_InputPhoto_inputPhoto().apply {
                     id = photo.id
                     access_hash = photo.access_hash
                     file_reference = photo.file_reference ?: ByteArray(0)
@@ -1225,7 +1237,7 @@ object PluginCompose {
                 spoiler = params.hasMediaSpoilers
             }
             document != null -> TLRPC.TL_inputMediaDocument().apply {
-                id = TLRPC.TL_inputDocument().apply {
+                id = TLGen_InputDocument_inputDocument().apply {
                     id = document.id
                     access_hash = document.access_hash
                     file_reference = document.file_reference ?: ByteArray(0)
@@ -1257,7 +1269,7 @@ object PluginCompose {
         return listOf(TlJson.toJson(media, POLICY))
     }
 
-    private fun createGeoPoint(geo: TLRPC.GeoPoint?): TLRPC.InputGeoPoint = TLRPC.TL_inputGeoPoint().apply {
+    private fun createGeoPoint(geo: TLGen_GeoPoint?): TLGen_InputGeoPoint = TLGen_InputGeoPoint_inputGeoPoint().apply {
         lat = geo?.lat ?: 0.0
         _long = geo?._long ?: 0.0
     }
@@ -1355,7 +1367,7 @@ object PluginCompose {
     private fun resolveReply(
         account: Int,
         dialogId: Long,
-        reply: TLRPC.TL_inputReplyToMessage,
+        reply: TLGen_InputReplyTo_inputReplyToMessage,
         done: (MessageObject, MessageObject?, ChatActivity.ReplyQuote?) -> Unit,
     ) {
         val repliedDialogId = reply.reply_to_peer_id?.let { PluginRpc.getDialogId(account, it) } ?: dialogId

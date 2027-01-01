@@ -81,6 +81,10 @@ import org.telegram.messenger.Utilities
 import org.telegram.messenger.utils.tlutils.TLKeyboardHelper
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_keyboard
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_Peer_peerUser
+import org.telegram.tlgen.TLGen_User
+import org.telegram.tlgen.TLGen_WebPage
 import desu.inugram.helpers.security.ParanoiaHelper
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
@@ -126,10 +130,10 @@ object ChatHelper {
         val peerId = replyTo.reply_to_peer_id
         val replyFrom = replyTo.reply_from
         val did = when {
-            peerId is TLRPC.TL_peerUser -> if (DialogObject.getPeerDialogId(peerId) != dialogId) return true else dialogId
+            peerId is TLGen_Peer_peerUser -> if (DialogObject.getPeerDialogId(peerId) != dialogId) return true else dialogId
             peerId != null -> DialogObject.getPeerDialogId(peerId)
             replyFrom == null -> dialogId
-            replyFrom.from_id != null -> if (replyFrom.from_id is TLRPC.TL_peerUser) return true else DialogObject.getPeerDialogId(replyFrom.from_id)
+            replyFrom.from_id != null -> if (replyFrom.from_id is TLGen_Peer_peerUser) return true else DialogObject.getPeerDialogId(replyFrom.from_id)
             replyFrom.saved_from_peer != null -> DialogObject.getPeerDialogId(replyFrom.saved_from_peer)
             else -> return true
         }
@@ -1137,7 +1141,7 @@ object ChatHelper {
         }
 
         if (msg.message != null) {
-            var webPage: TLRPC.WebPage? = null
+            var webPage: TLGen_WebPage? = null
             if (media is TLRPC.TL_messageMediaWebPage) {
                 webPage = media.webpage
             }
@@ -1261,7 +1265,7 @@ object ChatHelper {
     }
 
     @JvmStatic
-    fun isEffectivelyInChat(chat: TLRPC.Chat?): Boolean {
+    fun isEffectivelyInChat(chat: TLGen_Chat?): Boolean {
         if (chat == null) return false
         if (!ChatObject.isNotInChat(chat)) return true
         if (!InuConfig.SEND_TO_DISCUSS_WITHOUT_JOIN.value) return false
@@ -1511,7 +1515,7 @@ object ChatHelper {
     fun maybeHandleMentionLongTap(
         activity: ChatActivity,
         enterView: ChatActivityEnterView?,
-        user: TLRPC.User,
+        user: TLGen_User,
         start: Int,
         len: Int,
     ): Boolean {
@@ -2190,18 +2194,6 @@ object ChatHelper {
         return if (out == null) text else String(out)
     }
 
-    @JvmStatic
-    fun hideServicePaints(fragment: ChatActivity): IntArray {
-        val paints = getServicePaints(fragment)
-        return IntArray(paints.size) { i -> paints[i].alpha.also { paints[i].alpha = 0 } }
-    }
-
-    @JvmStatic
-    fun restoreServicePaints(fragment: ChatActivity, alphas: IntArray?) {
-        alphas ?: return
-        getServicePaints(fragment).forEachIndexed { i, paint -> paint.alpha = alphas[i] }
-    }
-
     // drawn directly instead of through the child's render node: the node can be re-recorded
     // outside the parent's drawChild (e.g. when only the child is invalidated)
     @JvmStatic
@@ -2216,13 +2208,7 @@ object ChatHelper {
         canvas.restoreToCount(count)
     }
 
-    private fun getServicePaints(fragment: ChatActivity): Array<Paint> = arrayOf(
-        fragment.getThemedPaint(Theme.key_paint_chatActionBackground),
-        fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundSelected),
-        fragment.getThemedPaint(Theme.key_paint_chatActionBackgroundDarken),
-    )
-
-    private fun getFirstNameOrDefault(user: TLRPC.User?): String {
+    private fun getFirstNameOrDefault(user: TLGen_User?): String {
         if (user == null) return LocaleController.getString(R.string.AppName)
         val name = UserObject.getFirstName(user)
         return if (name.isNullOrBlank()) LocaleController.getString(R.string.AppName) else name

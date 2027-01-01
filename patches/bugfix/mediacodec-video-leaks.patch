@@ -16,7 +16,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -7171,8 +7171,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6839,8 +6839,8 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
          String cacheKey = width + "" + height + "" + bitrate + tryHevc;
          Integer cachedBitrate = cachedEncoderBitrates.get(cacheKey);
          if (cachedBitrate != null) return cachedBitrate;
@@ -26,7 +26,7 @@ index 0000000..0000000 100644
              if (tryHevc) {
                  try {
                      encoder = MediaCodec.createEncoderByType("video/hevc");
-@@ -7190,10 +7190,15 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -6858,10 +6858,15 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
              encoder.configure(outputFormat, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
              int encoderBitrate = (int) (encoder.getOutputFormat().getInteger(MediaFormat.KEY_BIT_RATE));
              cachedEncoderBitrates.put(cacheKey, encoderBitrate);
@@ -218,15 +218,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodec
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java
-@@ -121,6 +121,7 @@ public class MediaCodecVideoConvertor {
-         MediaCodec decoder = null;
+@@ -126,6 +126,7 @@ public class MediaCodecVideoConvertor {
+         EncoderDrainer drainer = null;
          InputSurface inputSurface = null;
          OutputSurface outputSurface = null;
 +        AudioRecoder audioRecoder = null;
          MediaCodec.BufferInfo info = null;
          try {
              info = new MediaCodec.BufferInfo();
-@@ -130,7 +131,6 @@ public class MediaCodecVideoConvertor {
+@@ -135,7 +136,6 @@ public class MediaCodecVideoConvertor {
              int prependHeaderSize = 0;
              endPresentationTime = duration * 1000;
              checkConversionCanceled();
@@ -234,7 +234,7 @@ index 0000000..0000000 100644
  
              if (isPhoto) {
                  try {
-@@ -356,6 +356,7 @@ public class MediaCodecVideoConvertor {
+@@ -361,6 +361,7 @@ public class MediaCodecVideoConvertor {
                  }
                  if (audioRecoder != null) {
                      audioRecoder.release();
@@ -242,7 +242,7 @@ index 0000000..0000000 100644
                  }
                  checkConversionCanceled();
              } else {
-@@ -923,6 +924,7 @@ public class MediaCodecVideoConvertor {
+@@ -954,6 +955,7 @@ public class MediaCodecVideoConvertor {
                      }
                      if (audioRecoder != null) {
                          audioRecoder.release();
@@ -250,7 +250,7 @@ index 0000000..0000000 100644
                      }
                      checkConversionCanceled();
                  } else {
-@@ -978,6 +980,10 @@ public class MediaCodecVideoConvertor {
+@@ -1015,6 +1017,10 @@ public class MediaCodecVideoConvertor {
                  }
                  inputSurface = null;
              }
@@ -261,9 +261,9 @@ index 0000000..0000000 100644
          }
  
          if (error && !legacyCodecSetup && (callback == null || !callback.checkConversionCanceled())) {
-@@ -1266,8 +1272,11 @@ public class MediaCodecVideoConvertor {
+@@ -1493,8 +1499,11 @@ public class MediaCodecVideoConvertor {
  
-         public void finishMovie() throws Exception {
+         public synchronized void finishMovie() throws Exception {
              if (mediaMuxer != null) {
 -                mediaMuxer.stop();
 -                mediaMuxer.release();

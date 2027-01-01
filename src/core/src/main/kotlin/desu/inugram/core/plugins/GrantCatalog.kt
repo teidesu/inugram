@@ -269,8 +269,16 @@ object GrantCatalog {
         "account.verifyEmail",
         "account.resetPassword",
         "account.updatePasswordSettings",
+        "account.confirmBotConnection",
+        "account.requestSimBind",
+        "account.confirmSimBind",
+        "account.requestSimBindNative",
+        "account.confirmSimBindNative",
+        "account.requestSimBindOutbound",
+        "account.confirmSimBindOutbound",
         "messages.requestUrlAuth",
         "messages.acceptUrlAuth",
+        "bots.exportBotToken",
     )
     val UNDELIVERABLE_UPDATES: Set<String> = setOf("updateServiceNotification")
 
@@ -279,7 +287,7 @@ object GrantCatalog {
     fun isDomain(scope: String): Boolean = DOMAIN.matches(scope)
     fun fsSizeMatch(scope: String): MatchResult? = FS_SIZE.matchEntire(scope.trim())
     fun isTakeoverMethod(name: String): Boolean =
-        name.startsWith("auth.") || name in TAKEOVER_METHODS
+        name.startsWith("auth.") || name.startsWith("wallet.") || name in TAKEOVER_METHODS
 
     fun resolveTier(name: String, scopes: List<String>?): GrantTier {
         val entry = BY_NAME[name] ?: return GrantTier.NEUTRAL

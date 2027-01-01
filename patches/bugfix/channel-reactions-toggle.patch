@@ -12,7 +12,7 @@ index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ChatCustomReactionsEditActivity.java
 @@ -109,6 +109,7 @@ public class ChatCustomReactionsEditActivity extends BaseFragment implements Not
-     private final List<TLRPC.TL_availableReaction> allAvailableReactions = new ArrayList<>();
+     private final List<TLGen_AvailableReaction> allAvailableReactions = new ArrayList<>();
      private boolean initialPaid;
      private int initialSelectedType;
 +    private boolean initialEnabled;

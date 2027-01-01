@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -418,7 +418,9 @@ public class FileLoader extends BaseController {
+@@ -419,7 +419,9 @@ public class FileLoader extends BaseController {
              if (esimated != 0) {
                  Long finalSize = uploadSizes.get(location);
                  if (finalSize != null) {
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperat
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-@@ -155,34 +155,40 @@ public class FileUploadOperation {
+@@ -161,34 +161,40 @@ public class FileUploadOperation {
                  if (BuildVars.LOGS_ENABLED) {
                      FileLog.d("network changed to slow = " + slowNetwork);
                  }
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
      }
  
      public void cancel() {
-@@ -248,6 +254,11 @@ public class FileUploadOperation {
+@@ -254,6 +260,11 @@ public class FileUploadOperation {
                  }
              }
              availableSize = finalSize > 0 ? finalSize : newAvailableSize;

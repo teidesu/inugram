@@ -22,7 +22,8 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_ChatFull
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AvatarDrawable
@@ -57,7 +58,7 @@ class PluginReposActivity : SettingsPageActivity(), NotificationCenter.Notificat
     }
 
     override fun didReceivedNotification(id: Int, account: Int, vararg args: Any?) {
-        val chatId = (args.firstOrNull() as? TLRPC.ChatFull)?.id ?: return
+        val chatId = (args.firstOrNull() as? TLGen_ChatFull)?.id ?: return
         if (PluginRepos.getRepos().any { it.channelId == chatId }) listView?.adapter?.update(true)
     }
 
@@ -268,7 +269,7 @@ private class RepoRow(context: Context) : LinearLayout(context) {
 
     fun bind(
         repo: PluginRepo,
-        chat: TLRPC.Chat?,
+        chat: TLGen_Chat?,
         about: String?,
         failed: Boolean,
         onOpen: () -> Unit,

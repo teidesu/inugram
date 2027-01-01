@@ -10,7 +10,13 @@ import org.junit.Before
 import org.junit.Test
 import org.telegram.messenger.DialogObject
 import org.telegram.messenger.MessagesController
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Dialog
+import org.telegram.tlgen.TLGen_Dialog_dialog
+import org.telegram.tlgen.TLGen_Dialog_dialogFolder
+import org.telegram.tlgen.TLGen_Folder
+import org.telegram.tlgen.TLGen_Peer_peerChat
+import org.telegram.tlgen.TLGen_Peer_peerUser
+import org.telegram.tlgen.TLGen_User_user
 
 // stock's `allDialogs`, `dialogsByFolder` and `dialogFilters` belong to the ui thread
 class PluginChatListTest {
@@ -20,7 +26,7 @@ class PluginChatListTest {
     @Before
     fun setUp() {
         resetBridge()
-        TestApp.signInAs(0, TLRPC.TL_user().apply { id = selfId; access_hash = selfId * 10 })
+        TestApp.signInAs(0, TLGen_User_user().apply { id = selfId; access_hash = selfId * 10 })
     }
 
     private fun granted() = startPlugin("chat-list", "account.read(self,peers,dialogs)")
@@ -48,14 +54,14 @@ class PluginChatListTest {
         return JSONArray((value as PluginWire.Value.Json).json)
     }
 
-    private fun dialog(id: Long, date: Int, folderId: Int = 0) = TLRPC.TL_dialog().apply {
+    private fun dialog(id: Long, date: Int, folderId: Int = 0) = TLGen_Dialog_dialog().apply {
         this.id = id
-        peer = if (id > 0) TLRPC.TL_peerUser().apply { user_id = id } else TLRPC.TL_peerChat().apply { chat_id = -id }
+        peer = if (id > 0) TLGen_Peer_peerUser().apply { user_id = id } else TLGen_Peer_peerChat().apply { chat_id = -id }
         last_message_date = date
         folder_id = folderId
     }
 
-    private fun seed(main: List<TLRPC.Dialog>, archived: List<TLRPC.Dialog> = emptyList()) = onUi {
+    private fun seed(main: List<TLGen_Dialog>, archived: List<TLGen_Dialog> = emptyList()) = onUi {
         val controller = MessagesController.getInstance(0)
         controller.allDialogs.clear()
         controller.dialogsByFolder.put(0, ArrayList(main))
@@ -93,9 +99,9 @@ class PluginChatListTest {
     @Test
     fun the_archive_row_is_not_a_dialog() {
         val plugin = granted()
-        val row = TLRPC.TL_dialogFolder().apply {
+        val row = TLGen_Dialog_dialogFolder().apply {
             id = DialogObject.makeFolderDialogId(1)
-            folder = TLRPC.TL_folder().apply { this.id = 1 }
+            folder = TLGen_Folder().apply { this.id = 1 }
         }
         seed(main = listOf(row, dialog(222, 30)))
         assertEquals(1, cached(plugin).size)

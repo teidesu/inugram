@@ -7,6 +7,7 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Peer_peerUser
 import org.telegram.ui.ActionBar.BaseFragment
 
 @SuppressLint("ViewConstructor")
@@ -22,7 +23,7 @@ class StickerSizePreviewMessagesCell(context: Context?, fragment: BaseFragment) 
                 date = now + 10
                 dialog_id = 1
                 flags = 257
-                from_id = TLRPC.TL_peerUser().apply { user_id = selfId }
+                from_id = TLGen_Peer_peerUser().apply { user_id = selfId }
                 id = 1
                 media = TLRPC.TL_messageMediaDocument().apply {
                     flags = 1
@@ -40,7 +41,7 @@ class StickerSizePreviewMessagesCell(context: Context?, fragment: BaseFragment) 
                 }
                 message = ""
                 out = true
-                peer_id = TLRPC.TL_peerUser().apply { user_id = 0 }
+                peer_id = TLGen_Peer_peerUser().apply { user_id = 0 }
             }
 
             val textTlMessage = TLRPC.TL_message().apply {
@@ -55,7 +56,7 @@ class StickerSizePreviewMessagesCell(context: Context?, fragment: BaseFragment) 
                 }
                 media = TLRPC.TL_messageMediaEmpty()
                 out = false
-                peer_id = TLRPC.TL_peerUser().apply { user_id = 1 }
+                peer_id = TLGen_Peer_peerUser().apply { user_id = 1 }
             }
 
             val stickerMessageObject = MessageObject(UserConfig.selectedAccount, stickerTlMessage, true, false).apply {

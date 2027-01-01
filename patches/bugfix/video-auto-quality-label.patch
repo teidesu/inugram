@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/VideoPlayer.java
-@@ -42,6 +42,7 @@ import androidx.media3.common.util.UnstableApi;
+@@ -43,6 +43,7 @@ import androidx.media3.common.util.UnstableApi;
  import androidx.media3.datasource.DataSource;
  import androidx.media3.datasource.DataSpec;
  import androidx.media3.datasource.TransferListener;
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  import androidx.media3.exoplayer.DefaultLoadControl;
  import androidx.media3.exoplayer.DefaultRenderersFactory;
  import androidx.media3.exoplayer.ExoPlayer;
-@@ -645,22 +646,18 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -716,13 +717,8 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
      public int getCurrentQualityIndex() {
          if (selectedQualityIndex == QUALITY_AUTO) {
              try {
@@ -35,6 +35,7 @@ index 0000000..0000000 100644
                  }
  
                  if (player == null) return -1;
+@@ -741,9 +737,10 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
                  final Format format = player.getVideoFormat();
                  if (format == null) return -1;
                  for (int j = 0; j < getQualitiesCount(); ++j) {
@@ -48,7 +49,7 @@ index 0000000..0000000 100644
                      }
                  }
  
-@@ -2073,6 +2070,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
+@@ -2169,6 +2166,13 @@ public class VideoPlayer implements Player.Listener, VideoListener, AnalyticsLis
          isStory = true;
      }
  

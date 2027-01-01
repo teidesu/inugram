@@ -2,17 +2,16 @@ package desu.inugram.helpers.plugins.telegram
 
 import org.telegram.tgnet.InputSerializedData
 import org.telegram.tgnet.OutputSerializedData
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.TLRPC
 
 /**
- * Stock android never exports, so `TLRPC.java` has no class for these and the generated tables cannot
- * name them. Kept out of [desu.inugram.helpers.plugins.tl.TlReflect]: plugins reach takeout only through
- * `account.initTakeoutSession()`.
+ * Stock has no class for these. Kept out of [desu.inugram.helpers.plugins.tl.TlReflect]: plugins reach
+ * takeout only through `account.initTakeoutSession()`.
  * Layer 230's ids and layouts, unchanged since layer 100. Flags are computed in serializeToStream since
  * `tl_tables.txt` only covers stock classes.
  */
-class TakeoutInitRequest : TLObject() {
+class TakeoutInitRequest : TLMethod<TakeoutSession>() {
     @JvmField var contacts = false
     @JvmField var messageUsers = false
     @JvmField var messageChats = false
@@ -22,6 +21,8 @@ class TakeoutInitRequest : TLObject() {
 
     /** flags.5 gates both */
     @JvmField var fileMaxSize = 0L
+
+    override fun getName(): String = "account.initTakeoutSession"
 
     override fun serializeToStream(stream: OutputSerializedData) {
         stream.writeInt32(CONSTRUCTOR)
@@ -36,15 +37,13 @@ class TakeoutInitRequest : TLObject() {
         if (files) stream.writeInt64(fileMaxSize)
     }
 
-    override fun deserializeResponse(stream: InputSerializedData, constructor: Int, exception: Boolean): TLObject? {
+    override fun deserializeResponseT(stream: InputSerializedData, constructor: Int, exception: Boolean): TakeoutSession? {
         if (constructor != TakeoutSession.CONSTRUCTOR) {
             if (exception) throw RuntimeException("unexpected response 0x${Integer.toHexString(constructor)} for account.initTakeoutSession")
             return null
         }
         return TakeoutSession().apply { id = stream.readInt64(exception) }
     }
-
-    override fun toString(): String = "account.initTakeoutSession"
 
     companion object {
         val CONSTRUCTOR = 0x8ef3eab0.toInt()
@@ -67,37 +66,20 @@ class TakeoutSession : TLObject() {
     }
 }
 
-/** must be sent inside [TakeoutWrapper], which is what closes the session */
-class TakeoutFinishRequest(private val success: Boolean) : TLObject() {
-    override fun serializeToStream(stream: OutputSerializedData) {
-        stream.writeInt32(CONSTRUCTOR)
-        stream.writeInt32(if (success) 1 shl 0 else 0)
-    }
+/** stock's `TLMethod_invokeWithTakeout` never frees its query */
+class TakeoutWrapper<T : TLObject>(private val takeoutId: Long, @JvmField val query: TLMethod<T>) : TLMethod<T>() {
+    override fun getName(): String = "invokeWithTakeout(${query.name})"
 
-    override fun deserializeResponse(stream: InputSerializedData, constructor: Int, exception: Boolean): TLObject? =
-        TLRPC.Bool.TLdeserialize(stream, constructor, exception)
-
-    override fun toString(): String = "account.finishTakeoutSession"
-
-    companion object {
-        const val CONSTRUCTOR = 0x1d2652ee
-    }
-}
-
-/** `invokeWithTakeout#aca9fd2e {X:Type} takeout_id:long query:!X = X`: answers and frees whatever [query] would */
-class TakeoutWrapper(private val takeoutId: Long, @JvmField val query: TLObject) : TLObject() {
     override fun serializeToStream(stream: OutputSerializedData) {
         stream.writeInt32(CONSTRUCTOR)
         stream.writeInt64(takeoutId)
         query.serializeToStream(stream)
     }
 
-    override fun deserializeResponse(stream: InputSerializedData, constructor: Int, exception: Boolean): TLObject? =
-        query.deserializeResponse(stream, constructor, exception)
+    override fun deserializeResponseT(stream: InputSerializedData, constructor: Int, exception: Boolean): T? =
+        query.deserializeResponseT(stream, constructor, exception)
 
     override fun freeResources() = query.freeResources()
-
-    override fun toString(): String = "invokeWithTakeout($query)"
 
     companion object {
         val CONSTRUCTOR = 0xaca9fd2e.toInt()

@@ -14,6 +14,10 @@ import org.telegram.tgnet.RequestDelegate
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
+import org.telegram.tlgen.TLGen_RichMessage
+import org.telegram.tlgen.TLGen_messages_TranslatedRichMessage
+import org.telegram.tlgen.TLGen_messages_TranslatedText
+import org.telegram.tlgen.TLMethod_messages_translateText
 
 class PluginTranslationTest {
     private class Answer(val response: TLObject?, val error: TLRPC.TL_error?)
@@ -43,7 +47,7 @@ class PluginTranslationTest {
 
     private fun send(token: Int, vararg texts: TLRPC.TL_textWithEntities): AtomicReference<Answer?> {
         val answer = AtomicReference<Answer?>()
-        val request = TLRPC.TL_messages_translateText().apply {
+        val request = TLMethod_messages_translateText().apply {
             flags = 2
             text.addAll(texts)
             to_lang = "de"
@@ -65,9 +69,10 @@ class PluginTranslationTest {
         val english = text("hello world", bold)
         TranslationProviderHelper.setSourceLanguage(english, "en")
 
-        val answer = awaitValue("translated") { send(1, english, text("two")).get() }
+        val pending = send(1, english, text("two"))
+        val answer = awaitValue("translated") { pending.get() }
 
-        val result = (answer.response as TLRPC.TL_messages_translateResult).result
+        val result = (answer.response as TLGen_messages_TranslatedText).result
         assertEquals(listOf("hallo world", "two"), result.map { it.text })
         val entity = result[0].entities.single()
         assertTrue(entity is TLRPC.TL_messageEntityBold)
@@ -78,7 +83,7 @@ class PluginTranslationTest {
     @Test
     fun a_rich_message_is_translated_by_the_picked_provider() {
         val plugin = startProvider("({ texts, from }) => { globalThis.__from = from; return texts.map(t => t.replace('hello', 'hallo')) }", format = "html")
-        val rich = TL_iv.RichMessage().apply {
+        val rich = TLGen_RichMessage().apply {
             blocks += TL_iv.pageBlockParagraph().apply {
                 text = TL_iv.textBold().apply {
                     text = TL_iv.textPlain().apply { text = "hello world" }
@@ -90,7 +95,7 @@ class PluginTranslationTest {
 
         assertTrue(TranslationProviderHelper.maybeTranslate(0, 7, request, RequestDelegate { response, error -> answer.set(Answer(response, error)) }, null))
 
-        val response = awaitValue("translated") { answer.get() }.response as TLRPC.TL_messages_translatedRichMessage
+        val response = awaitValue("translated") { answer.get() }.response as TLGen_messages_TranslatedRichMessage
         val paragraph = response.result.single().blocks.single() as TL_iv.pageBlockParagraph
         val bold = paragraph.text as TL_iv.textBold
         assertEquals("hallo world", (bold.text as TL_iv.textPlain).text)
@@ -129,7 +134,8 @@ class PluginTranslationTest {
     fun a_picked_provider_that_is_not_running_fails_the_request() {
         InuConfig.TRANSLATION_PROVIDER.value = "gone:p"
 
-        val answer = awaitValue("failed") { send(4, text("hi")).get() }
+        val pending = send(4, text("hi"))
+        val answer = awaitValue("failed") { pending.get() }
 
         assertEquals("TRANSLATION_PROVIDER_FAILED", answer.error?.text)
     }
@@ -138,7 +144,7 @@ class PluginTranslationTest {
     fun a_disabled_plugin_engine_leaves_the_request_to_telegram() {
         InuConfig.PLUGINS_ENABLED.value = false
         InuConfig.TRANSLATION_PROVIDER.value = "any:p"
-        val request = TLRPC.TL_messages_translateText().apply { text.add(text("hi")) }
+        val request = TLMethod_messages_translateText().apply { text.add(text("hi")) }
 
         assertFalse(TranslationProviderHelper.maybeTranslate(0, 6, request, RequestDelegate { _, _ -> }, null))
     }
@@ -147,7 +153,8 @@ class PluginTranslationTest {
     fun a_malformed_answer_fails_the_request() {
         startProvider("() => ['one', 'too many']")
 
-        val answer = awaitValue("failed") { send(5, text("hi")).get() }
+        val pending = send(5, text("hi"))
+        val answer = awaitValue("failed") { pending.get() }
 
         assertEquals("TRANSLATION_PROVIDER_FAILED", answer.error?.text)
     }

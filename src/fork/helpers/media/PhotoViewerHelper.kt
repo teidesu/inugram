@@ -23,6 +23,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_UserFull
 import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.Components.BulletinFactory
@@ -146,7 +147,7 @@ object PhotoViewerHelper {
         return "$date • ${LocaleController.getString(markRes)}"
     }
 
-    private fun findUserPhotoById(userFull: TLRPC.UserFull?, photoId: Long): TLRPC.Photo? {
+    private fun findUserPhotoById(userFull: TLGen_UserFull?, photoId: Long): TLRPC.Photo? {
         if (userFull == null || photoId == 0L) return null
         return listOf(userFull.profile_photo, userFull.personal_photo, userFull.fallback_photo)
             .firstOrNull { it is TLRPC.TL_photo && it.id == photoId }

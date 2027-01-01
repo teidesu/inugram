@@ -23,8 +23,13 @@ import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.NativeByteBuffer
 import org.telegram.tgnet.SerializedData
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_InputMessage_inputMessageID
+import org.telegram.tlgen.TLGen_messages_Messages
+import org.telegram.tlgen.TLMethod_channels_getMessages
+import org.telegram.tlgen.TLMethod_messages_getMessages
 import java.io.File
 import java.lang.reflect.Field
 import kotlin.system.exitProcess
@@ -111,16 +116,17 @@ public object InuUtils {
     fun fetchMessage(accountId: Int, dialogId: Long, messageId: Int, callback: (TLRPC.Message?) -> Unit) {
         val controller = MessagesController.getInstance(accountId)
         val chat = if (DialogObject.isChatDialog(dialogId)) controller.getChat(-dialogId) else null
-        val req: TLObject = if (ChatObject.isChannel(chat)) {
-            TLRPC.TL_channels_getMessages().apply {
+        val inputMessage = TLGen_InputMessage_inputMessageID().apply { id = messageId }
+        val req: TLMethod<TLGen_messages_Messages> = if (ChatObject.isChannel(chat)) {
+            TLMethod_channels_getMessages().apply {
                 channel = controller.getInputChannel(-dialogId)
-                id.add(messageId)
+                id.add(inputMessage)
             }
         } else {
-            TLRPC.TL_messages_getMessages().apply { id.add(messageId) }
+            TLMethod_messages_getMessages().apply { id.add(inputMessage) }
         }
         ConnectionsManager.getInstance(accountId).sendRequest(req) { response, _ ->
-            val message = (response as? TLRPC.messages_Messages)?.messages?.firstOrNull { it.id == messageId }
+            val message = (response as? TLGen_messages_Messages)?.messages?.firstOrNull { it.id == messageId }
             AndroidUtilities.runOnUIThread { callback(message) }
         }
     }

@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1257,7 +1257,7 @@ public class FileLoader extends BaseController {
+@@ -1266,7 +1266,7 @@ public class FileLoader extends BaseController {
                  } else if (MessageObject.getMedia(message).webpage.photo != null) {
                      ArrayList<TLRPC.PhotoSize> sizes = MessageObject.getMedia(message).webpage.photo.sizes;
                      if (sizes.size() > 0) {
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
                          if (sizeFull != null) {
                              return getAttachFileName(sizeFull);
                          }
-@@ -1312,7 +1312,7 @@ public class FileLoader extends BaseController {
+@@ -1321,7 +1321,7 @@ public class FileLoader extends BaseController {
                  } else if (MessageObject.getMedia(message).webpage.photo != null) {
                      ArrayList<TLRPC.PhotoSize> sizes = MessageObject.getMedia(message).webpage.photo.sizes;
                      if (sizes.size() > 0) {
@@ -36,7 +36,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -7209,7 +7209,7 @@ public class MessageObject {
+@@ -7222,7 +7222,7 @@ public class MessageObject {
      public static boolean canPreviewDocument(TLRPC.Document document) {
          if (document != null && document.mime_type != null) {
              String mime = document.mime_type;
@@ -49,7 +49,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -940,7 +940,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -937,7 +937,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          return delegate != null ? delegate.getDraftMessageMeasureController() : null;
      }
  
@@ -70,6 +70,6 @@ index 0000000..0000000 100644
 +                        if (cell.delegate != null) {
 +                            cell.delegate.didPressImage(cell, cell.lastTouchX, cell.lastTouchY, false);
 +                        }
-                     } else if (cell.drawInstantView || cell.currentMessageObject != null && cell.currentMessageObject.currentEvent != null && cell.currentMessageObject.currentEvent.action instanceof TLRPC.TL_channelAdminLogEventActionEditMessage) {
+                     } else if (cell.drawInstantView || cell.currentMessageObject != null && cell.currentMessageObject.currentEvent != null && cell.currentMessageObject.currentEvent.action instanceof TLGen_ChannelAdminLogEventAction_channelAdminLogEventActionEditMessage) {
                          if (cell.delegate != null) {
                              cell.delegate.didPressInstantButton(cell, cell.drawInstantViewType);

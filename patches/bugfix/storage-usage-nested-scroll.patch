@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/CachedMediaLayout.java
-@@ -538,7 +538,7 @@ public class CachedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -539,7 +539,7 @@ public class CachedMediaLayout extends FrameLayout implements Theme.Colorable, N
  
      @Override
      public boolean isAttached() {

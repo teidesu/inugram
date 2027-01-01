@@ -187,7 +187,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - 🐶 edit text messages that are still sending: the queued request is rewritten in place (keeps order), or the edit is applied right after the send lands
 - hide "send as" picker (long-tap stickers button to reveal)
 - round recorder:
-  - zoom slider below the video feed
+  - toggle to disable the zoom dial
   - keep zoom on pinch release
   - gentler exponential zoom curve (like in normal camera apps)
   - toggle to disable dual-camera mode
@@ -307,17 +307,15 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - android 16 "expanded" dark theme no longer force-inverts the app
 - launcher widget descriptions and the system Accounts settings entry show their text again (stock release builds discarded every stock string resource, including ones referenced from widget/account xml)
 - channel update queue no longer replays the same update indefinitely after an earlier queued update advances PTS
-- flaky networks: server time offset no longer reset to the epoch by a `bad_msg_notification` inside a container (messages sent meanwhile were dated 1 Jan 1970); session resets on old retransmitted server messages re-send pending requests with fresh msg_id/seqno instead of stale ones (which made the server reject them and cascaded into more resets)
 - an account no longer stays on "Waiting for network" after airplane mode/network changes until restart (the last connectivity broadcast could arrive before the network was reported usable, latching that account offline)
 - network stays awake in background for up to 2 minutes while generic requests (sends, getDifference) are pending, instead of pausing after 10 seconds regardless
-- returning to the app no longer sits on "Connecting..." for several seconds: connection attempts started in background (where Android drops the app's packets) are restarted on resume instead of waiting for TCP retransmits, and sockets aborted by Android in background are no longer retried in a loop until resume
+- returning to the app no longer sits on "Connecting..." for several seconds: a connection attempt started in background (where Android drops the app's packets) is restarted on resume
 - text messages no longer show the "sent" tick on transport quick ack (server received the packet, not the send); the clock stays until the server confirms the message, which on bad links could be minutes later
 - sticker cutout/eraser edits no longer progressively fade and/or darken transparent PNGs
 - connection status title no longer gets stuck on "Updating..." when its transition animation is cancelled
 - accelerated video playback no longer applies an unnecessary pitch shift; live speed-slider changes use Android's low-latency audio mixer path
 - auto video quality no longer sticks to the lowest track: bandwidth is measured from total download throughput instead of per-request timing (which read far too low with parallel requests and collapsed after a suspended connection), stream transfers are counted correctly, and an already cached low quality no longer overrides a better fit
 - "Auto" in the video quality menu now always shows the quality being played (stock only compared against the first of the variants at each resolution, and never refreshed when the player switched quality)
-- video quality menu checkmark is no longer black and barely visible on light themes
 - cancelling a video download kept restarting it after streaming the video in PhotoViewer (the player's loader thread swallowed its shutdown interrupt, survived the viewer close, and re-requested the file on every cancel; also a file-reference refresh landing mid-cancel resurrected the operation into an uncancellable zombie)
 - downloads no longer stall forever after a second `FILE_REFERENCE_EXPIRED` in a row (the cached refresh response held the same stale ref, which consumed the waiting download before the fresh server request went out, so its answer had nobody to resume)
 - "Save to Downloads" preserves the original filename on Android 10+
@@ -337,7 +335,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - expanded profile photo counter no longer overlaps the edit button
 - gift sheet no longer closes mid-swipe when the finger drifts sideways while dragging it down (the gift pager stole the gesture)
 - profile crash when the shared media section disappeared and reappeared before the list laid out
-- comment button on emoji-only channel posts no longer overlaps the reply panel
 - non-square webm stickers rendered off-center in the emoji panel (precached frames were blitted top-left and scaled by width only)
 - webm sticker permanently stuck blank until the app is restarted (an image load cancelled mid-flight published a decoder-less drawable into the animation cache, whose stream stayed cancelled and which never retried decoding)
 - webm sticker stuck blank when its download finished between the stream's availability check and its wait (the finish notification was lost and the decoder thread blocked forever)
@@ -392,7 +389,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - profile bio/description ripple starting from the middle instead of the touch point
 - profile description link highlight misplaced when the link wraps into a collapsed line
 - out-of-bubble panels (inline buttons, reply/forward/name, sticker time) darkening while the message menu is open and snapping back after it closes, without wallpaper sampling: the list drew the lifted message under the scrim too, doubling the translucent fill
-- out-of-bubble panels (reply/forward/name) on custom wallpapers jumping tint when the keyboard opens (wallpaper-sampling offset flipped by the action bar height via a stale keyboard-layout conditional)
 - markdown `__`/`**`/`~~`/`||` no longer parsed inside auto-detected links on send
 - "regular" formatting option with mixed-span selections
 - applying a style over a mixed-span selection smearing one span (e.g. mono) across the whole range
@@ -469,7 +465,6 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - fix deeplinking to a non-primary album member sometimes mis-anchoring
 - a bunch of stock memory/resource leaks (incl. `NativeByteBuffer` wrapper pool growing unbounded on write-heavy threads, reply-line sticker emoji never detaching and pinning closed chats via the global emoji cache, story viewer input/mention observers, `BotLocation` caching an activity context, saved messages tag hint timers re-posting forever after the chat is closed, detached/measuring message cells registering animated emoji in the global cache, instant view sheets never unregistering their observers)
 - correctly handle "Open in..." in ChatAttachAlert: open editor before sending + support multi-attach
-- connecting to proxies with an IPv6 address or a hostname resolving to IPv6
 - avatar of a bubble right below a topic separator (forum "All" tab) only clickable in its lower part
 - opt out of android media resumption, so a phantom telegram player chip no longer reappears in quick settings after a reboot or once the app process is gone
 - fix profile crash when a contact's note is removed server-side while the open animation is running (note row built from stale user info, bound against fresh)
@@ -514,9 +509,9 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - hashtag search in another channel (`#tag@channel`): no more huge empty gap above the results, last message in "show as chat" no longer hidden under the bottom bar, long-tapping a reaction on a channel post shows the reaction instead of failing to load reactors
 - search result previews with a media thumbnail no longer drift to the right while scrolling
 - unread counter in search results is sized and centered like in the chat list (stock kept the old badge metrics after shrinking the counter text, leaving extra space under the number)
-- audio in rich messages looks like a regular music message (title, artist, time, cover art, seekbar while playing), and long tracks in instant view no longer overlap the duration with the seekbar
+- cover art on audio in rich messages, and hour-long tracks there and in instant view no longer overlap the duration with the seekbar
 - inline bot restriction checked against the stickers permission instead of the inline one: inline results were blocked in chats that only banned stickers, and offered (then failed with `CHAT_SEND_INLINE_FORBIDDEN`) in chats that only banned inline bots
-- album caption quotes: wrong width and clipped expand/collapse in compact mode, dead tap zone on the right, missing press animation when tapped right of the first image (stock bug: each album cell keeps its own caption copy, only the left one draws it)
+- album caption quotes: dead tap zone on the right, missing press animation when tapped right of the first image (stock bug: each album cell keeps its own caption copy, only the left one draws it)
 - widget images: hostile PNG chunk lengths no longer crash or hang the app, and deflate bombs are capped at the declared image size
 - zalgo capped at 2 combining marks per character in messages and captions, like desktop (stock stripped every accent from messages over 200 chars and left captions uncapped)
 - unsent messages no longer bunch up next to an older message you jump to (e.g. from search) and make the chat skip the history between them when scrolling down

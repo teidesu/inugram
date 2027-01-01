@@ -9,7 +9,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import org.json.JSONObject
 import org.junit.Test
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_InputReplyTo_inputReplyToMessage
 
 class TlJsonTest {
     private val unfiltered = TlFilter.Policy(takeover = false, drafts = true)
@@ -44,7 +44,7 @@ class TlJsonTest {
     @Test
     fun setting_a_flagged_number_to_zero_keeps_it_and_clearing_it_drops_it() {
         val handles = TlHandles(unfiltered)
-        val reply = TLRPC.TL_inputReplyToMessage().apply { reply_to_msg_id = 5 }
+        val reply = TLGen_InputReplyTo_inputReplyToMessage().apply { reply_to_msg_id = 5 }
         val handle = handles.mintForScope(reply, TlHandles.newScope())
 
         assertNull(handles.tlSet(handle, "quote_offset", PluginWire.encodeJson("0")))

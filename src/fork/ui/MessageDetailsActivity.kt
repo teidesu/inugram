@@ -29,6 +29,10 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_ExportedMessageLink
+import org.telegram.tlgen.TLGen_User
+import org.telegram.tlgen.TLMethod_channels_exportMessageLink
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.TextDetailSettingsCell
 import org.telegram.ui.Components.AnimatedEmojiDrawable
@@ -52,8 +56,8 @@ class MessageDetailsActivity(
     @Volatile
     private var fragmentDestroyed = false
 
-    private val fromChat: TLRPC.Chat?
-    private val fromUser: TLRPC.User?
+    private val fromChat: TLGen_Chat?
+    private val fromUser: TLGen_User?
     private var fileName: String? = null
     private var filePath: String? = null
     private var width = 0
@@ -384,14 +388,14 @@ class MessageDetailsActivity(
     private fun handleIdLongClick() {
         val chat = fromChat ?: return
         if (!ChatObject.isChannel(chat)) return
-        val req = TLRPC.TL_channels_exportMessageLink().apply {
+        val req = TLMethod_channels_exportMessageLink().apply {
             id = messageObject.id
             channel = MessagesController.getInputChannel(chat)
             thread = false
         }
         connectionsManager.sendRequest(req) { response, error ->
             AndroidUtilities.runOnUIThread {
-                if (response is TLRPC.TL_exportedMessageLink) {
+                if (response is TLGen_ExportedMessageLink) {
                     try {
                         AndroidUtilities.addToClipboard(response.link)
                         BulletinFactory.of(this).createCopyLinkBulletin(response.link.contains("/c/")).show()

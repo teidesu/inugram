@@ -14,15 +14,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -289,6 +289,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -284,6 +284,7 @@ public class MessagesController extends BaseController implements NotificationCe
  
      private LongSparseArray<Boolean> gettingUnknownChannels = new LongSparseArray<>();
      private LongSparseArray<Boolean> gettingUnknownDialogs = new LongSparseArray<>();
 +    private final LongSparseArray<Boolean> inu_loadingDialogs = new LongSparseArray<>();
      private LongSparseArray<Boolean> checkingLastMessagesDialogs = new LongSparseArray<>();
  
-     private ArrayList<TLRPC.Updates> updatesQueueSeq = new ArrayList<>();
-@@ -11004,6 +11005,85 @@ public class MessagesController extends BaseController implements NotificationCe
+     private ArrayList<TLGen_Updates> updatesQueueSeq = new ArrayList<>();
+@@ -11093,6 +11094,85 @@ public class MessagesController extends BaseController implements NotificationCe
          });
      }
  
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
 +        if (dialogs_dict.indexOfKey(dialogId) >= 0) {
 +            return false;
 +        }
-+        TLRPC.Dialog dialog = new TLRPC.TL_dialog();
++        TLGen_Dialog dialog = new TLGen_Dialog_dialog();
 +        dialog.id = dialogId;
 +        dialog.folder_id = folderId;
 +        dialog.flags = ChatObject.isChannel(getChat(-dialogId)) ? 1 : 0;
@@ -54,32 +54,32 @@ index 0000000..0000000 100644
 +                }
 +                return;
 +            }
-+            TLRPC.InputPeer peer = DialogObject.isEncryptedDialog(dialogId) ? null : getInputPeer(dialogId);
-+            if (peer == null || peer instanceof TLRPC.TL_inputPeerEmpty) {
++            TLGen_InputPeer peer = DialogObject.isEncryptedDialog(dialogId) ? null : getInputPeer(dialogId);
++            if (peer == null || peer instanceof TLGen_InputPeer_inputPeerEmpty) {
 +                inu_loadingDialogs.delete(dialogId);
 +                return;
 +            }
-+            TLRPC.TL_messages_getPeerDialogs req = new TLRPC.TL_messages_getPeerDialogs();
-+            TLRPC.TL_inputDialogPeer inputDialogPeer = new TLRPC.TL_inputDialogPeer();
++            TLMethod_messages_getPeerDialogs req = new TLMethod_messages_getPeerDialogs();
++            TLGen_InputDialogPeer_inputDialogPeer inputDialogPeer = new TLGen_InputDialogPeer_inputDialogPeer();
 +            inputDialogPeer.peer = peer;
 +            req.peers.add(inputDialogPeer);
 +            getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
 +                inu_loadingDialogs.delete(dialogId);
-+                if (!(response instanceof TLRPC.TL_messages_peerDialogs)) {
++                if (!(response instanceof TLGen_messages_PeerDialogs)) {
 +                    return;
 +                }
-+                TLRPC.TL_messages_peerDialogs res = (TLRPC.TL_messages_peerDialogs) response;
++                TLGen_messages_PeerDialogs res = (TLGen_messages_PeerDialogs) response;
 +                if (res.dialogs.size() != 1) {
 +                    return;
 +                }
-+                TLRPC.Dialog dialog = res.dialogs.get(0);
++                TLGen_Dialog dialog = res.dialogs.get(0);
 +                DialogObject.initDialog(dialog);
 +                if (dialog.id != dialogId || dialog.top_message == 0) {
 +                    return;
 +                }
 +                if (dialogId < 0) {
-+                    TLRPC.Chat chat = null;
-+                    for (TLRPC.Chat c : res.chats) {
++                    TLGen_Chat chat = null;
++                    for (TLGen_Chat c : res.chats) {
 +                        if (c.id == -dialogId) {
 +                            chat = c;
 +                            break;
@@ -92,7 +92,7 @@ index 0000000..0000000 100644
 +                if (!inu_putStubDialog(dialogId, dialog.folder_id)) {
 +                    return;
 +                }
-+                TLRPC.TL_messages_dialogs dialogs = new TLRPC.TL_messages_dialogs();
++                TLGen_messages_Dialogs_dialogs dialogs = new TLGen_messages_Dialogs_dialogs();
 +                dialogs.dialogs.addAll(res.dialogs);
 +                dialogs.messages.addAll(res.messages);
 +                dialogs.users.addAll(res.users);
@@ -105,10 +105,10 @@ index 0000000..0000000 100644
 +        });
 +    }
 +
-     private void fetchFolderInLoadedPinnedDialogs(TLRPC.TL_messages_peerDialogs res) {
+     private void fetchFolderInLoadedPinnedDialogs(TLGen_messages_PeerDialogs res) {
          for (int a = 0, N = res.dialogs.size(); a < N; a++) {
-             TLRPC.Dialog dialog = res.dialogs.get(a);
-@@ -16094,6 +16174,9 @@ public class MessagesController extends BaseController implements NotificationCe
+             TLGen_Dialog dialog = res.dialogs.get(a);
+@@ -16210,6 +16290,9 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
          getMessagesStorage().setDialogPinned(dialogId, dialog.pinnedNum);
@@ -118,7 +118,7 @@ index 0000000..0000000 100644
          return true;
      }
  
-@@ -21443,7 +21526,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21593,7 +21676,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                      }
                      if (maxDate > Integer.MIN_VALUE) {
@@ -131,7 +131,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -19393,6 +19393,33 @@ public class MessagesStorage extends BaseController {
+@@ -19696,6 +19696,33 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -141,7 +141,7 @@ index 0000000..0000000 100644
 +                ArrayList<Long> usersToLoad = new ArrayList<>();
 +                ArrayList<Long> chatsToLoad = new ArrayList<>();
 +                ArrayList<Integer> encryptedToLoad = new ArrayList<>();
-+                TLRPC.messages_Dialogs dialogs = loadDialogsByIds(String.valueOf(did), usersToLoad, chatsToLoad, encryptedToLoad);
++                TLGen_messages_Dialogs dialogs = loadDialogsByIds(String.valueOf(did), usersToLoad, chatsToLoad, encryptedToLoad);
 +                if (dialogs.dialogs.isEmpty()) {
 +                    return;
 +                }
@@ -169,17 +169,17 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchA
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -1043,17 +1043,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -1044,17 +1044,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
                          long finalDialogId = dialogId;
                          MessagesStorage.getInstance(currentAccount).getDialogFolderId(dialogId, param -> {
                              if (param != -1) {
--                                TLRPC.Dialog newDialog = new TLRPC.TL_dialog();
+-                                TLGen_Dialog newDialog = new TLGen_Dialog_dialog();
 -                                newDialog.id = finalDialogId;
 -                                if (param != 0) {
 -                                    newDialog.folder_id = param;
 -                                }
--                                if (obj instanceof TLRPC.Chat) {
--                                    newDialog.flags = ChatObject.isChannel((TLRPC.Chat) obj) ? 1 : 0;
+-                                if (obj instanceof TLGen_Chat) {
+-                                    newDialog.flags = ChatObject.isChannel((TLGen_Chat) obj) ? 1 : 0;
 -                                }
 -                                MessagesController.getInstance(currentAccount).dialogs_dict.put(finalDialogId, newDialog);
 -                                MessagesController.getInstance(currentAccount).allDialogs.add(newDialog);
@@ -192,7 +192,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -10078,6 +10078,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10083,6 +10083,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          if (filter != null) {
              if (pin) {
                  filter.pinnedDialogs.put(selectedDialog, minPinnedNum);
@@ -202,7 +202,7 @@ index 0000000..0000000 100644
              } else {
                  filter.pinnedDialogs.delete(selectedDialog);
              }
-@@ -10412,6 +10415,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10417,6 +10420,13 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
      private void showOrUpdateActionMode(long dialogId, View cell) {
          addOrRemoveSelectedDialog(dialogId, cell);

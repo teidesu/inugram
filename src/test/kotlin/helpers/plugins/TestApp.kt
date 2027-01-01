@@ -9,6 +9,11 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_DraftMessage
+import org.telegram.tlgen.TLGen_User
+import org.telegram.tlgen.TLGen_UserFull
+import org.telegram.tlgen.TLGen_User_user
 
 /** writes through stock accessors where one exists: `putUsers` also indexes usernames and merges min entities */
 object TestApp {
@@ -73,9 +78,9 @@ object TestApp {
     private fun touch(account: Int) = touchedAccounts.add(account)
 
     /** stock `setCurrentUser` saves to prefs and posts notifications */
-    fun signIn(account: Int = 0, id: Long = 100L + account): TLRPC.User {
+    fun signIn(account: Int = 0, id: Long = 100L + account): TLGen_User {
         touch(account)
-        val user = TLRPC.TL_user().apply {
+        val user = TLGen_User_user().apply {
             this.id = id
             access_hash = 1000L + id
         }
@@ -84,28 +89,28 @@ object TestApp {
         return user
     }
 
-    fun signInAs(account: Int, user: TLRPC.User) {
+    fun signInAs(account: Int, user: TLGen_User) {
         touch(account)
         currentUserField().set(UserConfig.getInstance(account), user)
         putUser(user, account)
     }
 
-    fun putUser(user: TLRPC.User, account: Int = 0) {
+    fun putUser(user: TLGen_User, account: Int = 0) {
         touch(account)
         MessagesController.getInstance(account).putUsers(arrayListOf(user), false)
     }
 
-    fun putChat(chat: TLRPC.Chat, account: Int = 0) {
+    fun putChat(chat: TLGen_Chat, account: Int = 0) {
         touch(account)
         MessagesController.getInstance(account).putChat(chat, false)
     }
 
     @Suppress("UNCHECKED_CAST")
-    fun putUserFull(userId: Long, full: TLRPC.UserFull, account: Int = 0) {
+    fun putUserFull(userId: Long, full: TLGen_UserFull, account: Int = 0) {
         touch(account)
         val controller = MessagesController.getInstance(account)
         val field = MessagesController::class.java.getDeclaredField("fullUsers").apply { isAccessible = true }
-        (field.get(controller) as LongSparseArray<TLRPC.UserFull>).put(userId, full)
+        (field.get(controller) as LongSparseArray<TLGen_UserFull>).put(userId, full)
     }
 
     /** fills both views stock keeps of dialog messages, as `loadDialogs` does */
@@ -119,12 +124,12 @@ object TestApp {
 
     /** stock `saveDraft` goes to the database and the network */
     @Suppress("UNCHECKED_CAST")
-    fun putDraft(dialogId: Long, threadId: Long, draft: TLRPC.DraftMessage, account: Int = 0) {
+    fun putDraft(dialogId: Long, threadId: Long, draft: TLGen_DraftMessage, account: Int = 0) {
         touch(account)
         val controller = MediaDataController.getInstance(account)
         val field = MediaDataController::class.java.getDeclaredField("drafts").apply { isAccessible = true }
-        val drafts = field.get(controller) as LongSparseArray<LongSparseArray<TLRPC.DraftMessage>>
-        val byThread = drafts.get(dialogId) ?: LongSparseArray<TLRPC.DraftMessage>().also { drafts.put(dialogId, it) }
+        val drafts = field.get(controller) as LongSparseArray<LongSparseArray<TLGen_DraftMessage>>
+        val byThread = drafts.get(dialogId) ?: LongSparseArray<TLGen_DraftMessage>().also { drafts.put(dialogId, it) }
         byThread.put(threadId, draft)
     }
 
@@ -172,4 +177,6 @@ class RecordingFileLoader : FileLoader {
     override fun getPathToMessage(message: TLRPC.Message): File? = paths[message.id]
 
     override fun getPathToMessage(message: TLRPC.Message, useFileDatabaseQueue: Boolean): File? = paths[message.id]
+
+    override fun checkMediaExistance(messageObjects: ArrayList<MessageObject>?) = Unit
 }

@@ -4,21 +4,23 @@ Date: Sun, 22 Nov 2026 21:38:34 +0400
 Subject: edit text messages that are still sending
 
 ---
- TMessagesProj/jni/TgNetWrapper.cpp            | 12 +++++++++
- .../jni/tgnet/ConnectionsManager.cpp          | 23 ++++++++++++++++
- TMessagesProj/jni/tgnet/ConnectionsManager.h  |  1 +
+ TMessagesProj/jni/TgNetWrapper.cpp            | 12 +++++
+ .../include/mtproto_engine/mtproto_engine.h   |  1 +
+ .../jni/tgnet/ConnectionsManager.cpp          | 42 +++++++++++++++
+ TMessagesProj/jni/tgnet/ConnectionsManager.h  |  4 ++
+ .../jni/tgnet/ConnectionsManagerEngine.cpp    | 51 +++++++++++++++++++
  TMessagesProj/jni/tgnet/Request.h             |  1 +
  .../org/telegram/messenger/MessageObject.java |  2 +-
- .../messenger/SendMessagesHelper.java         |  7 ++++-
- .../telegram/tgnet/ConnectionsManager.java    | 27 +++++++++++++++++++
- .../java/org/telegram/ui/ChatActivity.java    |  7 ++++-
- 8 files changed, 77 insertions(+), 3 deletions(-)
+ .../messenger/SendMessagesHelper.java         |  7 ++-
+ .../telegram/tgnet/ConnectionsManager.java    | 27 ++++++++++
+ .../java/org/telegram/ui/ChatActivity.java    |  7 ++-
+ 10 files changed, 151 insertions(+), 3 deletions(-)
 
 diff --git a/TMessagesProj/jni/TgNetWrapper.cpp b/TMessagesProj/jni/TgNetWrapper.cpp
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/TgNetWrapper.cpp
 +++ b/TMessagesProj/jni/TgNetWrapper.cpp
-@@ -23,6 +23,7 @@ jmethodID jclass_ConnectionsManager_onRequestClear;
+@@ -22,6 +22,7 @@ jmethodID jclass_ConnectionsManager_onRequestClear;
  jmethodID jclass_ConnectionsManager_onRequestComplete;
  jmethodID jclass_ConnectionsManager_onRequestQuickAck;
  jmethodID jclass_ConnectionsManager_onRequestWriteToSocket;
@@ -26,7 +28,7 @@ index 0000000..0000000 100644
  jmethodID jclass_ConnectionsManager_onUnparsedMessageReceived;
  jmethodID jclass_ConnectionsManager_onUpdate;
  jmethodID jclass_ConnectionsManager_onSessionCreated;
-@@ -150,6 +151,12 @@ void failNotRunningRequest(JNIEnv *env, jclass c, jint instanceNum, jint token)
+@@ -148,6 +149,12 @@ void failNotRunningRequest(JNIEnv *env, jclass c, jint instanceNum, jint token)
      return ConnectionsManager::getInstance(instanceNum).failNotRunningRequest(token);
  }
  
@@ -39,15 +41,15 @@ index 0000000..0000000 100644
  void receivedIntegrityCheckClassic(JNIEnv *env, jclass c, jint instanceNum, jint requestToken, jstring nonce, jstring token) {
      const char* nonceStr = env->GetStringUTFChars(nonce, 0);
      const char* tokenStr = env->GetStringUTFChars(token, 0);
-@@ -559,6 +566,7 @@ static JNINativeMethod ConnectionsManagerMethods[] = {
-         {"native_onHostNameResolved", "(Ljava/lang/String;JLjava/lang/String;)V", (void *) onHostNameResolved},
-         {"native_discardConnection", "(III)V", (void *) discardConnection},
+@@ -532,6 +539,7 @@ static JNINativeMethod ConnectionsManagerMethods[] = {
+         {"native_applyDnsConfig", "(IJLjava/lang/String;I)V", (void *) applyDnsConfig},
+         {"native_checkProxy", "(ILjava/lang/String;ILjava/lang/String;Ljava/lang/String;Ljava/lang/String;Lorg/telegram/tgnet/RequestTimeDelegate;)J", (void *) checkProxy},
          {"native_failNotRunningRequest", "(II)V", (void *) failNotRunningRequest},
 +        {"native_inu_replaceNotSentRequest", "(IIJI)V", (void *) inu_replaceNotSentRequest},
          {"native_receivedIntegrityCheckClassic", "(IILjava/lang/String;Ljava/lang/String;)V", (void *) receivedIntegrityCheckClassic},
          {"native_receivedCaptchaResult", "(IIILjava/lang/String;)V", (void *) receivedCaptchaResult},
          {"native_isGoodPrime", "([BI)Z", (void *) isGoodPrime},
-@@ -626,6 +634,10 @@ extern "C" int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env) {
+@@ -587,6 +595,10 @@ extern "C" int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env) {
      if (jclass_ConnectionsManager_onRequestWriteToSocket == 0) {
          return JNI_FALSE;
      }
@@ -58,11 +60,23 @@ index 0000000..0000000 100644
      jclass_ConnectionsManager_onRequestQuickAck = env->GetStaticMethodID(jclass_ConnectionsManager, "onRequestQuickAck", "(II)V");
      if (jclass_ConnectionsManager_onRequestQuickAck == 0) {
          return JNI_FALSE;
+diff --git a/TMessagesProj/jni/prebuild/include/mtproto_engine/mtproto_engine.h b/TMessagesProj/jni/prebuild/include/mtproto_engine/mtproto_engine.h
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/prebuild/include/mtproto_engine/mtproto_engine.h
++++ b/TMessagesProj/jni/prebuild/include/mtproto_engine/mtproto_engine.h
+@@ -331,6 +331,7 @@ void mt_stream_closed(MTEngine *engine, uint64_t stream, MTString error);
+ MTSessionHandle mt_session_create(MTEngine *engine, const MTSessionSetup *setup);
+ void mt_session_destroy(MTEngine *engine, MTSessionHandle session);
+ void mt_session_send(MTEngine *engine, MTSessionHandle session, const MTRequest *request);
++void mt_session_replace(MTEngine *engine, MTSessionHandle session, MTRequestId request, MTBytes body, void (*callback)(void *context, uint8_t replaced), void *context);
+ void mt_session_cancel(MTEngine *engine, MTSessionHandle session, MTRequestId request);
+ void mt_session_set_paused(MTEngine *engine, MTSessionHandle session, uint8_t paused);
+ void mt_session_set_online(MTEngine *engine, MTSessionHandle session, uint8_t online);
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -2322,6 +2322,28 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
+@@ -1145,6 +1145,48 @@ void ConnectionsManager::failNotRunningRequest(int32_t token) {
      });
  }
  
@@ -83,6 +97,26 @@ index 0000000..0000000 100644
 +                return;
 +            }
 +        }
++        for (auto &request : runningRequests) {
++            if (request->requestToken != token) {
++                continue;
++            }
++            auto apiRequest = dynamic_cast<TL_api_request *>(request->rawRequest);
++            if (request->cancelled || apiRequest == nullptr || request->rpcRequest.get() != request->rawRequest) {
++                break;
++            }
++            if (request->engineRequestId != 0) {
++                inu_engineReplaceRequest(request.get(), data, onDone);
++                return;
++            }
++            if (!request->inu_sent) {
++                apiRequest->request->reuse();
++                apiRequest->request = data;
++                onDone(true);
++                return;
++            }
++            break;
++        }
 +        data->reuse();
 +        onDone(false);
 +    });
@@ -91,48 +125,140 @@ index 0000000..0000000 100644
  void ConnectionsManager::receivedIntegrityCheckClassic(int32_t requestToken, std::string nonce, std::string token) {
      scheduleTask([&, requestToken, nonce, token] {
          for (auto iter = runningRequests.begin(); iter != runningRequests.end(); iter++) {
-@@ -3110,6 +3132,7 @@ void ConnectionsManager::processRequestQueue(uint32_t connectionTypes, uint32_t
-         if (!hasPendingRequestsForConnection(connection)) {
-             connection->resetLastEventTime();
-         }
-+        request->inu_sent = true;
-         runningRequests.push_back(std::move(*iter));
- 
-         switch (request->connectionType & 0x0000ffff) {
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.h b/TMessagesProj/jni/tgnet/ConnectionsManager.h
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.h
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-@@ -95,6 +95,7 @@ public:
- 
-     void reconnect(int32_t datacentrId, int32_t connectionType);
+@@ -87,6 +87,7 @@ public:
+     static void useJavaVM(JavaVM *vm, bool useJavaByteBuffers);
+ #endif
      void failNotRunningRequest(int32_t token);
 +    void inu_replaceNotSentRequest(int32_t token, NativeByteBuffer *data, std::function<void(bool)> onDone);
      void receivedIntegrityCheckClassic(int32_t requestToken, std::string nonce, std::string token);
      void receivedCaptchaResult(int32_t requestToken, int32_t generation, std::string token);
      void moveToDatacenter(uint32_t datacenterId);
+@@ -130,6 +131,9 @@ private:
+     void engineRememberAddresses(EngineSession &session, EngineSetupStorage &storage);
+     JSONValue *createInitParams();
+     void engineSendRequest(Request *request, EngineSession *session);
++    void inu_engineReplaceRequest(Request *request, NativeByteBuffer *data, std::function<void(bool)> onDone);
++    void inu_onEngineRequestReplaced(int32_t token, uint64_t engineRequestId, NativeByteBuffer *data, bool replaced, std::function<void(bool)> onDone);
++    static void inu_onEngineReplaced(void *context, uint8_t replaced);
+     void engineCancelRequest(Request *request);
+     void engineDestroySessions(int32_t datacenterId);
+     void engineDestroyMainSessions();
+diff --git a/TMessagesProj/jni/tgnet/ConnectionsManagerEngine.cpp b/TMessagesProj/jni/tgnet/ConnectionsManagerEngine.cpp
+index 0000000..0000000 100644
+--- a/TMessagesProj/jni/tgnet/ConnectionsManagerEngine.cpp
++++ b/TMessagesProj/jni/tgnet/ConnectionsManagerEngine.cpp
+@@ -307,6 +307,7 @@ EngineSession *ConnectionsManager::getEngineSession(Datacenter *datacenter, uint
+             if (request->engineSession == handle) {
+                 engine->requests.erase(request->engineRequestId);
+                 engine->retryingChained.erase(std::remove(engine->retryingChained.begin(), engine->retryingChained.end(), request->engineRequestId), engine->retryingChained.end());
++                request->inu_sent = true;
+                 request->engineRequestId = 0;
+                 request->engineSession = 0;
+                 request->awaitingCaptchaCheck = false;
+@@ -542,6 +543,53 @@ void ConnectionsManager::engineSendRequest(Request *request, EngineSession *sess
+     }
+ }
+ 
++struct InuReplaceContext {
++    int32_t instanceNum;
++    int32_t token;
++    uint64_t engineRequestId;
++    NativeByteBuffer *data;
++    std::function<void(bool)> onDone;
++};
++
++void ConnectionsManager::inu_onEngineReplaced(void *context, uint8_t replaced) {
++    auto *raw = static_cast<InuReplaceContext *>(context);
++    ConnectionsManager &manager = ConnectionsManager::getInstance(raw->instanceNum);
++    manager.scheduleTask([&manager, raw, replaced] {
++        std::unique_ptr<InuReplaceContext> ctx(raw);
++        manager.inu_onEngineRequestReplaced(ctx->token, ctx->engineRequestId, ctx->data, replaced != 0, ctx->onDone);
++    });
++}
++
++void ConnectionsManager::inu_engineReplaceRequest(Request *request, NativeByteBuffer *data, std::function<void(bool)> onDone) {
++    data->rewind();
++    auto *ctx = new InuReplaceContext{instanceNum, request->requestToken, request->engineRequestId, data, std::move(onDone)};
++    MTBytes body{data->bytes(), data->limit()};
++    mt_session_replace(EngineHost::getInstance()->engine(), request->engineSession, request->engineRequestId, body, inu_onEngineReplaced, ctx);
++}
++
++void ConnectionsManager::inu_onEngineRequestReplaced(int32_t token, uint64_t engineRequestId, NativeByteBuffer *data, bool replaced, std::function<void(bool)> onDone) {
++    if (replaced) {
++        bool swapped = false;
++        for (auto &request : runningRequests) {
++            if (request->requestToken == token && request->engineRequestId == engineRequestId) {
++                auto apiRequest = dynamic_cast<TL_api_request *>(request->rawRequest);
++                if (!request->cancelled && apiRequest != nullptr) {
++                    apiRequest->request->reuse();
++                    apiRequest->request = data;
++                    swapped = true;
++                }
++                break;
++            }
++        }
++        if (!swapped) {
++            data->reuse();
++        }
++    } else {
++        data->reuse();
++    }
++    onDone(replaced);
++}
++
+ void ConnectionsManager::engineCancelRequest(Request *request) {
+     if (request->engineRequestId == 0) {
+         return;
+@@ -568,6 +616,7 @@ void ConnectionsManager::engineDestroySessions(int32_t datacenterId) {
+             if (request->engineSession == handle) {
+                 engine->requests.erase(request->engineRequestId);
+                 engine->retryingChained.erase(std::remove(engine->retryingChained.begin(), engine->retryingChained.end(), request->engineRequestId), engine->retryingChained.end());
++                request->inu_sent = true;
+                 request->engineRequestId = 0;
+                 request->engineSession = 0;
+                 request->awaitingCaptchaCheck = false;
+@@ -598,6 +647,7 @@ void ConnectionsManager::engineDestroyMainSessions() {
+             if (request->engineSession == handle) {
+                 engine->requests.erase(request->engineRequestId);
+                 engine->retryingChained.erase(std::remove(engine->retryingChained.begin(), engine->retryingChained.end(), request->engineRequestId), engine->retryingChained.end());
++                request->inu_sent = true;
+                 request->engineRequestId = 0;
+                 request->engineSession = 0;
+                 request->awaitingCaptchaCheck = false;
+@@ -1567,6 +1617,7 @@ void ConnectionsManager::onEngineRequestEvent(EngineSession &session, EngineEven
+     if (engine->lastInvokeAfterRequest == event.requestId) {
+         engine->lastInvokeAfterRequest = 0;
+     }
++    request->inu_sent = true;
+     request->engineRequestId = 0;
+     request->engineSession = 0;
+     request->awaitingCaptchaCheck = false;
 diff --git a/TMessagesProj/jni/tgnet/Request.h b/TMessagesProj/jni/tgnet/Request.h
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/Request.h
 +++ b/TMessagesProj/jni/tgnet/Request.h
-@@ -55,6 +55,7 @@ public:
-     int32_t minStartTime = 0;
-     int32_t lastResendTime = 0;
-     bool isResending = false;
+@@ -40,6 +40,7 @@ public:
+     bool completedSent = false;
+     bool completed = false;
+     bool cancelled = false;
 +    bool inu_sent = false;
-     int32_t instanceNum = 0;
-     uint32_t serverFailureCount = 0;
-     // Engine mode: the engine's id of the request while the engine carries it, and the session it went on.
+     int32_t startTime = 0;
+     int64_t startTimeMillis = 0;
+     int32_t minStartTime = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -12110,7 +12110,7 @@ public class MessageObject {
+@@ -12338,7 +12338,7 @@ public class MessageObject {
          if (chat != null && (chat.left || chat.kicked) && (!chat.megagroup || !chat.has_link)) {
              return false;
          }
--        if (message == null || message.peer_id == null || message.action != null && !(message.action instanceof TLRPC.TL_messageActionEmpty) || isForwardedMessage(message) || message.via_bot_id != 0 || message.id < 0) {
-+        if (message == null || message.peer_id == null || message.action != null && !(message.action instanceof TLRPC.TL_messageActionEmpty) || isForwardedMessage(message) || message.via_bot_id != 0 || message.id < 0 && !desu.inugram.helpers.chat.PendingEditHelper.canEditPendingMessage(currentAccount, message, scheduled)) {
+-        if (message == null || message.peer_id == null || message.action != null && !(message.action instanceof TLGen_MessageAction_messageActionEmpty) || isForwardedMessage(message) || message.via_bot_id != 0 || message.id < 0) {
++        if (message == null || message.peer_id == null || message.action != null && !(message.action instanceof TLGen_MessageAction_messageActionEmpty) || isForwardedMessage(message) || message.via_bot_id != 0 || message.id < 0 && !desu.inugram.helpers.chat.PendingEditHelper.canEditPendingMessage(currentAccount, message, scheduled)) {
              return false;
          }
          final TLRPC.MessageMedia media = getMedia(message);
@@ -149,7 +275,7 @@ index 0000000..0000000 100644
      private final SparseArray<TLRPC.Message> editingMessages = new SparseArray<>();
      private final SparseArray<TLRPC.Message> uploadMessages = new SparseArray<>();
      private final LongSparseArray<Integer> sendingMessagesIdDialogs = new LongSparseArray<>();
-@@ -1781,6 +1781,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -1780,6 +1780,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
      protected void processSentMessage(int id) {
@@ -157,7 +283,7 @@ index 0000000..0000000 100644
          int prevSize = unsentMessages.size();
          unsentMessages.remove(id);
          if (prevSize != 0 && unsentMessages.size() == 0) {
-@@ -3075,6 +3076,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -3074,6 +3075,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          if (messageObject == null) {
              return;
          }
@@ -167,7 +293,7 @@ index 0000000..0000000 100644
          if (params == null) {
              params = new HashMap<>();
          }
-@@ -8625,6 +8629,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8622,6 +8626,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                  getNotificationCenter().postNotificationName(NotificationCenter.messageReceivedByAck, msg_id);
              });
          }, ConnectionsManager.RequestFlagCanCompress | ConnectionsManager.RequestFlagInvokeAfter | (req instanceof TLRPC.TL_messages_sendMessage ? ConnectionsManager.RequestFlagNeedQuickAck : 0));
@@ -179,13 +305,13 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -172,6 +172,32 @@ public class ConnectionsManager extends BaseController {
+@@ -142,6 +142,32 @@ public class ConnectionsManager extends BaseController {
          });
      }
  
 +    private final ConcurrentHashMap<Integer, Utilities.Callback<Boolean>> inu_replaceCallbacks = new ConcurrentHashMap<>();
 +
-+    public void inu_replaceNotSentRequest(int requestToken, TLObject object, Utilities.Callback<Boolean> onDone) {
++    public void inu_replaceNotSentRequest(int requestToken, TLMethod<?> object, Utilities.Callback<Boolean> onDone) {
 +        Utilities.stageQueue.postRunnable(() -> {
 +            NativeByteBuffer buffer;
 +            try {
@@ -209,12 +335,12 @@ index 0000000..0000000 100644
 +        }
 +    }
 +
-     private static class ResolvedDomain {
- 
-         public ArrayList<String> addresses;
-@@ -1069,6 +1095,7 @@ public class ConnectionsManager extends BaseController {
-     public static native void native_onHostNameResolved(String host, long address, String ip);
-     public static native void native_discardConnection(int currentAccount, int datacenterId, int connectionType);
+     private static int lastClassGuid = 1;
+     
+     private static final ConnectionsManager[] Instance = new ConnectionsManager[UserConfig.MAX_ACCOUNT_COUNT];
+@@ -995,6 +1021,7 @@ public class ConnectionsManager extends BaseController {
+     public static native void native_applyDnsConfig(int currentAccount, long address, String phone, int date);
+     public static native long native_checkProxy(int currentAccount, String address, int port, String username, String password, String secret, RequestTimeDelegate requestTimeDelegate);
      public static native void native_failNotRunningRequest(int currentAccount, int token);
 +    public static native void native_inu_replaceNotSentRequest(int currentAccount, int token, long object, int callbackId);
      public static native void native_receivedIntegrityCheckClassic(int currentAccount, int requestToken, String nonce, String token);
@@ -224,16 +350,16 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35092,7 +35092,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35472,7 +35472,7 @@ public class ChatActivity extends BaseFragment implements
          updatePinnedMessageView(true);
          updateVisibleRows();
  
 -        if (!asSuggestion && !messageObject.scheduled && !messageObject.isQuickReply() && chatMode != MODE_WELCOME_MESSAGES) {
 +        if (!asSuggestion && !messageObject.scheduled && !messageObject.isQuickReply() && chatMode != MODE_WELCOME_MESSAGES && messageObject.getId() > 0) {
-             TLRPC.TL_messages_getMessageEditData req = new TLRPC.TL_messages_getMessageEditData();
+             TLMethod_messages_getMessageEditData req = new TLMethod_messages_getMessageEditData();
              req.peer = getMessagesController().getInputPeer(dialog_id);
              req.id = messageObject.getId();
-@@ -47705,6 +47705,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -48195,6 +48195,11 @@ public class ChatActivity extends BaseFragment implements
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
              }

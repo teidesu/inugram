@@ -4,12 +4,20 @@ package desu.inugram.core.plugins
 object TlTables {
     private const val RESOURCE = "/tl_tables.txt"
 
-    data class Gate(val word: Int, val bit: Int)
+    /** [derived] bits are set by `serializeToStream` from the field, so until then only the field tells */
+    data class Gate(val word: Int, val bit: Int, val derived: Int) {
+        companion object {
+            const val DERIVED_NONE = 0
+            const val DERIVED_TRUTHY = 1
+            const val DERIVED_NON_NULL = 2
+        }
+    }
 
     class Table(
         val flagWords: List<String>,
         val namespaces: Set<String>,
         val nameOverrides: Map<String, String>,
+        val enumClasses: List<String>,
         val idsByName: Map<String, Set<Int>>,
         /** legacy and current constructors can share an id, so checks must consider every name */
         val namesById: Map<Int, Set<String>>,
@@ -54,6 +62,7 @@ object TlTables {
         var flagWords = emptyList<String>()
         var namespaces = emptySet<String>()
         val nameOverrides = HashMap<String, String>()
+        var enumClasses = emptyList<String>()
         val idsByName = HashMap<String, MutableSet<Int>>()
         val namesById = HashMap<Int, Set<String>>()
         val methodNames = HashSet<String>()
@@ -67,6 +76,7 @@ object TlTables {
                 "words" -> flagWords = parts.drop(1)
                 "ns" -> namespaces = parts.drop(1).toHashSet()
                 "name" -> nameOverrides[parts[1]] = parts[2]
+                "enums" -> enumClasses = parts.drop(1)
                 else -> {
                     val id = parts[0].toLong(16).toInt()
                     val names = LinkedHashSet<String>()
@@ -84,10 +94,15 @@ object TlTables {
                             }
                             'f' -> {
                                 val eq = value.indexOf('=')
-                                val bit = value.substring(eq + 1)
+                                val derived = when {
+                                    value.endsWith('*') -> Gate.DERIVED_TRUTHY
+                                    value.endsWith('?') -> Gate.DERIVED_NON_NULL
+                                    else -> Gate.DERIVED_NONE
+                                }
+                                val bit = value.substring(eq + 1).let { if (derived != Gate.DERIVED_NONE) it.dropLast(1) else it }
                                 val second = bit.startsWith('+')
                                 gates[value.substring(0, eq)] =
-                                    Gate(if (second) 1 else 0, (if (second) bit.substring(1) else bit).toInt())
+                                    Gate(if (second) 1 else 0, (if (second) bit.substring(1) else bit).toInt(), derived)
                             }
                             'i' -> int53.add(value)
                             else -> throw IllegalStateException("$RESOURCE: unknown token '$token' on constructor ${parts[0]}")
@@ -99,6 +114,6 @@ object TlTables {
                 }
             }
         }
-        return Table(flagWords, namespaces, nameOverrides, idsByName, namesById, methodNames, updateNames, gatesById, int53ById)
+        return Table(flagWords, namespaces, nameOverrides, enumClasses, idsByName, namesById, methodNames, updateNames, gatesById, int53ById)
     }
 }

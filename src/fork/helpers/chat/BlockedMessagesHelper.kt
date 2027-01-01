@@ -14,6 +14,7 @@ import java.util.concurrent.ConcurrentHashMap
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.NotificationCenter
 import org.telegram.tgnet.TLRPC
+import org.telegram.ui.Cells.Messages.ChatItemType
 import org.telegram.ui.ChatActivity
 
 object BlockedMessagesHelper {
@@ -206,14 +207,14 @@ object BlockedMessagesHelper {
         val visibleDays = HashSet<Int>()
         for (msg in messages) {
             if (shouldHide(msg)) hidden.add(msg)
-            else if (!msg.isDateObject && msg.contentType != 2) visibleDays.add(msg.dateKeyInt)
+            else if (!msg.isDateObject && msg.contentType != ChatItemType.UNREAD) visibleDays.add(msg.dateKeyInt)
         }
         var hasVisibleBelow = false
         for (msg in messages) {
             if (msg in hidden) continue
             if (msg.isDateObject) {
                 if (msg.dateKeyInt !in visibleDays) hidden.add(msg)
-            } else if (msg.contentType == 2) {
+            } else if (msg.contentType == ChatItemType.UNREAD) {
                 if (!hasVisibleBelow) hidden.add(msg)
             } else {
                 hasVisibleBelow = true
@@ -223,7 +224,7 @@ object BlockedMessagesHelper {
 
     @JvmStatic
     fun getViewType(adapter: ChatActivity.ChatActivityAdapter, msg: MessageObject): Int =
-        if (msg in adapter.inu_hiddenMessages) VIEW_TYPE_HIDDEN else msg.contentType
+        if (msg in adapter.inu_hiddenMessages) VIEW_TYPE_HIDDEN else ChatItemType.of(msg).viewType()
 
     class HiddenMessageView(context: Context) : View(context) {
         @JvmField var messageObject: MessageObject? = null

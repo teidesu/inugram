@@ -6,15 +6,21 @@ import org.telegram.messenger.MediaDataController
 import org.telegram.messenger.MessageObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
+import org.telegram.tlgen.TLGen_PageCaption
+import org.telegram.tlgen.TLGen_PageListItem_pageListItemBlocks
+import org.telegram.tlgen.TLGen_PageListItem_pageListItemText
+import org.telegram.tlgen.TLGen_PageListOrderedItem_pageListOrderedItemBlocks
+import org.telegram.tlgen.TLGen_PageListOrderedItem_pageListOrderedItemText
+import org.telegram.tlgen.TLGen_RichMessage
 import org.telegram.ui.iv.RichTextStyle
 
 class RichMessageTranslator private constructor(
-    val messages: ArrayList<TL_iv.RichMessage>,
+    val messages: ArrayList<TLGen_RichMessage>,
     val texts: ArrayList<TLRPC.TL_textWithEntities>,
     val sourceLanguages: ArrayList<String?>,
     private val applyTranslations: List<(TLRPC.TL_textWithEntities) -> Unit>,
 ) {
-    fun apply(translations: List<TLRPC.TL_textWithEntities>): ArrayList<TL_iv.RichMessage>? {
+    fun apply(translations: List<TLRPC.TL_textWithEntities>): ArrayList<TLGen_RichMessage>? {
         if (translations.size != applyTranslations.size) return null
         translations.forEachIndexed { index, text -> applyTranslations[index](text) }
         return messages
@@ -23,10 +29,10 @@ class RichMessageTranslator private constructor(
     companion object {
         fun create(
             account: Int,
-            sources: List<TL_iv.RichMessage>,
+            sources: List<TLGen_RichMessage>,
             languages: List<String?>,
         ): RichMessageTranslator? {
-            val messages = ArrayList<TL_iv.RichMessage>(sources.size)
+            val messages = ArrayList<TLGen_RichMessage>(sources.size)
             val texts = ArrayList<TLRPC.TL_textWithEntities>()
             val sourceLanguages = ArrayList<String?>()
             val applyTranslations = ArrayList<(TLRPC.TL_textWithEntities) -> Unit>()
@@ -58,7 +64,7 @@ class RichMessageTranslator private constructor(
                 applyTranslations += { apply(it.text.orEmpty()) }
             }
 
-            fun visitCaption(caption: TL_iv.PageCaption?, language: String?) {
+            fun visitCaption(caption: TLGen_PageCaption?, language: String?) {
                 if (caption == null) return
                 addRichText(caption.text, language) { caption.text = it }
                 addRichText(caption.credit, language) { caption.credit = it }
@@ -96,14 +102,14 @@ class RichMessageTranslator private constructor(
                     }
                     is TL_iv.pageBlockList -> block.items.forEach { item ->
                         when (item) {
-                            is TL_iv.TL_pageListItemText -> addRichText(item.text, language) { item.text = it }
-                            is TL_iv.TL_pageListItemBlocks -> visitBlocks(item.blocks, language)
+                            is TLGen_PageListItem_pageListItemText -> addRichText(item.text, language) { item.text = it }
+                            is TLGen_PageListItem_pageListItemBlocks -> visitBlocks(item.blocks, language)
                         }
                     }
                     is TL_iv.pageBlockOrderedList -> block.items.forEach { item ->
                         when (item) {
-                            is TL_iv.TL_pageListOrderedItemText -> addRichText(item.text, language) { item.text = it }
-                            is TL_iv.TL_pageListOrderedItemBlocks -> visitBlocks(item.blocks, language)
+                            is TLGen_PageListOrderedItem_pageListOrderedItemText -> addRichText(item.text, language) { item.text = it }
+                            is TLGen_PageListOrderedItem_pageListOrderedItemBlocks -> visitBlocks(item.blocks, language)
                         }
                     }
                     is TL_iv.pageBlockDetails -> {
@@ -126,7 +132,7 @@ class RichMessageTranslator private constructor(
             }
 
             for ((index, source) in sources.withIndex()) {
-                val message = InuUtils.cloneTLObject(source, TL_iv.RichMessage::TLdeserialize) ?: return null
+                val message = InuUtils.cloneTLObject(source, TLGen_RichMessage::TLdeserialize) ?: return null
                 messages += message
                 visitBlocks(message.blocks, languages.getOrNull(index))
             }

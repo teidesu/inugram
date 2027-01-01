@@ -7,7 +7,16 @@ import kotlin.test.assertNull
 import org.junit.Before
 import org.junit.Test
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.TLGen_DraftMessage_draftMessage
+import org.telegram.tlgen.TLGen_EncryptedMessage_encryptedMessage
+import org.telegram.tlgen.TLGen_Update_updateDeleteChannelMessages
+import org.telegram.tlgen.TLGen_Update_updateDraftMessage
+import org.telegram.tlgen.TLGen_Update_updateEncryptedChatTyping
+import org.telegram.tlgen.TLGen_Update_updateEncryptedMessagesRead
+import org.telegram.tlgen.TLGen_Update_updateEncryption
+import org.telegram.tlgen.TLGen_Update_updateNewEncryptedMessage
+import org.telegram.tlgen.TLGen_Update_updateServiceNotification
+import org.telegram.tlgen.TLGen_Updates_updateShortMessage
 
 class PluginRpcUpdatesTest {
     @Before
@@ -94,7 +103,7 @@ class PluginRpcUpdatesTest {
     fun a_service_notification_is_never_delivered_without_unsafe_disableapifiltering() {
         val plugin = listener("updateServiceNotification")
 
-        deliverUpdates(createUpdatesBatch(TL_update.TL_updateServiceNotification()))
+        deliverUpdates(createUpdatesBatch(TLGen_Update_updateServiceNotification()))
         drain()
 
         assertEquals(0, plugin.js.updates.size)
@@ -117,12 +126,12 @@ class PluginRpcUpdatesTest {
 
         deliverUpdates(
             createUpdatesBatch(
-                TL_update.TL_updateNewEncryptedMessage().apply {
-                    message = TLRPC.TL_encryptedMessage().apply { chat_id = 7; bytes = ByteArray(4) }
+                TLGen_Update_updateNewEncryptedMessage().apply {
+                    message = TLGen_EncryptedMessage_encryptedMessage().apply { chat_id = 7; bytes = ByteArray(4) }
                 },
-                TL_update.TL_updateEncryption(),
-                TL_update.TL_updateEncryptedChatTyping(),
-                TL_update.TL_updateEncryptedMessagesRead(),
+                TLGen_Update_updateEncryption(),
+                TLGen_Update_updateEncryptedChatTyping(),
+                TLGen_Update_updateEncryptedMessagesRead(),
             ),
         )
         drain()
@@ -130,7 +139,7 @@ class PluginRpcUpdatesTest {
         assertEquals(0, plugin.js.updates.size)
 
         val listening = listener("updateNewMessage")
-        deliverUpdates(createUpdatesBatch(TL_update.TL_updateEncryption(), newMessage(2)))
+        deliverUpdates(createUpdatesBatch(TLGen_Update_updateEncryption(), newMessage(2)))
         drain()
         assertEquals(1, listening.js.updates.size)
         assertEquals("updateNewMessage", listening.js.updates[0].typeName)
@@ -140,9 +149,9 @@ class PluginRpcUpdatesTest {
     fun an_update_carrying_a_draft_hides_it_from_a_plugin_without_the_draft_scope() {
         // an arrival is dispatched once per instance
         val draftUpdate = {
-            TL_update.TL_updateDraftMessage().apply {
+            TLGen_Update_updateDraftMessage().apply {
                 peer = peerUser(7L)
-                draft = TLRPC.TL_draftMessage().apply { message = "unsent" }.synced()
+                draft = TLGen_DraftMessage_draftMessage().apply { message = "unsent" }.synced()
             }.synced()
         }
 
@@ -195,7 +204,7 @@ class PluginRpcUpdatesTest {
         val plugin = listener("updateNewMessage")
 
         deliverUpdates(
-            TLRPC.TL_updateShortMessage().apply {
+            TLGen_Updates_updateShortMessage().apply {
                 id = 5
                 user_id = 777000L
                 out = true
@@ -254,7 +263,7 @@ class PluginRpcUpdatesTest {
         val edits = startPlugin("q", "onUpdate")
         assertNull(edits.onDemuxedEvent(DemuxedEvent.EDIT_MESSAGE))
 
-        deliverUpdates(createUpdatesBatch(TL_update.TL_updateDeleteChannelMessages()))
+        deliverUpdates(createUpdatesBatch(TLGen_Update_updateDeleteChannelMessages()))
         drain()
 
         assertEquals(listOf("updateDeleteChannelMessages"), deletes.js.updates.map { it.typeName })
@@ -301,7 +310,7 @@ class PluginRpcUpdatesTest {
     @Test
     fun a_compressed_short_form_is_rebuilt_into_updatenewmessage_once() {
         val plugin = listener("updateNewMessage")
-        val short = TLRPC.TL_updateShortMessage().apply {
+        val short = TLGen_Updates_updateShortMessage().apply {
             id = 5
             user_id = 42L
             message = "hi"

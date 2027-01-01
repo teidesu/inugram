@@ -4,14 +4,43 @@ Date: Sat, 28 Nov 2026 08:51:19 +0400
 Subject: Fix service panels snapping back after the message menu closes
 
 ---
- .../src/main/java/org/telegram/ui/ChatActivity.java   | 11 +++++++++--
- 1 file changed, 9 insertions(+), 2 deletions(-)
+ .../telegram/ui/ActionBar/ServiceBackground.java  |  3 +++
+ .../main/java/org/telegram/ui/ChatActivity.java   | 15 +++++++++++++--
+ 2 files changed, 16 insertions(+), 2 deletions(-)
 
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ServiceBackground.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ServiceBackground.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ServiceBackground.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ServiceBackground.java
+@@ -47,6 +47,7 @@ public final class ServiceBackground {
+     private final GlassSourceBitmap rawSource = new GlassSourceBitmap();
+ 
+     private int maxBakedSide = MAX_BAKED_SIDE;
++    public boolean inu_hidden;
+     private int darken;
+     private @Nullable Bitmap transitionFrom;
+     private float transitionProgress = 1f;
+@@ -173,6 +174,7 @@ public final class ServiceBackground {
+      * origin is at (x, y) of it. Alpha multiplies the type's.
+      */
+     public void apply(@NonNull ServiceType type, @NonNull Paint paint, float width, float height, float x, float y, float alpha) {
++        if (inu_hidden) alpha = 0f;
+         final State v = state(type);
+         final GlassSourcePaint source = get(v);
+         source.applyTo(paint, width, height, x, y, source == v.bitmap ? alpha * v.alpha : alpha);
+@@ -183,6 +185,7 @@ public final class ServiceBackground {
+      * type's plain color: for callers with a color filter of their own.
+      */
+     public void applyRaw(@NonNull ServiceType type, @NonNull Paint paint, float width, float height, float x, float y, float alpha) {
++        if (inu_hidden) alpha = 0f;
+         final State v = state(type);
+         if (hasBitmap(v)) {
+             rawSource.setBitmap(v.drawableSource);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -6262,6 +6262,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6220,6 +6220,7 @@ public class ChatActivity extends BaseFragment implements
                  int clipLeft = 0;
                  int clipBottom = 0;
                  boolean skipDraw = child == scrimView && scrimViewTask == null;
@@ -19,7 +48,7 @@ index 0000000..0000000 100644
                  IMessageCell mcell = null;
                  ChatMessageCell cell;
                  ChatActionCell actionCell = null;
-@@ -6299,6 +6300,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6257,6 +6258,7 @@ public class ChatActivity extends BaseFragment implements
                          ChatMessageCell cell2 = (ChatMessageCell) scrimView;
                          if (cell2.getCurrentMessagesGroup() != null && cell2.getCurrentMessagesGroup() == group) {
                              skipDraw = true;
@@ -27,15 +56,18 @@ index 0000000..0000000 100644
                          }
                      }
                      if (skipDraw) {
-@@ -6325,6 +6327,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6283,7 +6285,10 @@ public class ChatActivity extends BaseFragment implements
                      skipDraw = false;
                  }
  
-+                final int[] inu_serviceAlphas = inu_scrimChild ? ChatHelper.hideServicePaints(ChatActivity.this) : null;
++                final ServiceBackground inu_serviceBackground = Theme.getServiceBackground(themeDelegate);
++                inu_serviceBackground.inu_hidden = inu_scrimChild;
                  boolean result;
++                try {
                  if (!skipDraw) {
                      boolean clipToGroupBounds = (cell != null && !cell.transitionParams.needsStopClipping) && (group != null && group.transitionParams.backgroundChangeBounds) && !cell.isCompactLayout();
-@@ -6343,7 +6346,10 @@ public class ChatActivity extends BaseFragment implements
+                     if (clipToGroupBounds) {
+@@ -6305,7 +6310,10 @@ public class ChatActivity extends BaseFragment implements
                                  b - AndroidUtilities.dp(4)
                          );
                      }
@@ -47,15 +79,17 @@ index 0000000..0000000 100644
                          canvas.save();
                          canvas.translate(cell.getX(), cell.getY());
                          cell.drawInternal(canvas);
-@@ -6373,6 +6379,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6335,6 +6343,9 @@ public class ChatActivity extends BaseFragment implements
                  } else {
                      result = false;
                  }
-+                ChatHelper.restoreServicePaints(ChatActivity.this, inu_serviceAlphas);
++                } finally {
++                    inu_serviceBackground.inu_hidden = false;
++                }
                  if (clipLeft != 0 || clipBottom != 0) {
                      canvas.restore();
                  }
-@@ -6398,7 +6405,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6360,7 +6371,7 @@ public class ChatActivity extends BaseFragment implements
                  if (cell != null) {
                      final MessageObject message = cell.getMessageObject();
                      final MessageObject.GroupedMessagePosition position = cell.getCurrentPosition();

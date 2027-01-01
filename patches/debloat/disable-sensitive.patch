@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
-@@ -657,6 +657,7 @@ public class MessageObject {
+@@ -667,6 +667,7 @@ public class MessageObject {
  
      public Boolean isSensitiveCached;
      public boolean isSensitive() {
@@ -24,18 +24,18 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -20923,6 +20923,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21073,6 +21073,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
-     public String getRestrictionReason(ArrayList<TLRPC.RestrictionReason> reasons) {
+     public String getRestrictionReason(ArrayList<TLGen_RestrictionReason> reasons) {
 +        if (desu.inugram.InuConfig.DISABLE_SENSITIVE.getValue()) return null;
          if (reasons.isEmpty()) {
              return null;
          }
-@@ -20942,6 +20943,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21092,6 +21093,7 @@ public class MessagesController extends BaseController implements NotificationCe
      }
  
-     public boolean isSensitive(ArrayList<TLRPC.RestrictionReason> reasons) {
+     public boolean isSensitive(ArrayList<TLGen_RestrictionReason> reasons) {
 +        if (desu.inugram.InuConfig.DISABLE_SENSITIVE.getValue()) return false;
          if (reasons == null || reasons.isEmpty()) {
              return false;

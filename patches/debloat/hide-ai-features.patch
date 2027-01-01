@@ -4,18 +4,18 @@ Date: Thu, 9 Apr 2026 16:14:57 +0300
 Subject: hide ai features
 
 ---
- .../src/main/java/org/telegram/ui/ArticleViewer.java          | 1 +
- .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java  | 2 +-
- .../java/org/telegram/ui/Components/CaptionPhotoViewer.java   | 2 +-
- .../org/telegram/ui/Components/ChatActivityEnterView.java     | 4 ++--
- .../main/java/org/telegram/ui/Components/ChatAttachAlert.java | 2 +-
- 5 files changed, 6 insertions(+), 5 deletions(-)
+ .../src/main/java/org/telegram/ui/ArticleViewer.java         | 1 +
+ .../src/main/java/org/telegram/ui/Cells/ChatMessageCell.java | 2 +-
+ .../java/org/telegram/ui/Components/CaptionPhotoViewer.java  | 2 +-
+ .../org/telegram/ui/Components/ChatActivityEnterView.java    | 5 +++--
+ .../java/org/telegram/ui/Components/ChatAttachAlert.java     | 2 +-
+ 5 files changed, 7 insertions(+), 5 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -2001,6 +2001,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -2002,6 +2002,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              int count = webPage.cached_page.blocks.size();
              for (int a = 0; a < count; a++) {
                  TL_iv.PageBlock block = webPage.cached_page.blocks.get(a);
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6484,7 +6484,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -7112,7 +7112,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      drawSideButton = 2;
                  }
              }
@@ -53,7 +53,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -7629,7 +7629,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -8019,7 +8019,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  AndroidUtilities.runOnUIThread(() -> showAutoRewriteHint(false), 320);
              });
              aiItem = true;
@@ -62,12 +62,13 @@ index 0000000..0000000 100644
              options.add(0, menuAiIcon(), getString(R.string.AIRewriteWithAI), Theme.key_actionBarDefaultSubmenuItemIcon, Theme.key_actionBarDefaultSubmenuItem, () -> {
                  if (messageSendPreview != null) {
                      messageSendPreview.dismiss(false);
-@@ -8791,7 +8791,7 @@ public class ChatActivityEnterView extends FrameLayout implements
- 
+@@ -9183,7 +9183,8 @@ public class ChatActivityEnterView extends FrameLayout implements
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {
--        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()); // [DICTATION] the styles island replaces it
-+        final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) && !desu.inugram.InuConfig.HIDE_AI_EDITOR.getValue(); // [DICTATION] the styles island replaces it
+         final boolean show = (show_ || richDraftActive) && parentFragment != null && !parentFragment.isSecretChat() && (dictation == null || !dictation.isActive()) // [DICTATION] the styles island replaces it
+-            && !isAgentModelBarShown(); // [AGENT-MODEL] the text goes over the whole field
++            && !isAgentModelBarShown() // [AGENT-MODEL] the text goes over the whole field
++            && !desu.inugram.InuConfig.HIDE_AI_EDITOR.getValue();
  
          if (shownAiButton == show) return;
          if (show) {
@@ -75,7 +76,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -8234,7 +8234,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8235,7 +8235,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
      private boolean shownAiButton;
      private void showAiButton(boolean show_) {

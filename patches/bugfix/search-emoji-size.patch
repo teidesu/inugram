@@ -13,8 +13,8 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchCon
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/HashtagSearchController.java
-@@ -238,7 +238,7 @@ public class HashtagSearchController {
-                 TLRPC.messages_Messages messages = (TLRPC.messages_Messages) res;
+@@ -240,7 +240,7 @@ public class HashtagSearchController {
+                 TLGen_messages_Messages messages = (TLGen_messages_Messages) res;
                  ArrayList<MessageObject> messageObjects = new ArrayList<>();
                  for (TLRPC.Message msg : messages.messages) {
 -                    MessageObject obj = new MessageObject(currentAccount, msg, null, null, null, null, null, true, true, 0, false, false, false, searchType);
@@ -39,7 +39,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -6014,7 +6014,7 @@ public class MessagesStorage extends BaseController {
+@@ -6094,7 +6094,7 @@ public class MessagesStorage extends BaseController {
                              groupmessage.readAttachPath(data, selfId);
                              data.reuse();
                              addUsersAndChatsFromMessage(groupmessage, usersToLoad, chatsToLoad, animatedEmojiToLoad);
@@ -48,7 +48,7 @@ index 0000000..0000000 100644
                              if (groupmessage.reactions != null) {
                                  messageObject.isPrimaryGroupMessage = true;
                              }
-@@ -6043,7 +6043,7 @@ public class MessagesStorage extends BaseController {
+@@ -6123,7 +6123,7 @@ public class MessagesStorage extends BaseController {
                                      }
                                  }
                              }

@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -113,6 +113,7 @@ import java.util.concurrent.CountDownLatch;
+@@ -110,6 +110,7 @@ import java.util.concurrent.CountDownLatch;
  import java.util.concurrent.atomic.AtomicInteger;
  import java.util.regex.Matcher;
  import java.util.regex.Pattern;
@@ -19,20 +19,20 @@ index 0000000..0000000 100644
  
  @SuppressWarnings("unchecked")
  public class MediaDataController extends BaseController {
-@@ -1765,10 +1766,12 @@ public class MediaDataController extends BaseController {
+@@ -1762,10 +1763,12 @@ public class MediaDataController extends BaseController {
      }
  
-     public ArrayList<TLRPC.StickerSetCovered> getFeaturedStickerSets() {
+     public ArrayList<TLGen_StickerSetCovered> getFeaturedStickerSets() {
 +        if (InuConfig.HIDE_TRENDING_STICKERS.getValue()) return new ArrayList<>();
          return featuredStickerSets[0];
      }
  
-     public ArrayList<TLRPC.StickerSetCovered> getFeaturedEmojiSets() {
+     public ArrayList<TLGen_StickerSetCovered> getFeaturedEmojiSets() {
 +        if (InuConfig.HIDE_TRENDING_STICKERS.getValue()) return new ArrayList<>();
          return featuredStickerSets[1];
      }
  
-@@ -2271,6 +2274,7 @@ public class MediaDataController extends BaseController {
+@@ -2268,6 +2271,7 @@ public class MediaDataController extends BaseController {
      }
  
      public void loadFeaturedStickers(boolean emoji, boolean cache) {

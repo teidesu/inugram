@@ -34,7 +34,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -422,6 +422,7 @@ public class FileLoader extends BaseController {
+@@ -423,6 +423,7 @@ public class FileLoader extends BaseController {
                      uploadSizes.remove(location);
                  }
              }
@@ -46,7 +46,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperat
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileUploadOperation.java
-@@ -548,6 +548,7 @@ public class FileUploadOperation {
+@@ -554,6 +554,7 @@ public class FileUploadOperation {
              readBytesCount += currentRequestBytes;
          } catch (Exception e) {
              FileLog.e(e);
@@ -58,7 +58,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -931,6 +931,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -930,6 +930,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
          }
  
          public void markAsError() {
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
              if (type == 4) {
                  for (int a = 0; a < messageObjects.size(); a++) {
                      MessageObject obj = messageObjects.get(a);
-@@ -8885,6 +8886,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -8882,6 +8883,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                      if (!found) {
                          String fileName = size2.location.volume_id + "_" + size2.location.local_id;
                          File cacheFile = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), fileName + ".jpg");
@@ -74,7 +74,7 @@ index 0000000..0000000 100644
                          cacheFile.delete();
                          if ("s".equals(size2.type) && strippedNew != null) {
                              newMedia.photo.sizes.set(b, strippedNew);
-@@ -9040,6 +9042,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9037,6 +9039,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          if (!found) {
                              String fileName = coverSize2.location.volume_id + "_" + coverSize2.location.local_id;
                              File cacheFile = new File(FileLoader.getDirectory(FileLoader.MEDIA_DIR_CACHE), fileName + ".jpg");
@@ -82,10 +82,10 @@ index 0000000..0000000 100644
                              cacheFile.delete();
                              if ("s".equals(coverSize2.type) && coverStrippedNew != null) {
                                  newPhoto.sizes.set(b, coverStrippedNew);
-@@ -9210,6 +9213,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9207,6 +9210,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
      }
  
-     protected void processUnsentMessages(final ArrayList<TLRPC.Message> messages, final ArrayList<TLRPC.Message> scheduledMessages, final ArrayList<TLRPC.User> users, final ArrayList<TLRPC.Chat> chats, final ArrayList<TLRPC.EncryptedChat> encryptedChats) {
+     protected void processUnsentMessages(final ArrayList<TLRPC.Message> messages, final ArrayList<TLRPC.Message> scheduledMessages, final ArrayList<TLGen_User> users, final ArrayList<TLGen_Chat> chats, final ArrayList<TLRPC.EncryptedChat> encryptedChats) {
 +        desu.inugram.helpers.media.MediaSendDebugHelper.onUnsentMessagesLoaded(messages, scheduledMessages);
          AndroidUtilities.runOnUIThread(() -> {
              getMessagesController().putUsers(users, true);

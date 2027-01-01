@@ -12,6 +12,8 @@ import org.junit.Before
 import org.junit.Test
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerUser
+import org.telegram.tlgen.TLGen_Peer_peerUser
 
 class TlOrdinalReadTest {
     private val POLICY = TlFilter.Policy(takeover = true, drafts = true)
@@ -26,7 +28,7 @@ class TlOrdinalReadTest {
         message = "hello"
         date = 1_700_000_000
         out = true
-        peer_id = TLRPC.TL_peerUser().apply { user_id = 5_000_000_001L }
+        peer_id = TLGen_Peer_peerUser().apply { user_id = 5_000_000_001L }
         entities.add(TLRPC.TL_messageEntityBold().apply { offset = 0; length = 2 })
     }.synced()
 
@@ -76,8 +78,8 @@ class TlOrdinalReadTest {
     fun every_field_reads_the_same_by_ordinal_as_by_name() {
         val handles = TlHandles(POLICY)
         var checked = 0
-        val inputPeer = TLRPC.TL_inputPeerUser().apply { user_id = 7L; access_hash = Long.MIN_VALUE }.synced()
-        for (target in listOf(message(), rights(), TLRPC.TL_peerUser().apply { user_id = 7L }.synced(), inputPeer)) {
+        val inputPeer = TLGen_InputPeer_inputPeerUser().apply { user_id = 7L; access_hash = Long.MIN_VALUE }.synced()
+        for (target in listOf(message(), rights(), TLGen_Peer_peerUser().apply { user_id = 7L }.synced(), inputPeer)) {
             val handle = handles.mintForPlugin(target, readOnly = true)
             for (key in desu.inugram.helpers.plugins.tl.TlReflect.fieldInfos(target.javaClass).keys) {
                 val (byName, byOrdinal) = readBoth(handles, handle, target, key)
@@ -118,7 +120,7 @@ class TlOrdinalReadTest {
         val wire = handles.tlGet(handle, "peer_id")
         val child = PluginWire.decode(wire) as PluginWire.Value.Handle
         val classId = wire.substringAfter('.').toInt()
-        assertEquals(handles.getClassId(TLRPC.TL_peerUser::class.java), classId)
+        assertEquals(handles.getClassId(TLGen_Peer_peerUser::class.java), classId)
 
         val ordinal = handles.resolveField(classId, "user_id")
         val written = handles.readField(child.id, classId, ordinal, buffer)
@@ -139,7 +141,7 @@ class TlOrdinalReadTest {
         assertEquals(TlHandles.ORDINAL_FALLBACK, handles.readField(handle, classId, Int.MAX_VALUE, buffer), "unknown ordinal")
         assertEquals(TlHandles.ORDINAL_FALLBACK, handles.readField(9999L, classId, ordinal, buffer), "unknown handle")
 
-        val other = handles.mintForPlugin(TLRPC.TL_peerUser().apply { user_id = 7L }.synced(), readOnly = true)
+        val other = handles.mintForPlugin(TLGen_Peer_peerUser().apply { user_id = 7L }.synced(), readOnly = true)
         assertEquals(TlHandles.ORDINAL_FALLBACK, handles.readField(other, classId, ordinal, buffer), "class mismatch")
     }
 
@@ -149,7 +151,7 @@ class TlOrdinalReadTest {
         val message = TLRPC.TL_message().apply {
             id = 1
             message = "x".repeat(200)
-            peer_id = TLRPC.TL_peerUser().apply { user_id = 1L }
+            peer_id = TLGen_Peer_peerUser().apply { user_id = 1L }
         }.synced()
         val handle = handles.mintForPlugin(message, readOnly = true)
         val classId = handles.getClassId(message.javaClass)
@@ -169,6 +171,6 @@ class TlOrdinalReadTest {
         val child = decodeBinary(handles.readField(handle, classId, ordinal, buffer)) as PluginWire.Value.Handle
         assertTrue(!child.readOnly)
         assertEquals(null, handles.tlSet(child.id, "user_id", PluginWire.encodeJson("\"77\"")))
-        assertEquals(77L, (message.peer_id as TLRPC.TL_peerUser).user_id)
+        assertEquals(77L, (message.peer_id as TLGen_Peer_peerUser).user_id)
     }
 }

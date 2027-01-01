@@ -12,6 +12,7 @@ import org.junit.Before
 import org.junit.Test
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_User_user
 
 class PluginWriteValuesTest {
     private val alice = 222L
@@ -19,8 +20,8 @@ class PluginWriteValuesTest {
     @Before
     fun setUp() {
         resetBridge()
-        TestApp.signInAs(0, TLRPC.TL_user().apply { id = 100L })
-        TestApp.putUser(account = 0, user = TLRPC.TL_user().apply { id = alice; access_hash = 7L })
+        TestApp.signInAs(0, TLGen_User_user().apply { id = 100L })
+        TestApp.putUser(account = 0, user = TLGen_User_user().apply { id = alice; access_hash = 7L })
     }
 
     private fun granted() = startPlugin("writes", "account.write(send)", "account.read(messages)")

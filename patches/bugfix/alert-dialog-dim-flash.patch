@@ -11,14 +11,14 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/AlertDialog.java
-@@ -1871,7 +1871,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
-         final ValueAnimator animator = dimAnimator = ValueAnimator.ofFloat(window.getAttributes().dimAmount, dim);
-         animator.addUpdateListener(a -> {
-             if (dimAnimator == animator) {
--                window.setDimAmount((float) a.getAnimatedValue());
-+                // Android 17 renders a dim of 0.4999 as 0.25, and WM ignores changes under 1e-4,
-+                // so the final 0.5 may never be applied
-+                window.setDimAmount(Math.round((float) a.getAnimatedValue() * 256f) / 256f);
-             }
-         });
-         animator.setDuration(WINDOW_ANIMATION_SCALE_DURATION).setInterpolator(CubicBezierInterpolator.EASE_BOTH);
+@@ -2197,7 +2197,9 @@ public class AlertDialog extends Dialog implements Drawable.Callback, Notificati
+             final ValueAnimator[] holder = new ValueAnimator[1];
+             return holder[0] = dimAnimator = createDimAnimator(window.getAttributes().dimAmount, dim, value -> {
+                 if (dimAnimator == holder[0]) {
+-                    window.setDimAmount(value);
++                    // Android 17 renders a dim of 0.4999 as 0.25, and WM ignores changes under 1e-4,
++                    // so the final 0.5 may never be applied
++                    window.setDimAmount(Math.round(value * 256f) / 256f);
+                     onDimChanged();
+                 }
+             });

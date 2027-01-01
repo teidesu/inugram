@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoC
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-@@ -353,7 +353,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
+@@ -365,7 +365,7 @@ public class PhotoAttachPhotoCell extends FrameLayout implements GridZoomCell {
                      videoPlayImageView.setVisibility(VISIBLE);
                      ((LayoutParams) videoTextView.getLayoutParams()).leftMargin = dp(13);
                      videoTextView.setText(AndroidUtilities.formatShortDuration(photoEntry.duration));

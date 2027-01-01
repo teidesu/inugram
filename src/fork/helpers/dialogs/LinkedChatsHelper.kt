@@ -26,7 +26,7 @@ import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Dialog
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.ActionBarPopupWindow
 import org.telegram.ui.ActionBar.AlertDialog
@@ -42,7 +42,7 @@ import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.DialogsActivity
 
 object LinkedChatsHelper {
-    class LinkedDialog(account: Int, val link: Link, val scope: Int, dialog: TLRPC.Dialog) : DialogEntriesHelper.Entry(account, "$account:${dialog.id}") {
+    class LinkedDialog(account: Int, val link: Link, val scope: Int, dialog: TLGen_Dialog) : DialogEntriesHelper.Entry(account, "$account:${dialog.id}") {
         init {
             id = dialog.id
             last_message_date = dialog.last_message_date
@@ -139,7 +139,7 @@ object LinkedChatsHelper {
         return links.filter { it.hostUserId == hostUserId }
     }
 
-    private fun getLoadedDialog(link: Link): TLRPC.Dialog? =
+    private fun getLoadedDialog(link: Link): TLGen_Dialog? =
         findAccount(link.sourceUserId)?.let { MessagesController.getInstance(it).dialogs_dict.get(link.dialogId) }
 
     private fun canLink(dialogId: Long): Boolean =

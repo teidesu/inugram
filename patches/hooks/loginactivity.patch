@@ -4,14 +4,14 @@ Date: Tue, 5 May 2026 17:49:14 +0200
 Subject: hooks inside LoginActivity
 
 ---
- .../java/org/telegram/ui/LoginActivity.java    | 18 +++++++++++-------
- 1 file changed, 11 insertions(+), 7 deletions(-)
+ .../java/org/telegram/ui/LoginActivity.java   | 21 ++++++++++---------
+ 1 file changed, 11 insertions(+), 10 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -128,6 +128,7 @@ import org.telegram.messenger.MessagesStorage;
+@@ -131,6 +131,7 @@ import org.telegram.messenger.MessagesStorage;
  import org.telegram.messenger.NotificationCenter;
  import org.telegram.messenger.PasskeysController;
  import org.telegram.messenger.PushListenerController;
@@ -19,16 +19,16 @@ index 0000000..0000000 100644
  import org.telegram.messenger.R;
  import org.telegram.messenger.SRPHelper;
  import org.telegram.messenger.SharedConfig;
-@@ -235,7 +236,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
-             MODE_CHANGE_PHONE_NUMBER = 2,
-             MODE_CHANGE_LOGIN_EMAIL = 3;
+@@ -240,7 +241,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+             MODE_CHANGE_LOGIN_EMAIL = 3,
+             MODE_SIM_BIND = 4;
  
 -    private final static int VIEW_PHONE_INPUT = 0,
 +    public final static int VIEW_PHONE_INPUT = 0,
              VIEW_CODE_MESSAGE = 1,
              VIEW_CODE_SMS = 2,
              VIEW_CODE_FLASH_CALL = 3,
-@@ -356,6 +357,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -363,6 +364,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
      private RadialProgressView radialProgressView;
  
      private ImageView proxyButtonView;
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
      private ProxyDrawable proxyDrawable;
  
      // Open animation stuff
-@@ -592,6 +594,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -626,6 +628,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  marginLayoutParams = (MarginLayoutParams) proxyButtonView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
                  marginLayoutParams = (MarginLayoutParams) radialProgressView.getLayoutParams();
                  marginLayoutParams.topMargin = AndroidUtilities.dp(16) + statusBarHeight;
  
-@@ -782,15 +787,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -816,15 +821,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          proxyButtonView.setOnClickListener(v -> presentFragment(new ProxyListActivity()));
          proxyButtonView.setAlpha(0f);
          proxyButtonView.setVisibility(View.GONE);
@@ -66,20 +66,30 @@ index 0000000..0000000 100644
  
          floatingButtonIcon = new TransformableLoginButtonView(context);
          floatingButtonIcon.setTransformType(TransformableLoginButtonView.TRANSFORM_OPEN_ARROW);
-@@ -1660,7 +1667,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1058,9 +1065,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+             return;
+         }
+         waitingShowPermissions = false;
+-        if (currentViewNum == VIEW_PHONE_INPUT && views[currentViewNum] instanceof PhoneView) {
+-            ((PhoneView) views[currentViewNum]).requestPasskey(false);
+-        }
+     }
+ 
+     public static Bundle loadCurrentState(boolean newAccount, int currentAccount) {
+@@ -1717,7 +1721,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          onAuthSuccess(res);
      }
  
--    private void onAuthSuccess(TLRPC.TL_auth_authorization res) {
-+    public void onAuthSuccess(TLRPC.TL_auth_authorization res) {
+-    private void onAuthSuccess(TLGen_auth_Authorization_authorization res) {
++    public void onAuthSuccess(TLGen_auth_Authorization_authorization res) {
          onAuthSuccess(res, false);
      }
  
-@@ -3305,9 +3312,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3455,9 +3459,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                          }
                      }
                  }
--                if (activityMode == MODE_LOGIN) {
+-                if (activityMode == MODE_LOGIN && !waitingShowPermissions) {
 -                    requestPasskey(false);
 -                }
              }, SHOW_DELAY);

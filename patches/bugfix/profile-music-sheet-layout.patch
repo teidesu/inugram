@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerA
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -327,7 +327,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -328,7 +328,7 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              inu_detachedMessage = inu_detachedList.list.get(0);
          }
          doNotOverlayNavigationBar = true;
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
  
          MessageObject messageObject = inu_getMessage();
          if (messageObject != null) {
-@@ -358,8 +358,32 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -359,8 +359,32 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              private int lastMeasturedHeight;
              private int lastMeasturedWidth;
  
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
                  return !isDismissed() && super.onTouchEvent(e);
              }
  
-@@ -391,6 +415,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -392,6 +416,9 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                  int contentSize = dp(179 + (!isMyList() && !noforwards ? 52 : 0));
                  if (playlist.size() > 1) {
                      contentSize += backgroundPaddingTop + playlist.size() * dp(56);
@@ -63,7 +63,7 @@ index 0000000..0000000 100644
                  }
                  int padding;
                  if (searching || keyboardVisible) {
-@@ -427,6 +454,45 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -428,6 +455,45 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
  
              @Override
              public boolean onInterceptTouchEvent(MotionEvent ev) {
@@ -109,7 +109,7 @@ index 0000000..0000000 100644
                  if (ev.getAction() == MotionEvent.ACTION_DOWN && scrollOffsetY != 0 && actionBar.getAlpha() == 0.0f) {
                      boolean dismiss;
                      if (listAdapter.getItemCount() > 0) {
-@@ -490,7 +556,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -491,7 +557,12 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
                      y += (int) (AndroidUtilities.statusBarHeight * (1f - moveProgress));
  
                      shadowDrawable.setBounds(0, top, getMeasuredWidth(), height);
@@ -122,7 +122,7 @@ index 0000000..0000000 100644
  
                      if (!isProfilePlaylist && rad != 1.0f) {
                          Theme.dialogs_onlineCirclePaint.setColor(getThemedColor(Theme.key_dialogBackground));
-@@ -1514,14 +1585,14 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -1515,14 +1586,14 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
              itemTouchHelper.attachToRecyclerView(listView);
          }
  

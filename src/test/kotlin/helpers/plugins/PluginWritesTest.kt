@@ -10,7 +10,22 @@ import org.junit.Before
 import org.junit.Test
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.TLGen_Chat_channel
+import org.telegram.tlgen.TLGen_InputChannel_inputChannel
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerChannelFromMessage
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerUser
+import org.telegram.tlgen.TLGen_InputReplyTo_inputReplyToMessage
+import org.telegram.tlgen.TLGen_Update_updateNewMessage
+import org.telegram.tlgen.TLGen_Updates
+import org.telegram.tlgen.TLGen_Updates_updateShortSentMessage
+import org.telegram.tlgen.TLGen_Updates_updates
+import org.telegram.tlgen.TLMethod_channels_deleteMessages
+import org.telegram.tlgen.TLMethod_channels_readHistory
+import org.telegram.tlgen.TLMethod_messages_deleteMessages
+import org.telegram.tlgen.TLMethod_messages_readDiscussion
+import org.telegram.tlgen.TLMethod_messages_readHistory
+import org.telegram.tlgen.TLMethod_messages_saveDraft
+import org.telegram.tlgen.TLMethod_messages_sendReaction
 
 class PluginWritesTest {
     private val self = 100L
@@ -46,7 +61,7 @@ class PluginWritesTest {
     }
 
     // mirrors the `disableFree` check of a stock subclass owning a `NativeByteBuffer`
-    class CountingUpdates : TLRPC.TL_updates() {
+    class CountingUpdates : TLGen_Updates() {
         var freeCount = 0
 
         override fun freeResources() {
@@ -54,11 +69,15 @@ class PluginWritesTest {
             freeCount++
             super.freeResources()
         }
+
+        companion object {
+            const val constructor = TLGen_Updates_updates.constructor
+        }
     }
 
     private fun updatesWith(message: TLRPC.Message): CountingUpdates {
         val updates = CountingUpdates()
-        updates.updates.add(TL_update.TL_updateNewMessage().apply { this.message = message })
+        updates.updates.add(TLGen_Update_updateNewMessage().apply { this.message = message })
         return updates
     }
 
@@ -169,11 +188,11 @@ class PluginWritesTest {
 
         val request = connections().lastSent()!!.request as TLRPC.TL_messages_sendMessage
         assertEquals("hi", request.message)
-        assertEquals(alice, (request.peer as TLRPC.TL_inputPeerUser).user_id)
+        assertEquals(alice, (request.peer as TLGen_InputPeer_inputPeerUser).user_id)
         assertEquals(1, request.entities.size)
         assertTrue(request.entities[0] is TLRPC.TL_messageEntityBold)
-        assertEquals(5, (request.reply_to as TLRPC.TL_inputReplyToMessage).reply_to_msg_id)
-        assertEquals(9, (request.reply_to as TLRPC.TL_inputReplyToMessage).top_msg_id)
+        assertEquals(5, (request.reply_to as TLGen_InputReplyTo_inputReplyToMessage).reply_to_msg_id)
+        assertEquals(9, (request.reply_to as TLGen_InputReplyTo_inputReplyToMessage).top_msg_id)
         assertTrue(request.silent && request.no_webpage && request.clear_draft)
         assertEquals(1700, request.schedule_date)
         assertTrue(request.random_id != 0L, "a send with no random_id is a duplicate waiting to happen")
@@ -185,7 +204,7 @@ class PluginWritesTest {
         assertNull(write(plugin, PluginWrites.OP_SEND_MESSAGE, send("D${PeerSpecs.ZERO_CHANNEL_ID - channel}").put("topicId", "12")))
         drain()
         val reply = (connections().lastSent()!!.request as TLRPC.TL_messages_sendMessage).reply_to
-            as TLRPC.TL_inputReplyToMessage
+            as TLGen_InputReplyTo_inputReplyToMessage
         assertEquals(12, reply.reply_to_msg_id)
         assertEquals(12, reply.top_msg_id)
     }
@@ -198,13 +217,13 @@ class PluginWritesTest {
             write(plugin, PluginWrites.OP_DELETE_MESSAGES, send("D${PeerSpecs.ZERO_CHANNEL_ID - channel}").put("ids", ids).put("revoke", true)),
         )
         drain()
-        val channels = connections().lastSent()!!.request as TLRPC.TL_channels_deleteMessages
-        assertEquals(channel, (channels.channel as TLRPC.TL_inputChannel).channel_id)
+        val channels = connections().lastSent()!!.request as TLMethod_channels_deleteMessages
+        assertEquals(channel, (channels.channel as TLGen_InputChannel_inputChannel).channel_id)
         assertEquals(listOf(3, 4), channels.id)
 
         assertNull(write(plugin, PluginWrites.OP_DELETE_MESSAGES, send("D$alice").put("ids", ids).put("revoke", true), requestId = 2))
         drain()
-        val plain = connections().lastSent()!!.request as TLRPC.TL_messages_deleteMessages
+        val plain = connections().lastSent()!!.request as TLMethod_messages_deleteMessages
         assertTrue(plain.revoke)
         assertEquals(listOf(3, 4), plain.id)
     }
@@ -216,7 +235,7 @@ class PluginWritesTest {
         val plugin = granted()
         val min = 3003L
         TestApp.putChat(account = 0, chat = 
-            TLRPC.TL_channel().apply {
+            TLGen_Chat_channel().apply {
                 id = min
                 broadcast = true
                 access_hash = 0
@@ -225,7 +244,7 @@ class PluginWritesTest {
             },
         )
         assertTrue(
-            MessagesController.getInstance(0).getInputPeer(-min) is TLRPC.TL_inputPeerChannelFromMessage,
+            MessagesController.getInstance(0).getInputPeer(-min) is TLGen_InputPeer_inputPeerChannelFromMessage,
             "the fixture is not a min channel, so this test proves nothing",
         )
 
@@ -234,14 +253,14 @@ class PluginWritesTest {
         )
         drain()
         assertTrue(
-            connections().lastSent()!!.request is TLRPC.TL_channels_deleteMessages,
+            connections().lastSent()!!.request is TLMethod_channels_deleteMessages,
             "a min channel deleted through the peerless rpc, which deletes id 42 in another chat",
         )
 
         assertNull(write(plugin, PluginWrites.OP_READ_HISTORY, send("D${PeerSpecs.ZERO_CHANNEL_ID - min}").put("maxId", "9"), requestId = 2))
         drain()
         assertTrue(
-            connections().lastSent()!!.request is TLRPC.TL_channels_readHistory,
+            connections().lastSent()!!.request is TLMethod_channels_readHistory,
             "a min channel read through the non-channel rpc, which the server rejects",
         )
     }
@@ -253,17 +272,17 @@ class PluginWritesTest {
             write(plugin, PluginWrites.OP_READ_HISTORY, send("D${PeerSpecs.ZERO_CHANNEL_ID - channel}").put("maxId", "9").put("topicId", "3")),
         )
         drain()
-        val discussion = connections().lastSent()!!.request as TLRPC.TL_messages_readDiscussion
+        val discussion = connections().lastSent()!!.request as TLMethod_messages_readDiscussion
         assertEquals(3, discussion.msg_id)
         assertEquals(9, discussion.read_max_id)
 
         assertNull(write(plugin, PluginWrites.OP_READ_HISTORY, send("D${PeerSpecs.ZERO_CHANNEL_ID - channel}").put("maxId", "9"), requestId = 2))
         drain()
-        assertEquals(9, (connections().lastSent()!!.request as TLRPC.TL_channels_readHistory).max_id)
+        assertEquals(9, (connections().lastSent()!!.request as TLMethod_channels_readHistory).max_id)
 
         assertNull(write(plugin, PluginWrites.OP_READ_HISTORY, send("D$alice").put("maxId", "9"), requestId = 3))
         drain()
-        assertEquals(9, (connections().lastSent()!!.request as TLRPC.TL_messages_readHistory).max_id)
+        assertEquals(9, (connections().lastSent()!!.request as TLMethod_messages_readHistory).max_id)
     }
 
     @Test
@@ -277,7 +296,7 @@ class PluginWritesTest {
             write(plugin, PluginWrites.OP_SET_REACTION, send("D$alice").put("id", "7").put("reactions", reactions)),
         )
         drain()
-        val request = connections().lastSent()!!.request as TLRPC.TL_messages_sendReaction
+        val request = connections().lastSent()!!.request as TLMethod_messages_sendReaction
         assertEquals(7, request.msg_id)
         assertEquals("👍", (request.reaction[0] as TLRPC.TL_reactionEmoji).emoticon)
         assertEquals(555L, (request.reaction[1] as TLRPC.TL_reactionCustomEmoji).document_id)
@@ -289,7 +308,7 @@ class PluginWritesTest {
         val arg = JSONObject().put("peer", "D$alice").put("text", JSONObject.NULL)
         assertNull(write(plugin, PluginWrites.OP_SET_DRAFT, arg))
         drain()
-        assertEquals("", (connections().lastSent()!!.request as TLRPC.TL_messages_saveDraft).message)
+        assertEquals("", (connections().lastSent()!!.request as TLMethod_messages_saveDraft).message)
     }
 
     @Test
@@ -297,7 +316,7 @@ class PluginWritesTest {
         val plugin = granted()
         assertNull(write(plugin, PluginWrites.OP_SEND_MESSAGE, send("D$alice", "rebuild me")))
         drain()
-        val short = TLRPC.TL_updateShortSentMessage()
+        val short = TLGen_Updates_updateShortSentMessage()
         short.id = 909
         short.date = 1700
         connections().lastSent()!!.answer(short, null, 0L)
@@ -313,7 +332,7 @@ class PluginWritesTest {
         val plugin = startPlugin("writes", "account.write(send)")
         assertNull(write(plugin, PluginWrites.OP_SEND_MESSAGE, send("S", "note to self")))
         drain()
-        val short = TLRPC.TL_updateShortSentMessage()
+        val short = TLGen_Updates_updateShortSentMessage()
         short.id = 5
         connections().lastSent()!!.answer(short, null, 0L)
 
@@ -328,7 +347,7 @@ class PluginWritesTest {
         val plugin = granted()
         assertNull(write(plugin, PluginWrites.OP_SEND_MESSAGE, send("D$alice")))
         drain()
-        connections().lastSent()!!.answer(TLRPC.TL_updates(), null, 0L)
+        connections().lastSent()!!.answer(TLGen_Updates_updates(), null, 0L)
         assertPluginError("internal", settled(plugin))
     }
 
@@ -395,7 +414,9 @@ class PluginWritesTest {
         val plugin = granted()
         assertNull(write(plugin, PluginWrites.OP_SEND_MESSAGE, send("D$alice")))
         settle()
-        val updates = updatesWith(sentMessage(77, "hi"))
+        val updates = TLGen_Updates_updates().apply {
+            updates.add(TLGen_Update_updateNewMessage().apply { message = sentMessage(77, "hi") })
+        }
         val carried = updates.updates
         connections().lastSent()!!.answer(updates, null, 0L)
         settle()

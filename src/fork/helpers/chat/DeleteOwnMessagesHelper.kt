@@ -17,8 +17,19 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_InputPeer
+import org.telegram.tlgen.TLGen_MessagesFilter_inputMessagesFilterEmpty
+import org.telegram.tlgen.TLGen_messages_Messages
+import org.telegram.tlgen.TLGen_messages_Messages_channelMessages
+import org.telegram.tlgen.TLGen_messages_Messages_messagesNotModified
+import org.telegram.tlgen.TLGen_messages_Messages_messagesSlice
+import org.telegram.tlgen.TLMethod_channels_deleteMessages
+import org.telegram.tlgen.TLMethod_messages_deleteMessages
+import org.telegram.tlgen.TLMethod_messages_search
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.ChatActivity
@@ -34,7 +45,7 @@ object DeleteOwnMessagesHelper {
     private enum class Phase { SEARCH, DELETE }
 
     @JvmStatic
-    fun isApplicable(chat: TLRPC.Chat?): Boolean {
+    fun isApplicable(chat: TLGen_Chat?): Boolean {
         if (chat == null) return false
         if (ChatObject.isMonoForum(chat)) return false
         return ChatObject.isMegagroup(chat) || !ChatObject.isChannel(chat)
@@ -47,12 +58,12 @@ object DeleteOwnMessagesHelper {
         Session(activity, chat).startSearch()
     }
 
-    private class Session(val activity: ChatActivity, val chat: TLRPC.Chat) {
+    private class Session(val activity: ChatActivity, val chat: TLGen_Chat) {
         val accountId = activity.currentAccount
         val primaryDialogId = -chat.id
         val mergeDialogId = activity.mergeDialogId
         val topMsgId = activity.topicId.toInt()
-        val selfPeer: TLRPC.InputPeer = MessagesController.getInputPeer(
+        val selfPeer: TLGen_InputPeer = MessagesController.getInputPeer(
             UserConfig.getInstance(accountId).currentUser
         )
 
@@ -109,13 +120,13 @@ object DeleteOwnMessagesHelper {
                 onError(null)
                 return
             }
-            val req = TLRPC.TL_messages_search().apply {
+            val req = TLMethod_messages_search().apply {
                 this.peer = peer
                 q = ""
                 limit = BATCH_SIZE
                 this.offset_id = 0
                 this.add_offset = addOffset
-                filter = TLRPC.TL_inputMessagesFilterEmpty()
+                filter = TLGen_MessagesFilter_inputMessagesFilterEmpty()
                 from_id = selfPeer
                 flags = flags or 1
                 if (topMsgId != 0 && primary) {
@@ -165,8 +176,8 @@ object DeleteOwnMessagesHelper {
                 onError(text)
                 return
             }
-            val messages = response as? TLRPC.messages_Messages
-            val usable = messages != null && messages !is TLRPC.TL_messages_messagesNotModified
+            val messages = response as? TLGen_messages_Messages
+            val usable = messages != null && messages !is TLGen_messages_Messages_messagesNotModified
             if (usable) {
                 for (m in messages!!.messages) {
                     if (!m.out || m.post) continue
@@ -188,9 +199,9 @@ object DeleteOwnMessagesHelper {
             maybeAdvance()
         }
 
-        fun readCount(msgs: TLRPC.messages_Messages): Int = when (msgs) {
-            is TLRPC.TL_messages_messagesSlice -> msgs.count
-            is TLRPC.TL_messages_channelMessages -> msgs.count
+        fun readCount(msgs: TLGen_messages_Messages): Int = when (msgs) {
+            is TLGen_messages_Messages_messagesSlice -> msgs.count
+            is TLGen_messages_Messages_channelMessages -> msgs.count
             else -> msgs.messages.size
         }
 
@@ -287,15 +298,15 @@ object DeleteOwnMessagesHelper {
                 onDeleteDone(); return
             }
             val batch = batches[batchIndex]
-            val req: TLObject = if (
+            val req: TLMethod<*> = if (
                 batch.dialogId == primaryDialogId && ChatObject.isChannel(chat)
             ) {
-                TLRPC.TL_channels_deleteMessages().apply {
+                TLMethod_channels_deleteMessages().apply {
                     channel = MessagesController.getInputChannel(chat)
                     id = batch.ids
                 }
             } else {
-                TLRPC.TL_messages_deleteMessages().apply {
+                TLMethod_messages_deleteMessages().apply {
                     revoke = true
                     id = batch.ids
                 }

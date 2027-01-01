@@ -26,8 +26,8 @@ index 0000000..0000000 100644
                  MessageObject messageObject = messageObjects.get(a);
 +                if (desu.inugram.helpers.NotificationsHelper.shouldSuppressMessageNotification(messageObject)) continue;
                  if (messageObject.messageOwner != null && (messageObject.isImportedForward() ||
-                         messageObject.messageOwner.action instanceof TLRPC.TL_messageActionSetMessagesTTL ||
-                         messageObject.messageOwner.silent && (messageObject.messageOwner.action instanceof TLRPC.TL_messageActionContactSignUp || messageObject.messageOwner.action instanceof TLRPC.TL_messageActionUserJoined)) ||
+                         messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionSetMessagesTTL ||
+                         messageObject.messageOwner.silent && (messageObject.messageOwner.action instanceof TLGen_MessageAction_messageActionContactSignUp || messageObject.messageOwner.action instanceof TLRPC.TL_messageActionUserJoined)) ||
 @@ -4178,7 +4179,7 @@ public class NotificationsController extends BaseController implements Notificat
      }
  

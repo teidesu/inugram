@@ -11,13 +11,13 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -599,6 +599,23 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -601,6 +601,23 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                          Bundle args = savedInstanceState.getBundle("args");
                          switch (fragmentName) {
                              case "chat":
 +                                long inuThreadChat = savedInstanceState.getLong("inu_thread_chat", 0);
 +                                if (inuThreadChat != 0) {
-+                                    TLRPC.Chat inuChat = MessagesController.getInstance(currentAccount).getChat(inuThreadChat);
++                                    TLGen_Chat inuChat = MessagesController.getInstance(currentAccount).getChat(inuThreadChat);
 +                                    if (inuChat != null) {
 +                                        int inuThreadMsg = savedInstanceState.getInt("inu_thread_msg");
 +                                        AlertDialog inuLoading = new AlertDialog(this, AlertDialog.ALERT_TYPE_SPINNER);
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
                                  if (args != null) {
                                      ChatActivity chat = new ChatActivity(args);
                                      long topicId = savedInstanceState.getLong("topic_id");
-@@ -8607,7 +8624,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -8741,7 +8758,10 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
                      outState.putBundle("args", args);
                      outState.putString("fragment", "chat");
                      ChatActivity chatActivity = (ChatActivity) lastFragment;

@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaController.java
-@@ -78,7 +78,6 @@ import androidx.media3.common.C;
+@@ -75,7 +75,6 @@ import androidx.media3.common.C;
  import androidx.media3.exoplayer.ExoPlayer;
  import androidx.media3.common.Player;
  import androidx.media3.extractor.jpeg.MotionPhotoDescription;
@@ -22,7 +22,7 @@ index 0000000..0000000 100644
  
  import org.telegram.ui.AspectRatioFrameLayout;
  import com.google.android.gms.cast.MediaMetadata;
-@@ -751,7 +750,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -742,7 +741,7 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
                  final ExifInterface ei = new ExifInterface(new File(path));
                  final String xmp = ei.getAttribute(ExifInterface.TAG_XMP);
                  if (xmp != null) {
@@ -31,7 +31,7 @@ index 0000000..0000000 100644
                      if (motionPhoto != null) {
                          MotionPhotoDescription.ContainerItem photo = null, video = null;
                          for (int i = 0; i < motionPhoto.items.size(); ++i) {
-@@ -832,6 +831,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
+@@ -823,6 +822,9 @@ public class MediaController implements AudioManager.OnAudioFocusChangeListener,
           */
          public void updateFromGallery(org.telegram.utils.gallery.GalleryItem item) {
              final boolean fileChanged = !TextUtils.equals(path, item.path) || size != item.size || dateTaken != item.date;
@@ -45,7 +45,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoC
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-@@ -529,6 +529,7 @@ public class PhotoAttachPhotoCell extends FrameLayout {
+@@ -661,6 +661,7 @@ public class PhotoAttachPhotoCell extends FrameLayout implements GridZoomCell {
  
      public void setPhotoEntry(MediaController.PhotoEntry entry, boolean selectedMultiple, boolean needCheckShow, boolean last, boolean allowLivePhotos) {
          pressed = false;
@@ -57,7 +57,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -563,7 +563,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -584,7 +584,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          @Override
          public void sendButtonPressed(int index, VideoEditedInfo videoEditedInfo, boolean notify, int scheduleDate, int scheduleRepeatPeriod, boolean forceDocument) {
              parentAlert.sent = true;
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
              if (photoEntry != null) {
                  photoEntry.editedInfo = videoEditedInfo;
              }
-@@ -2712,7 +2712,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2798,7 +2798,8 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          if (pendingGallery == null) {
              return;
          }
@@ -80,7 +80,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -19679,6 +19679,22 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19715,6 +19715,22 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          return imagesArrLocals;
      }
  

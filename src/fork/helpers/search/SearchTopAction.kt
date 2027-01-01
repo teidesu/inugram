@@ -9,7 +9,8 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserObject
 import org.telegram.messenger.browser.Browser
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_User
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ChatActivity
 import desu.inugram.helpers.security.ParanoiaHelper
@@ -45,16 +46,16 @@ sealed class SearchTopAction {
         override val label: CharSequence
             get() = LocaleController.formatString(
                 R.string.InuSearchOpenUsername,
-                if (peer is TLRPC.User) UserObject.getUserName(peer) else (peer as TLRPC.Chat).title,
+                if (peer is TLGen_User) UserObject.getUserName(peer) else (peer as TLGen_Chat).title,
             )
         override val iconRes: Int = R.drawable.msg_openprofile
 
         override fun execute(fragment: BaseFragment) {
             val args = Bundle()
-            if (peer is TLRPC.User) {
+            if (peer is TLGen_User) {
                 args.putLong("user_id", peer.id)
             } else {
-                args.putLong("chat_id", (peer as TLRPC.Chat).id)
+                args.putLong("chat_id", (peer as TLGen_Chat).id)
             }
             fragment.presentFragment(ChatActivity(args))
         }
@@ -109,7 +110,7 @@ sealed class SearchTopAction {
                     if (it > 0) storage.getUser(it) else storage.getChat(-it)
                 } ?: return@postRunnable
                 AndroidUtilities.runOnUIThread {
-                    if (peer is TLRPC.User) controller.putUser(peer, true) else controller.putChat(peer as TLRPC.Chat, true)
+                    if (peer is TLGen_User) controller.putUser(peer, true) else controller.putChat(peer as TLGen_Chat, true)
                     onPeerLoaded.accept(Peer(peer))
                 }
             }

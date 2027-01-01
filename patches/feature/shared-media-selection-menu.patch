@@ -4,26 +4,30 @@ Date: Sat, 10 Oct 2026 16:04:13 +0200
 Subject: add three-dot menu to shared media selection
 
 ---
- .../src/main/java/org/telegram/ui/ChatActivity.java       | 8 ++++++--
- .../org/telegram/ui/Components/SharedMediaLayout.java     | 7 ++++++-
- 2 files changed, 12 insertions(+), 3 deletions(-)
+ .../java/org/telegram/ui/ChatActivity.java     | 18 +++++++++++-------
+ .../ui/Components/SharedMediaLayout.java       |  7 ++++++-
+ 2 files changed, 17 insertions(+), 8 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35368,6 +35368,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -35760,6 +35760,14 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void saveMessageToGallery(MessageObject messageObject) {
-+        inu_saveMessageToGallery(currentAccount, getParentActivity(), messageObject);
++        inu_saveMessageToGallery(currentAccount, getParentActivity(), messageObject, uri -> {
++            if (getParentActivity() != null && fragmentView != null) {
++                BulletinFactory.of(this).createDownloadBulletin(BulletinFactory.FileType.VIDEO, themeDelegate).show();
++            }
++        });
 +    }
 +
-+    public static void inu_saveMessageToGallery(int currentAccount, Activity parentActivity, MessageObject messageObject) {
++    public static void inu_saveMessageToGallery(int currentAccount, Activity parentActivity, MessageObject messageObject, Utilities.Callback<Uri> onRoundVideoSaved) {
          String path = messageObject.messageOwner.attachPath;
          if (!TextUtils.isEmpty(path)) {
              File temp = new File(path);
-@@ -35411,11 +35415,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -35803,20 +35811,16 @@ public class ChatActivity extends BaseFragment implements
                  }
              }
              if (!TextUtils.isEmpty(videoPath)) {
@@ -31,6 +35,16 @@ index 0000000..0000000 100644
 +                MediaController.saveFile(path, videoPath, parentActivity, null);
                  return;
              }
+         }
+         if (messageObject.isRoundVideo()) {
+             // The round may have to be composed first, which takes a while: the bulletin waits for the file.
+-            MediaController.saveRoundVideo(getParentActivity(), messageObject, path, uri -> {
+-                if (getParentActivity() != null && fragmentView != null) {
+-                    BulletinFactory.of(this).createDownloadBulletin(BulletinFactory.FileType.VIDEO, themeDelegate).show();
+-                }
+-            });
++            MediaController.saveRoundVideo(parentActivity, messageObject, path, onRoundVideoSaved);
+             return;
          }
 -        MediaController.saveFile(path, getParentActivity(), messageObject.isVideo() ? 1 : 0, null, null);
 +        MediaController.saveFile(path, parentActivity, messageObject.isVideo() ? 1 : 0, null, null);
@@ -41,7 +55,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaL
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/SharedMediaLayout.java
-@@ -768,6 +768,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -651,6 +651,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      private ActionBarMenuItem gotoItem;
      private ActionBarMenuItem pinItem;
      private ActionBarMenuItem unpinItem;
@@ -49,15 +63,15 @@ index 0000000..0000000 100644
      private int searchItemState;
      private Drawable pinnedHeaderShadowDrawable;
      private boolean ignoreSearchCollapse;
-@@ -2045,6 +2046,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -1918,6 +1919,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
              updateForwardItem();
          }
          deleteItem = createActionModeItem(context, delete, R.drawable.msg_delete, getString("Delete", R.string.Delete));
 +        inu_selectionMenu = desu.inugram.helpers.chat.ChatActionsHelper.createSharedMediaMenu(this, profileActivity, dialog_id, topicId, selectedFiles, actionModeLayout, actionModeViews, v -> onActionBarItemClick(v, forward));
  
-         photoVideoAdapter = new SharedPhotoVideoAdapter(context) {
-             @Override
-@@ -5245,6 +5247,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+         photoVideoAdapter = new SharedPhotoVideoAdapter(context);
+         documentsAdapter = new SharedDocumentsAdapter(context, 1);
+@@ -4748,6 +4750,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                  cantDeleteMessagesCount = 0;
              }, null, resourcesProvider);
          } else if (id == forward) {
@@ -65,7 +79,7 @@ index 0000000..0000000 100644
              if (userInfo != null) {
                  if (profileActivity.getMessagesController().isUserNoForwards(userInfo)) {
                      if (fwdRestrictedHint != null) {
-@@ -5306,8 +5309,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -4809,8 +4812,9 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
                          if (message != null) {
                              profileActivity.getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of(message.toString(), did, null, null, null, true, null, null, null, true, 0, 0, null, false));
                          }
@@ -76,7 +90,7 @@ index 0000000..0000000 100644
                      fragment1.finishFragment();
                      UndoView undoView = null;
                      if (profileActivity instanceof ProfileActivity) {
-@@ -6084,6 +6088,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
+@@ -5590,6 +5594,7 @@ public class SharedMediaLayout extends FrameLayout implements Theme.Colorable, N
      }
  
      private void updateStoriesPinButton() {

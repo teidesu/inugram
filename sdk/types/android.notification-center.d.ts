@@ -24,7 +24,7 @@ declare namespace inu {
       /** `messageIds`: `ArrayList<Integer>`, `sentMessageIds`: `ArrayList<Integer>` */
       messagesDeleted(messageIds: JavaObject, channelId: number, scheduled: boolean, sent?: boolean, movedToScheduled?: boolean, movedToScheduledMessageId?: number, sentMessageIds?: JavaObject | null): void
 
-      historyCleared(dialogId: number, maxId: number): void
+      historyCleared(dialogId: number, maxId: number, topicId?: number): void
 
       /** `inbox`: `LongSparseIntArray`, `outbox`: `LongSparseIntArray` */
       messagesRead(inbox: JavaObject | null, outbox: JavaObject | null): void
@@ -43,10 +43,10 @@ declare namespace inu {
       /** `messages`: `ArrayList<MessageObject>` */
       didLoadSponsoredMessages(dialogId: number, messages: JavaObject): void
 
-      /** `peers`: `TLRPC.TL_channels_sendAsPeers` */
+      /** `peers`: `TLGen_channels_SendAsPeers` */
       didLoadSendAsPeers(dialogId: number, peers: JavaObject, liveStories: boolean): void
 
-      /** `peer`: `TLRPC.Peer` */
+      /** `peer`: `TLGen_Peer` */
       updateDefaultSendAsPeer(chatId: number, peer: JavaObject): void
 
       messagesDidLoadWithoutProcess(classGuid: number, count: number, isCache: boolean, isEnd: boolean, lastMessageId: number): void
@@ -77,14 +77,14 @@ declare namespace inu {
 
       newsSettingsUpdated(): void
 
-      /** `update`: `TL_update.TL_updateReadFeed` */
+      /** `update`: `TLGen_Update_updateReadFeed` */
       newsFeedRead(update: JavaObject): void
 
       chatDidCreated(chatId: number): void
 
       chatDidFailCreate(): void
 
-      /** `chatFull`: `TLRPC.ChatFull` */
+      /** `chatFull`: `TLGen_ChatFull` */
       chatInfoDidLoad(chatFull: JavaObject | null, classGuid: number, byChannelUsers: boolean, fromCache: boolean): void
 
       chatInfoCantLoad(channelId: number, reason: number): void
@@ -112,7 +112,7 @@ declare namespace inu {
 
       folderBecomeEmpty(folderId: number): void
 
-      /** `difference`: `TLRPC.TL_updates_channelDifferenceTooLong` */
+      /** `difference`: `TLGen_updates_ChannelDifference_channelDifferenceTooLong` */
       removeAllMessagesFromDialog(dialogId: number, fromDifference: boolean, difference: JavaObject | null): void
 
       notificationsSettingsUpdated(): void
@@ -140,10 +140,10 @@ declare namespace inu {
       /** Global. `view`: `PasscodeView` */
       passcodeDismissed(view: JavaObject): void
 
-      /** `newAlgo`: `TLRPC.PasswordKdfAlgo`, `newSecureAlgo`: `TLRPC.SecurePasswordKdfAlgo` */
+      /** `newAlgo`: `TLGen_PasswordKdfAlgo`, `newSecureAlgo`: `TLGen_SecurePasswordKdfAlgo` */
       twoStepPasswordChanged(currentPasswordHash?: Uint8Array | null, newAlgo?: JavaObject | null, newSecureAlgo?: JavaObject, secureRandom?: Uint8Array, email?: string | null, hint?: string | null, unconfirmedEmail?: string | null, firstPassword?: string | null): void
 
-      /** `currentPassword`: `TL_account.Password` */
+      /** `currentPassword`: `TLGen_account_Password` */
       didSetOrRemoveTwoStepPassword(currentPassword?: JavaObject | null): void
 
       didRemoveTwoStepPassword(): void
@@ -160,7 +160,7 @@ declare namespace inu {
       /** `messages`: `ArrayList<TLRPC.Message>` */
       didReceivedWebpages(messages: JavaObject): void
 
-      /** `webPages`: `LongSparseArray<TLRPC.WebPage>` */
+      /** `webPages`: `LongSparseArray<TLGen_WebPage>` */
       didReceivedWebpagesInUpdates(webPages: JavaObject): void
 
       stickersDidLoad(type: number, forceUpdateUi: boolean): void
@@ -177,10 +177,10 @@ declare namespace inu {
       /** `messageIds`: `ArrayList<Integer>` */
       messagesReadContent(dialogId: number, messageIds: JavaObject): void
 
-      /** `botInfo`: `TL_bots.BotInfo` */
+      /** `botInfo`: `TLGen_BotInfo` */
       botInfoDidLoad(botInfo: JavaObject, classGuid: number, userId?: number): void
 
-      /** `userFull`: `TLRPC.UserFull` */
+      /** `userFull`: `TLGen_UserFull` */
       userInfoDidLoad(userId: number, userFull: JavaObject | null): void
 
       /** `pinnedMessages`: `ArrayList<Integer>`, `pinnedMessagesMap`: `HashMap<Integer, MessageObject>` */
@@ -200,12 +200,12 @@ declare namespace inu {
 
       moreMusicDidLoad(addedCount: number): void
 
-      /** Global or per-account. `arg1`: `TLRPC.TL_help_termsOfService` */
+      /** Global or per-account. `arg1`: `TLGen_help_TermsOfService` */
       needShowAlert(reason: number, arg1?: string | JavaObject, arg2?: string): void
 
       needShowPlayServicesAlert(status: number): void
 
-      /** `channelViews`: `LongSparseArray<SparseIntArray>`, `channelForwards`: `LongSparseArray<SparseIntArray>`, `channelReplies`: `LongSparseArray<SparseArray<TLRPC.MessageReplies>>` */
+      /** `channelViews`: `LongSparseArray<SparseIntArray>`, `channelForwards`: `LongSparseArray<SparseIntArray>`, `channelReplies`: `LongSparseArray<SparseArray<TLGen_MessageReplies>>` */
       didUpdateMessagesViews(channelViews: JavaObject | null, channelForwards: JavaObject | null, channelReplies: JavaObject | null, onlySelf: boolean): void
 
       needReloadRecentDialogsSearch(): void
@@ -227,31 +227,31 @@ declare namespace inu {
 
       recentDocumentsDidLoad(isGif: boolean, type: number): void
 
-      /** `sets`: `ArrayList<TLRPC.StickerSetCovered>` */
+      /** `sets`: `ArrayList<TLGen_StickerSetCovered>` */
       needAddArchivedStickers(sets: JavaObject): void
 
       archivedStickersCountDidLoad(type: number): void
 
       paymentFinished(): void
 
-      /** `chat`: `TLRPC.Chat` */
+      /** `chat`: `TLGen_Chat` */
       channelRightsUpdated(chat: JavaObject): void
 
-      /** `webPage`: `TLRPC.WebPage` */
+      /** `webPage`: `TLGen_WebPage` */
       openArticle(webPage: JavaObject, url: string): void
 
       articleClosed(): void
 
       updateMentionsCount(dialogId: number, topicId: number, unreadMentionsCount: number): void
 
-      /** `poll`: `TLRPC.Poll`, `results`: `TLRPC.PollResults` */
+      /** `poll`: `TLGen_Poll`, `results`: `TLGen_PollResults` */
       didUpdatePollResults(pollId: number | bigint, poll: JavaObject | null, results: JavaObject): void
 
       chatOnlineCountDidLoad(chatId: number, onlines: number): void
 
       videoLoadingStateChanged(key: string): void
 
-      /** `update`: `TLRPC.Update` */
+      /** `update`: `TLGen_Update` */
       newPeopleNearbyAvailable(update: JavaObject): void
 
       /** Global. */
@@ -268,10 +268,10 @@ declare namespace inu {
 
       sendingMessagesChanged(): void
 
-      /** `reactions`: `TLRPC.TL_messageReactions` */
+      /** `reactions`: `TLGen_MessageReactions_messageReactions` */
       didUpdateReactions(dialogId: number, messageId: number, reactions: JavaObject): void
 
-      /** `extendedMedia`: `ArrayList<TLRPC.MessageExtendedMedia>` */
+      /** `extendedMedia`: `ArrayList<TLGen_MessageExtendedMedia>` */
       didUpdateExtendedMedia(dialogId: number, msgId: number, extendedMedia: JavaObject): void
 
       /** `messages`: `ArrayList<TLRPC.Message>` */
@@ -285,10 +285,10 @@ declare namespace inu {
 
       didLoadChatAdmins(chatId: number): void
 
-      /** `req`: `TLRPC.TL_messages_initHistoryImport | TLRPC.TL_messages_startHistoryImport | TLRPC.TL_messages_checkHistoryImportPeer`, `error`: `TLRPC.TL_error` */
+      /** `req`: `TLMethod_messages_initHistoryImport | TLMethod_messages_startHistoryImport | TLMethod_messages_checkHistoryImportPeer`, `error`: `TLRPC.TL_error` */
       historyImportProgressChanged(dialogIdOrShortName: number | string, req?: JavaObject, error?: JavaObject): void
 
-      /** `req`: `TLRPC.TL_stickers_createStickerSet`, `error`: `TLRPC.TL_error` */
+      /** `req`: `TLMethod_stickers_createStickerSet`, `error`: `TLRPC.TL_error` */
       stickersImportProgressChanged(shortName: string, req?: JavaObject, error?: JavaObject): void
 
       /** `stickerSet`: `TLObject` */
@@ -325,10 +325,10 @@ declare namespace inu {
 
       businessLinksUpdated(): void
 
-      /** `link`: `TL_account.TL_businessChatLink` */
+      /** `link`: `TLGen_BusinessChatLink` */
       businessLinkCreated(link: JavaObject): void
 
-      /** `link`: `TL_account.TL_businessChatLink` */
+      /** `link`: `TLGen_BusinessChatLink` */
       needDeleteBusinessLink(link: JavaObject): void
 
       /** `messageObject`: `MessageObject` */
@@ -356,7 +356,7 @@ declare namespace inu {
 
       didUpdateConnectionState(): void
 
-      /** `inputFile`: `TLRPC.InputFile`, `inputEncryptedFile`: `TLRPC.InputEncryptedFile` */
+      /** `inputFile`: `TLGen_InputFile`, `inputEncryptedFile`: `TLGen_InputEncryptedFile` */
       fileUploaded(location: string, inputFile: JavaObject | null, inputEncryptedFile: JavaObject | null, key: Uint8Array | null, iv: Uint8Array | null, totalFileSize: number): void
 
       fileUploadFailed(location: string, isEncrypted: boolean): void
@@ -421,7 +421,7 @@ declare namespace inu {
 
       groupCallUpdated(chatId: number, callId: number | bigint, selfUpdated: boolean, justJoinedId?: number): void
 
-      /** `call`: `TLRPC.GroupCall` */
+      /** `call`: `TLGen_GroupCall` */
       storyGroupCallUpdated(dialogId: number, call: JavaObject): void
 
       groupCallSpeakingUsersUpdated(chatId: number, callId: number | bigint, selfUpdated: boolean): void
@@ -445,14 +445,14 @@ declare namespace inu {
 
       liveStoryUpdated(callId: number | bigint): void
 
-      /** `update`: `TL_update.TL_updateGroupCallMessage | TL_update.TL_updateDeleteGroupCallMessages` */
+      /** `update`: `TLGen_Update_updateGroupCallMessage | TLGen_Update_updateDeleteGroupCallMessages` */
       liveStoryMessageUpdate(callId: number | bigint, update: JavaObject, isHistory: boolean): void
 
       appDidLogout(): void
 
       configLoaded(): void
 
-      /** `user`: `TLRPC.User`, `chat`: `TLRPC.Chat` */
+      /** `user`: `TLGen_User`, `chat`: `TLGen_Chat` */
       needDeleteDialog(dialogId: number, user: JavaObject | null, chat: JavaObject | null, revoke: boolean): void
 
       newEmojiSuggestionsAvailable(lang: string): void
@@ -473,17 +473,17 @@ declare namespace inu {
 
       suggestedFiltersLoaded(): void
 
-      /** `button`: `TL_bots.BotMenuButton` */
+      /** `button`: `TLGen_BotMenuButton` */
       updateBotMenuButton(botId: number, button: JavaObject): void
 
       giftsToUserSent(): void
 
       didStartedMultiGiftsSelector(): void
 
-      /** `myBoosts`: `TL_stories.TL_premium_myBoosts`, `boostsStatus`: `TL_stories.TL_premium_boostsStatus` */
+      /** `myBoosts`: `TLGen_premium_MyBoosts`, `boostsStatus`: `TLGen_premium_BoostsStatus` */
       boostedChannelByUser(myBoosts: JavaObject, boostedSlotsCount: number, uniqueChannelCount: number, boostsStatus: JavaObject | null): void
 
-      /** `chat`: `TLRPC.Chat`, `prepaidGiveaway`: `TL_stories.PrepaidGiveaway` */
+      /** `chat`: `TLGen_Chat`, `prepaidGiveaway`: `TLGen_PrepaidGiveaway` */
       boostByChannelCreated(chat: JavaObject, isGiveaway: boolean, prepaidGiveaway?: JavaObject): void
 
       didUpdatePremiumGiftStickers(): void
@@ -531,7 +531,7 @@ declare namespace inu {
 
       groupRestrictionsUnlockedByBoosts(): void
 
-      /** `boostsStatus`: `TL_stories.TL_premium_boostsStatus`, `canApplyBoost`: `ChannelBoostsController.CanApplyBoost` */
+      /** `boostsStatus`: `TLGen_premium_BoostsStatus`, `canApplyBoost`: `ChannelBoostsController.CanApplyBoost` */
       chatWasBoostedByUser(boostsStatus: JavaObject, canApplyBoost: JavaObject, dialogId: number): void
 
       groupPackUpdated(chatId: number, isEmoji: boolean): void
@@ -622,7 +622,7 @@ declare namespace inu {
 
       updatedChatbot(): void
 
-      /** `wallet`: `GramWallet`, `session`: `TL_wallet.tonConnectSession` */
+      /** `wallet`: `GramWallet`, `session`: `TLGen_TonConnectSession` */
       walletUpdate(wallet: JavaObject, session?: JavaObject): void
 
       /** `transactions`: `GramWallet.TransactionsList`, `wallet`: `GramWallet` */
@@ -630,13 +630,21 @@ declare namespace inu {
 
       walletStakingUpdate(): void
 
+      agentSettingsUpdated(): void
+
+      simBindStateChanged(): void
+
+      simBindUnfrozen(): void
+
+      simBindSuggest(): void
+
       /** Global. */
       activeAccountChanged(account: number): void
 
       /** Global. */
       pushMessagesUpdated(): void
 
-      /** Global. `wallPapers`: `ArrayList<TLRPC.WallPaper>` */
+      /** Global. `wallPapers`: `ArrayList<TLGen_WallPaper>` */
       wallpapersDidLoad(wallPapers: JavaObject): void
 
       /** Global. */
@@ -756,7 +764,7 @@ declare namespace inu {
 
       onDatabaseMigration(started: boolean): void
 
-      /** `action`: `TLRPC.SendMessageAction` */
+      /** `action`: `TLGen_SendMessageAction` */
       onEmojiInteractionsReceived(dialogId: number, action: JavaObject): void
 
       /** Global. */
@@ -799,12 +807,12 @@ declare namespace inu {
       /** Global. */
       billingProductDetailsUpdated(): void
 
-      /** Global. `req`: `TLRPC.TL_payments_assignPlayMarketTransaction`, `error`: `TLRPC.TL_error` */
+      /** Global. `req`: `TLMethod_payments_assignPlayMarketTransaction`, `error`: `TLRPC.TL_error` */
       billingConfirmPurchaseError(req: JavaObject, error: JavaObject): void
 
       premiumStickersPreviewLoaded(): void
 
-      /** `user`: `TLRPC.User` */
+      /** `user`: `TLGen_User` */
       userEmojiStatusUpdated(user: JavaObject): void
 
       /** Not posted by the app at the moment. */

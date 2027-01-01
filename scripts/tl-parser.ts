@@ -1,5 +1,5 @@
-// minimal java source scanner, just enough for the TL_* container files: it finds nested class
-// declarations, their public instance fields, and the bodies of readParams/deserializeResponse.
+// minimal java source scanner, just enough for the TL_* container files and tlgen's output: it finds
+// class declarations, their public instance fields, and the bodies of readParams/serializeToStream.
 // nothing here is a general java parser - it relies on the tgnet files being machine-generated
 // and uniformly formatted.
 
@@ -23,13 +23,21 @@ export interface JavaClass {
   /** the `public static final int constructor` value, present iff the class is wire-serializable */
   constructorHash: string | null
   fields: JavaField[]
+  /** non-public flag words, which only the flag layout needs */
+  hiddenWords: string[]
+  /** what `getName` returns, for generated classes */
+  schemeName: string | null
+  /** `name -> constructor` of an enum's constants */
+  enumConstants: Map<string, string> | null
   /** field names assigned unconditionally in this class's own `readParams` */
   requiredFields: Set<string>
+  /** this class's own `readParams` body, for flag bits serializeToStream does not spell out */
+  readBody: string | null
   /** this class's own `serializeToStream` body, which spells out the flag layout */
   serializeBody: string | null
-  /** type named by this class's own `deserializeResponse`, if any; `Int`, `Long` or `String` for a vector of those */
+  /** what this class's `TLMethod<...>` resolves to, if it is one; `Int`, `Long` or `String` for a vector of those */
   responseType: string | null
-  /** true when `deserializeResponse` returns a vector of [responseType] */
+  /** true when the method returns a vector of [responseType] */
   responseIsVector: boolean
   line: number
 }
@@ -40,17 +48,21 @@ export interface ParseWarning {
   message: string
 }
 
-const CLASS_DECL = /\b(?:class|interface|enum)\s+(\w+)(?:\s*<[^>]*>)?(?:\s+extends\s+([\w.$]+)(?:\s*<\s*([\w.$]+)\s*>)?)?/
+const CLASS_DECL = /\b(?:class|interface|enum)\s+(\w+)(?:\s*<[^>]*>)?(?:\s+extends\s+([\w.$]+)(?:\s*<([\w.$<>]+)>)?)?/
 const ANNOTATION = /(?:@\w+(?:\([^)]*\))?\s+)*/.source
 const FIELD_DECL = new RegExp(`^\\s*${ANNOTATION}public\\s+${ANNOTATION}(?:final\\s+${ANNOTATION})?([\\w.$]+(?:<.*>)?(?:\\[\\])*)\\s+(\\w+(?:\\s*,\\s*\\w+)*)$`)
 // `final` is optional: a dozen classes across TL_stories/TL_stats/TL_stars write a bare
 // `public static int constructor`, and reading that as a field rather than a constructor id makes
 // the class look abstract - it silently loses its Raw type and its flag layout
 const CONSTRUCTOR_DECL = /^public (?:static final|final static|static) int constructor = (0[xX][0-9a-fA-F]+|-?\d+)/
-const RESPONSE_VECTOR = /return\s+Vector\.(?:TLDeserialize|deserialize)\s*\([^;]*?(?<!::)\b([\w.$]+)::TLdeserialize/
-const RESPONSE_PRIMITIVE_VECTOR = /return\s+Vector\.TLDeserialize(Int|Long|String)\s*\(/
-const RESPONSE_SCALAR = /return\s+([\w.$]+)\.TLdeserialize\s*\(/
 const STATEMENT_KEYWORDS = /^(?:if|else|for|while|do|switch|return|case|final|int|long|short|byte|float|double|boolean|char|String|var|new)$/
+
+function parseResponseType(type: string | null): Pick<JavaClass, 'responseType' | 'responseIsVector'> {
+  if (type === 'Vector.Strings') return { responseType: 'String', responseIsVector: true }
+  const [, wrapper, inner] = /^(Vector|TLEnumObject)<(.+)>$/.exec(type ?? '') ?? []
+  if (!wrapper) return { responseType: type, responseIsVector: false }
+  return { responseType: inner.replace(/^Vector\./, ''), responseIsVector: wrapper === 'Vector' }
+}
 
 interface Cursor {
   src: string
@@ -146,7 +158,7 @@ function parseRequiredFields(body: string): Set<string> {
       stmt = ''
     } else if (ch === ';') {
       if (depth === 1) {
-        const m = /^\s*(\w+)\s*=[^=]/.exec(stmt)
+        const m = /^\s*(?:this\.)?(\w+)\s*=[^=]/.exec(stmt)
         if (m && !STATEMENT_KEYWORDS.test(m[1])) out.add(m[1])
       }
       stmt = ''
@@ -190,15 +202,16 @@ export function parseJavaFile(src: string, containerName: string, file: string, 
           path: stack.map(s => s.name),
           name: decl[1],
           superName: decl[2] ?? null,
+          hiddenWords: [],
+          schemeName: null,
+          enumConstants: /\benum\b/.test(buffer) ? new Map() : null,
           isAbstract: /\babstract\b/.test(buffer),
           constructorHash: null,
           fields: [],
           requiredFields: new Set(),
+          readBody: null,
           serializeBody: null,
-          // `extends TLMethod<T>` names the response in the declaration; the body only has
-          // `deserializeResponseT`, which the deserializeResponse probe below doesn't match
-          responseType: decl[2] === 'TLMethod' ? decl[3] ?? null : null,
-          responseIsVector: false,
+          ...parseResponseType(decl[2] === 'TLMethod' ? decl[3] ?? null : null),
           line: bufferLine,
         }
         stack.push(cls)
@@ -214,21 +227,11 @@ export function parseJavaFile(src: string, containerName: string, file: string, 
       if (owner) {
         if (/\breadParams\s*\(\s*InputSerializedData\b/.test(sig)) {
           owner.requiredFields = parseRequiredFields(body)
+          owner.readBody = body
         } else if (/\bserializeToStream\s*\(\s*OutputSerializedData\b/.test(sig)) {
           owner.serializeBody = body
-        } else if (/\bdeserializeResponse\s*\(\s*InputSerializedData\b/.test(sig)) {
-          const vec = RESPONSE_VECTOR.exec(body)
-          const primitive = RESPONSE_PRIMITIVE_VECTOR.exec(body)
-          if (vec) {
-            owner.responseType = vec[1]
-            owner.responseIsVector = true
-          } else if (primitive) {
-            owner.responseType = primitive[1]
-            owner.responseIsVector = true
-          } else {
-            const scalar = RESPONSE_SCALAR.exec(body)
-            if (scalar) owner.responseType = scalar[1]
-          }
+        } else if (/\bString getName\s*\(\s*\)/.test(sig)) {
+          owner.schemeName = /return "([^"]+)";/.exec(body)?.[1] ?? null
         }
       }
       reset()
@@ -252,8 +255,14 @@ export function parseJavaFile(src: string, containerName: string, file: string, 
         const decl = buffer.replace(/\s+/g, ' ').trim()
         const head = (eq < 0 ? buffer : buffer.slice(0, eq)).replace(/\s+/g, ' ').trim()
         const hash = CONSTRUCTOR_DECL.exec(decl)
+        const hiddenWord = /^(?:private |protected )?int (flags\d*)$/.exec(head)
+        const constants = owner.enumConstants?.size === 0 ? [...decl.matchAll(/(\w+)\((0x[0-9a-f]+)\)/gi)] : []
         if (hash) {
           owner.constructorHash = hash[1]
+        } else if (hiddenWord) {
+          owner.hiddenWords.push(hiddenWord[1])
+        } else if (constants.length > 0) {
+          for (const [, name, id] of constants) owner.enumConstants!.set(name, id)
         } else {
           const m = FIELD_DECL.exec(head)
           if (m) {

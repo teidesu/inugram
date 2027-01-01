@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -903,7 +903,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -901,7 +901,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  return true;
              }
              if (child == actionBar && fragmentSearchField != null && fragmentSearchField.inu_classicBackground != null
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                      && Math.max(progressToActionMode, animatorActionModeVisible.getFloatValue()) > 0) {
                  canvas.save();
                  canvas.translate(fragmentSearchField.getX(), fragmentSearchField.getY());
-@@ -3424,6 +3424,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3422,6 +3422,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
              @Override
              public void onTextChanged(EditText editText) {
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
                  String text = editText.getText().toString();
                  if (!text.isEmpty() || (searchViewPager != null && searchViewPager.dialogsSearchAdapter != null && searchViewPager.dialogsSearchAdapter.hasRecentSearch()) || searchFiltersWasShowed || hasStories) {
                      searchWas = true;
-@@ -9436,10 +9439,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9441,10 +9444,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      }
                  }
                  fragmentView.requestLayout();
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
              }
          });
          actionBarColorAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
-@@ -10556,7 +10555,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10561,7 +10560,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
                  createActionMode(null);
              }
@@ -52,7 +52,7 @@ index 0000000..0000000 100644
              actionBar.setActionModeOverrideColor(getThemedColor(Theme.key_windowBackgroundWhite));
              actionBar.showActionMode();
              if (getPinnedCount() > 1) {
-@@ -14497,7 +14498,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14502,7 +14503,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final float alpha = factor0 * factor1 * factor2;
  
          fragmentSearchField.setAlpha(alpha);

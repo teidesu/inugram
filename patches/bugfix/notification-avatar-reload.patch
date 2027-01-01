@@ -17,8 +17,8 @@ index 0000000..0000000 100644
  import org.telegram.tgnet.ConnectionsManager;
 +import org.telegram.tgnet.TLObject;
  import org.telegram.tgnet.TLRPC;
- import org.telegram.tgnet.tl.TL_account;
  import org.telegram.tgnet.tl.TL_keyboard;
+ import org.telegram.tlgen.*;
 @@ -119,6 +120,7 @@ public class NotificationsController extends BaseController implements Notificat
      private final LongSparseArray<Integer> lastWearNotifiedMessageId = new LongSparseArray<>();
      private final LongSparseArray<Integer> pushDialogsOverrideMention = new LongSparseArray<>();
@@ -88,13 +88,13 @@ index 0000000..0000000 100644
                              }
 @@ -5635,12 +5644,12 @@ public class NotificationsController extends BaseController implements Notificat
                                  if (uid >= 0) {
-                                     TLRPC.User sender = getMessagesController().getUser(uid);
+                                     TLGen_User sender = getMessagesController().getUser(uid);
                                      if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
 -                                        avatar = getFileLoader().getPathToAttach(sender.photo.photo_small, true);
 +                                        avatar = inu_getAvatarFile(sender.photo.photo_small, sender);
                                      }
                                  } else {
-                                     TLRPC.Chat sender = getMessagesController().getChat(-uid);
+                                     TLGen_Chat sender = getMessagesController().getChat(-uid);
                                      if (sender != null && sender.photo != null && sender.photo.photo_small != null && sender.photo.photo_small.volume_id != 0 && sender.photo.photo_small.local_id != 0) {
 -                                        avatar = getFileLoader().getPathToAttach(sender.photo.photo_small, true);
 +                                        avatar = inu_getAvatarFile(sender.photo.photo_small, sender);

@@ -11,10 +11,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -28487,6 +28487,13 @@ public class ChatActivity extends BaseFragment implements
-             desu.inugram.helpers.translate.TranslateHelper.carryTranslation(old, messageObject);
- 
-             addToPolls(messageObject, old);
+@@ -28914,6 +28914,13 @@ public class ChatActivity extends BaseFragment implements
+                 messageObject.messageOwner.voiceTranscriptionExpanded = true;
+                 messageObject.messageOwner.voiceTranscriptionOpen = old.messageOwner.voiceTranscriptionOpen;
+             }
 +            if (MediaController.getInstance().isPlayingMessage(messageObject)) {
 +                MessageObject player = MediaController.getInstance().getPlayingMessageObject();
 +                messageObject.audioProgress = player.audioProgress;

@@ -34,7 +34,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SvgHelper
 import org.telegram.messenger.UserConfig
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_AttachMenuBot_attachMenuBot
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BackupImageView
 import org.telegram.ui.Components.LayoutHelper
@@ -134,7 +134,7 @@ class DrawerActionCell(context: Context) : FrameLayout(context) {
     }
     // #endif
 
-    fun setBot(bot: TLRPC.TL_attachMenuBot) {
+    fun setBot(bot: TLGen_AttachMenuBot_attachMenuBot) {
         currentId = bot.bot_id.toInt()
         try {
             textView.text = if (bot.side_menu_disclaimer_needed) applyNewSpan(bot.short_name) else bot.short_name

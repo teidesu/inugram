@@ -4,9 +4,9 @@ import desu.inugram.helpers.NotificationsHelper
 import desu.inugram.helpers.plugins.telegram.PluginUpdates
 import org.junit.Before
 import org.junit.Test
-import org.telegram.tgnet.tl.TL_update
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import org.telegram.tlgen.TLGen_Update_updateNewMessage
 
 class PluginIdleCostTest {
     @Before
@@ -15,7 +15,7 @@ class PluginIdleCostTest {
     @Test
     fun nothing_runs_with_no_plugin_running() {
         assertFalse(PluginManager.anyRunning, "no plugin was started")
-        assertFalse(PluginUpdates.isDropped(TL_update.TL_updateNewMessage()), "no update was ever dropped")
+        assertFalse(PluginUpdates.isDropped(TLGen_Update_updateNewMessage()), "no update was ever dropped")
         assertFalse(NotificationsHelper.shouldSuppressNotifications(0), "no hold was ever taken")
     }
 

@@ -34,7 +34,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayo
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarLayout.java
-@@ -439,6 +439,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -440,6 +440,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
              if ((passivePreview || transitionAnimationPreviewMode) && (ev.getActionMasked() == MotionEvent.ACTION_DOWN || ev.getActionMasked() == MotionEvent.ACTION_POINTER_DOWN)) {
                  return false;
              }
@@ -44,7 +44,7 @@ index 0000000..0000000 100644
              try {
                  return (!passivePreview || this != containerView) && super.dispatchTouchEvent(ev);
              } catch (Throwable e) {
-@@ -1077,7 +1080,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1089,7 +1092,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  progress = value / containerView.getMeasuredWidth();
              }
              final BaseFragment prevFragment = fragmentsStack.get(fragmentsStack.size() - 2);
@@ -55,7 +55,7 @@ index 0000000..0000000 100644
              final BaseFragment currFragment = fragmentsStack.get(fragmentsStack.size() - 1);
              float ratio = MathUtils.clamp(2f * progress, 0f, 1f);
              if (currFragment.isBeginToShow()) {
-@@ -1208,11 +1213,13 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1220,11 +1225,13 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          int clipRight = width + getPaddingLeft();
          int backOffset = 0;
  
@@ -69,7 +69,7 @@ index 0000000..0000000 100644
  
          final int restoreCount2 = canvas.save();
          if (child != bottomSheetTabs && bottomSheetTabsClip != null) {
-@@ -1399,7 +1406,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1411,7 +1418,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          delegate = INavigationLayoutDelegate;
      }
  
@@ -79,7 +79,7 @@ index 0000000..0000000 100644
          if (!backAnimation) {
              if (fragmentsStack.size() < 2) {
                  checkBlackScreen("onSlideAnimationEnd exit");
-@@ -1629,8 +1637,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1641,8 +1649,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          return false;
      }
  
@@ -90,7 +90,7 @@ index 0000000..0000000 100644
      private boolean predictiveBackHasProgress;
      private float predictiveBackY;
      private boolean predictiveBackLeft;
-@@ -1706,6 +1714,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1718,6 +1726,8 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
          return predictiveBackInProgress && predictiveBackHasProgress;
      }
  
@@ -99,7 +99,7 @@ index 0000000..0000000 100644
      private boolean backAnimatorIsBack;
      private AnimatorSet backAnimator;
      private void animateBackEndAnimation(boolean backAnimation) {
-@@ -1946,6 +1956,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -1958,6 +1968,9 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  }
                  lastFrameTime = newTime;
                  float duration = (preview && open ? 190.0f : 150.0f) / desu.inugram.InuConfig.ANIMATION_SPEED.getValue();
@@ -109,7 +109,7 @@ index 0000000..0000000 100644
                  animationProgress += dt / duration;
                  if (animationProgress > 1.0f) {
                      animationProgress = 1.0f;
-@@ -1990,7 +2003,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2002,7 +2015,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                  } else {
                      interpolated = decelerateInterpolator.getInterpolation(animationProgress);
                  }
@@ -118,7 +118,7 @@ index 0000000..0000000 100644
                      float clampedInterpolated = MathUtils.clamp(interpolated, 0, 1);
                      containerView.setAlpha(clampedInterpolated);
                      if (preview) {
-@@ -2009,7 +2022,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -2021,7 +2034,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                      } else {
                          containerView.setTranslationX(dp(48) * (1.0f - interpolated));
                      }
@@ -127,7 +127,7 @@ index 0000000..0000000 100644
                      float clampedReverseInterpolated = MathUtils.clamp(1f - interpolated, 0, 1);
                      containerViewBack.setAlpha(clampedReverseInterpolated);
                      if (preview) {
-@@ -3327,6 +3340,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -3326,6 +3339,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
              oldFragment = null;
              Runnable endRunnable = onCloseAnimationEndRunnable;
              onCloseAnimationEndRunnable = null;
@@ -135,7 +135,7 @@ index 0000000..0000000 100644
              if (endRunnable != null) {
                  endRunnable.run();
              }
-@@ -3360,6 +3374,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
+@@ -3359,6 +3373,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
              oldFragment = null;
              Runnable endRunnable = onOpenAnimationEndRunnable;
              onOpenAnimationEndRunnable = null;
@@ -200,7 +200,7 @@ index 0000000..0000000 100644
          public void drawNavigationBar(Canvas canvas, float alpha) {
              if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                  if (navBarColorKey >= 0) {
-@@ -1693,6 +1710,53 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
+@@ -1703,6 +1720,53 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
      @Override
      protected void onStart() {
          super.onStart();
@@ -254,7 +254,7 @@ index 0000000..0000000 100644
      }
  
      public void setUseLightStatusBar(boolean value) {
-@@ -2258,8 +2322,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
+@@ -2268,8 +2332,8 @@ public class BottomSheet extends Dialog implements BaseFragment.AttachedSheet {
                      currentSheetAnimation.setDuration(200);
                      currentSheetAnimation.setInterpolator(CubicBezierInterpolator.DEFAULT);
                  } else {
@@ -283,7 +283,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TM
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -1203,6 +1203,13 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -1204,6 +1204,13 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              cancelCheckLongPress();
          }
  
@@ -297,7 +297,7 @@ index 0000000..0000000 100644
          private boolean lastWebviewAllowedScroll;
          public boolean handleTouchEvent(MotionEvent event) {
              if (pageSwitchAnimation == null && !closeAnimationInProgress && fullscreenVideoContainer.getVisibility() != VISIBLE && !textSelectionHelper.isInSelectionMode()) {
-@@ -1243,14 +1250,16 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -1244,14 +1251,16 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                      tracker.computeCurrentVelocity(1000);
                      float velX = tracker.getXVelocity();
                      float velY = tracker.getYVelocity();
@@ -316,7 +316,7 @@ index 0000000..0000000 100644
                          float distToMove;
                          AnimatorSet animatorSet = new AnimatorSet();
                          if (!backAnimation) {
-@@ -1345,6 +1354,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -1346,6 +1355,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                          });
                          animatorSet.start();
                          closeAnimationInProgress = true;
@@ -324,7 +324,7 @@ index 0000000..0000000 100644
                      } else {
                          maybeStartTracking = false;
                          startedTracking = false;
-@@ -2079,6 +2089,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -2080,6 +2090,9 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          return false;
      }
  
@@ -334,7 +334,7 @@ index 0000000..0000000 100644
      private void goBack() {
          if (pagesStack.size() <= 1) {
              windowView.movingPage = false;
-@@ -2156,12 +2169,13 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -2157,12 +2170,13 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          }
          windowView.openingPage = true;
          windowView.movingPage = true;
@@ -350,7 +350,7 @@ index 0000000..0000000 100644
  
          View movingView = pages[0];
          float x = movingView.getX();
-@@ -15871,7 +15885,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -15872,7 +15886,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          }
      }
  
@@ -359,7 +359,7 @@ index 0000000..0000000 100644
          public final boolean halfSize() {
              return true;
          }
-@@ -16080,7 +16094,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -16081,7 +16095,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
          private boolean wasFullyVisible;
          @Override
          public boolean isFullyVisible() {
@@ -368,7 +368,7 @@ index 0000000..0000000 100644
          }
          public void checkFullyVisible() {
              if (wasFullyVisible != isFullyVisible()) {
-@@ -16106,6 +16120,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -16107,6 +16121,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
  
          @Override
          public boolean onAttachedBackPressed() {
@@ -376,7 +376,7 @@ index 0000000..0000000 100644
              if (keyboardVisible) {
                  AndroidUtilities.hideKeyboard(windowView);
                  return true;
-@@ -16173,6 +16188,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -16174,6 +16189,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              }
              dismissProgress = 0f;
              openProgress = 0f;
@@ -384,7 +384,7 @@ index 0000000..0000000 100644
              checkFullyVisible();
              updateTranslation();
              windowView.invalidate();
-@@ -16390,8 +16406,12 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -16391,8 +16407,12 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
                  final float y = getEmptyPadding() * Math.max(1f - openProgress, dismissProgress);
                  canvas.save();
                  canvas.translate(getWidth() * backProgress, y);
@@ -398,7 +398,7 @@ index 0000000..0000000 100644
                  if (attachedActionBar < 1f) {
                      shadowPaint.setColor(0);
                      shadowPaint.setShadowLayer(dp(18), 0, -dp(3), Theme.multAlpha(Color.BLACK, .26f * open));
-@@ -16602,6 +16622,69 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -16603,6 +16623,69 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              return anm;
          }
  
@@ -595,7 +595,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerA
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AudioPlayerAlert.java
-@@ -2085,6 +2085,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
+@@ -2086,6 +2086,11 @@ public class AudioPlayerAlert extends BottomSheet implements NotificationCenter.
          }
      }
  
@@ -611,7 +611,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -8834,6 +8834,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8835,6 +8835,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          }
      }
  
@@ -630,7 +630,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatThemeBot
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatThemeBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatThemeBottomSheet.java
-@@ -594,6 +594,11 @@ public class ChatThemeBottomSheet extends BottomSheet implements NotificationCen
+@@ -593,6 +593,11 @@ public class ChatThemeBottomSheet extends BottomSheet implements NotificationCen
          }
      }
  
@@ -662,7 +662,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boos
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/BoostPagerBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/boosts/BoostPagerBottomSheet.java
-@@ -270,6 +270,11 @@ public class BoostPagerBottomSheet extends BottomSheet {
+@@ -269,6 +269,11 @@ public class BoostPagerBottomSheet extends BottomSheet {
          }
      }
  
@@ -678,7 +678,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ShareAlert.java
-@@ -2627,6 +2627,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
+@@ -2628,6 +2628,11 @@ public class ShareAlert extends BottomSheet implements NotificationCenter.Notifi
          }
      }
  
@@ -694,7 +694,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAler
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/StickersAlert.java
-@@ -2423,6 +2423,11 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
+@@ -2424,6 +2424,11 @@ public class StickersAlert extends BottomSheet implements NotificationCenter.Not
          pickerBottomLayout.setText(LocaleController.getString(R.string.EditStickers), true);
      }
  
@@ -710,7 +710,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottom
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftMessageBottomSheet.java
-@@ -508,6 +508,11 @@ public class GiftMessageBottomSheet extends BottomSheet {
+@@ -557,6 +557,11 @@ public class GiftMessageBottomSheet extends BottomSheet {
          return false;
      }
  
@@ -726,7 +726,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientShee
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/GiftRecipientSheet.java
-@@ -986,6 +986,11 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
+@@ -985,6 +985,11 @@ public class GiftRecipientSheet extends BottomSheetWithRecyclerListView implemen
          adapter.update(false);
      }
  
@@ -742,7 +742,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Gifts/SendGiftSheet.java
-@@ -1010,6 +1010,11 @@ public class SendGiftSheet extends BottomSheetWithRecyclerListView implements No
+@@ -1012,6 +1012,11 @@ public class SendGiftSheet extends BottomSheetWithRecyclerListView implements No
          super.dismiss();
      }
  
@@ -758,7 +758,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCallActivity.java
-@@ -9056,6 +9056,11 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
+@@ -9054,6 +9054,11 @@ public class GroupCallActivity extends BottomSheet implements NotificationCenter
          return new ArrayList<>();
      }
  
@@ -774,7 +774,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -734,7 +734,27 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -736,7 +736,27 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
          BackupAgent.requestBackup();
  
          RestrictedLanguagesSelectActivity.checkRestrictedLanguages(false);
@@ -803,7 +803,7 @@ index 0000000..0000000 100644
              if (onBackAnimationCallback == null) {
                  onBackAnimationCallback =  new OnBackAnimationCallback() {
                      private AnimationNotificationsLocker locker = new AnimationNotificationsLocker();
-@@ -823,7 +843,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -825,7 +845,7 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
              }
              getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
                  OnBackInvokedDispatcher.PRIORITY_DEFAULT,
@@ -816,7 +816,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -347,7 +347,7 @@ import me.vkryl.core.reference.ReferenceList;
+@@ -348,7 +348,7 @@ import me.vkryl.core.reference.ReferenceList;
  @SuppressLint("WrongConstant")
  @SuppressWarnings("unchecked")
  @OptIn(markerClass = UnstableApi.class)
@@ -825,7 +825,7 @@ index 0000000..0000000 100644
  
      private static final int ANIMATOR_ID_POLL_ATTACH_BUTTONS_VISIBLE = 0;
      private final BoolAnimator animatorPollAttachButtonsVisibility = new BoolAnimator(ANIMATOR_ID_POLL_ATTACH_BUTTONS_VISIBLE, this, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
-@@ -17699,7 +17699,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17735,7 +17735,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (dispatcher != null) {
                      dispatcher.registerOnBackInvokedCallback(
                          OnBackInvokedDispatcher.PRIORITY_DEFAULT,
@@ -834,7 +834,7 @@ index 0000000..0000000 100644
                              if (parentActivity instanceof LaunchActivity) {
                                  ((LaunchActivity) parentActivity).onBackPressed();
                              } else {
-@@ -17707,7 +17707,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17743,7 +17743,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                      closePhoto(true, false);
                                  }
                              }
@@ -843,7 +843,7 @@ index 0000000..0000000 100644
                      );
                  }
              }
-@@ -19621,6 +19621,30 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19657,6 +19657,30 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          animateTo(newScale, newTx, newTy, isZoom, 250);
      }
  
@@ -874,7 +874,7 @@ index 0000000..0000000 100644
      private void animateTo(float newScale, float newTx, float newTy, boolean isZoom, int duration) {
          if (scale == newScale && translationX == newTx && translationY == newTy) {
              return;
-@@ -19982,8 +20006,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -20018,8 +20042,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (videoSizeSet && aspectRatioFrameLayout != null && aspectRatioFrameLayout.getVisibility() == View.VISIBLE) {
              containerHeight = getVideoFitHeight();
          }
@@ -893,7 +893,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ReportBottomSheet.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ReportBottomSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ReportBottomSheet.java
-@@ -246,6 +246,11 @@ public class ReportBottomSheet extends BottomSheet {
+@@ -244,6 +244,11 @@ public class ReportBottomSheet extends BottomSheet {
          return this;
      }
  
@@ -909,7 +909,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stars/StarGiftSheet.java
-@@ -8756,6 +8756,16 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
+@@ -9210,6 +9210,16 @@ public class StarGiftSheet extends BottomSheetWithRecyclerListView implements No
          });
      }
  
@@ -930,7 +930,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-@@ -89,7 +89,7 @@ import org.telegram.ui.Stories.recorder.LivePlayerView;
+@@ -90,7 +90,7 @@ import org.telegram.ui.Stories.recorder.LivePlayerView;
  
  import java.util.ArrayList;
  
@@ -939,7 +939,7 @@ index 0000000..0000000 100644
  
      public static boolean animationInProgress;
  
-@@ -1785,13 +1785,13 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -1786,13 +1786,13 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
                  if (dispatcher != null) {
                      dispatcher.registerOnBackInvokedCallback(
                          OnBackInvokedDispatcher.PRIORITY_DEFAULT,
@@ -955,7 +955,7 @@ index 0000000..0000000 100644
                      );
                  }
              }
-@@ -2327,6 +2327,46 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -2328,6 +2328,46 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
          return false;
      }
  
@@ -1038,7 +1038,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/community/CommunityShee
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/community/CommunitySheet.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/community/CommunitySheet.java
-@@ -629,6 +629,11 @@ public class CommunitySheet extends BottomSheet implements NotificationCenter.No
+@@ -630,6 +630,11 @@ public class CommunitySheet extends BottomSheet implements NotificationCenter.No
  
  
  

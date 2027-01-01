@@ -4,34 +4,47 @@ Date: Sun, 8 Nov 2026 03:19:50 +0400
 Subject: add per chat type compact mode
 
 ---
- .../src/main/java/org/telegram/messenger/SharedConfig.java     | 3 ++-
- TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java  | 2 +-
- 2 files changed, 3 insertions(+), 2 deletions(-)
+ .../src/main/java/org/telegram/messenger/MessageObject.java     | 2 +-
+ .../src/main/java/org/telegram/messenger/SharedConfig.java      | 2 +-
+ TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java   | 2 +-
+ 3 files changed, 3 insertions(+), 3 deletions(-)
 
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
+@@ -10652,7 +10652,7 @@ public class MessageObject {
+     }
+ 
+     public boolean isCompactMode() {
+-        return SharedConfig.compactMode;
++        return desu.inugram.helpers.chat.CompactModeHelper.isCompactMode(currentAccount, getDialogId());
+     }
+ 
+     public long getDialogId() {
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SharedConfig.java
-@@ -1382,7 +1382,8 @@ public class SharedConfig {
+@@ -298,7 +298,7 @@ public class SharedConfig {
+     public static boolean pauseMusicOnRecord = false;
+     public static boolean pauseMusicOnMedia = false;
+     public static boolean compactMode = false;
+-    private static int bubblesForced;
++    public static int bubblesForced;
+     private static boolean bubblesForcedSaved;
  
-     /** Compact mode of a dialog: the app's setting, and agent bot chats are always compact. */
-     public static boolean isCompactMode(int currentAccount, long dialogId) {
--        return compactMode || dialogId > 0 && AppGlobalConfig.getInstance(currentAccount).agentBotIds.contains(dialogId);
-+        return compactMode || dialogId > 0 && AppGlobalConfig.getInstance(currentAccount).agentBotIds.contains(dialogId)
-+            || desu.inugram.helpers.chat.CompactModeHelper.isEnabledFor(currentAccount, dialogId);
-     }
- 
-     public static void toggleCompactMode() {
+     /** Lays out and draws what follows as bubbles whatever the message style (previews built for bubbles); pair with {@link #popBubbles()}. */
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -3224,7 +3224,7 @@ public class ChatActivity extends BaseFragment implements
-         }
+@@ -10394,7 +10394,7 @@ public class ChatActivity extends BaseFragment implements
+     }
  
+     public boolean isCompactMode() {
+-        return SharedConfig.compactMode;
++        return desu.inugram.helpers.chat.CompactModeHelper.isCompactMode(currentAccount, dialog_id);
+     }
  
--        agentBotChat = dialog_id > 0 && AppGlobalConfig.getInstance(currentAccount).agentBotIds.contains(dialog_id);
-+        agentBotChat = dialog_id > 0 && AppGlobalConfig.getInstance(currentAccount).agentBotIds.contains(dialog_id) || desu.inugram.helpers.chat.CompactModeHelper.isEnabledFor(currentAccount, dialog_id);
-         themeDelegate = parentThemeDelegate != null ? parentThemeDelegate : new ThemeDelegate();
-         if (themeDelegate.isThemeChangeAvailable(false)) {
-             observersGroup.addGlobal(NotificationCenter.needSetDayNightTheme);
+     // [STYLE-PICKER] the message style changed in Chat Settings while this chat is open: rebuild the messages in place

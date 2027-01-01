@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  import android.icu.text.RelativeDateTimeFormatter;
  import android.os.Build;
  import android.os.SystemClock;
-@@ -731,7 +732,7 @@ public class LocaleController {
+@@ -732,7 +733,7 @@ public class LocaleController {
          }
  
          systemDefaultLocale = Locale.getDefault();
@@ -28,7 +28,7 @@ index 0000000..0000000 100644
          LocaleInfo currentInfo = null;
          boolean override = false;
  
-@@ -2083,7 +2084,7 @@ public class LocaleController {
+@@ -2084,7 +2085,7 @@ public class LocaleController {
          if (changingConfiguration) {
              return;
          }

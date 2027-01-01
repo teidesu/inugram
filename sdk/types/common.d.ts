@@ -5,7 +5,7 @@ Plugin lifecycle follows its grants. Network hooks can run with no activity afte
 
 Unknown grant names give no access. Unknown grant scopes reject installation.
 
-Sensitive plugin data is filtered. Takeover RPC methods are refused: `auth.*`, plus some `account.*` methods, and `messages.{requestUrlAuth,acceptUrlAuth}`.
+Sensitive plugin data is filtered. Takeover RPC methods are refused: `auth.*`, `wallet.*`, some `account.*` methods, `messages.{requestUrlAuth,acceptUrlAuth}` and `bots.exportBotToken`.
 
 A plugin runs one JavaScript turn at a time. A callback has a time and memory limit.
 */

@@ -5,12 +5,12 @@ Subject: remove play services stuff only available for official apps
 
 ---
  TMessagesProj/build.gradle                    |   4 -
- .../telegram/messenger/CaptchaController.java |  95 ----
+ .../telegram/messenger/CaptchaController.java |  95 ---
  ...FirebasePhoneNumberVerificationHelper.java | 372 ------------
  .../messenger/MessagesController.java         |  12 -
  .../telegram/tgnet/ConnectionsManager.java    |  43 +-
- .../java/org/telegram/ui/LoginActivity.java   | 528 +-----------------
- 6 files changed, 14 insertions(+), 1040 deletions(-)
+ .../java/org/telegram/ui/LoginActivity.java   | 563 +-----------------
+ 6 files changed, 16 insertions(+), 1073 deletions(-)
  delete mode 100644 TMessagesProj/src/main/java/org/telegram/messenger/CaptchaController.java
  delete mode 100644 TMessagesProj/src/main/java/org/telegram/messenger/FirebasePhoneNumberVerificationHelper.java
 
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
      implementation 'com.google.firebase:firebase-appindexing:20.0.0'
  
      implementation "io.noties.markwon:core:4.6.2"
-@@ -131,7 +128,6 @@ dependencies {
+@@ -133,7 +130,6 @@ dependencies {
  
  //    implementation 'com.google.mlkit:translate:17.0.3'
  
@@ -187,7 +187,7 @@ index 0000000..0000000
 -import org.json.JSONArray;
 -import org.json.JSONObject;
 -import org.telegram.tgnet.ConnectionsManager;
--import org.telegram.tgnet.TLRPC;
+-import org.telegram.tlgen.*;
 -import org.telegram.ui.web.BotWebViewContainer;
 -
 -import java.util.ArrayList;
@@ -331,13 +331,13 @@ index 0000000..0000000
 -    }
 -
 -    @OptIn(markerClass = ExperimentalDigitalCredentialApi.class)
--    public static Task<TLRPC.auth_Authorization> loginViaFirebasePhoneNumberVerification(
+-    public static Task<TLGen_auth_Authorization> loginViaFirebasePhoneNumberVerification(
 -        Context context,
 -        int currentAccount,
 -        CancellationToken cancellationToken,
 -        @Nullable Runnable onVerifying
 -    ) {
--        final TaskCompletionSource<TLRPC.auth_Authorization> taskSource = new TaskCompletionSource<>(cancellationToken);
+-        final TaskCompletionSource<TLGen_auth_Authorization> taskSource = new TaskCompletionSource<>(cancellationToken);
 -        final CredentialManager credentialManager = CredentialManager.create(context);
 -        final Runnable[] cancel = new Runnable[1];
 -
@@ -347,8 +347,8 @@ index 0000000..0000000
 -            }
 -        });
 -
--        final TLRPC.TL_auth_initFirebasePnvLogin req =
--                new TLRPC.TL_auth_initFirebasePnvLogin();
+-        final TLMethod_auth_initFirebasePnvLogin req =
+-                new TLMethod_auth_initFirebasePnvLogin();
 -        req.api_id = BuildVars.APP_ID;
 -        req.api_hash = BuildVars.APP_HASH;
 -        req.except_ids = UserConfig.getLoggedInAccountIds();
@@ -431,8 +431,8 @@ index 0000000..0000000
 -                                onVerifying.run();
 -                            }
 -
--                            final TLRPC.TL_auth_finishFirebasePnvLogin finishRequest =
--                                new TLRPC.TL_auth_finishFirebasePnvLogin();
+-                            final TLMethod_auth_finishFirebasePnvLogin finishRequest =
+-                                new TLMethod_auth_finishFirebasePnvLogin();
 -                            finishRequest.google_token = googleToken;
 -
 -                            final int finishRequestId =
@@ -526,7 +526,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1726,7 +1726,6 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1728,7 +1728,6 @@ public class MessagesController extends BaseController implements NotificationCe
              }
          }
          scheduleTranscriptionUpdate();
@@ -534,13 +534,13 @@ index 0000000..0000000 100644
          if (mainPreferences.contains("dcDomainName2")) {
              dcDomainName = mainPreferences.getString("dcDomainName2", "apv3.stel.com");
          } else {
-@@ -2591,17 +2590,6 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -2612,17 +2611,6 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                      break;
                  }
 -                case "login_google_oauth_client_id": {
--                    if (value.value instanceof TLRPC.TL_jsonString) {
--                        String str = ((TLRPC.TL_jsonString) value.value).value;
+-                    if (value.value instanceof TLGen_JSONValue_jsonString) {
+-                        String str = ((TLGen_JSONValue_jsonString) value.value).value;
 -                        if (!Objects.equals(BuildVars.GOOGLE_AUTH_CLIENT_ID, str)) {
 -                            BuildVars.GOOGLE_AUTH_CLIENT_ID = str;
 -                            editor.putString("googleAuthClientId", BuildVars.GOOGLE_AUTH_CLIENT_ID);
@@ -550,8 +550,8 @@ index 0000000..0000000 100644
 -                    break;
 -                }
                  case "premium_promo_order": {
-                     if (value.value instanceof TLRPC.TL_jsonArray) {
-                         TLRPC.TL_jsonArray order = (TLRPC.TL_jsonArray) value.value;
+                     if (value.value instanceof TLGen_JSONValue_jsonArray) {
+                         TLGen_JSONValue_jsonArray order = (TLGen_JSONValue_jsonArray) value.value;
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
@@ -576,7 +576,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.EmuDetector;
  import org.telegram.messenger.FeedReports;
  import org.telegram.messenger.FileLoadOperation;
-@@ -1555,45 +1549,14 @@ public class ConnectionsManager extends BaseController {
+@@ -1381,45 +1375,14 @@ public class ConnectionsManager extends BaseController {
      @Keep
      public static void onIntegrityCheckClassic(final int currentAccount, final int requestToken, final String project, final String nonce) {
          AndroidUtilities.runOnUIThread(() -> {
@@ -624,12 +624,12 @@ index 0000000..0000000 100644
 +        native_receivedCaptchaResult(currentAccount, requestToken, generation, "RECAPTCHA_FAILED_TOKEN_NULL");
      }
  
-     public static native byte[] nativeTestGenerateClientHello(String domain);
+ 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LoginActivity.java
-@@ -105,21 +105,7 @@ import com.android.billingclient.api.BillingFlowParams;
+@@ -108,20 +108,7 @@ import com.android.billingclient.api.BillingFlowParams;
  import com.android.billingclient.api.ProductDetails;
  import com.android.billingclient.api.Purchase;
  import com.android.billingclient.api.QueryProductDetailsParams;
@@ -645,14 +645,13 @@ index 0000000..0000000 100644
 -import com.google.android.play.core.integrity.IntegrityManagerFactory;
 -import com.google.android.play.core.integrity.IntegrityTokenRequest;
 -import com.google.android.play.core.integrity.IntegrityTokenResponse;
--import com.google.firebase.pnv.VerificationSupportResult;
 -
 -import org.json.JSONException;
 +
  import org.json.JSONObject;
  import org.telegram.PhoneFormat.PhoneFormat;
  import org.telegram.messenger.AccountInstance;
-@@ -133,7 +119,6 @@ import org.telegram.messenger.CallReceiver;
+@@ -135,7 +122,6 @@ import org.telegram.messenger.CallReceiver;
  import org.telegram.messenger.ContactsController;
  import org.telegram.messenger.Emoji;
  import org.telegram.messenger.FileLog;
@@ -660,7 +659,7 @@ index 0000000..0000000 100644
  import org.telegram.messenger.ImageLocation;
  import org.telegram.messenger.LocaleController;
  import org.telegram.messenger.MediaDataController;
-@@ -404,8 +389,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -412,8 +398,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
      private Runnable[] editDoneCallback = new Runnable[2];
      private boolean[] postedEditDoneCallback = new boolean[2];
  
@@ -669,7 +668,16 @@ index 0000000..0000000 100644
      private static class ProgressView extends View implements Theme.Colorable {
  
          private final Path path = new Path();
-@@ -1754,7 +1737,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1075,7 +1059,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+         }
+         waitingShowPermissions = false;
+         if (currentViewNum == VIEW_PHONE_INPUT && views[currentViewNum] instanceof PhoneView) {
+-            ((PhoneView) views[currentViewNum]).requestFpnv();
++            ((PhoneView) views[currentViewNum]).requestPasskey(false);
+         }
+     }
+ 
+@@ -1811,7 +1795,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                              .setTitle(getString(R.string.RestorePasswordNoEmailTitle))
                              .setMessage(getString(R.string.SafetyNetErrorOccurred))
                              .setPositiveButton(getString(R.string.OK), (dialog, which) -> {
@@ -677,12 +685,12 @@ index 0000000..0000000 100644
                                  if (currentViewNum != VIEW_PHONE_INPUT) {
                                      setPage(VIEW_PHONE_INPUT, true, null, true);
                                  }
-@@ -1810,118 +1792,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -1867,116 +1850,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              return;
          }
-         if (res.type instanceof TLRPC.TL_auth_sentCodeTypeFirebaseSms && !res.type.verifiedFirebase && !isRequestingFirebaseSms) {
+         if (res.type instanceof TLGen_auth_SentCodeType_sentCodeTypeFirebaseSms && !res.type.verifiedFirebase && !isRequestingFirebaseSms) {
 -            if (PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices()) {
--                TLRPC.TL_auth_sentCodeTypeFirebaseSms r = (TLRPC.TL_auth_sentCodeTypeFirebaseSms) res.type;
+-                TLGen_auth_SentCodeType_sentCodeTypeFirebaseSms r = (TLGen_auth_SentCodeType_sentCodeTypeFirebaseSms) res.type;
 -                needShowProgress(0);
 -                isRequestingFirebaseSms = true;
 -                final String phone = params.getString("phoneFormated");
@@ -701,14 +709,13 @@ index 0000000..0000000 100644
 -                                return;
 -                            }
 -
--                            TLRPC.TL_auth_requestFirebaseSms req = new TLRPC.TL_auth_requestFirebaseSms();
+-                            TLMethod_auth_requestFirebaseSms req = new TLMethod_auth_requestFirebaseSms();
 -                            req.phone_number = phone;
 -                            req.phone_code_hash = res.phone_code_hash;
 -                            req.play_integrity_token = token;
--                            req.flags |= 4;
 -
 -                            ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
--                                if (response instanceof TLRPC.TL_boolTrue) {
+-                                if (TLGen_Bool.boolTrue.is(response)) {
 -                                    needHideProgress(false);
 -                                    isRequestingFirebaseSms = false;
 -                                    res.type.verifiedFirebase = true;
@@ -730,11 +737,10 @@ index 0000000..0000000 100644
 -                        String jws = attestationResponse.getJwsResult();
 -
 -                        if (jws != null) {
--                            TLRPC.TL_auth_requestFirebaseSms req = new TLRPC.TL_auth_requestFirebaseSms();
+-                            TLMethod_auth_requestFirebaseSms req = new TLMethod_auth_requestFirebaseSms();
 -                            req.phone_number = phone;
 -                            req.phone_code_hash = res.phone_code_hash;
 -                            req.safety_net_token = jws;
--                            req.flags |= 1;
 -
 -                            String[] spl = jws.split("\\.");
 -                            if (spl.length > 0) {
@@ -744,7 +750,7 @@ index 0000000..0000000 100644
 -                                    final boolean ctsProfileMatch = obj.optBoolean("ctsProfileMatch");
 -                                    if (basicIntegrity && ctsProfileMatch) {
 -                                        ConnectionsManager.getInstance(currentAccount).sendRequest(req, (response, error) -> {
--                                            if (response instanceof TLRPC.TL_boolTrue) {
+-                                            if (TLGen_Bool.boolTrue.is(response)) {
 -                                                needHideProgress(false);
 -                                                isRequestingFirebaseSms = false;
 -                                                res.type.verifiedFirebase = true;
@@ -798,8 +804,8 @@ index 0000000..0000000 100644
              return;
          }
  
-@@ -3122,10 +2994,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
-             TLRPC.TL_codeSettings settings = new TLRPC.TL_codeSettings();
+@@ -3178,10 +3053,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+             TLGen_CodeSettings settings = new TLGen_CodeSettings();
              settings.allow_flashcall = simcardAvailable && allowCall && allowCancelCall && allowReadCallLog;
              settings.allow_missed_call = simcardAvailable && allowCall;
 -            settings.allow_app_hash = settings.allow_firebase = PushListenerController.GooglePushListenerServiceProvider.INSTANCE.hasServices();
@@ -809,18 +815,20 @@ index 0000000..0000000 100644
 +            settings.allow_app_hash = false;
 +            settings.allow_firebase = false;
  
-             ArrayList<TLRPC.TL_auth_authorization> loginTokens = AuthTokensHelper.getSavedLogInTokens();
+             ArrayList<TLGen_auth_Authorization_authorization> loginTokens = AuthTokensHelper.getSavedLogInTokens();
              if (loginTokens != null) {
-@@ -3436,7 +3306,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3582,8 +3455,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+                         }
                      }
                  }
-                 if (activityMode == MODE_LOGIN) {
+-                if (activityMode == MODE_LOGIN) {
 -                    requestFpnv();
++                if (activityMode == MODE_LOGIN && !waitingShowPermissions) {
 +                    requestPasskey(false);
                  }
              }, SHOW_DELAY);
          }
-@@ -3448,176 +3318,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3595,210 +3468,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  cancelRequestingPasskey.run();
                  cancelRequestingPasskey = null;
              }
@@ -856,6 +864,9 @@ index 0000000..0000000 100644
 -            if (activityMode != MODE_LOGIN || requestedFpnv || fpnvDestroyed) {
 -                return;
 -            }
+-            if (waitingShowPermissions) {
+-                return;
+-            }
 -            final MessagesController messagesController = MessagesController.getInstance(currentAccount);
 -            if (!messagesController.remoteConfigLoaded) {
 -                if (!waitingConfigForFpnv) {
@@ -875,8 +886,18 @@ index 0000000..0000000 100644
 -                if (!canStartAutoLogin()) {
 -                    return;
 -                }
--                if (results != null && !results.isEmpty()) {
--                    showFpnvConsent(results.get(0));
+-                FirebasePhoneNumberVerificationHelper.SimInfo sim = null;
+-                if (results != null) {
+-                    for (int i = 0; i < results.size(); i++) {
+-                        final FirebasePhoneNumberVerificationHelper.SimInfo info = FirebasePhoneNumberVerificationHelper.getSimInfo(getContext(), results.get(i));
+-                        if (!isPhoneAlreadyLoggedIn(info.phoneNumber)) {
+-                            sim = info;
+-                            break;
+-                        }
+-                    }
+-                }
+-                if (sim != null) {
+-                    showFpnvConsent(sim);
 -                } else {
 -                    requestPasskey(false);
 -                }
@@ -884,9 +905,8 @@ index 0000000..0000000 100644
 -        }
 -
 -        // The system sheet opens only after the user agrees here; declining falls back to a passkey.
--        private void showFpnvConsent(VerificationSupportResult verificationSupportResult) {
+-        private void showFpnvConsent(FirebasePhoneNumberVerificationHelper.SimInfo sim) {
 -            final Context context = getContext();
--            final FirebasePhoneNumberVerificationHelper.SimInfo sim = FirebasePhoneNumberVerificationHelper.getSimInfo(context, verificationSupportResult);
 -
 -            final TableView tableView = new TableView(context, resourceProvider);
 -            if (sim.carrierName != null) {
@@ -926,6 +946,27 @@ index 0000000..0000000 100644
 -            dialog.show();
 -        }
 -
+-        private boolean isPhoneAlreadyLoggedIn(String simPhone) {
+-            if (simPhone == null || !simPhone.trim().startsWith("+")) {
+-                return false;
+-            }
+-            final String phone = PhoneFormat.stripExceptNumbers(simPhone);
+-            if (TextUtils.isEmpty(phone)) {
+-                return false;
+-            }
+-            for (int a = 0; a < UserConfig.MAX_ACCOUNT_COUNT; a++) {
+-                final UserConfig userConfig = UserConfig.getInstance(a);
+-                if (!userConfig.isClientActivated() || ConnectionsManager.getInstance(a).isTestBackend() != testBackend) {
+-                    continue;
+-                }
+-                final TLGen_User user = userConfig.getCurrentUser();
+-                if (user != null && phone.equals(PhoneFormat.stripExceptNumbers(user.phone))) {
+-                    return true;
+-                }
+-            }
+-            return false;
+-        }
+-
 -        private boolean canStartAutoLogin() {
 -            final Activity activity = getParentActivity();
 -            return !fpnvDestroyed && !nextPressed && currentViewNum == VIEW_PHONE_INPUT && activity != null && !activity.isFinishing();
@@ -959,17 +1000,18 @@ index 0000000..0000000 100644
 -                        if (fpnvDestroyed) {
 -                            return;
 -                        }
--                        if (authAuthorization instanceof TLRPC.TL_auth_authorizationSignUpRequired) {
--                            final TLRPC.TL_auth_authorizationSignUpRequired authorization =
--                                (TLRPC.TL_auth_authorizationSignUpRequired) authAuthorization;
+-                        if (authAuthorization instanceof TLGen_auth_Authorization_authorizationSignUpRequired) {
+-                            final TLGen_auth_Authorization_authorizationSignUpRequired authorization =
+-                                (TLGen_auth_Authorization_authorizationSignUpRequired) authAuthorization;
+-                            simCheckRequired = authorization.sim_check_required;
 -                            if (authorization.terms_of_service != null) {
 -                                currentTermsOfService = authorization.terms_of_service;
 -                            }
 -                            Bundle params = new Bundle();
 -                            params.putBoolean("fromFirebasePhoneNumberVerification", true);
 -                            setPage(VIEW_REGISTER, true, params, false);
--                        } else if (authAuthorization instanceof TLRPC.TL_auth_authorization) {
--                            onAuthSuccess((TLRPC.TL_auth_authorization) authAuthorization);
+-                        } else if (authAuthorization instanceof TLGen_auth_Authorization_authorization) {
+-                            onAuthSuccess((TLGen_auth_Authorization_authorization) authAuthorization);
 -                        } else {
 -                            requestPasskey(false);
 -                        }
@@ -997,7 +1039,7 @@ index 0000000..0000000 100644
          }
  
          private boolean requestedPasskey = false;
-@@ -3726,14 +3426,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -3907,14 +3576,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          public void didReceivedNotification(int id, int account, Object... args) {
              if (id == NotificationCenter.emojiLoaded) {
                  countryButton.getCurrentView().invalidate();
@@ -1012,7 +1054,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -6170,8 +5862,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6447,8 +6108,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
  
          private TextView titleView;
          private TextView subtitleView;
@@ -1021,7 +1063,7 @@ index 0000000..0000000 100644
          private RLottieImageView inboxImageView;
  
          private Bundle currentParams;
-@@ -6180,8 +5870,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6457,8 +6116,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          private String phone, emailPhone;
          private String requestPhone, phoneHash;
  
@@ -1030,7 +1072,7 @@ index 0000000..0000000 100644
          public LoginActivitySetupEmail(Context context) {
              super(context);
  
-@@ -6237,72 +5925,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6514,72 +6171,8 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
  
              addView(emailOutlineView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 58, 16, 24, 16, 0));
  
@@ -1103,7 +1145,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -6311,8 +5935,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6588,8 +6181,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              subtitleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
              subtitleView.setLinkTextColor(Theme.getColor(Theme.key_chat_messageLinkIn));
              emailField.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
@@ -1112,7 +1154,7 @@ index 0000000..0000000 100644
  
              emailOutlineView.invalidate();
          }
-@@ -6339,10 +5961,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6616,10 +6207,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              requestPhone = currentParams.getString("phoneFormated");
              phoneHash = currentParams.getString("phoneHash");
  
@@ -1123,7 +1165,7 @@ index 0000000..0000000 100644
              showKeyboard(emailField);
              emailField.requestFocus();
          }
-@@ -6369,7 +5987,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6646,7 +6233,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  return;
              }
  
@@ -1132,31 +1174,31 @@ index 0000000..0000000 100644
              Bundle params = new Bundle();
              params.putString("phone", phone);
              params.putString("ephone", emailPhone);
-@@ -6378,44 +5996,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6655,44 +6242,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              params.putString("email", email);
              params.putBoolean("setup", true);
  
 -            if (googleAccount != null) {
--                TL_account.verifyEmail verifyEmail = new TL_account.verifyEmail();
+-                TLMethod_account_verifyEmail verifyEmail = new TLMethod_account_verifyEmail();
 -                if (activityMode == MODE_CHANGE_LOGIN_EMAIL) {
--                    verifyEmail.purpose = new TLRPC.TL_emailVerifyPurposeLoginChange();
+-                    verifyEmail.purpose = new TLGen_EmailVerifyPurpose_emailVerifyPurposeLoginChange();
 -                } else {
--                    TLRPC.TL_emailVerifyPurposeLoginSetup purpose = new TLRPC.TL_emailVerifyPurposeLoginSetup();
+-                    TLGen_EmailVerifyPurpose_emailVerifyPurposeLoginSetup purpose = new TLGen_EmailVerifyPurpose_emailVerifyPurposeLoginSetup();
 -                    purpose.phone_number = requestPhone;
 -                    purpose.phone_code_hash = phoneHash;
 -                    verifyEmail.purpose = purpose;
 -                }
--                TLRPC.TL_emailVerificationGoogle verificationGoogle = new TLRPC.TL_emailVerificationGoogle();
+-                TLGen_EmailVerification_emailVerificationGoogle verificationGoogle = new TLGen_EmailVerification_emailVerificationGoogle();
 -                verificationGoogle.token = googleAccount.getIdToken();
 -                verifyEmail.verification = verificationGoogle;
 -
 -                googleAccount = null;
 -                ConnectionsManager.getInstance(currentAccount).sendRequest(verifyEmail, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
--                    if (response instanceof TL_account.TL_emailVerified && activityMode == MODE_CHANGE_LOGIN_EMAIL) {
+-                    if (response instanceof TLGen_account_EmailVerified_emailVerified && activityMode == MODE_CHANGE_LOGIN_EMAIL) {
 -                        finishFragment();
 -                        emailChangeFinishCallback.run();
--                    } else if (response instanceof TL_account.TL_emailVerifiedLogin) {
--                        TL_account.TL_emailVerifiedLogin emailVerifiedLogin = (TL_account.TL_emailVerifiedLogin) response;
+-                    } else if (response instanceof TLGen_account_EmailVerified_emailVerifiedLogin) {
+-                        TLGen_account_EmailVerified_emailVerifiedLogin emailVerifiedLogin = (TLGen_account_EmailVerified_emailVerifiedLogin) response;
 -
 -                        params.putString("email", emailVerifiedLogin.email);
 -                        fillNextCodeParams(params, emailVerifiedLogin.sent_code);
@@ -1177,7 +1219,7 @@ index 0000000..0000000 100644
              if (TextUtils.isEmpty(email)) {
                  onPasscodeError(false);
                  return;
-@@ -6503,21 +6083,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6780,21 +6329,17 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          private CodeFieldContainer codeFieldContainer;
          private TextView titleView;
          private TextView confirmTextView;
@@ -1199,7 +1241,7 @@ index 0000000..0000000 100644
          private int resetAvailablePeriod, resetPendingDate;
          private String phone, emailPhone, email;
          private String requestPhone, phoneHash;
-@@ -6583,61 +6159,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -6860,61 +6405,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
  
              addView(codeFieldContainer, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, 42, Gravity.CENTER_HORIZONTAL, 0, setup ? 48 : 32, 0, 0));
  
@@ -1261,7 +1303,7 @@ index 0000000..0000000 100644
              cantAccessEmailFrameLayout = new FrameLayout(context);
              AndroidUtilities.updateViewVisibilityAnimated(cantAccessEmailFrameLayout, activityMode != MODE_CHANGE_LOGIN_EMAIL && !isSetup, 1f, false);
  
-@@ -6751,9 +6272,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7028,9 +6518,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              });
              AndroidUtilities.updateViewVisibilityAnimated(resendCodeView, false, 1f, false);
  
@@ -1271,7 +1313,7 @@ index 0000000..0000000 100644
              errorViewSwitcher = new ViewSwitcher(context) {
                  @Override
                  protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-@@ -6786,8 +6304,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7063,8 +6550,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              } else {
                  bottomContainer.addView(errorViewSwitcher, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
                  bottomContainer.addView(cantAccessEmailFrameLayout, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
@@ -1280,7 +1322,7 @@ index 0000000..0000000 100644
              }
              addView(bottomContainer, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 0, 1f));
          }
-@@ -6837,8 +6353,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7114,8 +6599,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          public void updateColors() {
              titleView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
              confirmTextView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
@@ -1289,7 +1331,7 @@ index 0000000..0000000 100644
              resendCodeView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
              cantAccessEmailView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText4));
              emailResetInView.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText6));
-@@ -6857,11 +6371,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7134,11 +6617,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
          private void showResendCodeView(boolean show) {
              AndroidUtilities.updateViewVisibilityAnimated(resendCodeView, show);
              AndroidUtilities.updateViewVisibilityAnimated(cantAccessEmailFrameLayout, !show && activityMode != MODE_CHANGE_LOGIN_EMAIL && !isSetup);
@@ -1301,7 +1343,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -6954,10 +6463,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7231,10 +6709,6 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                  confirmTextView.setText(AndroidUtilities.formatSpannable(getString(R.string.CheckYourEmailSubtitle), confirmText));
              }
  
@@ -1312,7 +1354,7 @@ index 0000000..0000000 100644
              showKeyboard(codeFieldContainer.codeField[0]);
              codeFieldContainer.requestFocus();
  
-@@ -7092,7 +6597,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+@@ -7369,7 +6843,7 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
              }
  
              code = codeFieldContainer.getCode();
@@ -1321,26 +1363,26 @@ index 0000000..0000000 100644
                  onPasscodeError(false);
                  return;
              }
-@@ -7121,15 +6626,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
-                 TLRPC.TL_auth_signIn request = new TLRPC.TL_auth_signIn();
+@@ -7398,15 +6872,9 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+                 TLMethod_auth_signIn request = new TLMethod_auth_signIn();
                  request.phone_number = requestPhone;
                  request.phone_code_hash = phoneHash;
 -                if (googleAccount != null) {
--                    TLRPC.TL_emailVerificationGoogle verification = new TLRPC.TL_emailVerificationGoogle();
+-                    TLGen_EmailVerification_emailVerificationGoogle verification = new TLGen_EmailVerification_emailVerificationGoogle();
 -                    verification.token = googleAccount.getIdToken();
 -                    request.email_verification = verification;
 -                } else {
--                    TLRPC.TL_emailVerificationCode verification = new TLRPC.TL_emailVerificationCode();
+-                    TLGen_EmailVerification_emailVerificationCode verification = new TLGen_EmailVerification_emailVerificationCode();
 -                    verification.code = code;
 -                    request.email_verification = verification;
 -                }
-+                TLRPC.TL_emailVerificationCode verification = new TLRPC.TL_emailVerificationCode();
++                TLGen_EmailVerification_emailVerificationCode verification = new TLGen_EmailVerification_emailVerificationCode();
 +                verification.code = code;
 +                request.email_verification = verification;
-                 request.flags |= 2;
                  req = request;
              }
-@@ -7236,15 +6735,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
+ 
+@@ -7513,15 +6981,10 @@ public class LoginActivity extends BaseFragment implements NotificationCenter.No
                          }
                      }
                  }

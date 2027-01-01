@@ -13,6 +13,7 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.SendMessagesHelper
 import org.telegram.tgnet.ConnectionsManager
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 
@@ -27,7 +28,7 @@ object PluginOptimisticSend : SessionResource {
 
     private class Pending(val call: Call, val dialogId: Long, val upload: PluginMedia.Upload?) {
         var localId: Int = 0
-        var request: TLObject? = null
+        var request: TLMethod<*>? = null
 
         @Volatile var observation: UiObservation? = null
     }
@@ -296,7 +297,7 @@ object PluginOptimisticSend : SessionResource {
     internal fun readSendToken(message: TLRPC.Message?): String? = message?.params?.get(TOKEN_KEY)
 
     /** leased like [PluginWrites.send]'s requests, or a rewriting plugin and a sending plugin loop */
-    internal fun claimRequest(request: TLObject, message: MessageObject): Boolean {
+    internal fun claimRequest(request: TLMethod<*>, message: MessageObject): Boolean {
         val token = readSendToken(message.messageOwner) ?: return false
         val replaced = synchronized(pending) {
             val entry = pending[token] ?: return false

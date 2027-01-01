@@ -7,6 +7,7 @@ import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.QuickAckDelegate
 import org.telegram.tgnet.RequestDelegate
 import org.telegram.tgnet.RequestDelegateTimestamp
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.WriteToSocketDelegate
@@ -22,7 +23,7 @@ import org.telegram.tgnet.WriteToSocketDelegate
  */
 class RecordingConnectionsManager : ConnectionsManager {
     class Sent(
-        val request: TLObject,
+        val request: TLMethod<*>,
         val onComplete: RequestDelegate?,
         val onCompleteTimestamp: RequestDelegateTimestamp?,
         val requestToken: Int,
@@ -72,7 +73,7 @@ class RecordingConnectionsManager : ConnectionsManager {
 
     override fun getCurrentTimeMillis(): Long = inu_currentTimeMillis
 
-    override fun sendRequest(request: TLObject, onComplete: RequestDelegate): Int =
+    override fun sendRequest(request: TLMethod<*>, onComplete: RequestDelegate): Int =
         sendRequest(request, onComplete, 0)
 
     /**
@@ -81,7 +82,7 @@ class RecordingConnectionsManager : ConnectionsManager {
      * arriving before the send it names - is [sendRequestInternal]'s own to exercise, and the tests
      * that do call it directly.
      */
-    override fun sendRequest(request: TLObject, onComplete: RequestDelegate, flags: Int): Int {
+    override fun sendRequest(request: TLMethod<*>, onComplete: RequestDelegate, flags: Int): Int {
         val requestToken = ++lastRequestToken
         val send = Runnable { sendRequestInternal(request, onComplete, null, null, null, flags, 0, 0, true, requestToken) }
         // a send the app makes on its ui thread, a forward's, keeps stock's hop: the test thread drains it
@@ -91,7 +92,7 @@ class RecordingConnectionsManager : ConnectionsManager {
 
     /** the hook and the request free are stock's, in stock's order */
     override fun sendRequestInternal(
-        request: TLObject,
+        request: TLMethod<*>,
         onComplete: RequestDelegate?,
         onCompleteTimestamp: RequestDelegateTimestamp?,
         onQuickAck: QuickAckDelegate?,

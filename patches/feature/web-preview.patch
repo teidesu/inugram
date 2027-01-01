@@ -12,33 +12,33 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14922,7 +14922,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -15026,7 +15026,11 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void searchLinks(final CharSequence charSequence, final boolean force) {
--        if (currentEncryptedChat != null && getMessagesController().secretWebpagePreview == 0 || editingMessageObject != null && (!editingMessageObject.isWebpage() || editingMessageObject.messageOwner.media.webpage instanceof TLRPC.TL_webPagePending)) {
+-        if (currentEncryptedChat != null && getMessagesController().secretWebpagePreview == 0 || editingMessageObject != null && (!editingMessageObject.isWebpage() || editingMessageObject.messageOwner.media.webpage instanceof TLGen_WebPage_webPagePending)) {
 +        searchLinks(charSequence, force, false);
 +    }
 +
 +    public void searchLinks(final CharSequence charSequence, final boolean force, final boolean inu_force) {
-+        if (currentEncryptedChat != null && getMessagesController().secretWebpagePreview == 0 || !inu_force && editingMessageObject != null && (!editingMessageObject.isWebpage() || editingMessageObject.messageOwner.media.webpage instanceof TLRPC.TL_webPagePending)) {
++        if (currentEncryptedChat != null && getMessagesController().secretWebpagePreview == 0 || !inu_force && editingMessageObject != null && (!editingMessageObject.isWebpage() || editingMessageObject.messageOwner.media.webpage instanceof TLGen_WebPage_webPagePending)) {
              return;
          }
          if (currentChat != null && !ChatObject.canSendEmbed(currentChat)) {
-@@ -14937,6 +14941,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -15041,6 +15045,12 @@ public class ChatActivity extends BaseFragment implements
              return;
          }
          checkEditLinkRemoved(charSequence);
-+        if (force && foundWebPage != null && !(foundWebPage instanceof TLRPC.TL_webPagePending) && desu.inugram.helpers.chat.WebPreviewHelper.allUrlsPresent(foundUrls, charSequence)) {
++        if (force && foundWebPage != null && !(foundWebPage instanceof TLGen_WebPage_webPagePending) && desu.inugram.helpers.chat.WebPreviewHelper.allUrlsPresent(foundUrls, charSequence)) {
 +            if (messagePreviewParams != null) {
 +                messagePreviewParams.updateLink(currentAccount, foundWebPage, chatActivityEnterView.getFieldText(), replyingMessageObject == threadMessageObject ? null : replyingMessageObject, replyingQuote, editingMessageObject);
 +            }
 +            return;
 +        }
-         if (force && foundWebPage != null && !(foundWebPage instanceof TLRPC.TL_webPagePending)) {
+         if (force && foundWebPage != null && !(foundWebPage instanceof TLGen_WebPage_webPagePending)) {
              if (foundWebPage.url != null) {
                  int index = TextUtils.indexOf(charSequence, foundWebPage.url);
-@@ -15065,6 +15075,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -15169,6 +15179,7 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  req.message = textToCheck.toString();
              }
@@ -46,9 +46,9 @@ index 0000000..0000000 100644
              if (foundWebPage != null && req.message.equals(foundWebPage.displayedText)) {
                  return;
              }
-@@ -15110,6 +15121,34 @@ public class ChatActivity extends BaseFragment implements
+@@ -15214,6 +15225,34 @@ public class ChatActivity extends BaseFragment implements
  
-     private HashMap<String, TLRPC.WebPage> lastLinkPreviewResults;
+     private HashMap<String, TLGen_WebPage> lastLinkPreviewResults;
  
 +    public void inu_refetchWebPreview() {
 +        if (chatActivityEnterView == null) return;
@@ -69,7 +69,7 @@ index 0000000..0000000 100644
 +            if (m.find()) firstUrl = text.subSequence(m.start(), m.end()).toString();
 +        } catch (Exception ignore) {}
 +        if (firstUrl != null) {
-+            TLRPC.TL_webPagePending pending = new TLRPC.TL_webPagePending();
++            TLGen_WebPage_webPagePending pending = new TLGen_WebPage_webPagePending();
 +            pending.url = firstUrl;
 +            pending.display_url = firstUrl;
 +            pendingLinkSearchString = firstUrl;
@@ -78,14 +78,14 @@ index 0000000..0000000 100644
 +        searchLinks(text, true, true);
 +    }
 +
-     private void requestLinkPreviewCached(TL_account.getWebPagePreview req, Utilities.Callback2<Boolean, TLRPC.WebPage> done) {
+     private void requestLinkPreviewCached(TLMethod_messages_getWebPagePreview req, Utilities.Callback2<Boolean, TLGen_WebPage> done) {
          if (lastLinkPreviewResults == null) {
              lastLinkPreviewResults = new HashMap<>();
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -14554,6 +14554,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -16213,6 +16213,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
  
              doneButton.setOnLongClickListener(v -> {
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
                  if (messageObject.isMediaEmpty()) return false;
                  if (messageEditText == null || TextUtils.isEmpty(messageEditText.getTextToUse())) return false;
                  if (groupedMessages != null && (!groupedMessages.hasCaption || groupedMessages.isDocuments)) return false;
-@@ -14647,7 +14648,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -16306,7 +16307,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  draftMessage = messageEditText != null && messageEditText.length() > 0 ? messageEditText.getText() : null;
                  draftSearchWebpage = messageWebPageSearch;
              }

@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoC
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
-@@ -265,6 +265,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
+@@ -268,6 +268,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout implements GridZoomCell {
          }
  
          int oldParentColumnsCount = currentParentColumnsCount;
@@ -20,9 +20,9 @@ index 0000000..0000000 100644
          currentParentColumnsCount = parentColumnsCount;
          if (currentMessageObject == null && messageObject == null) {
              return;
-@@ -283,6 +284,13 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
-             return;
-         }
+@@ -289,6 +290,13 @@ public class SharedPhotoVideoCell2 extends FrameLayout implements GridZoomCell {
+         final boolean resized = !fullSize && oldParentColumnsCount != parentColumnsCount && currentMessageObject != null && messageObject != null
+             && currentMessageObject.getId() == messageObject.getId() && currentMessageObject.getDialogId() == messageObject.getDialogId();
          currentMessageObject = messageObject;
 +        // PhotoViewer hides the source cell's receiver during its transition and restores it by
 +        // re-resolving the cell later. if this cell got recycled onto another message in between,
@@ -38,7 +38,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -1991,6 +1991,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -1992,6 +1992,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      private boolean currentVideoFinishedLoading;
      private TL_iv.PageBlock currentPageBlock;
      private ImageReceiver.BitmapHolder currentThumb;
@@ -46,7 +46,7 @@ index 0000000..0000000 100644
      private boolean ignoreDidSetImage;
      private boolean dontAutoPlay;
      boolean fromCamera;
-@@ -2804,6 +2805,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -2817,6 +2818,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
  
      public static class PlaceProviderObject {
          public ImageReceiver imageReceiver;
@@ -54,7 +54,7 @@ index 0000000..0000000 100644
          public int viewX;
          public int viewY;
          public int viewY2;
-@@ -16181,6 +16183,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -16217,6 +16219,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  currentPlaceObject.imageReceiver.setVisible(false, true);
              } else {
                  hideAfterAnimation = currentPlaceObject;
@@ -62,7 +62,7 @@ index 0000000..0000000 100644
              }
          }
  
-@@ -18094,7 +18097,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18130,7 +18133,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          if (showAfterAnimation != null) {
                              showAfterAnimation.imageReceiver.setVisible(true, true);
                          }
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
                              hideAfterAnimation.imageReceiver.setVisible(false, true);
                          }
                          if (photos != null && sendPhotoType != 3 && sendPhotoType != SELECT_TYPE_AVATAR) {
-@@ -18174,9 +18177,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18210,9 +18213,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                              photoCropView.setAlpha(1.0f);
                          }
                      }
@@ -84,7 +84,7 @@ index 0000000..0000000 100644
                              object.imageReceiver.setVisible(false, true);
                          }
                      };
-@@ -18939,6 +18944,21 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18975,6 +18980,21 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
      }
  
@@ -106,7 +106,7 @@ index 0000000..0000000 100644
      private ClippingImageView[] getAnimatingImageViews(PlaceProviderObject object) {
          final boolean hasSecondAnimatingImageView = !AndroidUtilities.isTablet() && object != null && object.animatingImageView != null;
          final ClippingImageView[] animatingImageViews = new ClippingImageView[1 + (hasSecondAnimatingImageView ? 1 : 0)];
-@@ -19094,6 +19114,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19130,6 +19150,19 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          shownControlsByEnd = false;
          videoCutStart = 0;
          videoCutEnd = 1f;

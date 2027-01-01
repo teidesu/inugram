@@ -11,6 +11,9 @@ import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_InputDocument_inputDocument
+import org.telegram.tlgen.TLGen_InputStickerSet_inputStickerSetEmpty
+import org.telegram.tlgen.TLMethod_messages_saveRecentSticker
 import org.telegram.ui.ContentPreviewViewer
 import java.io.File
 
@@ -76,8 +79,8 @@ object StickerSendHelper {
             .putLong(getDocumentKey(accountId, sentDocument.id), originalId)
             .apply()
         // the server adds every sent sticker to recents on its own
-        val req = TLRPC.TL_messages_saveRecentSticker()
-        req.id = TLRPC.TL_inputDocument().apply {
+        val req = TLMethod_messages_saveRecentSticker()
+        req.id = TLGen_InputDocument_inputDocument().apply {
             id = sentDocument.id
             access_hash = sentDocument.access_hash
             file_reference = sentDocument.file_reference ?: ByteArray(0)
@@ -149,7 +152,7 @@ object StickerSendHelper {
                 if (attribute is TLRPC.TL_documentAttributeSticker) {
                     TLRPC.TL_documentAttributeSticker().apply {
                         alt = attribute.alt
-                        stickerset = TLRPC.TL_inputStickerSetEmpty()
+                        stickerset = TLGen_InputStickerSet_inputStickerSetEmpty()
                     }
                 } else {
                     attribute

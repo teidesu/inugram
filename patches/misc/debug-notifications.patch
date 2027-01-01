@@ -69,7 +69,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerCont
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/PushListenerController.java
-@@ -473,6 +473,8 @@ public class PushListenerController {
+@@ -492,6 +492,8 @@ public class PushListenerController {
                                  }
                                  if (msg_id > currentReadValue) {
                                      processNotification = true;

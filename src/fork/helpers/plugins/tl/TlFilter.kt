@@ -7,6 +7,9 @@ import java.util.concurrent.ConcurrentHashMap
 import org.telegram.messenger.UserObject
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Peer
+import org.telegram.tlgen.TLGen_Peer_peerUser
+import org.telegram.tlgen.TLGen_Updates
 
 /**
  * Login codes and sensitive fields are filtered regardless of grants; takeover filtering unless
@@ -96,7 +99,7 @@ object TlFilter {
 
     fun canRedactField(cls: Class<*>, key: String): Boolean =
         key == REDACTED_MESSAGE_FIELD &&
-            (TLRPC.Message::class.java.isAssignableFrom(cls) || TLRPC.Updates::class.java.isAssignableFrom(cls))
+            (TLRPC.Message::class.java.isAssignableFrom(cls) || TLGen_Updates::class.java.isAssignableFrom(cls))
 
     fun filterFieldValue(target: TLObject, key: String, value: Any?): Any? {
         if (key != REDACTED_MESSAGE_FIELD || value !is String) return value
@@ -104,7 +107,7 @@ object TlFilter {
             is TLRPC.Message -> isServiceMessage(target)
             // `updateShortMessage` is how a 1:1 message actually arrives, with its own `message` field rather than
             // a `Message`. The fan-out normalizes it first, but TL views can still show the real object.
-            is TLRPC.Updates -> isServiceMessage(
+            is TLGen_Updates -> isServiceMessage(
                 fromUserId = (if (target.chat_id != 0L) target.from_id else target.user_id)
                     .takeIf { !target.out },
                 peerUserId = target.user_id.takeIf { target.chat_id == 0L },
@@ -121,10 +124,10 @@ object TlFilter {
     fun decidesRedaction(cls: Class<*>, key: String): Boolean = when {
         TLRPC.Message::class.java.isAssignableFrom(cls) ->
             key in REDACTION_EVIDENCE_FIELDS
-        TLRPC.Updates::class.java.isAssignableFrom(cls) ->
+        TLGen_Updates::class.java.isAssignableFrom(cls) ->
             key in SHORT_REDACTION_EVIDENCE_FIELDS
         else -> false
     }
 
-    private fun findPeerUserId(peer: TLRPC.Peer?): Long? = (peer as? TLRPC.TL_peerUser)?.user_id
+    private fun findPeerUserId(peer: TLGen_Peer?): Long? = (peer as? TLGen_Peer_peerUser)?.user_id
 }

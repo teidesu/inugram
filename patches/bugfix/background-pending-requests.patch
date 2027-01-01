@@ -13,8 +13,8 @@ diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -269,10 +269,11 @@ void ConnectionsManager::select() {
-                 }
+@@ -203,10 +203,11 @@ void ConnectionsManager::select() {
+                 break;
              }
          }
 +        bool keepForGeneric = inu_backgroundPauseTime != 0 && llabs(now - inu_backgroundPauseTime) < INU_CONNECTION_BACKGROUND_PENDING_KEEP_TIME;
@@ -26,7 +26,7 @@ index 0000000..0000000 100644
                      dontSleep = true;
                      break;
                  }
-@@ -281,7 +282,7 @@ void ConnectionsManager::select() {
+@@ -215,7 +216,7 @@ void ConnectionsManager::select() {
          if (!dontSleep) {
              for (auto & iter : requestsQueue) {
                  Request *request = iter.get();
@@ -35,16 +35,16 @@ index 0000000..0000000 100644
                      dontSleep = true;
                      break;
                  }
-@@ -301,7 +302,7 @@ void ConnectionsManager::select() {
+@@ -230,7 +231,7 @@ void ConnectionsManager::select() {
              return;
          } else {
              lastPauseTime = now;
--            if (LOGS_ENABLED) DEBUG_D("don't sleep because of salt, upload or download request");
-+            if (LOGS_ENABLED) DEBUG_D("don't sleep because of salt, upload, download or pending generic request");
+-            if (LOGS_ENABLED) DEBUG_D("don't sleep because of a recent, upload or download request");
++            if (LOGS_ENABLED) DEBUG_D("don't sleep because of a recent, upload, download or pending generic request");
          }
      }
      if (networkPaused) {
-@@ -4079,6 +4080,7 @@ void ConnectionsManager::resumeNetwork(bool partial) {
+@@ -1828,6 +1829,7 @@ void ConnectionsManager::resumeNetwork(bool partial) {
          } else {
              lastPauseTime = 0;
              lastMonotonicPauseTime = 0;
@@ -52,36 +52,36 @@ index 0000000..0000000 100644
              lastSystemPauseTime = 0;
              networkPaused = false;
              if (LOGS_ENABLED) DEBUG_D("wakeup network account%u", instanceNum);
-@@ -4105,7 +4107,7 @@ void ConnectionsManager::pauseNetwork() {
+@@ -1843,7 +1845,7 @@ void ConnectionsManager::pauseNetwork() {
      if (lastPauseTime != 0) {
          return;
      }
 -    lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
 +    inu_backgroundPauseTime = lastMonotonicPauseTime = lastPauseTime = getCurrentTimeMonotonicMillis();
      lastSystemPauseTime = getCurrentTime();
-     if (engineMode) {
-         scheduleTask([&] {
+     scheduleTask([&] {
+         engineSetOnline(false);
 diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.h b/TMessagesProj/jni/tgnet/ConnectionsManager.h
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/ConnectionsManager.h
 +++ b/TMessagesProj/jni/tgnet/ConnectionsManager.h
-@@ -225,6 +225,7 @@ private:
+@@ -181,6 +181,7 @@ private:
      int32_t nextSleepTimeout = CONNECTION_BACKGROUND_KEEP_TIME;
      int64_t lastPauseTime = 0;
      int64_t lastMonotonicPauseTime = 0;
 +    int64_t inu_backgroundPauseTime = 0;
      int32_t lastSystemPauseTime = 0;
      ConnectionState connectionState = ConnectionStateConnecting;
-     std::unique_ptr<ByteArray> movingAuthorization;
+     std::map<int32_t, std::vector<int32_t>> requestsByGuids;
 diff --git a/TMessagesProj/jni/tgnet/Defines.h b/TMessagesProj/jni/tgnet/Defines.h
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/Defines.h
 +++ b/TMessagesProj/jni/tgnet/Defines.h
-@@ -28,6 +28,7 @@
- #define DOWNLOAD_CONNECTIONS_COUNT 8
- #define UPLOAD_CONNECTIONS_COUNT 8
+@@ -21,6 +21,7 @@
+ #define DEFAULT_DATACENTER_ID INT_MAX
+ #define DC_UPDATE_TIME 60 * 60
  #define CONNECTION_BACKGROUND_KEEP_TIME 10000
 +#define INU_CONNECTION_BACKGROUND_PENDING_KEEP_TIME 120000
  #define MAX_ACCOUNT_COUNT 8
- #define USE_DELEGATE_HOST_RESOLVE
  
+ #define USE_IPV4_ONLY 0

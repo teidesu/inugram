@@ -83,7 +83,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperatio
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoadOperation.java
-@@ -1356,6 +1356,10 @@ public class FileLoadOperation {
+@@ -1359,6 +1359,10 @@ public class FileLoadOperation {
          return paused;
      }
  

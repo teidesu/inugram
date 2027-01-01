@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/BirthdayControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/BirthdayController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/BirthdayController.java
-@@ -131,6 +131,7 @@ public class BirthdayController {
+@@ -130,6 +130,7 @@ public class BirthdayController {
      }
  
      public boolean contains() {
@@ -24,10 +24,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -9007,6 +9007,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -9044,6 +9044,7 @@ public class MessagesController extends BaseController implements NotificationCe
                  AndroidUtilities.runOnUIThread(() -> applyServerSuggestions(null, null, null));
-             } else if (response instanceof TLRPC.TL_help_promoData) {
-                 TLRPC.TL_help_promoData res = (TLRPC.TL_help_promoData) response;
+             } else if (response instanceof TLGen_help_PromoData_promoData) {
+                 TLGen_help_PromoData_promoData res = (TLGen_help_PromoData_promoData) response;
 +                desu.inugram.helpers.dialogs.SuggestionFilter.filterPromoData(res);
  
                  long did;

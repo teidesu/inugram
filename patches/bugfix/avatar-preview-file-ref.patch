@@ -11,10 +11,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/AvatarPreviewer.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/AvatarPreviewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/AvatarPreviewer.java
-@@ -208,11 +208,11 @@ public class AvatarPreviewer {
+@@ -209,11 +209,11 @@ public class AvatarPreviewer {
          }
  
-         public static Data of(TLRPC.User user, TLRPC.UserFull userFull, MenuItem... menuItems) {
+         public static Data of(TLGen_User user, TLGen_UserFull userFull, MenuItem... menuItems) {
 -            ImageLocation imageLocation = ImageLocation.getForUserOrChat(userFull.user, ImageLocation.TYPE_BIG);
 +            ImageLocation imageLocation = ImageLocation.getForUserOrChat(user, ImageLocation.TYPE_BIG);
              if (imageLocation == null && userFull.profile_photo != null) {
@@ -25,7 +25,7 @@ index 0000000..0000000 100644
              final String thumbFilter = thumbImageLocation != null && thumbImageLocation.photoSize instanceof TLRPC.TL_photoStrippedSize ? "b" : null;
              final ImageLocation videoLocation;
              final String videoFileName;
-@@ -226,7 +226,7 @@ public class AvatarPreviewer {
+@@ -227,7 +227,7 @@ public class AvatarPreviewer {
                  videoFileName = null;
              }
              final String videoFilter = videoLocation != null && videoLocation.imageType == FileLoader.IMAGE_TYPE_ANIMATION ? ImageLoader.AUTOPLAY_FILTER : null;
@@ -33,8 +33,8 @@ index 0000000..0000000 100644
 +            return new Data(imageLocation, thumbImageLocation, videoLocation, null, thumbFilter, videoFilter, videoFileName, thumb, "avatar_" + user.id, menuItems, null);
          }
  
-         public static Data of(TLRPC.Chat chat, int classGuid, MenuItem... menuItems) {
-@@ -253,7 +253,7 @@ public class AvatarPreviewer {
+         public static Data of(TLGen_Chat chat, int classGuid, MenuItem... menuItems) {
+@@ -254,7 +254,7 @@ public class AvatarPreviewer {
                  videoFileName = null;
              }
              final String videoFilter = videoLocation != null && videoLocation.imageType == FileLoader.IMAGE_TYPE_ANIMATION ? ImageLoader.AUTOPLAY_FILTER : null;

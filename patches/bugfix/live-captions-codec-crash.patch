@@ -4,29 +4,35 @@ Date: Sat, 19 Dec 2026 06:26:06 +0400
 Subject: fix: native crash in live captions when quickly swiping through videos
 
 ---
- .../telegram/ui/Stories/recorder/StoryCaptions.java   | 11 +++++++++--
- 1 file changed, 9 insertions(+), 2 deletions(-)
+ .../ui/Stories/recorder/StoryCaptions.java        | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
-@@ -178,7 +178,7 @@ public class StoryCaptions {
-     private final Runnable onAvailable;
-     private DictationAsr.Route route;
+@@ -225,7 +225,7 @@ public class StoryCaptions {
+         this.context = context;
+     }
      private int generation;
 -    private boolean destroyed;
 +    private volatile boolean destroyed;
  
-     private final java.util.TreeMap<Integer, Chunk> chunks = new java.util.TreeMap<>();
-     private final java.util.HashMap<Integer, Long> cuts = new java.util.HashMap<>(); // where chunk i begins, ms
-@@ -837,15 +837,22 @@ public class StoryCaptions {
-             long firstUs = -1;
-             double pos = 0; // in the current buffer's frames
-             boolean inputDone = false, outputDone = false;
-+            ByteBuffer inu_sample = null;
-             while (!outputDone) {
-+                if (owner != null && owner.destroyed) return null;
+     // A player (see the player's constructor): what is heard is where the video is. Its language is heard in the chunk
+     // the video is at (then the next ones, if there's no speech there), and that audio is recognized next, not decoded
+@@ -1597,6 +1597,7 @@ public class StoryCaptions {
+         private boolean inputDone, outputDone, closed;
+         private float[] pending = new float[0];
+         private int pendingPos, pendingLen;
++        private ByteBuffer inu_sample;
+ 
+         AudioDecoder(Source file, long startMs, long endMs, StoryCaptions owner, java.util.concurrent.atomic.AtomicBoolean abort) throws Exception {
+             this.owner = owner;
+@@ -1672,14 +1673,20 @@ public class StoryCaptions {
+             }
+             while (count < len && !outputDone) {
+                 if (abort != null && abort.get()) return count;
++                if (owner != null && owner.destroyed) return count;
                  if (!inputDone) {
                      final int in = codec.dequeueInputBuffer(5000);
                      if (in >= 0) {
@@ -35,7 +41,7 @@ index 0000000..0000000 100644
 +                        if (inu_sample == null) inu_sample = ByteBuffer.allocateDirect(codec.getInputBuffer(in).capacity());
 +                        inu_sample.clear();
 +                        final int size = extractor.readSampleData(inu_sample, 0);
-                         if (size < 0 || extractor.getSampleTime() > endUs) {
+                         if (size < 0 || (endUs != Long.MAX_VALUE && extractor.getSampleTime() > endUs)) {
                              codec.queueInputBuffer(in, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM);
                              inputDone = true;
                          } else {
@@ -44,3 +50,21 @@ index 0000000..0000000 100644
                              codec.queueInputBuffer(in, 0, size, extractor.getSampleTime(), 0);
                              extractor.advance();
                          }
+@@ -1761,7 +1768,7 @@ public class StoryCaptions {
+             float[] out = new float[16000 * 30];
+             int count = 0;
+             while (count < maxSamples) {
+-                if (abort != null && abort.get()) return null;
++                if ((abort != null && abort.get()) || (owner != null && owner.destroyed)) return null;
+                 if (out.length - count < 16000) {
+                     out = Arrays.copyOf(out, Math.min(maxSamples, Math.max(out.length * 2, count + 16000)));
+                 }
+@@ -1769,7 +1776,7 @@ public class StoryCaptions {
+                 if (r <= 0) break;
+                 count += r;
+             }
+-            if (abort != null && abort.get()) return null;
++            if ((abort != null && abort.get()) || (owner != null && owner.destroyed)) return null;
+             if (count == 0) return null;
+             offset[0] = dec.offsetMs();
+             return Arrays.copyOf(out, count);

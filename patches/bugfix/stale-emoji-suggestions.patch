@@ -19,7 +19,7 @@ index 0000000..0000000 100644
      private boolean lastForSearch;
      private boolean lastUsernameOnly;
      private int lastPosition;
-@@ -972,6 +973,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+@@ -971,6 +972,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
              searchGlobalRunnable = null;
          }
          desu.inugram.helpers.search.SearchFromHelper.cancel();
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
          if (checkAgainRunnable != null) {
              AndroidUtilities.cancelRunOnUIThread(checkAgainRunnable);
              checkAgainRunnable = null;
-@@ -1613,7 +1615,11 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+@@ -1612,7 +1614,11 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
                  MediaDataController.getInstance(currentAccount).fetchNewEmojiKeywords(newLanguage);
              }
              lastSearchKeyboardLanguage = newLanguage;

@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -14486,8 +14486,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -14590,8 +14590,11 @@ public class ChatActivity extends BaseFragment implements
              chatAttachAlert.setMaxSelectedPhotos(-1, true);
          }
          chatAttachAlert.enableDefaultMode();
@@ -27,7 +27,7 @@ index 0000000..0000000 100644
          chatAttachAlert.parentThemeDelegate = themeDelegate;
          showDialog(chatAttachAlert);
      }
-@@ -31706,6 +31709,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32128,6 +32131,7 @@ public class ChatActivity extends BaseFragment implements
      public void onResume() {
          super.onResume();
          checkShowBlur(false);
@@ -39,7 +39,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -733,6 +733,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -744,6 +744,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private LinearLayout attachLayout;
      private ViewPropertyAnimator attachButtonAnimator;
      private ImageView attachButton;
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
      private AiButtonDrawable aiButtonIcon;
      private ImageView aiButton;
      private ImageView richButton;
-@@ -4253,6 +4254,12 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -4549,6 +4550,12 @@ public class ChatActivityEnterView extends FrameLayout implements
                      }
                      super.draw(canvas);
                  }
@@ -64,7 +64,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -7854,6 +7854,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -7855,6 +7855,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              resetForOpen();
              resetKeyboardMetrics();
          }
@@ -73,7 +73,7 @@ index 0000000..0000000 100644
          writeButton.setEffect(effectId = 0);
          botButtonWasVisible = false;
          botButtonProgressWasVisible = false;
-@@ -8992,6 +8994,28 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8993,6 +8995,28 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          scheduleDatePicker = picker != null ? picker.create() : null;
      }
      protected boolean allowPassConfirmationAlert = false;
@@ -102,7 +102,7 @@ index 0000000..0000000 100644
  
      public void dismiss(boolean passConfirmationAlert) {
          if (passConfirmationAlert) {
-@@ -9021,7 +9045,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9022,7 +9046,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                  return;
              }
              confirmationAlertShown = true;
@@ -111,7 +111,7 @@ index 0000000..0000000 100644
                  new AlertDialog.Builder(baseFragment.getParentActivity(), resourcesProvider)
                      .setTitle(getString(R.string.DiscardSelectionAlertTitle))
                      .setMessage(getString(R.string.DiscardSelectionAlertMessage))
-@@ -9037,8 +9061,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -9038,8 +9062,16 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                          if (dismissPrompt == di) {
                              dismissPrompt = null;
                          }

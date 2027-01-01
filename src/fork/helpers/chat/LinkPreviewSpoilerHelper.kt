@@ -18,6 +18,7 @@ import org.telegram.messenger.LiteMode
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_WebPage_webPage
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Cells.ChatMessageCell
 import org.telegram.ui.Components.CubicBezierInterpolator
@@ -384,7 +385,7 @@ object LinkPreviewSpoilerHelper {
 
     private fun isLinkCoveredBySpoiler(msg: MessageObject): Boolean {
         val media = MessageObject.getMedia(msg.messageOwner)
-        val webpage = media?.webpage as? TLRPC.TL_webPage ?: return false
+        val webpage = media?.webpage as? TLGen_WebPage_webPage ?: return false
         val entities = msg.messageOwner?.entities ?: return false
         val text = msg.messageOwner?.message ?: return false
         val spoilers = entities.filterIsInstance<TLRPC.TL_messageEntitySpoiler>()

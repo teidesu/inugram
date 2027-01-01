@@ -11,17 +11,17 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -14537,8 +14537,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -14254,8 +14254,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                      } else if (position == inu_idRow) {
                          detailCell.setTextAndValue(ProfileHelper.formatId(userId, chatId != 0 ? getMessagesController().getChat(chatId) : null), LocaleController.getString(R.string.InuProfileId), false);
                      } else if (position == noteRow) {
--                        final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
+-                        final TLGen_UserFull userInfo = getMessagesController().getUserFull(userId);
 -                        if (userInfo == null) return;
 +                        if (userInfo == null || userInfo.note == null) return;
                          TLRPC.TL_textWithEntities note = userInfo.note;
                          CharSequence text;
                          if (!UserConfig.getInstance(currentAccount).isPremium()) {
-@@ -17313,8 +17312,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -17061,8 +17060,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          final ItemOptions o = ItemOptions.makeOptions(this, view);
          o.setScrimViewBackground(listView.getClipBackground(view));
          o.setLongPressSelectionEnabled(false);
@@ -32,12 +32,12 @@ index 0000000..0000000 100644
              final CharSequence text = MessageObject.formatTextWithEntities(userInfo.note, false);
              AndroidUtilities.addToClipboard(text);
              BulletinFactory.of(ProfileActivity.this)
-@@ -17332,11 +17331,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -17080,11 +17079,15 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  .setTitle(getString(R.string.ProfileNotesRemoveTitle))
                  .setMessage(getString(R.string.ProfileNotesRemoveText))
                  .setPositiveButton(getString(R.string.Delete), (di, w) -> {
--                    final TLRPC.UserFull userInfo = getMessagesController().getUserFull(userId);
-+                    final TLRPC.UserFull cachedUserInfo = getMessagesController().getUserFull(userId);
+-                    final TLGen_UserFull userInfo = getMessagesController().getUserFull(userId);
++                    final TLGen_UserFull cachedUserInfo = getMessagesController().getUserFull(userId);
 +                    if (cachedUserInfo != null) {
 +                        cachedUserInfo.flags2 &=~ TLObject.FLAG_22;
 +                        cachedUserInfo.note = null;
@@ -49,4 +49,4 @@ index 0000000..0000000 100644
 -                        getMessagesStorage().updateUserInfo(userInfo, true);
                      }
  
-                     final TLRPC.TL_updateContactNote req = new TLRPC.TL_updateContactNote();
+                     final TLMethod_contacts_updateContactNote req = new TLMethod_contacts_updateContactNote();

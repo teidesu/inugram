@@ -11,7 +11,17 @@ import org.telegram.messenger.Utilities
 import org.telegram.messenger.MessageObject
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_feed
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_FeedItem_feedItemMessage
+import org.telegram.tlgen.TLGen_FeedItem_feedItemMessageGroup
+import org.telegram.tlgen.TLGen_MessageReactions
+import org.telegram.tlgen.TLGen_User
+import org.telegram.tlgen.TLGen_feed_FeedMessages_feedMessages
+import org.telegram.tlgen.TLGen_feed_ForYouFeed
+import org.telegram.tlgen.TLGen_messages_DiscussionMessage
+import org.telegram.tlgen.TLGen_messages_Messages
+import org.telegram.tlgen.TLMethod_messages_getDiscussionMessage
+import org.telegram.tlgen.TLMethod_messages_getReplies
 import org.telegram.ui.AccountFrozenAlert
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Cells.FeedItemCell
@@ -23,18 +33,18 @@ import java.util.IdentityHashMap
 object NewsFeedHelper {
     @JvmStatic
     fun buildMessageObjects(account: Int, response: TLObject?): Map<TLRPC.Message, MessageObject>? = when (response) {
-        is TL_feed.ForYouFeed -> {
+        is TLGen_feed_ForYouFeed -> {
             val messages = ArrayList<TLRPC.Message>()
             for (item in response.items) {
                 when (item) {
-                    is TL_feed.TL_feedItemMessage -> item.message?.let(messages::add)
-                    is TL_feed.TL_feedItemMessageGroup -> item.messages?.let(messages::addAll)
+                    is TLGen_FeedItem_feedItemMessage -> item.message?.let(messages::add)
+                    is TLGen_FeedItem_feedItemMessageGroup -> item.messages?.let(messages::addAll)
                 }
             }
             buildMessageObjects(account, messages, response.users, response.chats)
         }
 
-        is TL_feed.TL_feedMessages -> buildMessageObjects(account, response.messages, response.users, response.chats)
+        is TLGen_feed_FeedMessages_feedMessages -> buildMessageObjects(account, response.messages, response.users, response.chats)
         else -> null
     }
 
@@ -42,8 +52,8 @@ object NewsFeedHelper {
     fun buildMessageObjects(
         account: Int,
         messages: List<TLRPC.Message?>,
-        users: List<TLRPC.User>,
-        chats: List<TLRPC.Chat>,
+        users: List<TLGen_User>,
+        chats: List<TLGen_Chat>,
     ): Map<TLRPC.Message, MessageObject> {
         val usersById = users.associateByTo(HashMap()) { it.id }
         val chatsById = chats.associateByTo(HashMap()) { it.id }
@@ -87,18 +97,18 @@ object NewsFeedHelper {
                 BulletinFactory.of(fragment).createErrorBulletin(LocaleController.getString(R.string.ChannelPostDeleted)).show()
             }
         }
-        val req = TLRPC.TL_messages_getDiscussionMessage().apply {
+        val req = TLMethod_messages_getDiscussionMessage().apply {
             peer = MessagesController.getInputPeer(chat)
             msg_id = message.id
         }
         val requestId = fragment.connectionsManager.sendRequest(req) { response, _ ->
             AndroidUtilities.runOnUIThread {
-                val discussion = response as? TLRPC.TL_messages_discussionMessage
+                val discussion = response as? TLGen_messages_DiscussionMessage
                 val thread = discussion?.messages.orEmpty().filter { it !is TLRPC.TL_messageEmpty }
                 if (discussion == null || thread.isEmpty()) return@runOnUIThread fail(null)
                 controller.putUsers(discussion.users, false)
                 controller.putChats(discussion.chats, false)
-                val repliesReq = TLRPC.TL_messages_getReplies().apply {
+                val repliesReq = TLMethod_messages_getReplies().apply {
                     peer = controller.getInputPeer(thread[0].peer_id)
                     msg_id = thread[0].id
                     limit = 30
@@ -108,7 +118,7 @@ object NewsFeedHelper {
                 val repliesId = fragment.connectionsManager.sendRequest(repliesReq) { response2, error2 ->
                     AndroidUtilities.runOnUIThread {
                         if (response2 == null && error2?.text == "CHANNEL_PRIVATE") return@runOnUIThread fail(error2.text)
-                        var history = response2 as? TLRPC.messages_Messages
+                        var history = response2 as? TLGen_messages_Messages
                         if (history != null) {
                             val replyTo = history.messages.firstOrNull()?.reply_to
                             val replyId = if (replyTo == null) 0 else if (replyTo.reply_to_top_id != 0) replyTo.reply_to_top_id else replyTo.reply_to_msg_id
@@ -128,11 +138,11 @@ object NewsFeedHelper {
         fragment: BaseFragment,
         footer: FeedPostFooter,
         message: MessageObject,
-        chat: TLRPC.Chat,
+        chat: TLGen_Chat,
         threadMessageId: Int,
-        discussion: TLRPC.TL_messages_discussionMessage,
+        discussion: TLGen_messages_DiscussionMessage,
         thread: List<TLRPC.Message>,
-        history: TLRPC.messages_Messages?,
+        history: TLGen_messages_Messages?,
         maxReadId: Int,
     ) {
         val threadMessages = ArrayList(thread.map {
@@ -185,7 +195,7 @@ object NewsFeedHelper {
         list: ViewGroup?,
         dialogId: Long,
         messageId: Int,
-        reactions: TLRPC.TL_messageReactions,
+        reactions: TLGen_MessageReactions,
     ) {
         for (item in items) {
             if (item !is MessageObject) continue

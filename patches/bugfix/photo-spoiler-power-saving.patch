@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -13563,6 +13563,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -14373,6 +14373,14 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
  
      public void drawBlurredPhotoParticles(Canvas canvas) {
          if (mediaSpoilerEffect2 == null) {
@@ -33,7 +33,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupMedia.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupMedia.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/GroupMedia.java
-@@ -41,6 +41,7 @@ import org.telegram.ui.Components.LoadingDrawable;
+@@ -42,6 +42,7 @@ import org.telegram.ui.Components.LoadingDrawable;
  import org.telegram.ui.Components.MediaActionDrawable;
  import org.telegram.ui.Components.RadialProgress2;
  import org.telegram.ui.Components.Text;
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
  import org.telegram.ui.Components.spoilers.SpoilerEffect2;
  import org.telegram.ui.Stars.StarsIntroActivity;
  
-@@ -66,6 +67,7 @@ public class GroupMedia {
+@@ -67,6 +68,7 @@ public class GroupMedia {
      private LoadingDrawable loadingDrawable;
  
      SpoilerEffect2 spoilerEffect;
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
  
      public GroupMedia(@NonNull ChatMessageCell cell) {
          this.cell = cell;
-@@ -605,7 +607,16 @@ public class GroupMedia {
+@@ -610,7 +612,16 @@ public class GroupMedia {
              canvas.clipPath(clipPath2);
              canvas.translate(l, t);
              canvas.saveLayerAlpha(0, 0, (int) (r - l), (int) (b - t), (int) (0xFF * hiddenAlpha), Canvas.ALL_SAVE_FLAG);

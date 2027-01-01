@@ -14,6 +14,9 @@ import org.json.JSONObject
 import org.junit.Before
 import org.junit.Test
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_InputDocument_inputDocument
+import org.telegram.tlgen.TLGen_InputUser_inputUserSelf
+import org.telegram.tlgen.TLMethod_users_getUsers
 
 class TlHandlesLifetimeTest {
     private val UNFILTERED = TlFilter.Policy(takeover = false, drafts = true)
@@ -115,8 +118,8 @@ class TlHandlesLifetimeTest {
     @Test
     fun a_vector_can_shrink_but_never_grow_past_its_end() {
         val handles = TlHandles(UNFILTERED)
-        val request = TLRPC.TL_users_getUsers().apply {
-            id = arrayListOf(TLRPC.TL_inputUserSelf(), TLRPC.TL_inputUserSelf())
+        val request = TLMethod_users_getUsers().apply {
+            id = arrayListOf(TLGen_InputUser_inputUserSelf(), TLGen_InputUser_inputUserSelf())
         }
         val root = handles.mintForScope(request, TlHandles.newScope())
         val vector = handleId(handles.tlGet(root, "id"))
@@ -178,7 +181,7 @@ class TlHandlesLifetimeTest {
     @Test
     fun assigning_bytes_lands_them_without_a_wire() {
         val handles = TlHandles(UNFILTERED)
-        val target = TLRPC.TL_inputDocument()
+        val target = TLGen_InputDocument_inputDocument()
         val root = handles.mintForScope(target, TlHandles.newScope())
         val payload = byteArrayOf(1, 2, 250.toByte())
 
@@ -188,7 +191,7 @@ class TlHandlesLifetimeTest {
         assertNotNull(handles.tlSetBytes(root, "id", payload), "a field that is not bytes must refuse them")
         assertNotNull(handles.tlSetBytes(root, "no_such_field", payload))
 
-        val readOnly = handles.mintForPlugin(TLRPC.TL_inputDocument(), readOnly = true)
+        val readOnly = handles.mintForPlugin(TLGen_InputDocument_inputDocument(), readOnly = true)
         assertPluginError("forbidden", assertNotNull(handles.tlSetBytes(readOnly, "file_reference", payload)))
 
         handles.tlRelease(root)

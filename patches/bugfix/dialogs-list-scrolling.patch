@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -962,7 +962,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -960,7 +960,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                              RecyclerView.ViewHolder archiveHolder = recyclerView.findViewHolderForLayoutPosition(0);
                              if (archiveHolder == null) {
                                  fixScrollYAfterArchiveOpened = false;
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                                  fixScrollYAfterArchiveOpened = false;
                              } else if (archiveHolder.itemView.getTop() >= recyclerView.getPaddingTop()) {
                                  fixScrollYAfterArchiveOpened = false;
-@@ -1678,10 +1678,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1676,10 +1676,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
      }
  
@@ -32,7 +32,7 @@ index 0000000..0000000 100644
          public boolean updateDialogsOnNextDraw;
          private boolean firstLayout = true;
          private boolean ignoreLayout;
-@@ -1721,7 +1720,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1719,7 +1718,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
  
          public void setViewsOffset(float viewOffset) {
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
              int n = getChildCount();
              for (int i = 0; i < n; i++) {
                  getChildAt(i).setTranslationY(viewOffset);
-@@ -2038,7 +2037,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2036,7 +2035,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  }
                  if (holder != null) {
                      int top = holder.itemView.getTop();
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
                          pos = Math.max(1, pos);
                      }
                      ignoreLayout = true;
-@@ -2137,6 +2136,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2135,6 +2134,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      if (hasStories && !dialogStoriesCell.isExpanded()) {
                          fixScrollYAfterArchiveOpened = true;
                          offset += dp(DialogStoriesCell.HEIGHT_IN_DP);
@@ -59,7 +59,7 @@ index 0000000..0000000 100644
                      }
                      smoothScrollBy(0, offset, CubicBezierInterpolator.EASE_OUT);
                      if (action) {
-@@ -9083,11 +9084,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9088,11 +9089,15 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              public void onAnimationEnd(Animator animation) {
                  super.onAnimationEnd(animation);
                  actionBarColorAnimator = null;
@@ -78,7 +78,7 @@ index 0000000..0000000 100644
                  viewPages[0].setTranslationY(0);
                  for (int i = 0; i < viewPages.length; i++) {
                      if (viewPages[i] != null) {
-@@ -10253,8 +10258,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10258,8 +10263,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      super.onAnimationEnd(animation);
                      actionBarColorAnimator = null;
                      actionModeAdditionalHeight = 0;

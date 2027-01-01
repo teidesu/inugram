@@ -16,6 +16,10 @@ import org.junit.Test
 import org.telegram.messenger.FileLoader
 import org.telegram.messenger.NotificationCenter
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_InputFile_inputFile
+import org.telegram.tlgen.TLGen_User_user
+import org.telegram.tlgen.TLMethod_messages_sendMultiMedia
+import org.telegram.tlgen.TLMethod_upload_saveFilePart
 
 class PluginMediaTest {
     private val alice = 222L
@@ -25,7 +29,7 @@ class PluginMediaTest {
     fun setUp() {
         resetBridge()
         TestApp.signIn(0, id = 100L)
-        TestApp.putUser(TLRPC.TL_user().apply { id = alice; access_hash = 7L })
+        TestApp.putUser(TLGen_User_user().apply { id = alice; access_hash = 7L })
         scratch = Files.createTempDirectory("inu-media-test").toFile()
     }
 
@@ -200,7 +204,7 @@ class PluginMediaTest {
         "F" + JSONObject().put("path", file.absolutePath).put("name", name).put("mime", mime).toString()
 
     private fun uploaded(path: String, id: Long = 5L) {
-        val input = TLRPC.TL_inputFile().apply { this.id = id; parts = 1 }
+        val input = TLGen_InputFile_inputFile().apply { this.id = id; parts = 1 }
         centre().postOnUi(NotificationCenter.fileUploaded, path, input, null, null, null, 5L)
     }
 
@@ -299,7 +303,7 @@ class PluginMediaTest {
             ),
         )
         settle()
-        connections().sendRequest(TLRPC.TL_upload_saveFilePart(), { _, _ -> })
+        connections().sendRequest(TLMethod_upload_saveFilePart(), { _, _ -> })
         settle()
         assertEquals(
             listOf("upload.saveFilePart"),
@@ -450,7 +454,7 @@ class PluginMediaTest {
         uploaded(first.absolutePath, id = 5L)
         uploaded(second.absolutePath, id = 6L)
         settle()
-        val request = connections().lastSent()!!.request as TLRPC.TL_messages_sendMultiMedia
+        val request = connections().lastSent()!!.request as TLMethod_messages_sendMultiMedia
         assertEquals(2, request.multi_media.size)
         assertEquals("first", request.multi_media[0].message)
         assertTrue(

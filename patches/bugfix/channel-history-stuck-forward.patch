@@ -11,13 +11,13 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesControll
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -10122,6 +10122,22 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10159,6 +10159,22 @@ public class MessagesController extends BaseController implements NotificationCe
          }
          final boolean isInitialLoading = offset_date == 0 && max_id == 0;
          final boolean reload;
 +        // a non-member channel (link/preview) opened at an old read position has a stale dialog top, and
 +        // getChannelDifference returns empty for non-members, so newer messages never sync. two fixes:
-+        final TLRPC.Chat nonMemberChat = dialogId < 0 ? getChat(-dialogId) : null;
++        final TLGen_Chat nonMemberChat = dialogId < 0 ? getChat(-dialogId) : null;
 +        final boolean nonMemberChannel = ChatObject.isChannel(nonMemberChat) && ChatObject.isNotInChat(nonMemberChat);
 +        // 1. the stale dialog top must not reach ChatActivity as last_message_id on the cache around/unread
 +        //    load: it latches forwardEndReached (a delivered message id == last_message_id) and kills forward
@@ -31,10 +31,10 @@ index 0000000..0000000 100644
 +        //    fetch for the real newest and suppress the stale cache delivery so only the server result lands.
 +        final boolean nonMemberChannelLatest = isCache && nonMemberChannel && load_type == LOAD_BACKWARD && isInitialLoading;
 +        final int deliveredLastMessageId = nonMemberChannelStaleTop || nonMemberChannelLatest ? 0 : last_message_id;
-         final LongSparseArray<TLRPC.User> usersDict = new LongSparseArray<>();
-         final LongSparseArray<TLRPC.Chat> chatsDict = new LongSparseArray<>();
+         final LongSparseArray<TLGen_User> usersDict = new LongSparseArray<>();
+         final LongSparseArray<TLGen_Chat> chatsDict = new LongSparseArray<>();
          for (int a = 0; a < messagesRes.users.size(); a++) {
-@@ -10143,7 +10159,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10180,7 +10196,7 @@ public class MessagesController extends BaseController implements NotificationCe
          } else if (mode == ChatActivity.MODE_SAVED) {
              reload = resCount == 0 && (!isInitialLoading || (SystemClock.elapsedRealtime() - lastSavedServerQueryTime.get(threadMessageId, 0L)) > 60 * 1000 || isCache);
          } else {
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
          }
          if (!DialogObject.isEncryptedDialog(dialogId) && isCache && reload) {
              if (mode == ChatActivity.MODE_SCHEDULED) {
-@@ -10203,8 +10219,10 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10240,8 +10256,10 @@ public class MessagesController extends BaseController implements NotificationCe
                  }
              }
              final long finalHash = hash;
@@ -56,12 +56,16 @@ index 0000000..0000000 100644
                  return;
              }
          }
-@@ -10385,11 +10403,11 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -10422,7 +10440,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      if (!needProcess) {
                          getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoadWithoutProcess, classGuid, resCount, isCache, isEnd, last_message_id);
                      } else {
--                        getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoad, dialogId, count, objects, isCache, finalFirst_unread_final, last_message_id, unread_count, last_date, load_type, isEnd, classGuid, loadIndex, max_id, mentionsCount, mode);
-+                        getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoad, dialogId, count, objects, isCache, finalFirst_unread_final, deliveredLastMessageId, unread_count, last_date, load_type, isEnd, classGuid, loadIndex, max_id, mentionsCount, mode);
+-                        final Runnable didLoad = () -> getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoad, dialogId, count, objects, isCache, finalFirst_unread_final, last_message_id, unread_count, last_date, load_type, isEnd, classGuid, loadIndex, max_id, mentionsCount, mode);
++                        final Runnable didLoad = () -> getNotificationCenter().postNotificationName(NotificationCenter.messagesDidLoad, dialogId, count, objects, isCache, finalFirst_unread_final, deliveredLastMessageId, unread_count, last_date, load_type, isEnd, classGuid, loadIndex, max_id, mentionsCount, mode);
+                         if (!isCache && mode == ChatActivity.MODE_DEFAULT && (threadMessageId == 0 || isTopic) && !objects.isEmpty() &&
+                             (load_type == LOAD_FROM_UNREAD || load_type == LOAD_AROUND_MESSAGE || load_type == LOAD_AROUND_DATE)) {
+                             addUnsentMessages(objects, dialogId, threadMessageId, didLoad);
+@@ -10432,7 +10450,7 @@ public class MessagesController extends BaseController implements NotificationCe
                      }
                  }, classGuid, loaderLogger);
              } else {

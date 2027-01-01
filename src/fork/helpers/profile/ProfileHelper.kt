@@ -44,8 +44,11 @@ import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.messenger.support.LongSparseLongArray
+import org.telegram.messenger.utils.tlutils.TLChatThemeHelper
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_User
+import org.telegram.tlgen.TLGen_WallPaper
 import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.AlertDialog
@@ -215,7 +218,7 @@ object ProfileHelper {
         return InuConfig.PROFILE_ID_MODE.value != InuConfig.ProfileIdModeItem.OFF
     }
 
-    private fun getRawDialogWallpaper(currentAccount: Int, dialogId: Long): TLRPC.WallPaper? {
+    private fun getRawDialogWallpaper(currentAccount: Int, dialogId: Long): TLGen_WallPaper? {
         val controller = MessagesController.getInstance(currentAccount)
         return if (dialogId >= 0) controller.getUserFull(dialogId)?.wallpaper
         else controller.getChatFull(-dialogId)?.wallpaper
@@ -223,7 +226,7 @@ object ProfileHelper {
 
     private fun hasRawDialogTheme(currentAccount: Int, dialogId: Long): Boolean {
         val controller = MessagesController.getInstance(currentAccount)
-        val emoticon = if (dialogId >= 0) controller.getUserFull(dialogId)?.theme_emoticon
+        val emoticon = if (dialogId >= 0) TLChatThemeHelper.getEmoticon(controller.getUserFull(dialogId)?.theme)
         else controller.getChatFull(-dialogId)?.theme_emoticon
         return !emoticon.isNullOrEmpty()
     }
@@ -443,7 +446,7 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun formatId(userId: Long, chat: TLRPC.Chat?): String {
+    fun formatId(userId: Long, chat: TLGen_Chat?): String {
         val isBotApi = InuConfig.PROFILE_ID_MODE.value == InuConfig.ProfileIdModeItem.BOT_API_ID
         if (userId != 0L) {
             return userId.toString()
@@ -515,7 +518,7 @@ object ProfileHelper {
     }
 
     @JvmStatic
-    fun showStopBotAlert(fragment: BaseFragment, user: TLRPC.User) {
+    fun showStopBotAlert(fragment: BaseFragment, user: TLGen_User) {
         val activity = fragment.parentActivity ?: return
         val dialog = AlertDialog.Builder(activity, fragment.resourceProvider)
             .setTitle(LocaleController.getString(R.string.InuStopBot))

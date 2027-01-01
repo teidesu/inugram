@@ -12,7 +12,15 @@ import org.junit.Test
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.TLGen_Peer_peerUser
+import org.telegram.tlgen.TLGen_Update
+import org.telegram.tlgen.TLGen_Update_updateNewEncryptedMessage
+import org.telegram.tlgen.TLGen_Update_updateNewMessage
+import org.telegram.tlgen.TLGen_Update_updateServiceNotification
+import org.telegram.tlgen.TLGen_Update_updateUserTyping
+import org.telegram.tlgen.TLGen_Updates_updateShort
+import org.telegram.tlgen.TLGen_Updates_updateShortMessage
+import org.telegram.tlgen.TLGen_Updates_updates
 
 class PluginRpcUpdateChainTest {
     @Before
@@ -105,7 +113,7 @@ class PluginRpcUpdateChainTest {
         val applied = applied().single()
         assertEquals(
             listOf(1, 2, 3),
-            applied.updates.map { (it as TL_update.TL_updateNewMessage).message.id },
+            applied.updates.map { (it as TLGen_Update_updateNewMessage).message.id },
             "the pts of all three has to reach the app, or it fetches the dropped one right back",
         )
         assertTrue(PluginUpdates.isDropped(doomed), "and the app is told not to apply that one")
@@ -130,7 +138,7 @@ class PluginRpcUpdateChainTest {
         verdictPlugin("p", false, "updateNewMessage")
         val update = newMessage(1)
 
-        deliverUpdates(TLRPC.TL_updateShort().apply { this.update = update })
+        deliverUpdates(TLGen_Updates_updateShort().apply { this.update = update })
         drain()
 
         assertEquals(1, applied().size, "stock wraps it into a one-element array for the same loop")
@@ -199,7 +207,7 @@ class PluginRpcUpdateChainTest {
         val second = createUpdatesBatch(newMessage(2))
         assertTrue(deliverUpdates(first))
         drain()
-        assertTrue(deliverUpdates(createUpdatesBatch(TL_update.TL_updateUserTyping())))
+        assertTrue(deliverUpdates(createUpdatesBatch(TLGen_Update_updateUserTyping())))
         assertTrue(deliverUpdates(second))
         drain()
         assertEquals(1, parked.size, "the second batch must not be walked yet")
@@ -237,7 +245,7 @@ class PluginRpcUpdateChainTest {
         drain()
 
         val applied = applied().single().updates
-        assertEquals(listOf(1, 2, 3), applied.map { (it as TL_update.TL_updateNewMessage).message.id })
+        assertEquals(listOf(1, 2, 3), applied.map { (it as TLGen_Update_updateNewMessage).message.id })
         assertTrue(PluginUpdates.isDropped(applied[0]), "the one verdict there was still stands")
         assertFalse(PluginUpdates.isDropped(applied[1]), "and an undecided update is applied, never dropped")
         assertFalse(PluginUpdates.isDropped(applied[2]))
@@ -302,7 +310,7 @@ class PluginRpcUpdateChainTest {
         assertNull(plugin.interceptUpdate("updateNewEncryptedMessage"))
         plugin.js.onDispatchUpdateIntercept = { plugin.updateVerdict(it.dispatchId, false) }
 
-        assertFalse(deliverUpdates(createUpdatesBatch(TL_update.TL_updateNewEncryptedMessage())))
+        assertFalse(deliverUpdates(createUpdatesBatch(TLGen_Update_updateNewEncryptedMessage())))
         drain()
 
         assertEquals(0, plugin.js.updateDispatches.size, "nothing lifts this one")
@@ -315,7 +323,7 @@ class PluginRpcUpdateChainTest {
         assertNull(unfiltered.interceptUpdate("updateServiceNotification"))
         unfiltered.js.onDispatchUpdateIntercept = { unfiltered.updateVerdict(it.dispatchId, true) }
 
-        deliverUpdates(createUpdatesBatch(TL_update.TL_updateServiceNotification()))
+        deliverUpdates(createUpdatesBatch(TLGen_Update_updateServiceNotification()))
         drain()
 
         assertEquals(0, filtered.js.updateDispatches.size)
@@ -348,7 +356,7 @@ class PluginRpcUpdateChainTest {
     @Test
     fun a_short_form_message_a_middleware_only_looked_at_stays_on_stock_s_own_path() {
         verdictPlugin("p", true, "updateNewMessage")
-        val short = TLRPC.TL_updateShortMessage().apply {
+        val short = TLGen_Updates_updateShortMessage().apply {
             id = 5
             user_id = 7
             message = "hi"
@@ -365,12 +373,12 @@ class PluginRpcUpdateChainTest {
     fun a_dropped_short_form_message_is_substituted_so_its_pts_still_lands() {
         verdictPlugin("p", false, "updateNewMessage")
 
-        deliverUpdates(TLRPC.TL_updateShortMessage().apply { id = 5; user_id = 7; message = "hi"; pts = 9 })
+        deliverUpdates(TLGen_Updates_updateShortMessage().apply { id = 5; user_id = 7; message = "hi"; pts = 9 })
         drain()
 
         val applied = applied().single()
-        assertTrue(applied is TLRPC.TL_updates, "got ${applied.javaClass.simpleName}")
-        val update = applied.updates.single() as TL_update.TL_updateNewMessage
+        assertTrue(applied is TLGen_Updates_updates, "got ${applied.javaClass.simpleName}")
+        val update = applied.updates.single() as TLGen_Update_updateNewMessage
         assertEquals(9, update.pts)
         assertTrue(PluginUpdates.isDropped(update), "and nothing of it is applied")
     }
@@ -383,24 +391,24 @@ class PluginRpcUpdateChainTest {
         val plugin = startPlugin("p", "interceptUpdate(updateNewMessage)")
         assertNull(plugin.interceptUpdate("updateNewMessage"))
         plugin.js.onDispatchUpdateIntercept = { dispatch ->
-            val update = plugin.resolved(handleId(dispatch.updateWire)) as TL_update.TL_updateNewMessage
+            val update = plugin.resolved(handleId(dispatch.updateWire)) as TLGen_Update_updateNewMessage
             update.message.message = "rewritten"
             plugin.updateVerdict(dispatch.dispatchId, true)
         }
         assertNull(MessagesController.getInstance(0).getUser(7L), "the sender must be unknown to the app")
 
         deliverUpdates(
-            TLRPC.TL_updateShortMessage().apply {
+            TLGen_Updates_updateShortMessage().apply {
                 id = 5; user_id = 7; message = "hi"; pts = 9; pts_count = 1; date = 1234
             }
         )
         drain()
 
-        val applied = applied().single() as TLRPC.TL_updates
-        val update = applied.updates.single() as TL_update.TL_updateNewMessage
+        val applied = applied().single() as TLGen_Updates_updates
+        val update = applied.updates.single() as TLGen_Update_updateNewMessage
         assertEquals("rewritten", update.message.message, "the rewrite must not be thrown away over a cache miss")
-        assertEquals(7L, (update.message.from_id as TLRPC.TL_peerUser).user_id)
-        assertEquals(7L, (update.message.peer_id as TLRPC.TL_peerUser).user_id)
+        assertEquals(7L, (update.message.from_id as TLGen_Peer_peerUser).user_id)
+        assertEquals(7L, (update.message.peer_id as TLGen_Peer_peerUser).user_id)
         assertEquals(9, update.pts)
         assertEquals(1, update.pts_count)
         assertEquals(1234, applied.date)
@@ -416,7 +424,7 @@ class PluginRpcUpdateChainTest {
             plugin.updateVerdict(dispatch.dispatchId, plugin.resolved(handleId(dispatch.updateWire)) !== doomed)
         }
 
-        val hostile = TLRPC.TL_updates().apply { updates = ExplodingList(doomed) }
+        val hostile = TLGen_Updates_updates().apply { updates = ExplodingList(doomed) }
         assertTrue(deliverUpdates(hostile))
         drain()
 
@@ -467,7 +475,7 @@ class PluginRpcUpdateChainTest {
         val plugin = startPlugin("p", "interceptUpdate(updateNewMessage)")
         assertNull(plugin.interceptUpdate("updateNewMessage"))
         plugin.js.onDispatchUpdateIntercept = { dispatch ->
-            val update = plugin.resolved(handleId(dispatch.updateWire)) as TL_update.TL_updateNewMessage
+            val update = plugin.resolved(handleId(dispatch.updateWire)) as TLGen_Update_updateNewMessage
             update.message.message = "rewritten"
             plugin.updateVerdict(dispatch.dispatchId, true)
         }
@@ -485,13 +493,13 @@ class PluginRpcUpdateChainTest {
         val plugin = verdictPlugin("p", false, "updateNewMessage")
         val kept = TLRPC.TL_message().apply { id = 1; peer_id = peerUser(7L) }.synced()
         val dropped = TLRPC.TL_message().apply { id = 2; peer_id = peerUser(7L) }.synced()
-        val update = TL_update.TL_updateUserTyping()
+        val update = TLGen_Update_updateUserTyping()
 
         val run = deliverDifference(listOf(kept, dropped), listOf(update))
         drain()
 
         assertEquals(1, run.applied)
-        assertEquals(listOf<TLRPC.Update>(update), run.otherUpdates, "nothing named that constructor, so it stays")
+        assertEquals(listOf<TLGen_Update>(update), run.otherUpdates, "nothing named that constructor, so it stays")
         assertEquals(emptyList<TLRPC.Message>(), run.newMessages, "both were dropped")
         assertEquals(2, plugin.js.updateDispatches.size)
     }
@@ -509,8 +517,8 @@ class PluginRpcUpdateChainTest {
         assertEquals(2, plugin.js.updateDispatches.size)
     }
 
-    private class ExplodingList(update: TLRPC.Update) : ArrayList<TLRPC.Update>(listOf(update)) {
-        override fun removeAt(index: Int): TLRPC.Update = throw IllegalStateException("cannot rebuild")
+    private class ExplodingList(update: TLGen_Update) : ArrayList<TLGen_Update>(listOf(update)) {
+        override fun removeAt(index: Int): TLGen_Update = throw IllegalStateException("cannot rebuild")
     }
 
     private fun Plugin.resolved(handle: Long): TLObject? = getTlHandles(this)?.resolveTlObject(handle)

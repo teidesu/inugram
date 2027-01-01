@@ -13,7 +13,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreato
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AlertsCreator.java
-@@ -7652,7 +7652,12 @@ public class AlertsCreator {
+@@ -7654,7 +7654,12 @@ public class AlertsCreator {
  
          final LinearLayout linearLayout = new LinearLayout(parentActivity);
          linearLayout.setOrientation(LinearLayout.VERTICAL);
@@ -23,7 +23,7 @@ index 0000000..0000000 100644
 +        }
 +        desu.inugram.helpers.dialogs.AccountOrderHelper.sort(inu_accountNumbers);
 +        for (int a : inu_accountNumbers) {
-             TLRPC.User u = UserConfig.getInstance(a).getCurrentUser();
+             TLGen_User u = UserConfig.getInstance(a).getCurrentUser();
              if (u != null) {
                  AccountSelectCell cell = new AccountSelectCell(parentActivity, false);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/MainTabsActivity.java
@@ -52,7 +52,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -277,6 +277,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -283,6 +283,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                      }
                  } else if (id == 2) {
                      presentSettingFragment(new LogoutActivity());
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
                  }
              }
          });
-@@ -309,6 +311,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -315,6 +317,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
  
          otherItem = menu.addItem(1, R.drawable.ic_ab_other);
          otherItem.setContentDescription(getString(R.string.AccDescrMoreOptions));
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
          otherItem.addSubItem(2, R.drawable.msg_leave, getString(R.string.LogOut));
  
          search = new ProfileActivity.SearchAdapter(this, context) {
-@@ -732,16 +737,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -749,16 +754,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                  accountNumbers.add(a);
              }
          }

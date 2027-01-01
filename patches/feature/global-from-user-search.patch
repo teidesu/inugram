@@ -13,7 +13,7 @@ index 0000000..0000000 100644
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/MentionsAdapter.java
 @@ -104,7 +104,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
      private final boolean stories;
-     private TLRPC.ChatFull info;
+     private TLGen_ChatFull info;
      private SearchAdapterHelper searchAdapterHelper;
 -    private ArrayList<TLObject> searchResultUsernames;
 +    public ArrayList<TLObject> searchResultUsernames;
@@ -22,14 +22,14 @@ index 0000000..0000000 100644
      private String hintHashtag;
 @@ -123,7 +123,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
      private long searchResultBotContextSwitchUserId;
-     private TLRPC.TL_inlineBotSwitchPM searchResultBotContextSwitch;
-     private TLRPC.TL_inlineBotWebView searchResultBotWebViewSwitch;
+     private TLGen_InlineBotSwitchPM searchResultBotContextSwitch;
+     private TLGen_InlineBotWebView searchResultBotWebViewSwitch;
 -    private MentionsAdapterDelegate delegate;
 +    public MentionsAdapterDelegate delegate;
-     private LongSparseArray<TL_bots.BotInfo> botInfo;
+     private LongSparseArray<TLGen_BotInfo> botInfo;
      private int resultStartPosition;
      private int resultLength;
-@@ -971,6 +971,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+@@ -970,6 +970,7 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
              AndroidUtilities.cancelRunOnUIThread(searchGlobalRunnable);
              searchGlobalRunnable = null;
          }
@@ -37,7 +37,7 @@ index 0000000..0000000 100644
          if (checkAgainRunnable != null) {
              AndroidUtilities.cancelRunOnUIThread(checkAgainRunnable);
              checkAgainRunnable = null;
-@@ -1531,6 +1532,9 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+@@ -1530,6 +1531,9 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
              } else {
                  showUsersResult(newResult, newMap, true);
              }
@@ -47,7 +47,7 @@ index 0000000..0000000 100644
          } else if (foundType == 1) {
              ArrayList<String> newResult = new ArrayList<>();
              String hashtagString = result.toString().toLowerCase();
-@@ -1664,6 +1668,9 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
+@@ -1663,6 +1667,9 @@ public class MentionsAdapter extends RecyclerListView.SelectionAdapter implement
              }
          }
          searchResultUsernamesMap = newMap;

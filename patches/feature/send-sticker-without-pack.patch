@@ -14,7 +14,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataControl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MediaDataController.java
-@@ -962,7 +962,7 @@ public class MediaDataController extends BaseController {
+@@ -959,7 +959,7 @@ public class MediaDataController extends BaseController {
      }
  
      public void addRecentSticker(int type, Object parentObject, TLRPC.Document document, int date, boolean remove) {
@@ -27,7 +27,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelp
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -2213,7 +2213,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -2212,7 +2212,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              } else {
                  params = null;
              }
@@ -36,7 +36,7 @@ index 0000000..0000000 100644
              sendMessageParams.replyToStoryItem = storyItem;
              sendMessageParams.replyQuote = quote;
              sendMessageParams.sendMessageChatArguments = sendMessageChatArguments;
-@@ -9120,6 +9120,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -9117,6 +9117,7 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
              newMedia.document.size = sentMedia.document.size;
              newMedia.document.mime_type = sentMedia.document.mime_type;
  
@@ -48,7 +48,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -9140,7 +9140,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9789,7 +9789,13 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                          flipImage = true;
                      }
                      if (messageObject.getDocument() != null) {
@@ -67,7 +67,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-@@ -785,6 +785,7 @@ public class ContentPreviewViewer {
+@@ -786,6 +786,7 @@ public class ContentPreviewViewer {
                  }
  
                  desu.inugram.helpers.StickerDownloadHelper.addPreviewMenuItems(currentDocument, items, icons, actions);
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
  
                  if (items.isEmpty()) {
                      return;
-@@ -803,6 +804,10 @@ public class ContentPreviewViewer {
+@@ -804,6 +805,10 @@ public class ContentPreviewViewer {
                              dismissPopupWindow();
                              return;
                          }

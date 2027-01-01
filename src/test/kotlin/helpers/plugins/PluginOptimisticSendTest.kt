@@ -16,7 +16,11 @@ import org.junit.Test
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.MessagesController
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.TLGen_InputReplyTo_inputReplyToMessage
+import org.telegram.tlgen.TLGen_Peer_peerUser
+import org.telegram.tlgen.TLGen_Update_updateMessageID
+import org.telegram.tlgen.TLGen_Update_updateNewMessage
+import org.telegram.tlgen.TLGen_Updates_updates
 
 class PluginOptimisticSendTest {
     private val self = 100L
@@ -53,7 +57,7 @@ class PluginOptimisticSendTest {
         this.id = id
         message = text
         dialog_id = alice
-        peer_id = TLRPC.TL_peerUser().apply { user_id = alice }
+        peer_id = TLGen_Peer_peerUser().apply { user_id = alice }
     }
 
     @Test
@@ -86,18 +90,18 @@ class PluginOptimisticSendTest {
         val message = TLRPC.TL_message().apply {
             id = 4242
             this.message = "hi"
-            peer_id = TLRPC.TL_peerUser().apply { user_id = alice }
+            peer_id = TLGen_Peer_peerUser().apply { user_id = alice }
             out = true
         }
-        val updates = TLRPC.TL_updates().apply {
+        val updates = TLGen_Updates_updates().apply {
             // stock maps its local message onto the real one by random id before the new message
             updates.add(
-                TL_update.TL_updateMessageID().apply {
+                TLGen_Update_updateMessageID().apply {
                     id = message.id
                     random_id = request.random_id
                 },
             )
-            updates.add(TL_update.TL_updateNewMessage().apply { this.message = message })
+            updates.add(TLGen_Update_updateNewMessage().apply { this.message = message })
         }
         sent.answer(updates, null)
 
@@ -140,7 +144,7 @@ class PluginOptimisticSendTest {
 
         assertNull(write(plugin, PluginWrites.OP_SEND_MESSAGE, send().put("replyTo", "4040")))
         val request = awaitValue("nothing was sent") { connections().lastSent()?.request as? TLRPC.TL_messages_sendMessage }
-        assertEquals(4040, (request.reply_to as TLRPC.TL_inputReplyToMessage).reply_to_msg_id)
+        assertEquals(4040, (request.reply_to as TLGen_InputReplyTo_inputReplyToMessage).reply_to_msg_id)
         assertTrue(localMessages().none { it.id < 0 }, "a quote with nothing in it was drawn")
     }
 

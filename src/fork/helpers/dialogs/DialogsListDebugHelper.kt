@@ -5,7 +5,7 @@ import desu.inugram.helpers.DebugLogUtils
 import org.telegram.messenger.FileLog
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Dialog
 import org.telegram.ui.Adapters.DialogsAdapter
 import org.telegram.ui.Cells.DialogCell
 import java.util.WeakHashMap
@@ -38,7 +38,7 @@ object DialogsListDebugHelper {
         var count = 0
         var i = 0
         while (i < HEAD_SCAN_LIMIT && count < HEAD_SIZE) {
-            val dialog = adapter.getItem(i++) as? TLRPC.Dialog ?: continue
+            val dialog = adapter.getItem(i++) as? TLGen_Dialog ?: continue
             if (count++ > 0) sb.append(',')
             sb.append(describe(dialog.id, account, dialog as? DialogEntriesHelper.Entry))
             if (dialog.pinned) sb.append("*")
@@ -76,7 +76,7 @@ object DialogsListDebugHelper {
             if (sb.isNotEmpty()) sb.append(',')
             sb.append(position).append(':').append(describe(cell.dialogId, account, entry))
             if (position == RecyclerView.NO_POSITION) continue
-            val itemId = (adapter.getItem(position) as? TLRPC.Dialog)?.id
+            val itemId = (adapter.getItem(position) as? TLGen_Dialog)?.id
             if (itemId != cell.dialogId) sb.append("!=").append(itemId)
         }
         val rows = sb.toString()

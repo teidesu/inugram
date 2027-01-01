@@ -28,6 +28,12 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_InputFile
+import org.telegram.tlgen.TLGen_InputFile_inputFile
+import org.telegram.tlgen.TLGen_InputFile_inputFileBig
+import org.telegram.tlgen.TLGen_InputPeer
+import org.telegram.tlgen.TLGen_InputSingleMedia
+import org.telegram.tlgen.TLMethod_messages_sendMultiMedia
 
 /**
  * Stock's loader handles transfers, dc migration, cdn redirects, file-reference refreshes and the path
@@ -156,10 +162,10 @@ object PluginMedia : SessionResource {
      * not stock's `FileLoader.uploadFile(path, callback)`: it matches paths with `==`, and a second upload of
      * a path already in `uploadOperationPaths` starts no operation, so its callback never fires
      */
-    private fun upload(call: Call, source: Source, done: (TLRPC.InputFile?) -> Unit) {
+    private fun upload(call: Call, source: Source, done: (TLGen_InputFile?) -> Unit) {
         val requested = call.json.optString("fileName")
         val transfer = Transfer(call, source.path.absolutePath, upload = true) { uploaded, _ ->
-            val input = uploaded as? TLRPC.InputFile
+            val input = uploaded as? TLGen_InputFile
             val name = getFileName(source, requested)
             done(if (input == null) null else named(input, name))
         }
@@ -175,8 +181,8 @@ object PluginMedia : SessionResource {
         observe(Transfer(call, path, upload = true) { _, _ -> })
     }
 
-    private fun named(input: TLRPC.InputFile, name: String): TLRPC.InputFile {
-        val copy = if (input is TLRPC.TL_inputFileBig) TLRPC.TL_inputFileBig() else TLRPC.TL_inputFile()
+    private fun named(input: TLGen_InputFile, name: String): TLGen_InputFile {
+        val copy = if (input is TLGen_InputFile_inputFileBig) TLGen_InputFile_inputFileBig() else TLGen_InputFile_inputFile()
         copy.id = input.id
         copy.parts = input.parts
         copy.md5_checksum = input.md5_checksum
@@ -186,7 +192,7 @@ object PluginMedia : SessionResource {
 
     internal fun sendMedia(call: Call, album: Boolean): String? {
         // a secret-chat send must be refused before anything uploads
-        val peer = call.peer() as TLRPC.InputPeer
+        val peer = call.peer() as TLGen_InputPeer
         val items = if (album) call.json.optJSONArray("items") ?: refuse("invalid-argument", "no items")
         else null
         val count = items?.length() ?: 1
@@ -211,7 +217,7 @@ object PluginMedia : SessionResource {
 
     private fun sendByRequest(
         call: Call,
-        peer: TLRPC.InputPeer,
+        peer: TLGen_InputPeer,
         items: org.json.JSONArray?,
         count: Int,
         described: List<TLRPC.DocumentAttribute>? = null,
@@ -244,7 +250,7 @@ object PluginMedia : SessionResource {
 
     private fun sendResolved(
         call: Call,
-        peer: TLRPC.InputPeer,
+        peer: TLGen_InputPeer,
         medias: List<TLRPC.InputMedia>,
         items: org.json.JSONArray?,
     ) {
@@ -264,7 +270,7 @@ object PluginMedia : SessionResource {
             }
             return
         }
-        val request = TLRPC.TL_messages_sendMultiMedia()
+        val request = TLMethod_messages_sendMultiMedia()
         request.peer = peer
         request.silent = call.flag("silent")
         request.schedule_date = call.int("scheduleDate")
@@ -273,7 +279,7 @@ object PluginMedia : SessionResource {
         for ((index, media) in medias.withIndex()) {
             val describe = items.optJSONObject(index) ?: JSONObject()
             request.multi_media.add(
-                TLRPC.TL_inputSingleMedia().apply {
+                TLGen_InputSingleMedia().apply {
                     this.media = media
                     random_id = Utilities.random.nextLong()
                     message = describe.optString("text")
@@ -295,7 +301,7 @@ object PluginMedia : SessionResource {
         if (!wire.startsWith(FILE_TAG)) {
             when (val given = call.session.tl.objectFromWire(wire)) {
                 is TLRPC.InputMedia -> return done(given)
-                is TLRPC.InputFile -> return done(uploadedMedia(given, "", guessMimeFromName(""), asDocument, emptyList()))
+                is TLGen_InputFile -> return done(uploadedMedia(given, "", guessMimeFromName(""), asDocument, emptyList()))
                 else -> refuse("invalid-argument", "sendMedia: '${given.javaClass.simpleName}' is not a file")
             }
         }
@@ -314,7 +320,7 @@ object PluginMedia : SessionResource {
     }
 
     private fun uploadedMedia(
-        input: TLRPC.InputFile,
+        input: TLGen_InputFile,
         name: String,
         mime: String,
         asDocument: Boolean,

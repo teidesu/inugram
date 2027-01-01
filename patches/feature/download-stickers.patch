@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ContentPreviewViewer.java
-@@ -784,6 +784,8 @@ public class ContentPreviewViewer {
+@@ -785,6 +785,8 @@ public class ContentPreviewViewer {
                      }
                  }
  
@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                  if (items.isEmpty()) {
                      return;
                  }
-@@ -797,6 +799,10 @@ public class ContentPreviewViewer {
+@@ -798,6 +800,10 @@ public class ContentPreviewViewer {
                              return;
                          }
                          int which = (int) v.getTag();
@@ -31,7 +31,7 @@ index 0000000..0000000 100644
                          if (actions.get(which) == 0 || actions.get(which) == 6) {
                              if (delegate != null) {
                                  delegate.sendSticker(currentDocument, currentQuery, parentObject, actions.get(which) == 0, 0, 0);
-@@ -932,6 +938,9 @@ public class ContentPreviewViewer {
+@@ -933,6 +939,9 @@ public class ContentPreviewViewer {
                      icons.add(inFavs ? R.drawable.msg_unfave : R.drawable.msg_fave);
                      actions.add(5);
                  }
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
                  if (items.isEmpty()) {
                      return;
                  }
-@@ -949,6 +958,10 @@ public class ContentPreviewViewer {
+@@ -950,6 +959,10 @@ public class ContentPreviewViewer {
                      }
                      int which = (int) v.getTag();
                      int action = actions.get(which);

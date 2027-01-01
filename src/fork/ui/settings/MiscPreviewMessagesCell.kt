@@ -7,6 +7,8 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.R
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_MessageFwdHeader_messageFwdHeader
+import org.telegram.tlgen.TLGen_Peer_peerUser
 import org.telegram.ui.ActionBar.BaseFragment
 
 @SuppressLint("ViewConstructor")
@@ -25,14 +27,14 @@ class MiscPreviewMessagesCell(context: Context?, fragment: BaseFragment) :
                 flags = 259 or TLRPC.MESSAGE_FLAG_FWD
                 id = 1
                 forwards = 12
-                fwd_from = TLRPC.TL_messageFwdHeader().apply {
+                fwd_from = TLGen_MessageFwdHeader_messageFwdHeader().apply {
                     flags = flags or 32
                     from_name = getString(R.string.InuMiscPreviewForwardedFrom)
                     date = now - 60 * 60 * 20
                 }
                 media = TLRPC.TL_messageMediaEmpty()
                 out = false
-                peer_id = TLRPC.TL_peerUser().apply { user_id = 1 }
+                peer_id = TLGen_Peer_peerUser().apply { user_id = 1 }
             }
 
             val editedTlMessage = TLRPC.TL_message().apply {
@@ -42,10 +44,10 @@ class MiscPreviewMessagesCell(context: Context?, fragment: BaseFragment) :
                 flags = 259 or TLRPC.MESSAGE_FLAG_EDITED
                 id = 2
                 edit_date = now + 1350
-                from_id = TLRPC.TL_peerUser().apply { user_id = selfId }
+                from_id = TLGen_Peer_peerUser().apply { user_id = selfId }
                 media = TLRPC.TL_messageMediaEmpty()
                 out = true
-                peer_id = TLRPC.TL_peerUser().apply { user_id = 0 }
+                peer_id = TLGen_Peer_peerUser().apply { user_id = 0 }
             }
 
             return arrayOf(

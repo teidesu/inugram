@@ -141,7 +141,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawa
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
-@@ -140,6 +140,7 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -137,6 +137,7 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
      private Runnable onAnimationEndListener;
  
      private NativePtrArgs args;
@@ -149,7 +149,7 @@ index 0000000..0000000 100644
  
      private final Runnable uiRunnableNoFrame = this::uiRunnableNoFrameImpl;
  
-@@ -393,6 +394,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -390,6 +391,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
              } catch (Exception e) {
                  FileLog.e(e);
              }
@@ -158,7 +158,7 @@ index 0000000..0000000 100644
          } else {
              result = ptrToUse.getFrame(currentFrame, bitmap, needClearBitmap);
          }
-@@ -651,7 +654,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -648,7 +651,8 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          args = new NativePtrArgs();
          args.colorReplacement = colorReplacement == null ? null : colorReplacement.clone();
  
@@ -168,7 +168,7 @@ index 0000000..0000000 100644
          if (found != ResLottieMeta.NOT_FOUND) {
              pendingNativeInit = true;
              args.resId = rawRes;
-@@ -662,11 +666,11 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -659,11 +663,11 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          } else {
              isSingleChannel = false;
  
@@ -182,7 +182,7 @@ index 0000000..0000000 100644
              if (TextUtils.isEmpty(jsonString)) {
                  args = null;
                  return;
-@@ -675,6 +679,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -672,6 +676,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
              nativePtr = RLottieNative.createFromRawJson(jsonString, metaData, args.colorReplacement, layerColors);
          }
  
@@ -193,7 +193,7 @@ index 0000000..0000000 100644
          if (isSingleChannel) {
              setColorFilter(new PorterDuffColorFilter(Color.WHITE, PorterDuff.Mode.SRC_IN));
          }
-@@ -684,6 +692,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -681,6 +689,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
          }
      }
  
@@ -208,7 +208,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -29,7 +29,9 @@ import android.content.BroadcastReceiver;
+@@ -31,7 +31,9 @@ import android.content.BroadcastReceiver;
  import android.content.Intent;
  import android.content.IntentFilter;
  import android.content.SharedPreferences;
@@ -218,7 +218,7 @@ index 0000000..0000000 100644
  import android.database.Cursor;
  import android.animation.ObjectAnimator;
  import android.graphics.drawable.Drawable;
-@@ -400,6 +402,20 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -402,6 +404,20 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
      private FrameMetricsOverlayView frameMetricsOverlayView;
      // private RefreshRateController refreshRateController;
  

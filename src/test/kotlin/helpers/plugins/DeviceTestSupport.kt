@@ -38,9 +38,19 @@ import org.telegram.messenger.NotificationCenter
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.RequestDelegate
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.TLGen_Chat_channel
+import org.telegram.tlgen.TLGen_Chat_chat
+import org.telegram.tlgen.TLGen_Peer
+import org.telegram.tlgen.TLGen_Peer_peerChannel
+import org.telegram.tlgen.TLGen_Peer_peerUser
+import org.telegram.tlgen.TLGen_Update
+import org.telegram.tlgen.TLGen_Update_updateNewMessage
+import org.telegram.tlgen.TLGen_Updates
+import org.telegram.tlgen.TLGen_Updates_updates
+import org.telegram.tlgen.TLGen_User_user
 
 /** the app's own singletons, so what a test changed has to be changed back */
 fun resetBridge() {
@@ -64,6 +74,9 @@ fun resetBridge() {
     JvmFixture.callbackEntered = null
     JvmFixture.callbackRelease = null
     JvmFixture.sharedHookCalls.set(0)
+    onStorage {}
+    flushUi()
+    onStorage {}
     flushUi()
     clearPluginObservers()
     setInstalledPlugins(emptyList())
@@ -229,7 +242,7 @@ fun connections(account: Int = 0): RecordingConnectionsManager = RecordingConnec
 fun advanceBy(millis: Long) = TestQueues.advanceBy(millis)
 
 fun sendThroughPlugins(
-    request: TLObject,
+    request: TLMethod<*>,
     token: Int = 11,
     account: Int = 0,
     onDone: RequestDelegate? = RequestDelegate { _, _ -> },
@@ -527,21 +540,21 @@ fun assertOracleExact(lines: List<String>, done: String, count: Int) {
 fun testAsset(name: String): ByteArray =
     InstrumentationRegistry.getInstrumentation().context.assets.open("inu/$name").use { it.readBytes() }
 
-fun deliverUpdates(updates: TLRPC.Updates, account: Int = 0, fromQueue: Boolean = false): Boolean =
+fun deliverUpdates(updates: TLGen_Updates, account: Int = 0, fromQueue: Boolean = false): Boolean =
     PluginUpdates.onUpdates(TestApp.updatesController(account), updates, account, fromQueue)
 
-fun applied(account: Int = 0): List<TLRPC.Updates> = TestApp.updatesController(account).processed
+fun applied(account: Int = 0): List<TLGen_Updates> = TestApp.updatesController(account).processed
 
 class DifferenceRun(
     val newMessages: MutableList<TLRPC.Message>,
-    val otherUpdates: MutableList<TLRPC.Update>,
+    val otherUpdates: MutableList<TLGen_Update>,
 ) {
     var applied = 0
 }
 
 fun deliverDifference(
     newMessages: List<TLRPC.Message> = emptyList(),
-    otherUpdates: List<TLRPC.Update> = emptyList(),
+    otherUpdates: List<TLGen_Update> = emptyList(),
     account: Int = 0,
 ): DifferenceRun {
     val run = DifferenceRun(ArrayList(newMessages), ArrayList(otherUpdates))
@@ -554,9 +567,9 @@ fun deliverDifference(
     return run
 }
 
-fun peerUser(id: Long): TLRPC.TL_peerUser = TLRPC.TL_peerUser().apply { user_id = id }
+fun peerUser(id: Long): TLGen_Peer_peerUser = TLGen_Peer_peerUser().apply { user_id = id }
 
-fun peerChannel(id: Long): TLRPC.TL_peerChannel = TLRPC.TL_peerChannel().apply { channel_id = id }
+fun peerChannel(id: Long): TLGen_Peer_peerChannel = TLGen_Peer_peerChannel().apply { channel_id = id }
 
 /** stock `readParams` leaves flags in sync with fields; a hand-built object has to catch up */
 fun <T : TLObject> T.synced(): T = apply { TlReflect.syncFlags(this) }
@@ -568,7 +581,7 @@ fun serviceMessage(text: String, id: Int = 1): TLRPC.TL_message = TLRPC.TL_messa
     peer_id = peerUser(100L)
 }.synced()
 
-fun user(id: Long, username: String? = null): TLRPC.TL_user = TLRPC.TL_user().apply {
+fun user(id: Long, username: String? = null): TLGen_User_user = TLGen_User_user().apply {
     this.id = id
     this.username = username
     // stock writes the display name into a service message preview
@@ -576,14 +589,14 @@ fun user(id: Long, username: String? = null): TLRPC.TL_user = TLRPC.TL_user().ap
     access_hash = id * 10
 }
 
-fun broadcast(id: Long, username: String? = null): TLRPC.TL_channel = TLRPC.TL_channel().apply {
+fun broadcast(id: Long, username: String? = null): TLGen_Chat_channel = TLGen_Chat_channel().apply {
     this.id = id
     this.username = username
     access_hash = id * 10
     broadcast = true
 }
 
-fun basicGroup(id: Long): TLRPC.TL_chat = TLRPC.TL_chat().apply { this.id = id }
+fun basicGroup(id: Long): TLGen_Chat_chat = TLGen_Chat_chat().apply { this.id = id }
 
 fun withMedia(id: Int = 4242): TLRPC.TL_message = TLRPC.TL_message().apply {
     this.id = id
@@ -600,8 +613,8 @@ fun withMedia(id: Int = 4242): TLRPC.TL_message = TLRPC.TL_message().apply {
     media = TLRPC.TL_messageMediaDocument().apply { this.document = document }.synced()
 }.synced()
 
-fun newMessage(id: Int, peer: TLRPC.Peer = peerUser(7L), text: String = "m$id"): TL_update.TL_updateNewMessage =
-    TL_update.TL_updateNewMessage().apply {
+fun newMessage(id: Int, peer: TLGen_Peer = peerUser(7L), text: String = "m$id"): TLGen_Update_updateNewMessage =
+    TLGen_Update_updateNewMessage().apply {
         message = TLRPC.TL_message().apply {
             this.id = id
             peer_id = peer
@@ -609,8 +622,8 @@ fun newMessage(id: Int, peer: TLRPC.Peer = peerUser(7L), text: String = "m$id"):
         }.synced()
     }
 
-fun createUpdatesBatch(vararg updates: TLRPC.Update): TLRPC.TL_updates =
-    TLRPC.TL_updates().apply { this.updates = ArrayList(updates.toList()) }
+fun createUpdatesBatch(vararg updates: TLGen_Update): TLGen_Updates_updates =
+    TLGen_Updates_updates().apply { this.updates = ArrayList(updates.toList()) }
 
 fun write(
     plugin: Plugin,
@@ -622,7 +635,7 @@ fun write(
 ): String? = plugin.js.listener!!.accountWrite(account, requestId, op, arg.toString(), values)
 
 /** the harness does not replace stock's storage queue */
-private fun onStorage(block: (SQLiteDatabase) -> Unit) {
+internal fun onStorage(block: (SQLiteDatabase) -> Unit) {
     val storage = MessagesStorage.getInstance(0)
     val latch = CountDownLatch(1)
     var failure: Throwable? = null

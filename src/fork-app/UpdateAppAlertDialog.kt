@@ -12,12 +12,12 @@ import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.messenger.RichMessageLayout
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_help_AppUpdate_appUpdate
 import org.telegram.ui.ActionBar.Theme
 
 class UpdateAppAlertDialog(
     context: Context,
-    appUpdate: TLRPC.TL_help_appUpdate,
+    appUpdate: TLGen_help_AppUpdate_appUpdate,
     accountNum: Int,
 ) : ChangelogSheet(
     context,
@@ -37,7 +37,7 @@ class UpdateAppAlertDialog(
     }
 
     private companion object {
-        fun createRows(context: Context, appUpdate: TLRPC.TL_help_appUpdate, accountNum: Int): List<View> {
+        fun createRows(context: Context, appUpdate: TLGen_help_AppUpdate_appUpdate, accountNum: Int): List<View> {
             val rows = ArrayList<View>()
 
             rows.add(TextView(context).apply {

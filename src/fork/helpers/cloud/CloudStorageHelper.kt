@@ -5,8 +5,8 @@ import com.google.gson.reflect.TypeToken
 import org.telegram.messenger.AccountInstance
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.Utilities
-import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_bots
+import org.telegram.tlgen.TLGen_DataJSON
+import org.telegram.tlgen.TLMethod_bots_invokeWebViewCustomMethod
 import desu.inugram.helpers.WebAppHelper
 
 // per-user key/value storage backed by the helper bot's webview cloud storage.
@@ -77,17 +77,17 @@ object CloudStorageHelper {
             }
             return
         }
-        val req = TL_bots.invokeWebViewCustomMethod()
+        val req = TLMethod_bots_invokeWebViewCustomMethod()
         req.bot = acc.messagesController.getInputUser(bot)
         req.custom_method = method
-        req.params = TLRPC.TL_dataJSON()
+        req.params = TLGen_DataJSON()
         req.params.data = data
         acc.connectionsManager.sendRequest(req) { res, error ->
             AndroidUtilities.runOnUIThread {
                 if (callback == null) return@runOnUIThread
                 when {
                     error != null -> callback.run(null, error.text)
-                    res is TLRPC.TL_dataJSON -> callback.run(res.data, null)
+                    res is TLGen_DataJSON -> callback.run(res.data, null)
                     else -> callback.run(null, null)
                 }
             }

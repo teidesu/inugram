@@ -244,8 +244,14 @@ object PluginFetch : SessionResource {
     }
 
     private fun getOrigin(url: String): Triple<String, String, Int> {
-        val parsed = URI(url).toURL()
-        return Triple(parsed.protocol.lowercase(), parsed.host.lowercase(), parsed.port.takeIf { it != -1 } ?: parsed.defaultPort)
+        val parsed = URI(url)
+        val scheme = parsed.scheme?.lowercase().orEmpty()
+        val defaultPort = when (scheme) {
+            "http" -> 80
+            "https" -> 443
+            else -> -1
+        }
+        return Triple(scheme, parsed.host?.lowercase().orEmpty(), parsed.port.takeIf { it != -1 } ?: defaultPort)
     }
 
     private fun aborted(): Outcome.Refused = Outcome.Refused(refuse("aborted", "fetch: the request was aborted"))

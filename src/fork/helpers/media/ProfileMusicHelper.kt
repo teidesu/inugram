@@ -15,6 +15,8 @@ import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_InputDocument_inputDocument
+import org.telegram.tlgen.TLMethod_account_saveMusic
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.Components.BulletinFactory
 
@@ -44,9 +46,9 @@ object ProfileMusicHelper {
         canRefresh: Boolean,
     ) {
         val account = fragment.currentAccount
-        val req = TLRPC.TL_account_saveMusic().apply {
+        val req = TLMethod_account_saveMusic().apply {
             unsave = !save
-            id = TLRPC.TL_inputDocument().apply {
+            id = TLGen_InputDocument_inputDocument().apply {
                 id = document.id
                 access_hash = document.access_hash
                 file_reference = document.file_reference ?: ByteArray(0)

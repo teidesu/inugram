@@ -16,9 +16,44 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.TLGen_InputChannel
+import org.telegram.tlgen.TLGen_InputPeer
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerChannel
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerChannelFromMessage
+import org.telegram.tlgen.TLGen_InputReplyTo
+import org.telegram.tlgen.TLGen_InputReplyTo_inputReplyToMessage
+import org.telegram.tlgen.TLGen_Peer_peerUser
+import org.telegram.tlgen.TLGen_SendMessageAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageCancelAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageChooseContactAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageChooseStickerAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageRecordAudioAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageRecordVideoAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageTypingAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageUploadAudioAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageUploadDocumentAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageUploadPhotoAction
+import org.telegram.tlgen.TLGen_SendMessageAction_sendMessageUploadVideoAction
+import org.telegram.tlgen.TLGen_Update
+import org.telegram.tlgen.TLGen_Update_updateEditChannelMessage
+import org.telegram.tlgen.TLGen_Update_updateEditMessage
+import org.telegram.tlgen.TLGen_Update_updateNewChannelMessage
+import org.telegram.tlgen.TLGen_Update_updateNewMessage
+import org.telegram.tlgen.TLGen_Updates
+import org.telegram.tlgen.TLGen_Updates_updateShortSentMessage
+import org.telegram.tlgen.TLMethod_channels_deleteMessages
+import org.telegram.tlgen.TLMethod_channels_readHistory
+import org.telegram.tlgen.TLMethod_messages_deleteMessages
+import org.telegram.tlgen.TLMethod_messages_editMessage
+import org.telegram.tlgen.TLMethod_messages_forwardMessages
+import org.telegram.tlgen.TLMethod_messages_readDiscussion
+import org.telegram.tlgen.TLMethod_messages_readHistory
+import org.telegram.tlgen.TLMethod_messages_saveDraft
+import org.telegram.tlgen.TLMethod_messages_sendReaction
+import org.telegram.tlgen.TLMethod_messages_setTyping
 
 /** results are read-only: sent messages become app-owned once `processUpdates` applies them */
 object PluginWrites {
@@ -92,7 +127,7 @@ object PluginWrites {
      * subclass. Missing it picks the `messages.*` rpc, addressing the user's own message-id space.
      */
     private fun isChannelPeer(peer: TLObject): Boolean =
-        peer is TLRPC.TL_inputPeerChannel || peer is TLRPC.TL_inputPeerChannelFromMessage
+        peer is TLGen_InputPeer_inputPeerChannel || peer is TLGen_InputPeer_inputPeerChannelFromMessage
 
     internal class Call(
         session: PluginSession,
@@ -115,14 +150,14 @@ object PluginWrites {
      * bypass lease, or a rewriting plugin and a sending plugin loop. The delegate runs on
      * [Utilities.stageQueue], the only queue `processUpdates` may run on.
      */
-    internal fun send(call: AccountCall, request: TLObject, produce: (TLObject?) -> String): String? {
+    internal fun send(call: AccountCall, request: TLMethod<*>, produce: (TLObject?) -> String): String? {
         // stock call sites set optional flag bits by hand; `serializeToStream` recomputes only the boolean ones
         TlReflect.syncFlagsDeep(request)
         val flags = ConnectionsManager.RequestFlagFailOnServerErrors
         PluginRpc.sendWithoutInterceptors(call.accountId, request, flags) { response, error ->
             // stageQueue frees the response when this returns, before [answer]'s runnable reads it
             response?.disableFree = true
-            if (response is TLRPC.Updates) {
+            if (response is TLGen_Updates) {
                 // `processUpdates` removes the applied entries from this list
                 val sent = ArrayList(response.updates)
                 try {
@@ -172,7 +207,7 @@ object PluginWrites {
 
     private fun sendMessageRequest(call: Call): String? {
         val request = TLRPC.TL_messages_sendMessage()
-        request.peer = call.peer() as TLRPC.InputPeer
+        request.peer = call.peer() as TLGen_InputPeer
         request.message = call.text()
         request.random_id = Utilities.random.nextLong()
         request.silent = call.flag("silent")
@@ -186,8 +221,8 @@ object PluginWrites {
     }
 
     private fun editMessage(call: Call): String? {
-        val request = TLRPC.TL_messages_editMessage()
-        request.peer = call.peer() as TLRPC.InputPeer
+        val request = TLMethod_messages_editMessage()
+        request.peer = call.peer() as TLGen_InputPeer
         request.id = call.int("id")
         request.message = call.text()
         request.no_webpage = call.flag("noWebpage")
@@ -200,13 +235,13 @@ object PluginWrites {
         if (ids.isEmpty()) refuse("invalid-argument", "deleteMessages: no message ids")
         // the peer resolves either way so a secret-chat write is refused before the shape is chosen
         val peer = call.peer()
-        val request: TLObject = if (isChannelPeer(peer)) {
-            TLRPC.TL_channels_deleteMessages().apply {
-                channel = call.peer(kind = PeerSpecs.KIND_CHANNEL) as TLRPC.InputChannel
+        val request: TLMethod<*> = if (isChannelPeer(peer)) {
+            TLMethod_channels_deleteMessages().apply {
+                channel = call.peer(kind = PeerSpecs.KIND_CHANNEL) as TLGen_InputChannel
                 id.addAll(ids)
             }
         } else {
-            TLRPC.TL_messages_deleteMessages().apply {
+            TLMethod_messages_deleteMessages().apply {
                 revoke = call.flag("revoke")
                 id.addAll(ids)
             }
@@ -217,9 +252,9 @@ object PluginWrites {
     private fun forwardMessages(call: Call): String? {
         val ids = call.ids()
         if (ids.isEmpty()) refuse("invalid-argument", "forwardMessages: no message ids")
-        val request = TLRPC.TL_messages_forwardMessages()
-        request.from_peer = call.peer() as TLRPC.InputPeer
-        request.to_peer = writePeer(call.controller, call.accountId, call.json.optString("toPeer")) as TLRPC.InputPeer
+        val request = TLMethod_messages_forwardMessages()
+        request.from_peer = call.peer() as TLGen_InputPeer
+        request.to_peer = writePeer(call.controller, call.accountId, call.json.optString("toPeer")) as TLGen_InputPeer
         request.id.addAll(ids)
         for (unused in ids) request.random_id.add(Utilities.random.nextLong())
         request.silent = call.flag("silent")
@@ -231,8 +266,8 @@ object PluginWrites {
     }
 
     private fun setReaction(call: Call): String? {
-        val request = TLRPC.TL_messages_sendReaction()
-        request.peer = call.peer() as TLRPC.InputPeer
+        val request = TLMethod_messages_sendReaction()
+        request.peer = call.peer() as TLGen_InputPeer
         request.msg_id = call.int("id")
         request.big = call.flag("big")
         val reactions = call.json.optJSONArray("reactions") ?: JSONArray()
@@ -248,21 +283,21 @@ object PluginWrites {
     }
 
     private fun readHistory(call: Call): String? {
-        val peer = call.peer() as TLRPC.InputPeer
+        val peer = call.peer() as TLGen_InputPeer
         val maxId = call.int("maxId")
         val topicId = call.int("topicId")
         // the rpc the app sends when a forum topic scrolls to the bottom
-        val request: TLObject = when {
-            topicId > 0 -> TLRPC.TL_messages_readDiscussion().apply {
+        val request: TLMethod<*> = when {
+            topicId > 0 -> TLMethod_messages_readDiscussion().apply {
                 this.peer = peer
                 msg_id = topicId
                 read_max_id = maxId
             }
-            isChannelPeer(peer) -> TLRPC.TL_channels_readHistory().apply {
-                channel = call.peer(kind = PeerSpecs.KIND_CHANNEL) as TLRPC.InputChannel
+            isChannelPeer(peer) -> TLMethod_channels_readHistory().apply {
+                channel = call.peer(kind = PeerSpecs.KIND_CHANNEL) as TLGen_InputChannel
                 max_id = maxId
             }
-            else -> TLRPC.TL_messages_readHistory().apply {
+            else -> TLMethod_messages_readHistory().apply {
                 this.peer = peer
                 max_id = maxId
             }
@@ -271,16 +306,16 @@ object PluginWrites {
     }
 
     private fun sendTyping(call: Call): String? {
-        val request = TLRPC.TL_messages_setTyping()
-        request.peer = call.peer() as TLRPC.InputPeer
+        val request = TLMethod_messages_setTyping()
+        request.peer = call.peer() as TLGen_InputPeer
         request.top_msg_id = call.int("topicId")
         request.action = typingAction(call.json.optString("action"))
         return send(call, request) { PluginWire.encodeNull() }
     }
 
     private fun setDraft(call: Call): String? {
-        val request = TLRPC.TL_messages_saveDraft()
-        request.peer = call.peer() as TLRPC.InputPeer
+        val request = TLMethod_messages_saveDraft()
+        request.peer = call.peer() as TLGen_InputPeer
         request.message = call.text()
         request.entities = readEntities(call.json)
         request.reply_to = replyTo(call)
@@ -288,34 +323,34 @@ object PluginWrites {
     }
 
     /** keep in step with `TYPING_ACTIONS` in `writes.js` */
-    private fun typingAction(name: String): TLRPC.SendMessageAction = when (name) {
-        "typing" -> TLRPC.TL_sendMessageTypingAction()
-        "cancel" -> TLRPC.TL_sendMessageCancelAction()
-        "recordVideo" -> TLRPC.TL_sendMessageRecordVideoAction()
-        "uploadVideo" -> TLRPC.TL_sendMessageUploadVideoAction()
-        "recordVoice" -> TLRPC.TL_sendMessageRecordAudioAction()
-        "uploadVoice" -> TLRPC.TL_sendMessageUploadAudioAction()
-        "uploadPhoto" -> TLRPC.TL_sendMessageUploadPhotoAction()
-        "uploadDocument" -> TLRPC.TL_sendMessageUploadDocumentAction()
-        "chooseSticker" -> TLRPC.TL_sendMessageChooseStickerAction()
-        "chooseContact" -> TLRPC.TL_sendMessageChooseContactAction()
+    private fun typingAction(name: String): TLGen_SendMessageAction = when (name) {
+        "typing" -> TLGen_SendMessageAction_sendMessageTypingAction()
+        "cancel" -> TLGen_SendMessageAction_sendMessageCancelAction()
+        "recordVideo" -> TLGen_SendMessageAction_sendMessageRecordVideoAction()
+        "uploadVideo" -> TLGen_SendMessageAction_sendMessageUploadVideoAction()
+        "recordVoice" -> TLGen_SendMessageAction_sendMessageRecordAudioAction()
+        "uploadVoice" -> TLGen_SendMessageAction_sendMessageUploadAudioAction()
+        "uploadPhoto" -> TLGen_SendMessageAction_sendMessageUploadPhotoAction()
+        "uploadDocument" -> TLGen_SendMessageAction_sendMessageUploadDocumentAction()
+        "chooseSticker" -> TLGen_SendMessageAction_sendMessageChooseStickerAction()
+        "chooseContact" -> TLGen_SendMessageAction_sendMessageChooseContactAction()
         else -> refuse("invalid-argument", "sendTyping: unknown action '$name'")
     }
 
-    internal fun replyTo(call: Call): TLRPC.InputReplyTo? {
+    internal fun replyTo(call: Call): TLGen_InputReplyTo? {
         val message = call.int("replyTo")
         val topic = call.int("topicId")
         if (message == 0 && topic == 0) return null
-        return TLRPC.TL_inputReplyToMessage().apply {
+        return TLGen_InputReplyTo_inputReplyToMessage().apply {
             // a topic post with no reply of its own replies to the topic's root, which is what lands it in the topic
             reply_to_msg_id = if (message != 0) message else topic
             top_msg_id = topic
         }
     }
 
-    internal fun sendAs(call: Call): TLRPC.InputPeer? {
+    internal fun sendAs(call: Call): TLGen_InputPeer? {
         if (call.json.isNull("sendAs")) return null
-        return writePeer(call.controller, call.accountId, call.json.optString("sendAs")) as TLRPC.InputPeer
+        return writePeer(call.controller, call.accountId, call.json.optString("sendAs")) as TLGen_InputPeer
     }
 
     internal fun readEntities(json: JSONObject): ArrayList<TLRPC.MessageEntity> {
@@ -334,8 +369,8 @@ object PluginWrites {
     internal fun messageWire(call: Call, response: TLObject?, randomId: Long, text: String): String {
         val handles = call.session.tl
         val message = when (response) {
-            is TLRPC.TL_updateShortSentMessage -> shortSentMessage(call, response, randomId, text)
-            is TLRPC.Updates -> response.updates.firstNotNullOfOrNull { extractUpdateMessage(it) }
+            is TLGen_Updates_updateShortSentMessage -> shortSentMessage(call, response, randomId, text)
+            is TLGen_Updates -> response.updates.firstNotNullOfOrNull { extractUpdateMessage(it) }
             else -> null
         }
         // `Promise<Message>`: no message is a failure, not a null
@@ -345,21 +380,21 @@ object PluginWrites {
 
     internal fun messagesWire(call: Call, response: TLObject?): String {
         val handles = call.session.tl
-        val updates = (response as? TLRPC.Updates)?.updates ?: return ""
+        val updates = (response as? TLGen_Updates)?.updates ?: return ""
         return PluginReads.mintEach(handles, updates.mapNotNull { extractUpdateMessage(it) })
     }
 
-    private fun extractUpdateMessage(update: TLRPC.Update): TLRPC.Message? = when (update) {
-        is TL_update.TL_updateNewMessage -> update.message
-        is TL_update.TL_updateNewChannelMessage -> update.message
-        is TL_update.TL_updateEditMessage -> update.message
-        is TL_update.TL_updateEditChannelMessage -> update.message
+    private fun extractUpdateMessage(update: TLGen_Update): TLRPC.Message? = when (update) {
+        is TLGen_Update_updateNewMessage -> update.message
+        is TLGen_Update_updateNewChannelMessage -> update.message
+        is TLGen_Update_updateEditMessage -> update.message
+        is TLGen_Update_updateEditChannelMessage -> update.message
         else -> null
     }
 
     private fun shortSentMessage(
         call: Call,
-        sent: TLRPC.TL_updateShortSentMessage,
+        sent: TLGen_Updates_updateShortSentMessage,
         randomId: Long,
         text: String,
     ): TLRPC.Message {
@@ -373,7 +408,7 @@ object PluginWrites {
         message.ttl_period = sent.ttl_period
         message.out = true
         message.random_id = randomId
-        message.from_id = TLRPC.TL_peerUser().apply { user_id = UserConfig.getInstance(call.accountId).getClientUserId() }
+        message.from_id = TLGen_Peer_peerUser().apply { user_id = UserConfig.getInstance(call.accountId).getClientUserId() }
         message.peer_id = call.controller.getPeer(dialogId)
         message.dialog_id = dialogId
         TlReflect.syncFlags(message)

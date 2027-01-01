@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
-@@ -510,6 +510,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -508,6 +508,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
      private boolean loadingUsers;
      private LongSparseArray<TLRPC.ChatParticipant> participantsMap = new LongSparseArray<>();
      private boolean usersEndReached;
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  
      private long banFromGroup;
      private float backwardTransitionFromExtraHeight;
-@@ -8505,10 +8506,56 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -8150,10 +8151,56 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              loadingUsers = false;
              saveScrollPosition();
              updateListAnimated(true);
@@ -51,15 +51,15 @@ index 0000000..0000000 100644
 +            return;
 +        }
 +        inu_loadingSelfParticipant = true;
-+        final TLRPC.TL_channels_getParticipant req = new TLRPC.TL_channels_getParticipant();
++        final TLMethod_channels_getParticipant req = new TLMethod_channels_getParticipant();
 +        req.channel = getMessagesController().getInputChannel(chatId);
 +        req.participant = getMessagesController().getInputPeer(selfId);
 +        final int reqId = getConnectionsManager().sendRequest(req, (response, error) -> AndroidUtilities.runOnUIThread(() -> {
 +            inu_loadingSelfParticipant = false;
-+            if (!(response instanceof TLRPC.TL_channels_channelParticipant) || participantsMap == null) {
++            if (!(response instanceof TLGen_channels_ChannelParticipant) || participantsMap == null) {
 +                return;
 +            }
-+            final TLRPC.TL_channels_channelParticipant res = (TLRPC.TL_channels_channelParticipant) response;
++            final TLGen_channels_ChannelParticipant res = (TLGen_channels_ChannelParticipant) response;
 +            getMessagesController().putUsers(res.users, false);
 +            getMessagesController().putChats(res.chats, false);
 +            final TLRPC.TL_chatChannelParticipant participant = new TLRPC.TL_chatChannelParticipant();
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
      private AnimatorSet headerAnimatorSet;
      private AnimatorSet headerShadowAnimatorSet;
      private float mediaHeaderAnimationProgress;
-@@ -10201,6 +10248,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+@@ -9811,6 +9858,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                  if (currentChat.megagroup && (loadChannelParticipants || !byChannelUsers)) {
                      getChannelParticipants(true);
                  }

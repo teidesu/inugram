@@ -3,37 +3,39 @@ package desu.inugram.helpers.chat
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
 import org.telegram.tgnet.SerializedData
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_BotInlineMessage_botInlineMessageMediaAuto
+import org.telegram.tlgen.TLGen_BotInlineMessage_botInlineMessageMediaInvoice
+import org.telegram.tlgen.TLGen_BotInlineResult
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.ItemOptions
 import java.util.function.Consumer
 
 object InlineResultHelper {
-    private fun canSendWithoutVia(result: TLRPC.BotInlineResult): Boolean {
+    private fun canSendWithoutVia(result: TLGen_BotInlineResult): Boolean {
         val message = result.send_message ?: return false
-        if (message is TLRPC.TL_botInlineMessageMediaInvoice) return false
-        return !(message is TLRPC.TL_botInlineMessageMediaAuto && result.type == "game")
+        if (message is TLGen_BotInlineMessage_botInlineMessageMediaInvoice) return false
+        return !(message is TLGen_BotInlineMessage_botInlineMessageMediaAuto && result.type == "game")
     }
 
-    private fun hasButtons(result: TLRPC.BotInlineResult) = result.send_message?.reply_markup != null
+    private fun hasButtons(result: TLGen_BotInlineResult) = result.send_message?.reply_markup != null
 
     // users can't send reply markup, and the cached result must stay intact for regular inline sends
     @JvmStatic
-    fun copyWithoutButtons(result: TLRPC.BotInlineResult): TLRPC.BotInlineResult {
+    fun copyWithoutButtons(result: TLGen_BotInlineResult): TLGen_BotInlineResult {
         if (!hasButtons(result)) return result
         val data = SerializedData(result.objectSize)
         result.serializeToStream(data)
         val stream = SerializedData(data.toByteArray())
         data.cleanup()
-        val copy = TLRPC.BotInlineResult.TLdeserialize(stream, stream.readInt32(false), false)
+        val copy = TLGen_BotInlineResult.TLdeserialize(stream, stream.readInt32(false), false)
         stream.cleanup()
         copy.send_message.reply_markup = null
         return copy
     }
 
     @JvmStatic
-    fun maybeConfirmSendWithoutVia(activity: ChatActivity, result: TLRPC.BotInlineResult, restricted: Boolean, send: Runnable): Boolean {
+    fun maybeConfirmSendWithoutVia(activity: ChatActivity, result: TLGen_BotInlineResult, restricted: Boolean, send: Runnable): Boolean {
         if (!canSendWithoutVia(result)) return false
         val ctx = activity.parentActivity ?: return false
         val message = StringBuilder(LocaleController.getString(if (restricted) R.string.InuSendWithoutViaRestrictedConfirm else R.string.InuSendWithoutViaConfirm))
@@ -52,7 +54,7 @@ object InlineResultHelper {
     }
 
     @JvmStatic
-    fun addSendWithoutViaItem(options: ItemOptions, result: TLRPC.BotInlineResult, checked: Boolean, onToggle: Consumer<Boolean>) {
+    fun addSendWithoutViaItem(options: ItemOptions, result: TLGen_BotInlineResult, checked: Boolean, onToggle: Consumer<Boolean>) {
         if (!canSendWithoutVia(result)) return
         var isChecked = checked
         val item = options.addChecked()

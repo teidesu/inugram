@@ -1,7 +1,7 @@
 package desu.inugram.helpers.dialogs
 
 import desu.inugram.InuConfig
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_help_PromoData_promoData
 
 object SuggestionFilter {
     private val hiddenByFlag: Map<String, InuConfig.BoolItem> = mapOf(
@@ -18,7 +18,7 @@ object SuggestionFilter {
     )
 
     @JvmStatic
-    fun filterPromoData(res: TLRPC.TL_help_promoData) {
+    fun filterPromoData(res: TLGen_help_PromoData_promoData) {
         res.pending_suggestions.removeAll { hiddenByFlag[it]?.value == true }
         if (InuConfig.HIDE_SUGGESTION_CUSTOM.value) {
             res.custom_pending_suggestion = null

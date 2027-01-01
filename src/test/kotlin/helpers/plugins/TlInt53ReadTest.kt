@@ -11,7 +11,8 @@ import kotlin.test.assertTrue
 import org.json.JSONArray
 import org.junit.Before
 import org.junit.Test
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_ChatFull_channelFull
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerUser
 
 class TlInt53ReadTest {
     private val POLICY = TlFilter.Policy(takeover = false, drafts = true)
@@ -19,12 +20,12 @@ class TlInt53ReadTest {
     @Before
     fun setUp() = resetBridge()
 
-    private fun inputPeer(): TLRPC.TL_inputPeerUser = TLRPC.TL_inputPeerUser().apply {
+    private fun inputPeer(): TLGen_InputPeer_inputPeerUser = TLGen_InputPeer_inputPeerUser().apply {
         user_id = 5_000_000_001L
         access_hash = Long.MIN_VALUE
     }.synced()
 
-    private fun channelFull(): TLRPC.TL_channelFull = TLRPC.TL_channelFull().apply {
+    private fun channelFull(): TLGen_ChatFull_channelFull = TLGen_ChatFull_channelFull().apply {
         id = 1_000_000_007L
         recent_requesters.add(5_000_000_001L)
         recent_requesters.add(42L)

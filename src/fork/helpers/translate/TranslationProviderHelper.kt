@@ -14,11 +14,16 @@ import org.telegram.messenger.MessageObject
 import org.telegram.messenger.TranslateController
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.Utilities
+import org.telegram.tgnet.InputSerializedData
 import org.telegram.tgnet.RequestDelegate
 import org.telegram.tgnet.RequestDelegateTimestamp
+import org.telegram.tgnet.TLMethod
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_iv
+import org.telegram.tlgen.TLGen_RichMessage
+import org.telegram.tlgen.TLGen_messages_TranslatedRichMessage
+import org.telegram.tlgen.TLGen_messages_TranslatedText
+import org.telegram.tlgen.TLMethod_messages_translateText
 import org.telegram.ui.NewsTranslator
 
 /**
@@ -39,10 +44,14 @@ object TranslationProviderHelper {
     // #endif
 
     private class RichTranslationRequest(
-        val messages: List<TL_iv.RichMessage>,
+        val messages: List<TLGen_RichMessage>,
         val languages: List<String?>,
         val toLanguage: String,
-    ) : TLObject()
+    ) : TLMethod<TLObject>() {
+        override fun getName(): String = "translateRichMessage"
+
+        override fun deserializeResponseT(stream: InputSerializedData, constructor: Int, exception: Boolean): TLObject? = null
+    }
 
     @JvmStatic
     fun setSourceLanguage(text: TLRPC.TL_textWithEntities, language: String?) {
@@ -61,11 +70,11 @@ object TranslationProviderHelper {
     }
 
     @JvmStatic
-    fun createRichRequest(message: TL_iv.RichMessage, language: String?, toLanguage: String): TLObject =
+    fun createRichRequest(message: TLGen_RichMessage, language: String?, toLanguage: String): TLMethod<*> =
         RichTranslationRequest(listOf(message), listOf(language), toLanguage)
 
     @JvmStatic
-    fun createRichRequest(messages: List<MessageObject>, toLanguage: String): TLObject =
+    fun createRichRequest(messages: List<MessageObject>, toLanguage: String): TLMethod<*> =
         RichTranslationRequest(
             messages.map { it.messageOwner.rich_message },
             messages.map { it.messageOwner.originalLanguage },
@@ -100,7 +109,7 @@ object TranslationProviderHelper {
         messages: List<TLRPC.Message>,
         getLanguage: (TLRPC.Message) -> String?,
         toLanguage: String,
-    ) = TLRPC.TL_messages_translateText().apply {
+    ) = TLMethod_messages_translateText().apply {
         flags = flags or 2
         for (message in messages) {
             val source = TLRPC.TL_textWithEntities()
@@ -117,7 +126,7 @@ object TranslationProviderHelper {
     fun maybeTranslate(
         account: Int,
         token: Int,
-        request: TLObject,
+        request: TLMethod<*>,
         onComplete: RequestDelegate?,
         onCompleteTimestamp: RequestDelegateTimestamp?,
     ): Boolean {
@@ -146,7 +155,7 @@ object TranslationProviderHelper {
         val toLanguage: String
         val createResponse: (List<TLRPC.TL_textWithEntities>) -> TLObject?
         when (request) {
-            is TLRPC.TL_messages_translateText -> {
+            is TLMethod_messages_translateText -> {
                 if (request.text.isEmpty()) {
                     PluginLog.HOST.w("translation", "a translation by message id cannot reach a translation provider")
                     complete(null, createError("TRANSLATION_PROVIDER_NEEDS_TEXT"))
@@ -156,7 +165,7 @@ object TranslationProviderHelper {
                 from = request.text.map { sourceLanguages[it] }
                 tone = request.tone
                 toLanguage = request.to_lang
-                createResponse = { TLRPC.TL_messages_translateResult().apply { result = ArrayList(it) } }
+                createResponse = { TLGen_messages_TranslatedText().apply { result = ArrayList(it) } }
             }
             is RichTranslationRequest -> {
                 val translator = RichMessageTranslator.create(account, request.messages, request.languages)
@@ -165,7 +174,7 @@ object TranslationProviderHelper {
                     return true
                 }
                 if (translator.texts.isEmpty()) {
-                    complete(TLRPC.TL_messages_translatedRichMessage().apply { result = translator.messages }, null)
+                    complete(TLGen_messages_TranslatedRichMessage().apply { result = translator.messages }, null)
                     return true
                 }
                 texts = translator.texts
@@ -174,7 +183,7 @@ object TranslationProviderHelper {
                 toLanguage = request.toLanguage
                 createResponse = { translated ->
                     translator.apply(translated)?.let { messages ->
-                        TLRPC.TL_messages_translatedRichMessage().apply { result = messages }
+                        TLGen_messages_TranslatedRichMessage().apply { result = messages }
                     }
                 }
             }

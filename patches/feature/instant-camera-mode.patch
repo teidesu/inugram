@@ -4,16 +4,16 @@ Date: Thu, 9 Apr 2026 04:55:09 +0300
 Subject: customizable instant camera in attach alert (stock/static/fab/tab)
 
 ---
- .../ui/Components/ChatAttachAlert.java        | 33 ++++++++++--
- .../ChatAttachAlertPhotoLayout.java           | 53 ++++++++++++++-----
+ .../ui/Components/ChatAttachAlert.java        | 33 +++++++++++--
+ .../ChatAttachAlertPhotoLayout.java           | 48 ++++++++++++++-----
  .../ui/Components/glass/GlassTabView.java     |  1 +
- 3 files changed, 68 insertions(+), 19 deletions(-)
+ 3 files changed, 65 insertions(+), 17 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlert.java
-@@ -200,6 +200,7 @@ import me.vkryl.core.BitwiseUtils;
+@@ -201,6 +201,7 @@ import me.vkryl.core.BitwiseUtils;
  
  public class ChatAttachAlert extends AttachSheetDialog implements NotificationCenter.NotificationCenterDelegate, BottomSheet.BottomSheetDelegateInterface, FactorAnimator.Target {
  
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
      public static final int LAYOUT_TYPE_PHOTO = 1;
      public static final int LAYOUT_TYPE_MUSIC = 3;
      public static final int LAYOUT_TYPE_DOCUMENTS = 4;
-@@ -1385,7 +1386,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -1386,7 +1387,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
      private BottomSheet scheduleDatePicker;
      public boolean allowLivePhotos = false;
  
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
      private ChatAttachAlertContactsLayout contactsLayout;
      private ChatAttachAlertAudioLayout audioLayout;
      private ChatAttachAlertPollLayout pollLayout;
-@@ -1404,8 +1405,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -1405,8 +1406,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
      // one slot per layout: they all get the lifecycle calls (pause, colors, dismiss, destroy)
      private AttachAlertLayout[] layouts = new AttachAlertLayout[14];
      private LongSparseArray<ChatAttachAlertBotWebViewLayout> botAttachLayouts = new LongSparseArray<>();
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
  
      private BlurredBackgroundDrawable emojiViewChildBg;
      private BlurredBackgroundDrawable captionContainerBg;
-@@ -1554,7 +1555,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -1555,7 +1556,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
      private DecelerateInterpolator decelerateInterpolator = new DecelerateInterpolator();
  
@@ -50,7 +50,7 @@ index 0000000..0000000 100644
      private EmojiView.EmojiViewDelegate emojiViewDelegate;
  
      /** The sheet's geometry of the frame (see computeSheetMetrics); the layouts read it, never compute their own. */
-@@ -2694,6 +2695,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -2695,6 +2696,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          containerView.addView(buttonsRecyclerViewWrapper, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 70, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
          NonIslandHelper.applyChatAttachTabBar(buttonsRecyclerViewWrapper, buttonsRecyclerView, iBlur3FactoryFrostedLiquidGlass, resourcesProvider);
          desu.inugram.helpers.chat.VoiceRecorderHelper.addFab(this, (FrameLayout) containerView, resourcesProvider);
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
          buttonsRecyclerView.setOnItemClickListener((view, position) -> {
              BaseFragment lastFragment = baseFragment;
              if (lastFragment == null) {
-@@ -2835,6 +2837,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -2836,6 +2838,8 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                          layouts[10] = richLayout = new ChatAttachAlertRichLayout(this, getContext(), currentAccount, resourcesProvider);
                      }
                      showLayout(richLayout);
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
                  } else if (view.getTag() instanceof Integer) {
                      delegate.didPressedButton((Integer) view.getTag(), true, true, 0, 0, 0, isCaptionAbove(), false, 0);
                  }
-@@ -2872,6 +2876,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -2873,6 +2877,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              }
          });
          buttonsRecyclerView.setOnItemLongClickListener((view, position) -> {
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
              if (view instanceof AttachBotButton) {
                  AttachBotButton button = (AttachBotButton) view;
                  if (destroyed || button.currentUser == null) {
-@@ -8268,6 +8273,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8269,6 +8274,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          return true;
      }
  
@@ -90,7 +90,7 @@ index 0000000..0000000 100644
      private static boolean checkPhotoAndDocumentsPermission(Context context) {
          if (Build.VERSION.SDK_INT >= 33) {
              return ContextCompat.checkSelfPermission(context, Manifest.permission.READ_MEDIA_IMAGES) == PackageManager.PERMISSION_GRANTED
-@@ -8372,6 +8385,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8373,6 +8386,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
          private Context mContext;
          private int galleryButton;
@@ -98,7 +98,7 @@ index 0000000..0000000 100644
  
          private int attachBotsStartRow;
          private int attachBotsEndRow;
-@@ -8496,10 +8510,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8497,10 +8511,14 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
                      if (position == galleryButton) {
                          attachButton.setTextAndIcon(1, getString(R.string.ChatGallery), GlassTabView.TabAnimation.GALLERY);
                          attachButton.setTag(1);
@@ -114,7 +114,7 @@ index 0000000..0000000 100644
                      } else if (position == documentButton) {
                          attachButton.setTextAndIcon(4, getString(R.string.ChatDocument), GlassTabView.TabAnimation.FILES);
                          attachButton.setTag(4);
-@@ -8594,6 +8612,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8595,6 +8613,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
          public void notifyDataSetChanged() {
              buttonsCount = 0;
              galleryButton = -1;
@@ -122,7 +122,7 @@ index 0000000..0000000 100644
              documentButton = -1;
              moneyButton = -1;
              musicButton = -1;
-@@ -8612,6 +8631,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8613,6 +8632,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
  
              if (isPollAttach) {
                  galleryButton = buttonsCount++;
@@ -130,7 +130,7 @@ index 0000000..0000000 100644
                  if (pollAllowedLayouts == 0 || BitwiseUtils.hasFlag(pollAllowedLayouts, 1 << LAYOUT_TYPE_DOCUMENTS)) {
                      documentButton = buttonsCount++;
                  }
-@@ -8639,11 +8659,13 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+@@ -8640,11 +8660,13 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
              } else if (editingMessageObject != null) {
                  if (editType == EDITMEDIA_TYPE_ANY) {
                      galleryButton = buttonsCount++;
@@ -144,8 +144,8 @@ index 0000000..0000000 100644
                      }
                      if (editType == EDITMEDIA_TYPE_FILE) {
                          documentButton = buttonsCount++;
-@@ -8657,6 +8679,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
-                 TLRPC.Chat chat = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentChat() : null;
+@@ -8658,6 +8680,7 @@ public class ChatAttachAlert extends AttachSheetDialog implements NotificationCe
+                 TLGen_Chat chat = baseFragment instanceof ChatActivity ? ((ChatActivity) baseFragment).getCurrentChat() : null;
                  final boolean paidUser = user != null && ((ChatActivity) baseFragment).getMessagesController().getSendPaidMessagesStars(user.id) > 0;
                  galleryButton = buttonsCount++;
 +                if (desu.inugram.helpers.chat.AttachCameraHelper.hasCameraTab(ChatAttachAlert.this)) inu_cameraButton = buttonsCount++;
@@ -156,7 +156,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAttachAlertPhotoLayout.java
-@@ -145,6 +145,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -155,6 +155,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
      private static final int VIEW_TYPE_AVATAR_CONSTRUCTOR = 4;
      private static final int SHOW_FAST_SCROLL_MIN_COUNT = 30;
      private final boolean needCamera;
@@ -164,8 +164,8 @@ index 0000000..0000000 100644
  
      private RecyclerListView cameraPhotoRecyclerView;
      private LinearLayoutManager cameraPhotoLayoutManager;
-@@ -230,7 +231,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
-     private int itemsPerRow = 3;
+@@ -251,7 +252,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+     private int lastAvailableWidth, lastAvailableHeight;
  
      private boolean deviceHasGoodCamera;
 -    private boolean noCameraPermissions;
@@ -173,7 +173,7 @@ index 0000000..0000000 100644
      private boolean noGalleryPermissions;
      private boolean requestingPermissions;
  
-@@ -436,6 +437,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -457,6 +458,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          @Override
          public void onClose() {
              restoreAfterViewer();
@@ -181,7 +181,7 @@ index 0000000..0000000 100644
              resumeCameraPreview();
              AndroidUtilities.runOnUIThread(()-> setCurrentSpoilerVisible(-1, true), 150);
              onSelectedItemsCountChanged(getSelectedCount());
-@@ -467,9 +469,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -488,9 +490,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                  object.scale = cell.getScale();
                  object.clipBottomAddition = (int) parentAlert.getClipLayoutBottom();
                  cell.showCheck(false);
@@ -193,7 +193,7 @@ index 0000000..0000000 100644
              return null;
          }
  
-@@ -768,6 +772,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -789,6 +793,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          super(alert, context, resourcesProvider);
          this.forceDarkTheme = forceDarkTheme;
          this.needCamera = needCamera;
@@ -201,30 +201,16 @@ index 0000000..0000000 100644
          GalleryStore.getInstance().addListener(galleryListener);
          NotificationCenter.getGlobalInstance().addWeakObserver(this, NotificationCenter.cameraInitied);
          FrameLayout container = alert.getContainer();
-@@ -856,7 +861,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -924,7 +929,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          gridView.getFastScroll().setOutlineProvider(ViewOutlineProvider.BOUNDS);
          gridView.getFastScroll().setClipToOutline(true);
          gridView.getFastScroll().topOffset = parentAlert.getHeaderRowHeight(); // + parentAlert.getSafeInsetTop();
 -        gridView.setAdapter(adapter = new PhotoAttachAdapter(context, needCamera));
 +        gridView.setAdapter(adapter = new PhotoAttachAdapter(context, needCamera && !inu_cameraOutsideGrid));
-         // a fast-scroll jump replaces every visible cell in one layout: the pool has to hold a screenful,
-         // otherwise the default 5 make the rest be created anew on each frame of the drag
-         gridView.getRecycledViewPool().setMaxRecycledViews(0, 64);
-@@ -946,10 +951,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
-         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+         gridView.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
              @Override
-             public int getSpanSize(int position) {
--                if (position == adapter.itemsCount - 1 || (noGalleryPermissions || noCameraPermissions) && position == 0) {
-+                final boolean inu_cameraPermissionCell = noCameraPermissions && adapter.needCamera && selectedAlbumEntry == galleryAlbumEntry;
-+                if (position == adapter.itemsCount - 1 || (noGalleryPermissions || inu_cameraPermissionCell) && position == 0) {
-                     return layoutManager.getSpanCount();
-                 }
--                if (noCameraPermissions) {
-+                if (inu_cameraPermissionCell) {
-                     position--;
-                 }
-                 return itemSize + (position % itemsPerRow != itemsPerRow - 1 ? dp(GAP) : 0);
-@@ -997,11 +1003,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+             public void onChildViewAttachedToWindow(@NonNull View view) {
+@@ -1079,11 +1084,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                  return;
              }
  
@@ -238,7 +224,7 @@ index 0000000..0000000 100644
                      position--;
                  }
                  if (showAvatarConstructor) {
-@@ -1149,7 +1155,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1231,7 +1236,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              if (parentAlert.storyMediaPicker) {
                  return false;
              }
@@ -247,7 +233,7 @@ index 0000000..0000000 100644
                  if (parentAlert.delegate != null) {
                      parentAlert.delegate.didPressedButton(0, false, true, 0, 0, 0, parentAlert.isCaptionAbove(), false, 0);
                  }
-@@ -1607,9 +1613,18 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -1693,9 +1698,18 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          openCameraByClick();
      }
  
@@ -268,7 +254,7 @@ index 0000000..0000000 100644
          } else {
              if (parentAlert.delegate != null) {
                  parentAlert.delegate.didPressedButton(0, false, true, 0, 0, 0, parentAlert.isCaptionAbove(), false, 0);
-@@ -2564,7 +2579,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2650,7 +2664,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          if ((old != deviceHasGoodCamera || old2 != noCameraPermissions) && adapter != null) {
              adapter.notifyDataSetChanged();
          }
@@ -281,7 +267,7 @@ index 0000000..0000000 100644
              showCamera();
          }
      }
-@@ -2878,6 +2897,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -2965,6 +2983,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
                  }
              });
              cameraView.setClipToOutline(true);
@@ -289,7 +275,7 @@ index 0000000..0000000 100644
              cameraView.setContentDescription(LocaleController.getString(R.string.AccDescrInstantCamera));
              // right above the sheet
              final ViewGroup root = parentAlert.getContainer();
-@@ -2984,7 +3004,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3071,7 +3090,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
      }
  
      private void saveLastCameraBitmap() {
@@ -298,15 +284,15 @@ index 0000000..0000000 100644
              return;
          }
          try {
-@@ -3131,6 +3151,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3218,6 +3237,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
          if (takingPhoto || cameraView == null) {
              return;
          }
 +        if (inu_cameraOutsideGrid) animated = false;
          animateCameraValues[1] = itemSize;
-         animateCameraValues[2] = itemSize * 2 + dp(GAP);
+         animateCameraValues[2] = itemSize * 2 + gridSpacing.getGap();
          if (zoomControlHideRunnable != null) {
-@@ -3225,6 +3246,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -3312,6 +3332,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              if (gridView != null) {
                  gridView.invalidate();
              }
@@ -314,7 +300,7 @@ index 0000000..0000000 100644
          }
          if (cameraView != null) {
              cameraView.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
-@@ -4223,10 +4245,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4337,10 +4358,11 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
              checkCameraWhenShown = false;
              checkCamera(true);
          }
@@ -327,7 +313,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -4329,7 +4352,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4446,7 +4468,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
  //                    afterCameraInitRunnable = null;
  //                    isCameraFrontfaceBeforeEnteringEditMode = null;
  //                };
@@ -336,7 +322,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -4451,7 +4474,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -4945,7 +4967,7 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
  
      @Override
      public void onOpenAnimationEnd() {
@@ -345,7 +331,7 @@ index 0000000..0000000 100644
      }
  
      @Override
-@@ -5507,11 +5530,13 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
+@@ -6096,11 +6118,13 @@ public class ChatAttachAlertPhotoLayout extends ChatAttachAlert.AttachAlertLayou
  
          public void updateBitmap() {
              Bitmap bitmap = null;
@@ -363,7 +349,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassT
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/glass/GlassTabView.java
-@@ -639,6 +639,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
+@@ -640,6 +640,7 @@ public class GlassTabView extends FrameLayout implements MainTabsLayout.Tab, Fac
          REPLIES(R.raw.tab_reply, R.raw.tab_reply_reverse),
          WALLET(R.raw.tab_wallet, R.raw.tab_wallet_reverse),
          LINK(TabAnimationType.STATIC, R.drawable.tabs_link_24),

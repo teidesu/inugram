@@ -16,10 +16,18 @@ import org.telegram.messenger.MediaController
 import org.telegram.messenger.MessageObject
 import org.telegram.messenger.R
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_ChannelAdminLogEvent
+import org.telegram.tlgen.TLGen_ChannelAdminLogEventAction_channelAdminLogEventActionEditMessage
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_MessageAction_messageActionEmpty
+import org.telegram.tlgen.TLGen_Peer_peerChannel
+import org.telegram.tlgen.TLGen_Peer_peerChat
+import org.telegram.tlgen.TLGen_Peer_peerUser
 import org.telegram.ui.ActionBar.ActionBarMenu
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
 import org.telegram.ui.ActionBar.AlertDialog
 import org.telegram.ui.ActionBar.Theme
+import org.telegram.ui.Cells.Messages.ChatItemType
 import org.telegram.ui.ChannelAdminLogActivity
 
 object AdminLogHelper {
@@ -51,11 +59,11 @@ object AdminLogHelper {
                 if (selected == approvedBanForMessage) return false; // continue to default impl
 
                 val name = when (val from = selected.messageOwner.from_id) {
-                    is TLRPC.TL_peerUser -> ContactsController.formatName(
+                    is TLGen_Peer_peerUser -> ContactsController.formatName(
                         fragment.messagesController.getUser(from.user_id) ?: return true
                     )
 
-                    is TLRPC.TL_peerChannel, is TLRPC.TL_peerChat -> fragment.messagesController.getChat(from.user_id)?.title
+                    is TLGen_Peer_peerChannel, is TLGen_Peer_peerChat -> fragment.messagesController.getChat(from.user_id)?.title
                         ?: return true
 
                     else -> return true
@@ -93,13 +101,13 @@ object AdminLogHelper {
     @JvmStatic
     fun injectBubbles(
         accountNum: Int,
-        event: TLRPC.TL_channelAdminLogEvent,
+        event: TLGen_ChannelAdminLogEvent,
         messageObjects: ArrayList<MessageObject>,
-        chat: TLRPC.Chat,
+        chat: TLGen_Chat,
         mid: IntArray,
         addToEnd: Boolean,
     ) {
-        val action = event.action as? TLRPC.TL_channelAdminLogEventActionEditMessage ?: return
+        val action = event.action as? TLGen_ChannelAdminLogEventAction_channelAdminLogEventActionEditMessage ?: return
         val oldMessage = action.prev_message ?: return
         val newMessage = action.new_message ?: return
         val oldMedia = oldMessage.media ?: return
@@ -114,20 +122,20 @@ object AdminLogHelper {
             newMedia.document != null && oldMedia.document != null && newMedia.document.id != oldMedia.document.id
         if (!differentClass && !differentPhoto && !differentDoc) return
 
-        val peer = TLRPC.TL_peerChannel().apply { channel_id = chat.id }
+        val peer = TLGen_Peer_peerChannel().apply { channel_id = chat.id }
 
         val labelMsg = TLRPC.TL_messageService().apply {
-            this.action = TLRPC.TL_messageActionEmpty()
+            this.action = TLGen_MessageAction_messageActionEmpty()
             peer_id = peer
             date = event.date
             id = mid[0]++
             dialog_id = -chat.id
-            from_id = TLRPC.TL_peerUser().apply { user_id = event.user_id }
+            from_id = TLGen_Peer_peerUser().apply { user_id = event.user_id }
         }
         val label = MessageObject(accountNum, labelMsg, false, false)
         label.messageText = LocaleController.getString(R.string.InuEventLogMediaBeforeEdit)
         label.messageOwner.message = label.messageText.toString()
-        label.contentType = 1
+        label.contentType = ChatItemType.ACTION
         label.currentEvent = event
 
         val mediaMsg = TLRPC.TL_message().apply {
@@ -137,7 +145,7 @@ object AdminLogHelper {
             date = event.date
             realId = oldMessage.id
             id = mid[0]++
-            from_id = newMessage.from_id ?: TLRPC.TL_peerUser().apply { user_id = event.user_id }
+            from_id = newMessage.from_id ?: TLGen_Peer_peerUser().apply { user_id = event.user_id }
             dialog_id = -chat.id
             media = oldMedia
             message = oldMessage.message ?: ""
@@ -145,7 +153,7 @@ object AdminLogHelper {
         }
         val mo = MessageObject(accountNum, mediaMsg, null, null, true, true, event.id)
         mo.currentEvent = event
-        if (mo.contentType < 0) return
+        if (mo.contentType == ChatItemType.HIDDEN) return
 
         val player = MediaController.getInstance()
         if (player.isPlayingMessage(mo)) {

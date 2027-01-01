@@ -89,7 +89,7 @@ index 0000000..0000000 100644
          publicNote = new TextView(getContext());
          publicNote.setTextSize(14);
          publicNote.setTypeface(AndroidUtilities.bold());
-@@ -310,6 +340,10 @@ public class ProfileWalletCardDialog extends Dialog {
+@@ -322,6 +352,10 @@ public class ProfileWalletCardDialog extends Dialog {
          return publicNote.getVisibility() == View.VISIBLE ? dp(12) + publicNote.getMeasuredHeight() : 0;
      }
  
@@ -100,7 +100,7 @@ index 0000000..0000000 100644
      private boolean showButton() {
          return showSendMoney || showHowItWorks || isSelf;
      }
-@@ -367,6 +401,10 @@ public class ProfileWalletCardDialog extends Dialog {
+@@ -379,6 +413,10 @@ public class ProfileWalletCardDialog extends Dialog {
          sendPill.setTranslationY(dp(16) * (1 - settle));
          sendPill.setScaleX(AndroidUtilities.lerp(.8f, 1f, settle));
          sendPill.setScaleY(AndroidUtilities.lerp(.8f, 1f, settle));
@@ -111,7 +111,7 @@ index 0000000..0000000 100644
          root.invalidate();
      }
  
-@@ -475,6 +513,7 @@ public class ProfileWalletCardDialog extends Dialog {
+@@ -487,6 +525,7 @@ public class ProfileWalletCardDialog extends Dialog {
          // Freeze the ramp; the closing animation fades the current tilt out with settle.
          if (gyroscopeAnimator != null) gyroscopeAnimator.cancel();
          sendPill.setEnabled(false);
@@ -123,7 +123,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Wallet/WalletActivity.java
-@@ -491,6 +491,10 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
+@@ -493,6 +493,10 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
                  o.dismiss();
                  presentFragment(new WalletTonConnectSessionsFragment());
              })
@@ -134,7 +134,7 @@ index 0000000..0000000 100644
              .addGap()
              .add(R.drawable.wallet_help, LocaleController.getString(R.string.WalletWhatIsWallet), () -> {
                  o.dismiss();
-@@ -3675,16 +3679,17 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
+@@ -3720,16 +3724,17 @@ public class WalletActivity extends UniversalFragment implements NotificationCen
          if (TextUtils.isEmpty(hash)) {
              return;
          }

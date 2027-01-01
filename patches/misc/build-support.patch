@@ -15,6 +15,7 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
  .../telegram/tgnet/ConnectionsManager.java    |   2 +-
  .../org/telegram/ui/PaymentFormActivity.java  |  28 +--
  .../org/telegram/ui/SettingsActivity.java     |  24 +-
+ TMessagesProj/src/main/tlgen/classes.tlgen    |   1 +
  TMessagesProj_App/build.gradle                | 215 +++++++++++------
  TMessagesProj_App/google-services.json        |  76 +-----
  TMessagesProj_App/jni/CMakeLists.txt          |  10 +
@@ -24,7 +25,7 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
  .../telegram/plugin/TelegramBuildAppPlugin.kt |  11 +-
  gradle.properties                             |   3 +-
  settings.gradle                               |   5 +-
- 20 files changed, 422 insertions(+), 325 deletions(-)
+ 21 files changed, 423 insertions(+), 325 deletions(-)
  create mode 100644 TMessagesProj_App/jni/CMakeLists.txt
  create mode 160000 TMessagesProj_App/jni/lsplant
 
@@ -32,7 +33,7 @@ diff --git a/.gitmodules b/.gitmodules
 index 0000000..0000000 100644
 --- a/.gitmodules
 +++ b/.gitmodules
-@@ -84,3 +84,6 @@
+@@ -78,3 +78,6 @@
  [submodule "TMessagesProj/jni/mtproto-engine"]
  	path = TMessagesProj/jni/mtproto-engine
  	url = https://github.com/TelegramMessenger/mtproto-engine.git
@@ -60,7 +61,7 @@ index 0000000..0000000 100644
      implementation 'com.google.mlkit:language-id:17.0.6'
      implementation 'com.android.billingclient:billing:8.0.0'
      implementation 'com.google.code.gson:gson:2.11.0'
-@@ -119,22 +120,101 @@ dependencies {
+@@ -121,22 +122,101 @@ dependencies {
      api project(':TMessagesProj_Modules:jlatexmath')
      api project(':TMessagesProj_Modules:webrtc')
  
@@ -163,7 +164,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -151,22 +231,29 @@ android {
+@@ -153,22 +233,29 @@ android {
      compileOptions {
          sourceCompatibility JavaVersion.VERSION_17
          targetCompatibility JavaVersion.VERSION_17
@@ -200,7 +201,7 @@ index 0000000..0000000 100644
              }
          }
      }
-@@ -177,64 +264,13 @@ android {
+@@ -179,64 +266,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -269,7 +270,7 @@ index 0000000..0000000 100644
          }
  
          release {
-@@ -242,12 +278,13 @@ android {
+@@ -244,12 +280,13 @@ android {
              shrinkResources false
              multiDexEnabled true
              ndk.debugSymbolLevel = 'FULL'
@@ -286,7 +287,7 @@ index 0000000..0000000 100644
          }
      }
  
-@@ -265,21 +302,21 @@ def getProps(String propName) {
+@@ -267,21 +304,21 @@ def getProps(String propName) {
          return "";
      }
  }
@@ -313,7 +314,7 @@ index 0000000..0000000 100644
              if (privateBuild.exists()) {
                  privateBuild.delete()
              }
-@@ -287,4 +324,44 @@ task checkVisibility {
+@@ -289,4 +326,44 @@ task checkVisibility {
      }
  }
  
@@ -476,8 +477,8 @@ diff --git a/TMessagesProj/jni/CMakeLists.txt b/TMessagesProj/jni/CMakeLists.txt
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/CMakeLists.txt
 +++ b/TMessagesProj/jni/CMakeLists.txt
-@@ -189,6 +189,10 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
-         -fno-strict-aliasing -Oz)
+@@ -175,6 +175,10 @@ set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_OPTIONS
+         -fno-strict-aliasing)
  set_property(TARGET sqlite PROPERTY INTERFACE_COMPILE_DEFINITIONS
          NULL=0 SOCKLEN_T=socklen_t LOCALE_NOT_USED ANDROID_NDK DISABLE_IMPORTGL AVOID_TABLES ANDROID_TILE_BASED_DECODE HAVE_STRCHRNUL=0 ANDROID_ARMV6_IDCT)
 +if(INU_EXPORT_SQLITE)
@@ -504,7 +505,7 @@ diff --git a/TMessagesProj/proguard-rules.pro b/TMessagesProj/proguard-rules.pro
 index 0000000..0000000 100644
 --- a/TMessagesProj/proguard-rules.pro
 +++ b/TMessagesProj/proguard-rules.pro
-@@ -94,6 +94,21 @@
+@@ -96,6 +96,21 @@
  -keep class ru.noties.jlatexmath.** { *; }
  -dontwarn org.scilab.forge.jlatexmath.**
  
@@ -539,7 +540,7 @@ index 0000000..0000000 100644
      <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
      <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
  
-@@ -636,6 +637,12 @@
+@@ -637,6 +638,12 @@
  
          <receiver android:name=".NotificationDismissReceiver" android:exported="false"/>
  
@@ -588,7 +589,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1102,7 +1102,7 @@ public class ConnectionsManager extends BaseController {
+@@ -1017,7 +1017,7 @@ public class ConnectionsManager extends BaseController {
          if (Build.VERSION.SDK_INT < 19) {
              return USE_IPV4_ONLY;
          }
@@ -617,7 +618,7 @@ index 0000000..0000000 100644
  
  import org.json.JSONArray;
  import org.json.JSONException;
-@@ -2984,7 +2982,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -2985,7 +2983,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                              put("parameters", new JSONObject() {{
                                  put("gateway", "stripe");
                                  put("stripe:publishableKey", providerApiKey);
@@ -626,7 +627,7 @@ index 0000000..0000000 100644
                              }});
                          }
                      }});
-@@ -3419,7 +3417,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3420,7 +3418,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
                                  cardName = "Android Pay";
                              }
                          } else {
@@ -635,7 +636,7 @@ index 0000000..0000000 100644
                              paymentJson = String.format(Locale.US, "{\"type\":\"%1$s\", \"id\":\"%2$s\"}", t.getType(), t.getId());
                              Card card = t.getCard();
                              cardName = card.getBrand() + " *" + card.getLast4();
-@@ -3908,16 +3906,16 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3909,16 +3907,16 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
              month = null;
              year = null;
          }
@@ -659,7 +660,7 @@ index 0000000..0000000 100644
          cardName = card.getBrand() + " *" + card.getLast4();
  
          boolean skipDateCheck = false;
-@@ -3934,7 +3932,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3935,7 +3933,7 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
          if (!card.validateNumber()) {
              shakeField(FIELD_CARD);
              return false;
@@ -668,7 +669,7 @@ index 0000000..0000000 100644
              shakeField(FIELD_EXPIRE_DATE);
              return false;
          } else if (need_card_name && inputFields[FIELD_CARDNAME].length() == 0) {
-@@ -3953,8 +3951,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
+@@ -3954,8 +3952,8 @@ public class PaymentFormActivity extends BaseFragment implements NotificationCen
          showEditDoneProgress(true, true);
          try {
              if ("stripe".equals(paymentForm.native_provider)) {
@@ -683,7 +684,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -1016,29 +1016,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -1039,29 +1039,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
      }
  
      public String getVersionName() {
@@ -714,6 +715,18 @@ index 0000000..0000000 100644
      }
  
      @Override
+diff --git a/TMessagesProj/src/main/tlgen/classes.tlgen b/TMessagesProj/src/main/tlgen/classes.tlgen
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/tlgen/classes.tlgen
++++ b/TMessagesProj/src/main/tlgen/classes.tlgen
+@@ -2712,6 +2712,7 @@ type help.AppConfig {
+ 
+ type help.AppUpdate {
+     constructor help.appUpdate#ccbbce30 {
++        public flags
+         manual document, url, sticker
+     }
+ 
 diff --git a/TMessagesProj_App/build.gradle b/TMessagesProj_App/build.gradle
 index 0000000..0000000 100644
 --- a/TMessagesProj_App/build.gradle
@@ -1159,7 +1172,7 @@ diff --git a/build.gradle b/build.gradle
 index 0000000..0000000 100644
 --- a/build.gradle
 +++ b/build.gradle
-@@ -33,4 +33,29 @@ subprojects {
+@@ -36,4 +36,29 @@ subprojects {
              }
          }
      }
@@ -1226,7 +1239,7 @@ diff --git a/gradle.properties b/gradle.properties
 index 0000000..0000000 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -25,9 +25,10 @@ org.gradle.daemon=true
+@@ -25,7 +25,7 @@ org.gradle.daemon=true
  org.gradle.parallel=true
  org.gradle.configureondemand=false
  android.useAndroidX=true
@@ -1235,7 +1248,9 @@ index 0000000..0000000 100644
  android.enableR8.fullMode=true
  android.r8.optimizedResourceShrinking=true
  android.enableResourceOptimizations=true
- org.gradle.tooling.parallel=true
+@@ -33,3 +33,4 @@ org.gradle.tooling.parallel=true
+ # AGP 9 turned this on by default: a bare `-keep class X` would no longer keep X's default
+ # constructor and members. Kept off so the existing keep rules mean what they did on AGP 8.
  android.r8.strictFullModeForKeepRules=false
 +org.gradle.configuration-cache=true
 diff --git a/settings.gradle b/settings.gradle

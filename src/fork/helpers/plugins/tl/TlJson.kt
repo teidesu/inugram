@@ -2,10 +2,13 @@ package desu.inugram.helpers.plugins.tl
 
 import android.util.Base64
 import android.util.SparseArray
+import desu.inugram.core.plugins.TlTables
 import java.lang.reflect.ParameterizedType
 import java.lang.reflect.Type
 import org.json.JSONArray
 import org.json.JSONObject
+import org.telegram.tgnet.TLEnum
+import org.telegram.tgnet.TLEnumObject
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.Vector
 
@@ -18,7 +21,10 @@ object TlJson {
     /** revived into a Uint8Array by rust (`tl_proxy::json_parse_tl`). TL field names are java identifiers, so no collision */
     const val BYTES_KEY = "\$inuBytes"
 
+    fun enumToJson(value: TLEnum): JSONObject = JSONObject().put("_", TlNames.getTlName(value))
+
     fun toJson(obj: TLObject, policy: TlFilter.Policy): JSONObject {
+        if (obj is TLEnumObject<*>) return enumToJson(obj.value)
         val cls = obj.javaClass
         val json = JSONObject()
         json.put("_", TlNames.classNameToTlName(cls))
@@ -40,6 +46,7 @@ object TlJson {
         is Vector.Int -> value.value
         is Vector.Long -> value.value.toString()
         is TLObject -> toJson(value, policy)
+        is TLEnum -> enumToJson(value)
         is ArrayList<*> -> {
             val arr = JSONArray()
             for (item in value) if (item != null) valueToJson(item, policy, int53)?.let { arr.put(it) }
@@ -67,6 +74,14 @@ object TlJson {
     fun fromJson(json: JSONObject): TLObject {
         val tlName = json.optString("_", "")
         if (tlName.isEmpty()) throw IllegalArgumentException("TlJson.fromJson: missing '_' type name")
+        TlReflect.findEnumConstant(tlName)?.let {
+            val keys = json.keys()
+            while (keys.hasNext()) {
+                val key = keys.next()
+                if (key != "_") throw IllegalArgumentException("TlJson.fromJson: unknown field '$key' on '$tlName'")
+            }
+            return TLEnumObject(it)
+        }
         val cls = TlReflect.findTlClass(tlName)
             ?: throw IllegalArgumentException("TlJson.fromJson: unknown TL type '$tlName'")
         val instance = try {
@@ -74,7 +89,7 @@ object TlJson {
         } catch (e: Exception) {
             throw IllegalArgumentException("TlJson.fromJson: cannot instantiate '$tlName': ${e.message}", e)
         }
-        val fields = TlReflect.publicFields(cls)
+        val fields = TlReflect.fieldInfos(cls)
         val written = HashSet<String>()
         val keys = json.keys()
         while (keys.hasNext()) {
@@ -85,14 +100,20 @@ object TlJson {
                     "TlJson.fromJson: '$key' on '$tlName' is managed by the bridge - set the optional fields instead",
                 )
             }
-            val field = fields[key]
+            val info = fields[key]
                 ?: throw IllegalArgumentException("TlJson.fromJson: unknown field '$key' on '$tlName'")
             val jsonValue = json.get(key)
             // a spread TL proxy carries its absent optionals as null
             if (jsonValue == JSONObject.NULL) continue
-            val converted = jsonToValue(field.genericType, jsonValue, "$tlName.$key")
-            field.set(instance, converted)
+            val converted = jsonToValue(info.genericType, jsonValue, "$tlName.$key")
+            info.field.set(instance, info.normalize(converted))
             written.add(key)
+        }
+        for ((name, info) in fields) {
+            if (name !in written && info.gate?.derived == TlTables.Gate.DERIVED_NON_NULL) {
+                val initial = info.field.get(instance)
+                if (initial != null && info.normalize(initial) == null) info.field.set(instance, null)
+            }
         }
         TlReflect.syncFlags(instance, written)
         return instance
@@ -167,6 +188,17 @@ object TlJson {
                 } else if (type == TLObject::class.java && jsonValue is String) {
                     val value = jsonValue.toLongOrNull() ?: throw expectedAt("long", path)
                     Vector.Long((value shr 32).toInt(), value.toInt())
+                } else if (TLEnum::class.java.isAssignableFrom(type)) {
+                    val obj = jsonValue as? JSONObject ?: throw expectedAt("object", path)
+                    val name = obj.optString("_")
+                    val constant = TlReflect.findEnumConstant(name)?.takeIf(type::isInstance)
+                        ?: throw IllegalArgumentException("TlJson.fromJson: '$name' is not a ${type.simpleName.removePrefix("TLGen_").replace('_', '.')} at '$path'")
+                    val keys = obj.keys()
+                    while (keys.hasNext()) {
+                        val key = keys.next()
+                        if (key != "_") throw IllegalArgumentException("TlJson.fromJson: unknown field '$key' on '$name' at '$path'")
+                    }
+                    constant
                 } else if (TLObject::class.java.isAssignableFrom(type)) {
                     val obj = jsonValue as? JSONObject ?: throw expectedAt("object", path)
                     fromJson(obj)

@@ -10,6 +10,10 @@ import org.json.JSONObject
 import org.junit.Before
 import org.junit.Test
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Dialog_dialog
+import org.telegram.tlgen.TLGen_DraftMessage_draftMessage
+import org.telegram.tlgen.TLGen_InputPeer_inputPeerUser
+import org.telegram.tlgen.TLGen_Peer_peerUser
 
 class TlProjectionTest {
     private val POLICY = TlFilter.Policy(takeover = true, drafts = true)
@@ -17,13 +21,13 @@ class TlProjectionTest {
     @Before
     fun setUp() = resetBridge()
 
-    private fun dialog(): TLRPC.TL_dialog = TLRPC.TL_dialog().apply {
+    private fun dialog(): TLGen_Dialog_dialog = TLGen_Dialog_dialog().apply {
         id = 5_000_000_001L
-        peer = TLRPC.TL_peerUser().apply { user_id = 5_000_000_001L }
+        peer = TLGen_Peer_peerUser().apply { user_id = 5_000_000_001L }
         top_message = 7
         unread_count = 3
         pinned = true
-        draft = TLRPC.TL_draftMessage().apply { message = "unsent" }
+        draft = TLGen_DraftMessage_draftMessage().apply { message = "unsent" }
         folder_id = 1
     }.synced()
 
@@ -62,7 +66,7 @@ class TlProjectionTest {
     @Test
     fun a_long_is_a_number_only_when_int53_and_a_cleared_bit_is_null() {
         val handles = TlHandles(POLICY)
-        val inputPeer = TLRPC.TL_inputPeerUser().apply { user_id = 5_000_000_001L; access_hash = Long.MIN_VALUE }.synced()
+        val inputPeer = TLGen_InputPeer_inputPeerUser().apply { user_id = 5_000_000_001L; access_hash = Long.MIN_VALUE }.synced()
         val peer = JSONObject(handles.project(handles.mintForPlugin(inputPeer, readOnly = true), listOf("user_id", "access_hash")))
         assertEquals(5_000_000_001L, peer.get("user_id"))
         assertEquals(Long.MIN_VALUE.toString(), peer.get("access_hash"))
@@ -81,7 +85,7 @@ class TlProjectionTest {
         val message = TLRPC.TL_message().apply {
             id = 1
             message = "hello"
-            peer_id = TLRPC.TL_peerUser().apply { user_id = 1L }
+            peer_id = TLGen_Peer_peerUser().apply { user_id = 1L }
         }.synced()
         assertEquals(setOf("_"), projected(message).keys().asSequence().toSet())
     }
@@ -103,7 +107,7 @@ class TlProjectionTest {
         val handles = TlHandles(TlFilter.Policy(takeover = false, drafts = true))
         val message = TLRPC.TL_message().apply {
             id = 4
-            peer_id = TLRPC.TL_peerUser().apply { user_id = 11L }
+            peer_id = TLGen_Peer_peerUser().apply { user_id = 11L }
         }.synced()
         val root = handles.mintForScope(message, TlHandles.newScope())
         val wire = handles.tlGet(root, "peer_id")
@@ -111,7 +115,7 @@ class TlProjectionTest {
 
         val child = (PluginWire.decode(wire) as PluginWire.Value.Handle).id
         assertNull(handles.tlSet(child, "user_id", PluginWire.encodeJson("\"77\"")))
-        assertEquals(77L, (message.peer_id as TLRPC.TL_peerUser).user_id)
+        assertEquals(77L, (message.peer_id as TLGen_Peer_peerUser).user_id)
     }
 
     @Test

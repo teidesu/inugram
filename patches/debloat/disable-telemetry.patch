@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FeedReports.java
-@@ -135,6 +135,7 @@ public final class FeedReports {
+@@ -134,6 +134,7 @@ public final class FeedReports {
          }
  
          @Override public void add(FeedTelemetry.Metric metric) {
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
              metric.eventTime = now(account);
              if (pending.isEmpty()) AndroidUtilities.runOnUIThread(flush, 1000);
              pending.add(metric);
-@@ -362,6 +363,10 @@ public final class FeedReports {
+@@ -374,6 +375,10 @@ public final class FeedReports {
                  queue.postRunnable(() -> done.done(FeedTelemetry.Outbox.RETRY), 0);
                  return null;
              }
@@ -27,6 +27,6 @@ index 0000000..0000000 100644
 +                queue.postRunnable(() -> done.done(FeedTelemetry.Outbox.ACCEPTED), 0);
 +                return null;
 +            }
-             TLRPC.TL_messages_reportFeedEvents events = new TLRPC.TL_messages_reportFeedEvents();
-             TLObject req = events;
+             TLMethod_messages_reportFeedEvents events = new TLMethod_messages_reportFeedEvents();
+             TLMethod<?> req = events;
              for (FeedTelemetry.Event e : batch) {

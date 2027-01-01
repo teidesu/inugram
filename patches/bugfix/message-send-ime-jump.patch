@@ -22,7 +22,7 @@ index 0000000..0000000 100644
          gradientMatrix = new Matrix();
          gradientPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
          gradientPaint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN));
-@@ -437,7 +433,6 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
+@@ -438,7 +434,6 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
      private final RectF messageReplySelectorRect = new RectF();
      private Path replyRoundRect;
      private float[] roundRectRadii;
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
  
      public void onDraw(Canvas canvas) {
          if (drawBitmaps && !initBitmaps && crossfadeTextBitmap != null && messageView.getTransitionParams().wasDraw) {
-@@ -467,7 +462,7 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
+@@ -468,7 +463,7 @@ public class TextMessageEnterTransition implements MessageEnterTransitionContain
              messageViewX = messageView.getX() + listView.getX() - container.getX();
              messageViewY = messageView.getTop() + messageView.getPaddingTop() + listView.getTop() - container.getY();
  

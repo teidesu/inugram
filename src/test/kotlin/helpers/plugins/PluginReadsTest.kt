@@ -17,6 +17,13 @@ import org.junit.Test
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.MessagesStorage
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Dialog_dialog
+import org.telegram.tlgen.TLGen_DraftMessage_draftMessage
+import org.telegram.tlgen.TLGen_DraftMessage_draftMessageEmpty
+import org.telegram.tlgen.TLGen_GeoPoint_geoPoint
+import org.telegram.tlgen.TLGen_MessageAction_messageActionChatAddUser
+import org.telegram.tlgen.TLGen_contacts_ResolvedPeer
+import org.telegram.tlgen.TLMethod_contacts_resolveUsername
 
 class PluginReadsTest {
     private val self = 100L
@@ -135,7 +142,7 @@ class PluginReadsTest {
 
     private fun cacheDialog(dialogId: Long, topMessage: Int) {
         val controller = MessagesController.getInstance(0)
-        controller.dialogs_dict.put(dialogId, TLRPC.TL_dialog().apply {
+        controller.dialogs_dict.put(dialogId, TLGen_Dialog_dialog().apply {
             peer = peerUser(dialogId)
             top_message = topMessage
         })
@@ -218,10 +225,10 @@ class PluginReadsTest {
     @Test
     fun a_dialog_row_carries_no_draft_without_the_draft_scope() {
         val plugin = granted()
-        MessagesController.getInstance(0).dialogs_dict.put(alice, TLRPC.TL_dialog().apply {
+        MessagesController.getInstance(0).dialogs_dict.put(alice, TLGen_Dialog_dialog().apply {
             peer = peerUser(alice)
             top_message = 7
-            draft = TLRPC.TL_draftMessage().apply { message = "unsent" }.synced()
+            draft = TLGen_DraftMessage_draftMessage().apply { message = "unsent" }.synced()
         }.synced())
 
         val wire = read(plugin, PluginReads.OP_DIALOG, "D$alice")
@@ -307,11 +314,11 @@ class PluginReadsTest {
         assertNull(resolve(plugin, "Utelegram"))
 
         val sent = connections().lastSent()!!
-        assertTrue(sent.request is TLRPC.TL_contacts_resolveUsername)
-        assertEquals("telegram", (sent.request as TLRPC.TL_contacts_resolveUsername).username)
+        assertTrue(sent.request is TLMethod_contacts_resolveUsername)
+        assertEquals("telegram", (sent.request as TLMethod_contacts_resolveUsername).username)
 
         sent.answer(
-            TLRPC.TL_contacts_resolvedPeer().apply {
+            TLGen_contacts_ResolvedPeer().apply {
                 peer = peerChannel(3003L)
                 chats.add(broadcast(3003L, "telegram"))
             },
@@ -335,7 +342,7 @@ class PluginReadsTest {
         val plugin = granted()
         resolve(plugin, "Utelegram", PeerSpecs.KIND_USER)
         connections().lastSent()!!.answer(
-            TLRPC.TL_contacts_resolvedPeer().apply {
+            TLGen_contacts_ResolvedPeer().apply {
                 peer = peerChannel(3003L)
                 chats.add(broadcast(3003L, "telegram"))
             },
@@ -376,7 +383,7 @@ class PluginReadsTest {
             message = "ab cd"
             peer_id = peerUser(self)
             // a thumbless photo is a message no server sends
-            media = TLRPC.TL_messageMediaGeo().apply { geo = TLRPC.TL_geoPoint() }
+            media = TLRPC.TL_messageMediaGeo().apply { geo = TLGen_GeoPoint_geoPoint() }
             entities.add(TLRPC.TL_messageEntitySpoiler().apply { offset = 0; length = 5 })
         }.synced()
         val drawn = preview(plugin, message, hideSpoilers = true).getString("text")
@@ -390,7 +397,7 @@ class PluginReadsTest {
             id = 1
             peer_id = peerUser(self)
             from_id = peerUser(self)
-            action = TLRPC.TL_messageActionChatAddUser().apply { users.add(self) }
+            action = TLGen_MessageAction_messageActionChatAddUser().apply { users.add(self) }
         }.synced()
         val drawn = preview(plugin, message)
         assertTrue(drawn.getString("text").isNotEmpty(), "a service message writes itself out")
@@ -422,7 +429,7 @@ class PluginReadsTest {
     @Test
     fun a_draft_reads_back_as_the_text_and_entities_the_input_field_would_show() {
         val plugin = granted("account.read(draft)")
-        TestApp.putDraft(alice, 0L, TLRPC.TL_draftMessage().apply {
+        TestApp.putDraft(alice, 0L, TLGen_DraftMessage_draftMessage().apply {
             message = "hello world"
             entities.add(TLRPC.TL_messageEntityBold().apply { offset = 0; length = 5 })
         }.synced())
@@ -436,7 +443,7 @@ class PluginReadsTest {
     @Test
     fun a_draft_with_no_entities_carries_none_and_no_draft_at_all_is_null() {
         val plugin = granted("account.read(draft)")
-        TestApp.putDraft(alice, 0L, TLRPC.TL_draftMessage().apply {
+        TestApp.putDraft(alice, 0L, TLGen_DraftMessage_draftMessage().apply {
             message = "plain"
         }.synced())
         val json = decodeJson(draft(plugin, "D$alice"))
@@ -444,7 +451,7 @@ class PluginReadsTest {
         assertTrue(json.isNull("entities") && !json.has("entities"))
 
         assertEquals("N", draft(plugin, "D${PeerSpecs.ZERO_CHANNEL_ID - channel}"), "a chat with no draft")
-        TestApp.putDraft(self, 0L, TLRPC.TL_draftMessageEmpty())
+        TestApp.putDraft(self, 0L, TLGen_DraftMessage_draftMessageEmpty())
         assertEquals("N", draft(plugin, "S"), "a cleared draft is the same as none")
     }
 
@@ -452,8 +459,8 @@ class PluginReadsTest {
     fun a_topic_s_draft_is_its_own() {
         val plugin = granted("account.read(draft)")
         TestApp.putChat(broadcast(forum, "forumchan").apply { megagroup = true; this.forum = true })
-        TestApp.putDraft(-forum, 0L, TLRPC.TL_draftMessage().apply { message = "root" }.synced())
-        TestApp.putDraft(-forum, 7L, TLRPC.TL_draftMessage().apply { message = "in the topic" }.synced())
+        TestApp.putDraft(-forum, 0L, TLGen_DraftMessage_draftMessage().apply { message = "root" }.synced())
+        TestApp.putDraft(-forum, 7L, TLGen_DraftMessage_draftMessage().apply { message = "in the topic" }.synced())
         assertEquals("root", decodeJson(draft(plugin, "D${PeerSpecs.ZERO_CHANNEL_ID - forum}")).getString("text"))
         assertEquals("in the topic", decodeJson(draft(plugin, "D${PeerSpecs.ZERO_CHANNEL_ID - forum}", topicId = 7L)).getString("text"))
     }

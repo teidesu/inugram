@@ -5,7 +5,7 @@ Subject: show a bulletin when the server keeps failing to deliver a message
 
 ---
  TMessagesProj/jni/TgNetWrapper.cpp                    | 11 +++++++++++
- TMessagesProj/jni/tgnet/ConnectionsManager.cpp        |  3 +++
+ TMessagesProj/jni/tgnet/ConnectionsManagerEngine.cpp  |  3 +++
  TMessagesProj/jni/tgnet/Defines.h                     |  1 +
  .../java/org/telegram/tgnet/ConnectionsManager.java   |  5 +++++
  4 files changed, 20 insertions(+)
@@ -14,15 +14,15 @@ diff --git a/TMessagesProj/jni/TgNetWrapper.cpp b/TMessagesProj/jni/TgNetWrapper
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/TgNetWrapper.cpp
 +++ b/TMessagesProj/jni/TgNetWrapper.cpp
-@@ -38,6 +38,7 @@ jmethodID jclass_ConnectionsManager_onProxyError;
- jmethodID jclass_ConnectionsManager_getHostByName;
+@@ -35,6 +35,7 @@ jmethodID jclass_ConnectionsManager_onBytesReceived;
+ jmethodID jclass_ConnectionsManager_onRequestNewServerIpAndPort;
  jmethodID jclass_ConnectionsManager_getInitFlags;
  jmethodID jclass_ConnectionsManager_onPremiumFloodWait;
 +jmethodID jclass_ConnectionsManager_inu_onSendServerError;
  jmethodID jclass_ConnectionsManager_onIntegrityCheckClassic;
  jmethodID jclass_ConnectionsManager_onCaptchaCheck;
- 
-@@ -401,6 +402,12 @@ class Delegate : public ConnectiosManagerDelegate {
+ jmethodID jclass_ConnectionsManager_onRequestServerError;
+@@ -393,6 +394,12 @@ class Delegate : public ConnectiosManagerDelegate {
          jniEnv[instanceNum]->CallStaticVoidMethod(jclass_ConnectionsManager, jclass_ConnectionsManager_onPremiumFloodWait, instanceNum, requestToken, isUpload);
      }
  
@@ -35,7 +35,7 @@ index 0000000..0000000 100644
      void onIntegrityCheckClassic(int32_t instanceNum, int32_t requestToken, std::string project, std::string nonce) {
          jstring projectStr = jniEnv[instanceNum]->NewStringUTF(project.c_str());
          jstring nonceStr = jniEnv[instanceNum]->NewStringUTF(nonce.c_str());
-@@ -698,6 +705,10 @@ extern "C" int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env) {
+@@ -651,6 +658,10 @@ extern "C" int registerNativeTgNetFunctions(JavaVM *vm, JNIEnv *env) {
      if (jclass_ConnectionsManager_onPremiumFloodWait == 0) {
          return JNI_FALSE;
      }
@@ -46,37 +46,37 @@ index 0000000..0000000 100644
      jclass_ConnectionsManager_onIntegrityCheckClassic = env->GetStaticMethodID(jclass_ConnectionsManager, "onIntegrityCheckClassic", "(IILjava/lang/String;Ljava/lang/String;)V");
      if (jclass_ConnectionsManager_onIntegrityCheckClassic == 0) {
          return JNI_FALSE;
-diff --git a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
+diff --git a/TMessagesProj/jni/tgnet/ConnectionsManagerEngine.cpp b/TMessagesProj/jni/tgnet/ConnectionsManagerEngine.cpp
 index 0000000..0000000 100644
---- a/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-+++ b/TMessagesProj/jni/tgnet/ConnectionsManager.cpp
-@@ -1265,6 +1265,9 @@ bool ConnectionsManager::processRequestResult(Request *request, std::unique_ptr<
-                             request->minStartTime = request->startTime + (request->serverFailureCount > 10 ? 10 : request->serverFailureCount);
-                         }
-                         request->serverFailureCount++;
-+                        if (request->serverFailureCount >= 2 && !isWorkerBusy && (request->requestFlags & RequestFlagInvokeAfter) != 0 && delegate != nullptr) {
-+                            delegate->inu_onSendServerError(instanceNum, error->error_code, error->error_message);
-+                        }
-                     }
-                     discardResponse = true;
-                 } else if (failServerErrors && error->error_code == -504) {
+--- a/TMessagesProj/jni/tgnet/ConnectionsManagerEngine.cpp
++++ b/TMessagesProj/jni/tgnet/ConnectionsManagerEngine.cpp
+@@ -1589,6 +1589,9 @@ void ConnectionsManager::onEngineRequestEvent(EngineSession &session, EngineEven
+                 }
+             } else {
+                 retry = retryServerErrors;
++                if (retry && event.text != "WORKER_BUSY_TOO_LONG_RETRY" && ++request->serverFailureCount >= 2 && delegate != nullptr) {
++                    delegate->inu_onSendServerError(instanceNum, event.code, event.text);
++                }
+             }
+             if (LOGS_ENABLED) DEBUG_D("account%d: engine request %" PRIu64 " token %d %d %s: %s", instanceNum, event.requestId, token, event.code, event.text.c_str(), retry ? "retry" : "fail");
+             if (retry && std::find(engine->retryingChained.begin(), engine->retryingChained.end(), event.requestId) == engine->retryingChained.end()) {
 diff --git a/TMessagesProj/jni/tgnet/Defines.h b/TMessagesProj/jni/tgnet/Defines.h
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/tgnet/Defines.h
 +++ b/TMessagesProj/jni/tgnet/Defines.h
-@@ -158,6 +158,7 @@ typedef struct ConnectiosManagerDelegate {
-     virtual void onPremiumFloodWait(int32_t instanceNum, int32_t requestToken, bool isUpload) = 0;
+@@ -131,6 +131,7 @@ typedef struct ConnectiosManagerDelegate {
      virtual void onIntegrityCheckClassic(int32_t instanceNum, int32_t requestToken, std::string project, std::string nonce) = 0;
      virtual void onCaptchaCheck(int32_t instanceNum, int32_t requestToken, int32_t generation, std::string action, std::string key_id) = 0;
+     virtual void onRequestServerError(int32_t instanceNum, int32_t requestToken, int32_t code, std::string text, int64_t messageId) = 0;
 +    virtual void inu_onSendServerError(int32_t instanceNum, int32_t code, std::string message) = 0;
  } ConnectiosManagerDelegate;
  
- typedef struct HandshakeDelegate {
+ #define AllConnectionTypes ConnectionTypeGeneric | ConnectionTypeDownload | ConnectionTypeUpload
 diff --git a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
 +++ b/TMessagesProj/src/main/java/org/telegram/tgnet/ConnectionsManager.java
-@@ -1558,6 +1558,11 @@ public class ConnectionsManager extends BaseController {
+@@ -1368,6 +1368,11 @@ public class ConnectionsManager extends BaseController {
          }
      }
  

@@ -1,6 +1,7 @@
 package desu.inugram.helpers.plugins
 
 import desu.inugram.helpers.plugins.telegram.PeerSpecs
+import org.telegram.tgnet.SerializedData
 import desu.inugram.helpers.plugins.telegram.PluginWrites
 import desu.inugram.helpers.plugins.tl.TlFlags
 import desu.inugram.helpers.plugins.tl.TlReflect
@@ -40,7 +41,7 @@ class PluginRequestFlagsTest {
         val fields = TlReflect.publicFields(cls)
         for (word in TlFlags.getFlagWords(cls)) {
             val name = TlFlags.wordName(word) ?: continue
-            val stored = fields[name]?.getInt(obj) ?: continue
+            val stored = TlReflect.findWordField(cls, word)?.getInt(obj) ?: continue
             val expected = TlFlags.computeWord(cls, word) { TlFlags.isPresent(fields[it]?.get(obj)) }
             if (stored != expected) out += "$path.$name: is $stored, fields say $expected"
         }
@@ -92,6 +93,8 @@ class PluginRequestFlagsTest {
             drain()
             val request = connections().lastSent()?.request ?: continue
             sent++
+            // stock sets some bits only here
+            request.serializeToStream(SerializedData(request.objectSize))
             inconsistent(request, request.javaClass.simpleName, problems)
         }
 

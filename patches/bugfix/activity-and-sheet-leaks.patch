@@ -13,15 +13,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/BaseFragment.java
-@@ -1179,6 +1179,7 @@ public abstract class BaseFragment {
-         actionBarLayout[0].setIsSheet(true);
-         LaunchActivity.instance.sheetFragmentsStack.add(actionBarLayout[0]);
+@@ -1241,6 +1241,7 @@ public abstract class BaseFragment {
          fragment.onTransitionAnimationStart(true, false);
+         // an edge-to-edge screen lies under the navigation bar and gets the window insets the sheet's container takes
+         final boolean edgeToEdge = fragment.isSupportEdgeToEdge();
 +        final INavigationLayout sheetLayout = actionBarLayout[0];
          bottomSheet[0] = new BottomSheet(getParentActivity(), true, fragment.getResourceProvider()) {
              {
                  occupyNavigationBar = params != null && params.occupyNavigationBar;
-@@ -1191,6 +1192,19 @@ public abstract class BaseFragment {
+@@ -1260,6 +1261,19 @@ public abstract class BaseFragment {
                  containerView = view;
                  setApplyBottomPadding(false);
                  setOnDismissListener(dialog -> {
@@ -45,7 +45,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/LaunchActivity.java
-@@ -7204,6 +7204,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
+@@ -7331,6 +7331,9 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
              debugThemeReceiver = null;
          }
  
@@ -59,7 +59,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4836,6 +4836,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4849,6 +4849,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
          desu.inugram.helpers.media.CropDebugHelper.onReparent(parentActivity, activity, photoCropView, containerView);
          inBubbleMode = activity instanceof BubbleActivity;
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
          parentActivity = activity;
          activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
          touchSlop = ViewConfiguration.get(parentActivity).getScaledTouchSlop();
-@@ -19094,6 +19099,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19130,6 +19135,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              session.dismiss();
          }
          removeObservers();

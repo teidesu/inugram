@@ -9,8 +9,11 @@ import org.json.JSONObject
 import org.junit.Before
 import org.junit.Test
 import org.telegram.tgnet.SerializedData
+import org.telegram.tgnet.TLEnumObject
 import org.telegram.tgnet.TLObject
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Bool
+import org.telegram.tlgen.TLGen_User_user
+import org.telegram.tlgen.TLMethod_users_getUsers
 
 class PluginTakeoutTest {
     private val selfId = 100L
@@ -18,7 +21,7 @@ class PluginTakeoutTest {
     @Before
     fun setUp() {
         resetBridge()
-        TestApp.signInAs(0, TLRPC.TL_user().apply { id = selfId })
+        TestApp.signInAs(0, TLGen_User_user().apply { id = selfId })
     }
 
     private fun granted(vararg extra: String) =
@@ -75,7 +78,7 @@ class PluginTakeoutTest {
         drain()
 
         // invokeWithTakeout#aca9fd2e, the id as an int64, then the query exactly as it serializes alone
-        val expected = "2efda9ac" + "151d32e401000000" + hex(serialize(TLRPC.TL_users_getUsers()))
+        val expected = "2efda9ac" + "151d32e401000000" + hex(serialize(TLMethod_users_getUsers()))
         assertEquals(expected, hex(serialize(connections().lastSent()!!.request)))
     }
 
@@ -88,7 +91,7 @@ class PluginTakeoutTest {
         // invokeWithTakeout(77, account.finishTakeoutSession#1d2652ee with success set)
         assertEquals("2efda9ac" + "4d00000000000000" + "ee52261d" + "01000000", hex(serialize(connections().lastSent()!!.request)))
 
-        connections().lastSent()!!.answer(TLRPC.TL_boolTrue(), null)
+        connections().lastSent()!!.answer(TLEnumObject(TLGen_Bool.boolTrue), null)
         drain()
         assertEquals(PluginWire.Value.Bool(true), PluginWire.decode(plugin.js.invokes.last().resultWire))
     }
@@ -124,7 +127,7 @@ class PluginTakeoutTest {
     @Test
     fun raw_bytes_are_sent_verbatim_and_the_response_comes_back_whole() {
         val plugin = granted()
-        val method = serialize(TLRPC.TL_users_getUsers())
+        val method = serialize(TLMethod_users_getUsers())
         assertNull(rpc(plugin).onInvokeRaw(9L, 0, method))
         drain()
 
@@ -132,9 +135,9 @@ class PluginTakeoutTest {
         assertEquals(hex(method), hex(serialize(sent.request)))
 
         // parsed as stock does: magic first, then the request's own deserializer
-        val answered = serialize(TLRPC.TL_boolTrue())
+        val answered = serialize(TLEnumObject(TLGen_Bool.boolTrue))
         val buffer = SerializedData(answered)
-        val response = sent.request.deserializeResponse(buffer, buffer.readInt32(true), true)
+        val response = sent.request.deserializeResponseT(buffer, buffer.readInt32(true), true)
 
         sent.answer(response, null)
         drain()

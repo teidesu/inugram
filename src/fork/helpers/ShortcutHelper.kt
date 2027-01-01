@@ -27,7 +27,8 @@ import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_User
 import org.telegram.ui.Components.AlertsCreator
 import org.telegram.ui.Components.AvatarDrawable
 import org.telegram.ui.LaunchActivity
@@ -125,7 +126,7 @@ object ShortcutHelper {
 
     // adaptive icons show only the central 72/108 of the bitmap, the rest is bleed for masks and parallax
     @JvmStatic
-    fun createAvatarIcon(photo: Bitmap?, user: TLRPC.User?, chat: TLRPC.Chat?): IconCompat {
+    fun createAvatarIcon(photo: Bitmap?, user: TLGen_User?, chat: TLGen_Chat?): IconCompat {
         val serviceType = when {
             user == null -> AvatarDrawable.AVATAR_TYPE_NORMAL
             UserObject.isReplyUser(user) -> AvatarDrawable.AVATAR_TYPE_REPLIES

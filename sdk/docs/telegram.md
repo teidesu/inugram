@@ -220,7 +220,7 @@ const config = await inu.invokeRpc({ _: 'help.getConfig' })
 
 - A server error rejects with `inu.RpcError`, which has `code` and `text`.
 - As mentioned above, some methods are filtered out, since they can take over the account,
-  like `auth.*`. While discouraged, you can use `unsafe.disableApiFiltering` to opt out.
+  like `auth.*` and `wallet.*`. While discouraged, you can use `unsafe.disableApiFiltering` to opt out.
 - Your own calls skip every RPC interceptor.
 
 When the result is an `Updates` (sending, editing, forwarding...), the app applies the result as if it sent the request itself, so the chat shows the change right away, and update handlers (yours included) see it. This is the recommended way to handle it, because the updates would reach us anyway, but skipping it would introduce a gap.

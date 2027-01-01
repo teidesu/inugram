@@ -4,15 +4,15 @@ import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.FileLoader
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_bots
 import org.telegram.tgnet.tl.TL_iv
+import org.telegram.tlgen.TLGen_BotInfo
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.PhotoViewer
 import java.io.File
 
 object BotDescriptionMediaHelper {
     @JvmStatic
-    fun openMedia(fragment: ChatActivity, botInfo: TL_bots.BotInfo?, provider: PhotoViewer.PhotoViewerProvider) {
+    fun openMedia(fragment: ChatActivity, botInfo: TLGen_BotInfo?, provider: PhotoViewer.PhotoViewerProvider) {
         if (botInfo == null) return
         val media: TLObject = botInfo.description_document ?: botInfo.description_photo ?: return
         val block = when (media) {

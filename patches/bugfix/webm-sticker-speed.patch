@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/jni/gifvideo.cpp b/TMessagesProj/jni/gifvideo.cpp
 index 0000000..0000000 100644
 --- a/TMessagesProj/jni/gifvideo.cpp
 +++ b/TMessagesProj/jni/gifvideo.cpp
-@@ -618,10 +618,17 @@ extern "C" JNIEXPORT jlong JNICALL Java_org_telegram_ui_Components_AnimatedFileN
+@@ -675,10 +675,17 @@ extern "C" JNIEXPORT jlong JNICALL Java_org_telegram_ui_Components_AnimatedFileN
          }
          if (video_stream_index != -1) {
              AVStream* video_stream = info->fmt_ctx->streams[video_stream_index];
@@ -34,7 +34,7 @@ index 0000000..0000000 100644
              } else {
                  /*
                  int ticks = video_stream->codec->ticks_per_frame;
-@@ -629,7 +636,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_org_telegram_ui_Components_AnimatedFileN
+@@ -686,7 +693,7 @@ extern "C" JNIEXPORT jlong JNICALL Java_org_telegram_ui_Components_AnimatedFileN
                   */
              }
          }
@@ -47,7 +47,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFile
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/AnimatedFileDrawable.java
-@@ -1314,8 +1314,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
+@@ -1305,8 +1305,7 @@ public final class AnimatedFileDrawable extends BitmapDrawable implements Animat
  
      @UiThread
      private void updateCurrentFrameInternal(long now, boolean updateInBackground) {

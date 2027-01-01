@@ -6,9 +6,10 @@
     "fsSize": "(\\d+)(kb|mb|gb)"
   },
   "takeoverMethods": {
-    "$comment": "refused in invokeRpc/interceptRpc under every grant but unsafe.disableApiFiltering, because holding them is a complete account takeover.",
+    "$comment": "refused in invokeRpc/interceptRpc under every grant but unsafe.disableApiFiltering, because holding them is a complete takeover of the account, its wallet or its bots.",
     "prefixes": [
-      "auth."
+      "auth.",
+      "wallet."
     ],
     "names": [
       "account.getPasskeys",
@@ -26,8 +27,16 @@
       "account.verifyEmail",
       "account.resetPassword",
       "account.updatePasswordSettings",
+      "account.confirmBotConnection",
+      "account.requestSimBind",
+      "account.confirmSimBind",
+      "account.requestSimBindNative",
+      "account.confirmSimBindNative",
+      "account.requestSimBindOutbound",
+      "account.confirmSimBindOutbound",
       "messages.requestUrlAuth",
-      "messages.acceptUrlAuth"
+      "messages.acceptUrlAuth",
+      "bots.exportBotToken"
     ]
   },
   "undeliverableUpdates": {

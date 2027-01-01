@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeControl
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ChatThemeController.java
-@@ -323,6 +323,7 @@ public class ChatThemeController extends BaseController {
+@@ -322,6 +322,7 @@ public class ChatThemeController extends BaseController {
      }
  
      public EmojiThemes getDialogTheme(long dialogId) {
@@ -20,24 +20,24 @@ index 0000000..0000000 100644
          ThemeKey themeKey = dialogEmoticonsMap.get(dialogId);
          if (themeKey == null) {
              themeKey = ThemeKey.fromSavedString(getEmojiSharedPreferences().getString("chatTheme_" + currentAccount + "_" + dialogId, null));
-@@ -365,6 +366,7 @@ public class ChatThemeController extends BaseController {
+@@ -364,6 +365,7 @@ public class ChatThemeController extends BaseController {
      }
  
-     public TLRPC.WallPaper getDialogWallpaper(long dialogId) {
+     public TLGen_WallPaper getDialogWallpaper(long dialogId) {
 +        if (desu.inugram.helpers.chat.ChatHelper.shouldRemoveWallpaper(currentAccount, dialogId)) return null;
          if (dialogId >= 0) {
-             TLRPC.UserFull userFull = getMessagesController().getUserFull(dialogId);
+             TLGen_UserFull userFull = getMessagesController().getUserFull(dialogId);
              if (userFull != null) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -44939,6 +44939,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -45390,6 +45390,11 @@ public class ChatActivity extends BaseFragment implements
          if (themeDelegate == null || parentThemeDelegate != null) {
              return;
          }
 +        if (desu.inugram.helpers.chat.ChatHelper.shouldRemoveTheme(currentAccount, dialog_id)) {
-+            TLRPC.WallPaper wallPaper = ChatThemeController.getInstance(currentAccount).getDialogWallpaper(dialog_id);
++            TLGen_WallPaper wallPaper = ChatThemeController.getInstance(currentAccount).getDialogWallpaper(dialog_id);
 +            themeDelegate.setCurrentTheme(null, wallPaper, openAnimationStartTime != 0, null);
 +            return;
 +        }

@@ -25,8 +25,15 @@ import org.telegram.messenger.SharedConfig
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.SerializedData
+import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
+import org.telegram.tlgen.TLGen_MessagesFilter_inputMessagesFilterEmpty
+import org.telegram.tlgen.TLGen_RichMessage
+import org.telegram.tlgen.TLGen_help_AppUpdate_appUpdate
+import org.telegram.tlgen.TLGen_messages_Messages
+import org.telegram.tlgen.TLMethod_messages_getRichMessage
+import org.telegram.tlgen.TLMethod_messages_search
 import org.telegram.ui.Components.BulletinFactory
 import org.telegram.ui.LaunchActivity
 import java.lang.ref.WeakReference
@@ -119,10 +126,10 @@ object UpdateHelper {
     }
 
     // a pending update saved by an older build carries plain text there
-    fun getChangelog(update: TLRPC.TL_help_appUpdate): TL_iv.RichMessage? {
+    fun getChangelog(update: TLGen_help_AppUpdate_appUpdate): TLGen_RichMessage? {
         val bytes = runCatching { Base64.decode(update.text, Base64.NO_WRAP) }.getOrNull() ?: return null
         val data = SerializedData(bytes)
-        val changelog = TL_iv.RichMessage.TLdeserialize(data, data.readInt32(false), false)
+        val changelog = TLGen_RichMessage.TLdeserialize(data, data.readInt32(false), false)
         data.cleanup()
         return changelog
     }
@@ -329,15 +336,15 @@ object UpdateHelper {
                 AndroidUtilities.runOnUIThread { callback(null, "resolve failed") }
                 return@resolve
             }
-            val req = TLRPC.TL_messages_search().apply {
+            val req = TLMethod_messages_search().apply {
                 peer = mc.getInputPeer(id)
                 q = "#release"
-                filter = TLRPC.TL_inputMessagesFilterEmpty()
+                filter = TLGen_MessagesFilter_inputMessagesFilterEmpty()
                 this.limit = limit
             }
             ConnectionsManager.getInstance(account).sendRequest(req) { resp, err ->
                 AndroidUtilities.runOnUIThread {
-                    if (err != null || resp !is TLRPC.messages_Messages) {
+                    if (err != null || resp !is TLGen_messages_Messages) {
                         callback(null, err?.text ?: "no response")
                     } else {
                         callback(resp.messages.filter { it.rich_message != null }.sortedByDescending { it.id }, null)
@@ -433,7 +440,7 @@ object UpdateHelper {
             data = SerializedData(Base64.decode(stash, Base64.NO_WRAP))
             List(data.readInt32(true)) {
                 val verCode = data.readInt32(true)
-                Release(verCode, TL_iv.RichMessage.TLdeserialize(data, data.readInt32(true), true))
+                Release(verCode, TLGen_RichMessage.TLdeserialize(data, data.readInt32(true), true))
             }
         } catch (e: Exception) {
             emptyList()
@@ -516,13 +523,13 @@ object UpdateHelper {
 
     // search results may hold a truncated rich message without all of its documents
     private fun loadRichMessage(account: Int, messageId: Int, callback: (TLRPC.Message?) -> Unit) {
-        val req = TL_iv.getRichMessage().apply {
+        val req = TLMethod_messages_getRichMessage().apply {
             peer = MessagesController.getInstance(account).getInputPeer(-CHANNEL_ID)
             id = messageId
         }
         ConnectionsManager.getInstance(account).sendRequest(req) { resp, _ ->
             AndroidUtilities.runOnUIThread {
-                callback((resp as? TLRPC.messages_Messages)?.messages?.firstOrNull { it.id == messageId })
+                callback((resp as? TLGen_messages_Messages)?.messages?.firstOrNull { it.id == messageId })
             }
         }
     }
@@ -553,13 +560,13 @@ object UpdateHelper {
         info: ApkInfo,
         current: CurrentBuild,
         variant: String,
-    ): TLRPC.TL_help_appUpdate {
+    ): TLGen_help_AppUpdate_appUpdate {
         val changelog = extractChangelog(msg, variant)
         val data = SerializedData(changelog.objectSize)
         changelog.serializeToStream(data)
 
-        val updateObj = TLRPC.TL_help_appUpdate().apply {
-            flags = flags or 2
+        val updateObj = TLGen_help_AppUpdate_appUpdate().apply {
+            flags = flags or TLObject.FLAG_1
             // stash the source channel message id and the serialized changelog in otherwise-unused fields
             id = msg.id
             version = info.verCode.toString()
@@ -576,7 +583,7 @@ object UpdateHelper {
         return updateObj
     }
 
-    private fun extractChangelog(msg: TLRPC.Message, variant: String): TL_iv.RichMessage {
+    private fun extractChangelog(msg: TLRPC.Message, variant: String): TLGen_RichMessage {
         var skipping = false
         val blocks = msg.rich_message.blocks.filterIsInstance<TL_iv.pageBlockDetails>().firstOrNull()?.blocks.orEmpty().filterTo(ArrayList()) {
             if (it is TL_iv.pageBlockHeading2) {
@@ -584,7 +591,7 @@ object UpdateHelper {
             }
             !skipping
         }
-        return TL_iv.RichMessage().apply {
+        return TLGen_RichMessage().apply {
             this.blocks = blocks
             photos = msg.rich_message.photos
             documents = msg.rich_message.documents
@@ -629,7 +636,7 @@ object UpdateHelper {
     sealed class CheckResult {
         object InFlight : CheckResult()
         object UpToDate : CheckResult()
-        data class Updated(val update: TLRPC.TL_help_appUpdate) : CheckResult()
+        data class Updated(val update: TLGen_help_AppUpdate_appUpdate) : CheckResult()
         data class Error(val message: String) : CheckResult()
     }
 
@@ -645,7 +652,7 @@ object UpdateHelper {
         internal val sourceMessage: TLRPC.Message,
     )
 
-    class Release(val verCode: Int, val changelog: TL_iv.RichMessage)
+    class Release(val verCode: Int, val changelog: TLGen_RichMessage)
 
     private data class ApkInfo(
         val verCode: Int,

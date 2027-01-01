@@ -430,9 +430,6 @@
     "updateBotPurchasedPaidMedia": [
       "user_id"
     ],
-    "updateBotSubscriptionExpire": [
-      "user_id"
-    ],
     "updateBotWidgetCopyQuery": [
       "user_id"
     ],
@@ -559,9 +556,6 @@
     "updateUserPhone": [
       "user_id"
     ],
-    "updateUserPhoto": [
-      "user_id"
-    ],
     "updateUserStatus": [
       "user_id"
     ],
@@ -630,14 +624,14 @@
     "messages.editChatTitle": [
       "chat_id"
     ],
-    "messages.getAllChats": [
-      "except_ids"
-    ],
     "messages.getChats": [
       "id"
     ],
     "messages.getCommonChats": [
       "max_id"
+    ],
+    "messages.getDocumentByHash": [
+      "size"
     ],
     "messages.getFullChat": [
       "chat_id"
@@ -655,6 +649,9 @@
       "offset"
     ],
     "upload.getFile": [
+      "offset"
+    ],
+    "upload.getFileHashes": [
       "offset"
     ]
   }

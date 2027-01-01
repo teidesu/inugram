@@ -3,6 +3,7 @@ package desu.inugram.helpers.chat
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -41,6 +42,10 @@ import org.telegram.messenger.UserConfig
 import org.telegram.messenger.UserObject
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Chat
+import org.telegram.tlgen.TLGen_MessageAction_messageActionEmpty
+import org.telegram.tlgen.TLGen_channels_ChannelParticipant
+import org.telegram.tlgen.TLMethod_channels_getParticipant
 import org.telegram.ui.ActionBar.ActionBarMenu
 import org.telegram.ui.ActionBar.ActionBarMenuItem
 import org.telegram.ui.ActionBar.ActionBarMenuSubItem
@@ -59,6 +64,7 @@ import org.telegram.ui.Components.ChatActivityEnterView
 import org.telegram.ui.Components.ItemOptions
 import org.telegram.ui.Components.LayoutHelper
 import org.telegram.ui.Components.SharedMediaLayout
+import org.telegram.utils.roundvideo.RoundVideoExport
 import org.telegram.ui.Components.TranslateAlert2
 import org.telegram.ui.ManageLinksActivity
 import org.telegram.ui.MessageSendPreview
@@ -524,7 +530,7 @@ object ChatActionsHelper {
 
     // visibility predicates mirror the matching cells in ChatEditActivity
 
-    private fun canViewAdminLog(chat: TLRPC.Chat?): Boolean {
+    private fun canViewAdminLog(chat: TLGen_Chat?): Boolean {
         if (chat == null) return false
         if (!ChatObject.isChannel(chat) && !chat.gigagroup) return false
         return chat.creator || chat.admin_rights != null
@@ -1053,15 +1059,35 @@ object ChatActionsHelper {
     private fun saveToGallery(fragment: BaseFragment, messages: List<MessageObject>) {
         val parent = fragment.parentActivity ?: return
         val media = messages.filter { it.isPhoto || it.isVideo }
-        val failed = media.filterNot { ChatActivity.inu_saveMessageToGallery(fragment.currentAccount, parent, it) }
+        val failed = mutableListOf<MessageObject>()
+        var saved = 0
+        var immediateVideos = 0
+        for (msg in media) {
+            val composedRound = msg.isRoundVideo && RoundVideoExport.isNeeded(msg)
+            val onRoundSaved = if (composedRound) {
+                Utilities.Callback<Uri> {
+                    if (fragment.parentActivity != null && fragment.fragmentView != null) {
+                        BulletinFactory.of(fragment).createDownloadBulletin(BulletinFactory.FileType.VIDEO, fragment.resourceProvider).show()
+                    }
+                }
+            } else {
+                null
+            }
+            if (!ChatActivity.inu_saveMessageToGallery(fragment.currentAccount, parent, msg, onRoundSaved)) {
+                failed.add(msg)
+            } else if (!composedRound) {
+                saved++
+                if (msg.isVideo) immediateVideos++
+            }
+        }
         val uncached = ArrayList(failed.filter { it.isVideo })
-        val saved = media.size - failed.size
-        val videos = media.count { it.isVideo }
+        val videos = immediateVideos + uncached.size
+        val batchTotal = saved + uncached.size
         val showBulletin = { count: Int ->
             if (count > 0 && fragment.parentActivity != null) {
                 val type = when {
                     videos == 0 -> BulletinFactory.FileType.PHOTOS
-                    videos == media.size -> BulletinFactory.FileType.VIDEOS
+                    videos == batchTotal -> BulletinFactory.FileType.VIDEOS
                     else -> BulletinFactory.FileType.MEDIA
                 }
                 BulletinFactory.of(fragment).createDownloadBulletin(type, count, fragment.resourceProvider).show()
@@ -1121,7 +1147,7 @@ object ChatActionsHelper {
         if (UserObject.isReplyUser(activity.dialogId) || activity.dialogId == UserObject.VERIFY) return false
         return allowPin &&
             msg.id > 0 &&
-            (msg.messageOwner.action == null || msg.messageOwner.action is TLRPC.TL_messageActionEmpty) &&
+            (msg.messageOwner.action == null || msg.messageOwner.action is TLGen_MessageAction_messageActionEmpty) &&
             !msg.isExpiredStory &&
             msg.type != MessageObject.TYPE_STORY_MENTION
     }
@@ -1326,12 +1352,12 @@ object ChatActionsHelper {
 
     private fun restrictPeer(activity: ChatActivity, peerId: Long) {
         val chat = activity.currentChat ?: return
-        val req = TLRPC.TL_channels_getParticipant()
+        val req = TLMethod_channels_getParticipant()
         req.channel = MessagesController.getInputChannel(chat)
         req.participant = activity.messagesController.getInputPeer(peerId)
         activity.connectionsManager.sendRequest(req) { response, _ ->
             AndroidUtilities.runOnUIThread {
-                val participant = (response as? TLRPC.TL_channels_channelParticipant)?.participant
+                val participant = (response as? TLGen_channels_ChannelParticipant)?.participant
                 openRightsEditor(activity, peerId, participant?.banned_rights, participant?.rank)
             }
         }

@@ -4,9 +4,9 @@ Date: Sat, 12 Dec 2026 22:19:22 +0300
 Subject: fix StoryWaveEffectView GL/SurfaceTexture/window and StoryCaptions stream/codec leaks
 
 ---
- .../ui/Stories/StoryWaveEffectView.java       | 85 ++++++++++++++-----
- .../ui/Stories/recorder/StoryCaptions.java    | 42 +++++++--
- 2 files changed, 98 insertions(+), 29 deletions(-)
+ .../ui/Stories/StoryWaveEffectView.java       |  85 ++++++++++----
+ .../ui/Stories/recorder/StoryCaptions.java    | 105 ++++++++++++------
+ 2 files changed, 136 insertions(+), 54 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryWaveEffectView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryWaveEffectView.java
 index 0000000..0000000 100644
@@ -126,10 +126,10 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryC
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/StoryCaptions.java
-@@ -62,6 +62,10 @@ public class StoryCaptions {
-         String key();
-         /** Gives {@code extractor} the video; returns what to close when it's done with (or null). */
-         java.io.Closeable open(MediaExtractor extractor) throws java.io.IOException;
+@@ -78,6 +78,10 @@ public class StoryCaptions {
+         default boolean streamed() {
+             return false;
+         }
 +        /** Gives {@code extractor} the video, notifying {@code onCreated} before {@code setDataSource} so callers can close it on throw or destroy. */
 +        default java.io.Closeable open(MediaExtractor extractor, org.telegram.messenger.Utilities.Callback<java.io.Closeable> onCreated) throws java.io.IOException {
 +            return open(extractor);
@@ -137,7 +137,7 @@ index 0000000..0000000 100644
      }
  
      /** A video that is all on the device. */
-@@ -97,7 +101,13 @@ public class StoryCaptions {
+@@ -113,7 +117,13 @@ public class StoryCaptions {
  
              @Override
              public java.io.Closeable open(MediaExtractor extractor) throws java.io.IOException {
@@ -151,37 +151,113 @@ index 0000000..0000000 100644
                  extractor.setDataSource(source);
                  return source;
              }
-@@ -808,12 +818,21 @@ public class StoryCaptions {
-         final MediaExtractor extractor = new MediaExtractor();
-         MediaCodec codec = null;
-         java.io.Closeable source = null;
-+        final java.io.Closeable[] created = new java.io.Closeable[1];
-         try {
--            source = file.open(extractor);
--            if (owner != null && source != null) {
--                owner.activeSources.add(source);
--                if (owner.destroyed) source.close();
--            }
-+            if (owner != null && owner.destroyed) return null;
-+            source = file.open(extractor, c -> {
-+                created[0] = c;
-+                if (owner != null) {
-+                    owner.activeSources.add(c);
-+                    if (owner.destroyed) {
-+                        try {
-+                            c.close();
-+                        } catch (Throwable ignore) {}
+@@ -1605,49 +1615,72 @@ public class StoryCaptions {
+             this.startMs = Math.max(0, startMs);
+             this.startUs = this.startMs * 1000L;
+             this.endUs = endMs > startMs ? endMs * 1000L : Long.MAX_VALUE;
+-            java.io.Closeable opened = null;
++            final java.io.Closeable[] created = new java.io.Closeable[1];
+             MediaCodec dec = null;
+             try {
+-                opened = file.open(extractor);
+-                if (owner != null && opened != null) {
+-                    owner.activeSources.add(opened);
+-                    if (owner.destroyed) opened.close();
+-                }
+-                MediaFormat format = null;
+-                for (int i = 0; i < extractor.getTrackCount(); i++) {
+-                    final MediaFormat f = extractor.getTrackFormat(i);
+-                    final String mime = f.getString(MediaFormat.KEY_MIME);
+-                    if (mime != null && mime.startsWith("audio/")) {
+-                        extractor.selectTrack(i);
+-                        format = f;
+-                        break;
++                if (owner == null || !owner.destroyed) {
++                    final java.io.Closeable returned = file.open(extractor, c -> {
++                        created[0] = c;
++                        if (owner != null) {
++                            owner.activeSources.add(c);
++                            if (owner.destroyed) {
++                                try {
++                                    c.close();
++                                } catch (Throwable ignore) {}
++                            }
++                        }
++                    });
++                    if (created[0] == null && returned != null) {
++                        created[0] = returned;
++                        if (owner != null) {
++                            owner.activeSources.add(returned);
++                            if (owner.destroyed) {
++                                try {
++                                    returned.close();
++                                } catch (Throwable ignore) {}
++                            }
++                        }
 +                    }
++                    MediaFormat format = null;
++                    for (int i = 0; i < extractor.getTrackCount(); i++) {
++                        final MediaFormat f = extractor.getTrackFormat(i);
++                        final String mime = f.getString(MediaFormat.KEY_MIME);
++                        if (mime != null && mime.startsWith("audio/")) {
++                            extractor.selectTrack(i);
++                            format = f;
++                            break;
++                        }
++                    }
++                    if (format != null && (owner == null || !owner.destroyed)) {
++                        if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
++                        dec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME));
++                        dec.configure(format, null, null, 0);
++                        dec.start();
++                        rate = format.containsKey(MediaFormat.KEY_SAMPLE_RATE) ? format.getInteger(MediaFormat.KEY_SAMPLE_RATE) : 48000;
++                        channels = format.containsKey(MediaFormat.KEY_CHANNEL_COUNT) ? format.getInteger(MediaFormat.KEY_CHANNEL_COUNT) : 1;
+                     }
+-                }
+-                if (format != null) {
+-                    if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
+-                    dec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME));
+-                    dec.configure(format, null, null, 0);
+-                    dec.start();
+-                    rate = format.containsKey(MediaFormat.KEY_SAMPLE_RATE) ? format.getInteger(MediaFormat.KEY_SAMPLE_RATE) : 48000;
+-                    channels = format.containsKey(MediaFormat.KEY_CHANNEL_COUNT) ? format.getInteger(MediaFormat.KEY_CHANNEL_COUNT) : 1;
+                 }
+             } catch (Throwable e) {
+-                try {
+-                    if (dec != null) {
++                if (dec != null) {
++                    try {
+                         dec.stop();
++                    } catch (Throwable ignore) {}
++                    try {
+                         dec.release();
+-                    }
++                    } catch (Throwable ignore) {}
 +                }
-+            });
-+            if (owner != null && owner.destroyed) return null;
-             MediaFormat format = null;
-             for (int i = 0; i < extractor.getTrackCount(); i++) {
-                 final MediaFormat f = extractor.getTrackFormat(i);
-@@ -896,13 +915,18 @@ public class StoryCaptions {
++                try {
++                    extractor.release();
+                 } catch (Throwable ignore) {}
+-                extractor.release();
+-                if (opened != null) {
+-                    if (owner != null) owner.activeSources.remove(opened);
++                if (created[0] != null) {
++                    if (owner != null) owner.activeSources.remove(created[0]);
+                     try {
+-                        opened.close();
++                        created[0].close();
+                     } catch (Throwable ignore) {}
+                 }
+                 throw e;
              }
-             return count == 0 ? null : Arrays.copyOf(out, count);
-         } finally {
+-            this.source = opened;
++            this.source = created[0];
+             this.codec = dec;
+             if (dec == null) outputDone = true;
+         }
+@@ -1738,12 +1771,16 @@ public class StoryCaptions {
+         public synchronized void close() {
+             if (closed) return;
+             closed = true;
 -            try {
 -                if (codec != null) {
 +            if (codec != null) {
@@ -196,8 +272,6 @@ index 0000000..0000000 100644
                  }
 -            } catch (Throwable ignore) {}
 +            }
-             extractor.release();
-+            if (source == null) source = created[0];
-             if (source != null) {
-                 if (owner != null) owner.activeSources.remove(source);
-                 try {
+             try {
+                 extractor.release();
+             } catch (Throwable ignore) {}

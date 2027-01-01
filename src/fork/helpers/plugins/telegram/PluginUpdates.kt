@@ -21,7 +21,21 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.TLObject
 import org.telegram.tgnet.TLRPC
-import org.telegram.tgnet.tl.TL_update
+import org.telegram.tlgen.TLGen_Peer_peerChannel
+import org.telegram.tlgen.TLGen_Update
+import org.telegram.tlgen.TLGen_Update_updateEncryptedChatTyping
+import org.telegram.tlgen.TLGen_Update_updateEncryptedMessagesRead
+import org.telegram.tlgen.TLGen_Update_updateEncryption
+import org.telegram.tlgen.TLGen_Update_updateNewChannelMessage
+import org.telegram.tlgen.TLGen_Update_updateNewEncryptedMessage
+import org.telegram.tlgen.TLGen_Update_updateNewMessage
+import org.telegram.tlgen.TLGen_Update_updateServiceNotification
+import org.telegram.tlgen.TLGen_Updates
+import org.telegram.tlgen.TLGen_Updates_updateShort
+import org.telegram.tlgen.TLGen_Updates_updateShortChatMessage
+import org.telegram.tlgen.TLGen_Updates_updateShortMessage
+import org.telegram.tlgen.TLGen_Updates_updates
+import org.telegram.tlgen.TLGen_Updates_updatesCombined
 
 /**
  * Delivery back to stock runs on [Utilities.stageQueue]: `processUpdates` mutates pts/seq without locks.
@@ -51,7 +65,7 @@ object PluginUpdates : SessionResource {
     // no TLRPC class overrides hashCode
     private val dispatchedUpdates = BoundedIdentitySet<TLObject>(DISPATCH_MEMORY)
     private val updateQueues = HashMap<Int, ArrayDeque<UpdateBatch>>()
-    private val takenOver = Collections.newSetFromMap(IdentityHashMap<TLRPC.Updates, Boolean>())
+    private val takenOver = Collections.newSetFromMap(IdentityHashMap<TLGen_Updates, Boolean>())
     private val takenOverDifferences = Collections.newSetFromMap(IdentityHashMap<Runnable, Boolean>())
     // stock re-feeds a parked batch around the same objects a first pass ran over
     private val interceptedUpdates = BoundedIdentitySet<TLObject>(DISPATCH_MEMORY)
@@ -124,13 +138,13 @@ object PluginUpdates : SessionResource {
     private sealed class UpdateDelivery {
         class Batch(
             val controller: MessagesController,
-            val updates: TLRPC.Updates,
+            val updates: TLGen_Updates,
             val fromQueue: Boolean,
         ) : UpdateDelivery()
 
         class Difference(
             val newMessages: MutableList<TLRPC.Message>?,
-            val otherUpdates: MutableList<TLRPC.Update>?,
+            val otherUpdates: MutableList<TLGen_Update>?,
             val apply: Runnable,
         ) : UpdateDelivery()
     }
@@ -234,7 +248,7 @@ object PluginUpdates : SessionResource {
      * `processUpdateArray` backfilled them.
      */
     @JvmStatic
-    fun onUpdates(controller: MessagesController, updates: TLRPC.Updates, account: Int, fromQueue: Boolean): Boolean {
+    fun onUpdates(controller: MessagesController, updates: TLGen_Updates, account: Int, fromQueue: Boolean): Boolean {
         if (!PluginManager.anyRunning) return false
         // our own hand-back: observers see what the app is about to apply, so a drop is invisible to `onUpdate` too
         val handedBack = takenOver.remove(updates)
@@ -287,7 +301,7 @@ object PluginUpdates : SessionResource {
     private fun chainFor(update: TLObject, tlName: String): List<UpdateInterceptor> {
         if (isSecretChatUpdate(update)) return emptyList()
         val listening = updateInterceptorsByType[tlName] ?: return emptyList()
-        val serviceNotification = update is TL_update.TL_updateServiceNotification
+        val serviceNotification = update is TLGen_Update_updateServiceNotification
         return listening.filter { interceptor ->
             val permissions = interceptor.session.permissions
             (!serviceNotification || permissions.has("unsafe.disableApiFiltering")) &&
@@ -431,7 +445,7 @@ object PluginUpdates : SessionResource {
      * is handed over as the `TL_updates` the server would have sent; unchanged ones keep stock's branch,
      * which prefetches the sender and does its own pts bookkeeping.
      */
-    private fun deliverable(batch: UpdateBatch, delivery: UpdateDelivery.Batch): TLRPC.Updates? {
+    private fun deliverable(batch: UpdateBatch, delivery: UpdateDelivery.Batch): TLGen_Updates? {
         val updates = delivery.updates
         val short = batch.units.firstOrNull { it.synthesized }
         if (short != null) {
@@ -460,9 +474,9 @@ object PluginUpdates : SessionResource {
      * `users`/`chats` stay empty: `processUpdateArray` resolves peers through the batch, then
      * `getUser`, then `getUserSync`, and a miss triggers `needGetDiff`, as on the path this replaces
      */
-    private fun asUpdatesBatch(update: TLObject, original: TLRPC.Updates): TLRPC.Updates =
-        TLRPC.TL_updates().apply {
-            updates = arrayListOf(update as TLRPC.Update)
+    private fun asUpdatesBatch(update: TLObject, original: TLGen_Updates): TLGen_Updates =
+        TLGen_Updates_updates().apply {
+            updates = arrayListOf(update as TLGen_Update)
             date = original.date
         }
 
@@ -476,7 +490,7 @@ object PluginUpdates : SessionResource {
     @JvmStatic
     fun onDifference(
         newMessages: MutableList<TLRPC.Message>?,
-        otherUpdates: MutableList<TLRPC.Update>?,
+        otherUpdates: MutableList<TLGen_Update>?,
         account: Int,
         apply: Runnable,
     ): Boolean {
@@ -489,7 +503,7 @@ object PluginUpdates : SessionResource {
 
     private fun unpackDifference(
         newMessages: List<TLRPC.Message>?,
-        otherUpdates: List<TLRPC.Update>?,
+        otherUpdates: List<TLGen_Update>?,
     ): List<UnpackedUpdate> {
         val unpacked = ArrayList<UnpackedUpdate>()
         otherUpdates?.forEach { unpacked.add(UnpackedUpdate(it, it)) }
@@ -516,29 +530,29 @@ object PluginUpdates : SessionResource {
 
     /** a difference carries one pts state for the whole batch */
     private fun wrapDifferenceMessage(message: TLRPC.Message): TLObject =
-        if (message.peer_id is TLRPC.TL_peerChannel) {
-            TL_update.TL_updateNewChannelMessage().apply { this.message = message }
+        if (message.peer_id is TLGen_Peer_peerChannel) {
+            TLGen_Update_updateNewChannelMessage().apply { this.message = message }
         } else {
-            TL_update.TL_updateNewMessage().apply { this.message = message }
+            TLGen_Update_updateNewMessage().apply { this.message = message }
         }
 
     /** each [normalizeShortMessage] pass mints a new update, so short forms and difference messages key on the arrival object */
     private data class UnpackedUpdate(val arrival: TLObject, val update: TLObject)
 
-    private fun unpackUpdates(updates: TLRPC.Updates, account: Int): List<UnpackedUpdate> = when (updates) {
-        is TLRPC.TL_updateShort ->
+    private fun unpackUpdates(updates: TLGen_Updates, account: Int): List<UnpackedUpdate> = when (updates) {
+        is TLGen_Updates_updateShort ->
             listOfNotNull(updates.update?.let { UnpackedUpdate(it, it) })
-        is TLRPC.TL_updates, is TLRPC.TL_updatesCombined ->
+        is TLGen_Updates_updates, is TLGen_Updates_updatesCombined ->
             updates.updates?.map { UnpackedUpdate(it, it) } ?: emptyList()
-        is TLRPC.TL_updateShortMessage,
-        is TLRPC.TL_updateShortChatMessage ->
+        is TLGen_Updates_updateShortMessage,
+        is TLGen_Updates_updateShortChatMessage ->
             listOf(UnpackedUpdate(updates, normalizeShortMessage(updates, account)))
         else -> emptyList()
     }
 
     /** `updateShortSentMessage` is not delivered: a send ack whose sender already holds the rpc response */
-    private fun normalizeShortMessage(updates: TLRPC.Updates, account: Int): TL_update.TL_updateNewMessage =
-        TL_update.TL_updateNewMessage().apply {
+    private fun normalizeShortMessage(updates: TLGen_Updates, account: Int): TLGen_Update_updateNewMessage =
+        TLGen_Update_updateNewMessage().apply {
             message = MessagesController.getInstance(account).inu_buildShortMessage(updates)
             pts = updates.pts
             pts_count = updates.pts_count
@@ -549,7 +563,7 @@ object PluginUpdates : SessionResource {
         val listening = updateListenersByType[tlName] ?: return
         // not lifted by `unsafe.disableApiFiltering`, same as `PeerSpecs.resolveDialogId` refusing an encrypted dialog id
         if (isSecretChatUpdate(update)) return
-        val serviceNotification = update is TL_update.TL_updateServiceNotification
+        val serviceNotification = update is TLGen_Update_updateServiceNotification
         for (listener in listening) {
             val session = listener.session
             if (!session.canDispatch()) continue
@@ -564,8 +578,8 @@ object PluginUpdates : SessionResource {
     }
 
     private fun isSecretChatUpdate(update: TLObject): Boolean =
-        update is TL_update.TL_updateNewEncryptedMessage ||
-            update is TL_update.TL_updateEncryption ||
-            update is TL_update.TL_updateEncryptedChatTyping ||
-            update is TL_update.TL_updateEncryptedMessagesRead
+        update is TLGen_Update_updateNewEncryptedMessage ||
+            update is TLGen_Update_updateEncryption ||
+            update is TLGen_Update_updateEncryptedChatTyping ||
+            update is TLGen_Update_updateEncryptedMessagesRead
 }

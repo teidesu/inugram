@@ -19,37 +19,37 @@ index 0000000..0000000 100644
  
 -            int maxCols = 0;
 -            if (!block.rows.isEmpty()) {
--                final TL_iv.pageTableRow row0 = block.rows.get(0);
+-                final TLGen_PageTableRow row0 = block.rows.get(0);
 -                for (int c = 0; c < row0.cells.size(); ++c) {
--                    final TL_iv.pageTableCell cell = row0.cells.get(c);
+-                    final TLGen_PageTableCell cell = row0.cells.get(c);
 -                    maxCols += (cell.colspan != 0 ? cell.colspan : 1);
 -                }
 -            }
 +            int maxCols = TableLayout.inu_sanitizeSpans(block.rows);
              for (int r = 0; r < block.rows.size(); ++r) {
-                 final TL_iv.pageTableRow row = block.rows.get(r);
+                 final TLGen_PageTableRow row = block.rows.get(r);
                  int cols = 0;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ArticleViewer.java
-@@ -9798,15 +9798,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
+@@ -9799,15 +9799,7 @@ public class ArticleViewer extends IArticleViewer implements NotificationCenter.
              tableLayout.setStriped(currentBlock.striped);
              tableLayout.setRtl(adapter != null && adapter.isRtl);
  
 -            int maxCols = 0;
 -
 -            if (!currentBlock.rows.isEmpty()) {
--                TL_iv.pageTableRow row = currentBlock.rows.get(0);
+-                TLGen_PageTableRow row = currentBlock.rows.get(0);
 -                for (int c = 0, size2 = row.cells.size(); c < size2; c++) {
--                    TL_iv.pageTableCell cell = row.cells.get(c);
+-                    TLGen_PageTableCell cell = row.cells.get(c);
 -                    maxCols += (cell.colspan != 0 ? cell.colspan : 1);
 -                }
 -            }
 +            int maxCols = TableLayout.inu_sanitizeSpans(currentBlock.rows);
  
              for (int r = 0, size = currentBlock.rows.size(); r < size; r++) {
-                 TL_iv.pageTableRow row = currentBlock.rows.get(r);
+                 TLGen_PageTableRow row = currentBlock.rows.get(r);
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/TableLayout.java
@@ -61,11 +61,11 @@ index 0000000..0000000 100644
 +    // html caps colspan at 1000
 +    private static final int inu_MAX_COLSPAN = 1000;
 +
-+    public static int inu_sanitizeSpans(ArrayList<TL_iv.pageTableRow> rows) {
++    public static int inu_sanitizeSpans(ArrayList<TLGen_PageTableRow> rows) {
 +        int columns = 0;
 +        for (int r = 0; r < rows.size(); r++) {
 +            int cols = 0;
-+            for (TL_iv.pageTableCell cell : rows.get(r).cells) {
++            for (TLGen_PageTableCell cell : rows.get(r).cells) {
 +                cell.colspan = Math.max(1, Math.min(cell.colspan, inu_MAX_COLSPAN));
 +                cell.rowspan = Math.max(1, Math.min(cell.rowspan, rows.size() - r));
 +                cols += cell.colspan;

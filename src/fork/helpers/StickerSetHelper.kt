@@ -8,6 +8,7 @@ import org.telegram.messenger.R
 import org.telegram.messenger.Utilities
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLMethod_messages_getStickerSet
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.BulletinFactory
 
@@ -21,7 +22,7 @@ object StickerSetHelper {
         onLoaded: Utilities.Callback<TLRPC.TL_messages_stickerSet>,
     ) {
         val set = stickerSet?.set ?: return
-        val req = TLRPC.TL_messages_getStickerSet()
+        val req = TLMethod_messages_getStickerSet()
         req.stickerset = MediaDataController.getInputStickerSet(set)
         ConnectionsManager.getInstance(accountId).sendRequest(req) { response, _ ->
             AndroidUtilities.runOnUIThread {

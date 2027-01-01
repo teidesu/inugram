@@ -18,7 +18,7 @@ object TlFlags {
 
     fun isBitPresent(cls: Class<*>, gate: TlTables.Gate, isPresent: (String) -> Boolean): Boolean {
         for ((name, other) in getGates(cls) ?: return false) {
-            if (other == gate && isPresent(name)) return true
+            if (other.word == gate.word && other.bit == gate.bit && isPresent(name)) return true
         }
         return false
     }

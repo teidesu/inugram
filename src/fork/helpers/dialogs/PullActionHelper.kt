@@ -14,7 +14,8 @@ import org.telegram.messenger.LocaleController.getString
 import org.telegram.messenger.MessagesController
 import org.telegram.messenger.R
 import org.telegram.messenger.SharedConfig
-import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Dialog
+import org.telegram.tlgen.TLGen_Dialog_dialogFolder
 import org.telegram.ui.Components.CubicBezierInterpolator
 import org.telegram.ui.Components.PullForegroundDrawable
 import org.telegram.ui.DialogsActivity
@@ -41,18 +42,18 @@ object PullActionHelper {
     }
 
     @JvmStatic
-    fun filterArchiveRow(dialogs: ArrayList<TLRPC.Dialog>): ArrayList<TLRPC.Dialog> {
+    fun filterArchiveRow(dialogs: ArrayList<TLGen_Dialog>): ArrayList<TLGen_Dialog> {
         var hasFolder = false
         for (i in dialogs.indices) {
-            if (dialogs[i] is TLRPC.TL_dialogFolder) {
+            if (dialogs[i] is TLGen_Dialog_dialogFolder) {
                 hasFolder = true
                 break
             }
         }
         if (!hasFolder) return dialogs
-        val filtered = ArrayList<TLRPC.Dialog>(dialogs.size - 1)
+        val filtered = ArrayList<TLGen_Dialog>(dialogs.size - 1)
         for (dialog in dialogs) {
-            if (dialog !is TLRPC.TL_dialogFolder) filtered.add(dialog)
+            if (dialog !is TLGen_Dialog_dialogFolder) filtered.add(dialog)
         }
         return filtered
     }

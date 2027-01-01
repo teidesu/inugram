@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -26122,13 +26122,17 @@ public class ChatActivity extends BaseFragment implements
+@@ -26538,13 +26538,17 @@ public class ChatActivity extends BaseFragment implements
              if (dialog_id != arg.botUserId) return;
              if (getTopicId() != arg.botTopicId) return;
  
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
                  if (updateStreamingTopic != null) {
                      AndroidUtilities.cancelRunOnUIThread(updateStreamingTopic);
                      updateStreamingTopic = null;
-@@ -26137,9 +26141,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -26553,9 +26557,12 @@ public class ChatActivity extends BaseFragment implements
  
                  final int firstMessageGroupHeight = calculateHeightUntilOutOwner(startRow);
                  botDraftHeightController.setPreviousMessageHeight(firstMessageGroupHeight);
@@ -43,16 +43,16 @@ index 0000000..0000000 100644
              checkSendButtonBlockedByTyping(true);
          } else if (id == NotificationCenter.botForumDraftDelete) {
              final BotForumHelper.BotForumTextDraftDeleteNotification arg = (BotForumHelper.BotForumTextDraftDeleteNotification) args[0];
-@@ -26953,7 +26960,7 @@ public class ChatActivity extends BaseFragment implements
- 
-         final boolean isBot = UserObject.isBot(currentUser);
-         final boolean isStreamingTopic = isBot && BotForumHelper.getInstance(currentAccount).isStreamingTopic(getDialogId(), getTopicId());
+@@ -27373,7 +27380,7 @@ public class ChatActivity extends BaseFragment implements
+         // an AI agent always streams its answer: the room for it is there from the send, not from the first draft
+         final boolean isStreamingTopic = isBot && (getMessagesController().getAgentController().isAgentBot(getDialogId())
+             || BotForumHelper.getInstance(currentAccount).isStreamingTopic(getDialogId(), getTopicId()));
 -        if (arr.size() == 1 && isBot && isStreamingTopic) {
 +        if (!desu.inugram.InuConfig.DISABLE_BOT_DRAFT_TOP.getValue() && arr.size() == 1 && isBot && isStreamingTopic) {
              MessageObject message = arr.get(0);
  
              final boolean isOutButWithHeight = !message.isBotPendingDraft && !message.isOutOwner()
-@@ -27158,7 +27165,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -27582,7 +27589,7 @@ public class ChatActivity extends BaseFragment implements
  
          checkSendButtonBlockedByTyping(true);
  
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
  
          if (isBot && isStreamingTopic && !hasDraftsReplaces) {
              boolean hasMessageFromBot = false;
-@@ -28392,8 +28399,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -28812,8 +28819,10 @@ public class ChatActivity extends BaseFragment implements
              if (messageObject.getId() > 0 && old == null && UserObject.isBot(currentUser)) {
                  old = BotForumHelper.getInstance(currentAccount).onBotForumDraftCheckNewMessages(currentUser.id, (int) getTopicId(), messageObject.getId(), messageObject.messageText.toString());
                  if (old != null) {

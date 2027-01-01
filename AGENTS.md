@@ -148,7 +148,9 @@ Kotlin together, never add a codegen layer. The routine instruction set lives in
 `sdk/cli/src/routines/ops.ts`, `PluginJvmRoutine` and `private/routines-spec.md`, kept in step;
 refresh `src/test/assets/routines.json` with `pnpm --filter @inugram/cli test --update`. Grants are
 added only in `sdk/types/grants.json` (`pnpm run generate-grants`); TL tables and typings come
-from `pnpm run generate-tl`, rerun after every rebase and never hand-edited.
+from `pnpm run generate-tl`, rerun after every rebase and never hand-edited. It runs stock's
+`:TMessagesProj:generateTlMethods`, which generates most TL classes (`org.telegram.tlgen`) from
+`TMessagesProj/src/main/tlgen/*.tlgen`; a stock patch changes those files, never the output.
 
 `rquickjs-sys` is vendored from crates.io into `src/native/vendor` by `pnpm run setup` and patched with
 `patches-native/rquickjs-sys-security.patch` (`vendoredCrates` in `scripts/config.ts`); cargo needs it.

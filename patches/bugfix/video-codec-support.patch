@@ -5,16 +5,16 @@ Subject: Enable video editing when Android provides a decoder
 
 ---
  .../org/telegram/messenger/SendMessagesHelper.java    |  6 ++++++
- .../messenger/video/MediaCodecVideoConvertor.java     |  5 +++++
+ .../messenger/video/MediaCodecVideoConvertor.java     |  4 ++++
  .../telegram/ui/Components/AnimatedFileNative.java    |  1 +
  .../src/main/java/org/telegram/ui/PhotoViewer.java    | 11 +++++------
- 4 files changed, 17 insertions(+), 6 deletions(-)
+ 4 files changed, 16 insertions(+), 6 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/SendMessagesHelper.java
-@@ -11427,6 +11427,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -11428,6 +11428,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                                  }
                                  if (videoEditedInfo.inu_originalQuality) {
                                      originalPath += "_oq";
@@ -24,7 +24,7 @@ index 0000000..0000000 100644
                                  }
                                  startTime = videoEditedInfo.startTime >= 0 ? videoEditedInfo.startTime : 0;
                              }
-@@ -12271,6 +12274,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
+@@ -12272,6 +12275,9 @@ public class SendMessagesHelper extends BaseController implements NotificationCe
                          }
                          if (videoEditedInfo.inu_originalQuality) {
                              originalPath += "_oq";
@@ -38,15 +38,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodec
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/MediaCodecVideoConvertor.java
-@@ -3,6 +3,7 @@ package org.telegram.messenger.video;
- import android.annotation.TargetApi;
- import android.media.MediaCodec;
- import android.media.MediaCodecInfo;
-+import android.media.MediaCodecList;
- import android.media.MediaExtractor;
- import android.media.MediaFormat;
- import android.media.MediaMuxer;
-@@ -1726,6 +1727,10 @@ public class MediaCodecVideoConvertor {
+@@ -2055,6 +2055,10 @@ public class MediaCodecVideoConvertor {
              try {
                  String mime = types.remove(0);
                  format.setString(MediaFormat.KEY_MIME, mime);
@@ -73,7 +65,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -10044,7 +10044,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10064,7 +10064,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          videoEditedInfo.end = videoCutEnd;
          videoEditedInfo.compressQuality = selectedCompression;
          videoEditedInfo.inu_originalQuality = inu_isOriginalVideoQuality();
@@ -81,7 +73,7 @@ index 0000000..0000000 100644
          videoEditedInfo.inu_preferHevc = inu_encodesToHevc();
          videoEditedInfo.rotationValue = rotationValue;
          videoEditedInfo.originalWidth = originalWidth;
-@@ -15382,6 +15381,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15418,6 +15417,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          animateCaption = false;
                      }
                      isCurrentVideo = false;
@@ -90,7 +82,7 @@ index 0000000..0000000 100644
                      if (object instanceof MediaController.PhotoEntry && !((MediaController.PhotoEntry) object).isVideo) {
                          final MediaController.PhotoEntry entry = (MediaController.PhotoEntry) object;
                          if (!entry.isVideo && sendPhotoType != SELECT_TYPE_STICKER && sendPhotoType != SELECT_TYPE_QR && (currentIndex == index ? getCurrentVideoEditedInfo() : entry.editedInfo) == null) {
-@@ -21590,10 +21591,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -21626,10 +21627,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          return inu_originalQualitySelected && inu_originalVideoQualityAvailable();
      }
  
@@ -101,7 +93,7 @@ index 0000000..0000000 100644
      private boolean inu_encodesToHevc() {
          return inu_isOriginalVideoQuality() && desu.inugram.helpers.media.OriginalVideoQualityHelper.isHevc(inu_videoCodecMime);
      }
-@@ -21847,7 +21844,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -21883,7 +21880,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  ? (editState.croppedMediaEntities != null && !editState.croppedMediaEntities.isEmpty() ? editState.croppedMediaEntities : null)
                  : (editState.mediaEntities != null && !editState.mediaEntities.isEmpty() ? editState.mediaEntities : null);
          Object paintPath = editState.croppedPaintPath != null ? editState.croppedPaintPath : editState.paintPath;
@@ -110,7 +102,7 @@ index 0000000..0000000 100644
                  || editState.cropState != null || mediaEntities != null || paintPath != null || editState.savedFilterState != null || sendPhotoType == SELECT_TYPE_AVATAR;
      }
  
-@@ -22277,6 +22274,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -22313,6 +22310,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
  
                      updateVideoInfo();

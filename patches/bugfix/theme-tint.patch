@@ -18,7 +18,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoC
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/PhotoAttachPhotoCell.java
-@@ -273,10 +273,11 @@ public class PhotoAttachPhotoCell extends FrameLayout {
+@@ -285,10 +285,11 @@ public class PhotoAttachPhotoCell extends FrameLayout implements GridZoomCell {
  
          videoPlayImageView = new ImageView(context);
          videoPlayImageView.setImageResource(R.drawable.play_mini_video);
@@ -65,7 +65,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoC
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
-@@ -181,7 +181,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
+@@ -184,7 +184,7 @@ public class SharedPhotoVideoCell2 extends FrameLayout implements GridZoomCell {
  
          viewsText.setCallback(this);
          viewsText.setTextSize(dp(12));
@@ -74,7 +74,7 @@ index 0000000..0000000 100644
          viewsText.setTypeface(AndroidUtilities.bold());
          viewsText.setOverrideFullWidth(AndroidUtilities.displaySize.x);
  
-@@ -1234,14 +1234,18 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
+@@ -1248,14 +1248,18 @@ public class SharedPhotoVideoCell2 extends FrameLayout implements GridZoomCell {
          Paint highlightPaint = new Paint();
          SparseArray<String> imageFilters = new SparseArray<>();
          private final HashMap<Integer, Bitmap> privacyBitmaps = new HashMap<>();
@@ -98,7 +98,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/Limi
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitPreviewView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Premium/LimitPreviewView.java
-@@ -96,6 +96,13 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
+@@ -95,6 +95,13 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
      private boolean isRatingStyle;
  
      Theme.ResourcesProvider resourcesProvider;
@@ -112,7 +112,7 @@ index 0000000..0000000 100644
      private boolean animate;
      private boolean animateArrowFadeIn, animateArrowFadeOut, animateBackgroundFade;
      private boolean animateIncrease;
-@@ -291,6 +298,7 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
+@@ -290,6 +297,7 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
                              width1 = width;
                              if (!animateArrowFadeIn && !animateArrowFadeOut) {
                                  setPremiumCountColor(true);
@@ -120,15 +120,15 @@ index 0000000..0000000 100644
                                  setDefaultTextColor(true);
                              }
                          }
-@@ -677,6 +685,7 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
+@@ -676,6 +684,7 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
          isBoostsStyle = true;
          isSimpleStyle = true;
          isRatingStyle = true;
 +        limitIcon.textPaint.setColor(inu_filledTextColor());
      }
  
-     public void setStarRating(TL_stars.Tl_starsRating rating) {
-@@ -710,6 +719,7 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
+     public void setStarRating(TLGen_StarsRating rating) {
+@@ -709,6 +718,7 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
          isBoostsStyle = true;
          isSimpleStyle = true;
          isRatingStyle = true;
@@ -136,7 +136,7 @@ index 0000000..0000000 100644
      }
  
      private Runnable animateStarRatingRunnable;
-@@ -991,7 +1001,7 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
+@@ -990,7 +1000,7 @@ public class LimitPreviewView extends LinearLayout implements Theme.Colorable {
  
      private void setDefaultTextColor(boolean white) {
          defaultTextThemed = !white;
@@ -149,7 +149,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawa
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RLottieDrawable.java
-@@ -912,6 +912,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
+@@ -914,6 +914,10 @@ public class RLottieDrawable extends BitmapDrawable implements Animatable, Bitma
      }
  
      public final void setLayerColor(String layerName, int color) {
@@ -164,7 +164,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ManageLinksActivity.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ManageLinksActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ManageLinksActivity.java
-@@ -1294,6 +1294,8 @@ public class ManageLinksActivity extends BaseFragment implements NotificationCen
+@@ -1295,6 +1295,8 @@ public class ManageLinksActivity extends BaseFragment implements NotificationCen
                  linkIconRevoked.setBounds(cX - dp(12), cY - dp(12), cX + dp(12), cY + dp(12));
                  linkIconRevoked.draw(canvas);
              } else {
@@ -177,7 +177,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java b
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/SettingsActivity.java
-@@ -438,6 +438,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
+@@ -447,6 +447,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
          cameraImageView = new ImageView(context);
          cameraImageView.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
          cameraImageView.setImageResource(R.drawable.filled_premium_camera);

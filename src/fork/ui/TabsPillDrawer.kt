@@ -12,7 +12,6 @@ import android.view.ViewGroup
 import androidx.core.graphics.ColorUtils
 import org.telegram.messenger.AndroidUtilities.dp
 import org.telegram.messenger.AndroidUtilities.lerp
-import org.telegram.messenger.Utilities
 import org.telegram.ui.ActionBar.Theme
 import org.telegram.ui.Components.AnimatedFloat
 import org.telegram.ui.Components.CubicBezierInterpolator
@@ -26,8 +25,6 @@ class TabsPillDrawer(
     private val container: ViewGroup,
     val background: ClassicBarDrawable,
 ) {
-    var cardDrawer: Utilities.Callback5<Canvas, RectF, Float, Float, Float>? = null
-
     private var docked = false
     private val dockedT = AnimatedFloat(strip, 320L, CubicBezierInterpolator.EASE_OUT_QUINT)
     private val bgRect = RectF()
@@ -71,13 +68,8 @@ class TabsPillDrawer(
         canvas.translate(strip.scrollX.toFloat(), 0f)
         bgPath.rewind()
         bgPath.addRoundRect(bgRect, r, r, Path.Direction.CW)
-        val cardDrawer = cardDrawer
-        if (cardDrawer != null) {
-            cardDrawer.run(canvas, bgRect, r, r, 1f)
-        } else {
-            bgPaint.color = color
-            canvas.drawPath(bgPath, bgPaint)
-        }
+        bgPaint.color = color
+        canvas.drawPath(bgPath, bgPaint)
         canvas.clipPath(bgPath)
         if (t > 0f) {
             bgRect.roundOut(bgBounds)

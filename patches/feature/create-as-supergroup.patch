@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateFinalActivit
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateFinalActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/GroupCreateFinalActivity.java
-@@ -110,6 +110,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -106,6 +106,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
      private String nameToSet;
      private int chatType;
      private boolean canToggleTopics;
@@ -19,7 +19,7 @@ index 0000000..0000000 100644
  
      private RLottieDrawable cameraDrawable;
      
-@@ -626,6 +627,14 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -632,6 +633,14 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
                  });
                  presentFragment(fragment);
              }
@@ -32,18 +32,18 @@ index 0000000..0000000 100644
 +                }
 +            }
              if (view instanceof TextCell && chatType != ChatObject.CHAT_TYPE_FORUM) {
-                 if (popupWindow != null && popupWindow.isShowing()) {
-                     return;
-@@ -684,7 +693,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
-                 createAfterUpload = true;
-             } else {
-                 showEditDoneProgress(true);
--                reqId = getMessagesController().createChat(editText.getText().toString(), selectedContacts, null, chatType, forImport, currentGroupCreateLocation, currentGroupCreateAddress, ttlPeriod, GroupCreateFinalActivity.this);
-+                reqId = getMessagesController().createChat(editText.getText().toString(), selectedContacts, null, inu_asMegagroup ? ChatObject.CHAT_TYPE_MEGAGROUP : chatType, forImport, currentGroupCreateLocation, currentGroupCreateAddress, ttlPeriod, GroupCreateFinalActivity.this);
+                 showAutoDeleteMenu((TextCell) view);
              }
-         });
+@@ -688,7 +697,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+         if (imageUpdater.isUploadingImage()) {
+             createAfterUpload = true;
+         } else {
+-            reqId = getMessagesController().createChat(editText.getText().toString(), selectedContacts, null, chatType, forImport, currentGroupCreateLocation, currentGroupCreateAddress, ttlPeriod, GroupCreateFinalActivity.this);
++            reqId = getMessagesController().createChat(editText.getText().toString(), selectedContacts, null, inu_asMegagroup ? ChatObject.CHAT_TYPE_MEGAGROUP : chatType, forImport, currentGroupCreateLocation, currentGroupCreateAddress, ttlPeriod, GroupCreateFinalActivity.this);
+         }
+     }
  
-@@ -723,7 +732,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -737,7 +746,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
                      if (delegate != null) {
                          delegate.didStartChatCreation();
                      }
@@ -52,15 +52,15 @@ index 0000000..0000000 100644
                  }
                  showAvatarProgress(false, true);
                  avatarEditor.setImageDrawable(null);
-@@ -904,6 +913,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -918,6 +927,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
          private final static int VIEW_TYPE_TEXT_INFO_CELL = 5;
          private final static int VIEW_TYPE_TOPICS = 6;
-         private final static int VIEW_TYPE_LAST_EMPTY_VIEW = 7;
+         private final static int VIEW_TYPE_NAME = 7;
 +        private final static int INU_VIEW_TYPE_MEGAGROUP_TOGGLE = 100;
  
          ArrayList<InnerItem> items = new ArrayList<>();
  
-@@ -919,6 +929,9 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -934,6 +944,9 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
                  items.add(new InnerItem(VIEW_TYPE_TOPICS));
                  items.add(new InnerItem(VIEW_TYPE_TEXT_INFO_CELL, getString(R.string.ForumToggleDescription)));
              } else {
@@ -70,7 +70,7 @@ index 0000000..0000000 100644
                  items.add(new InnerItem(VIEW_TYPE_AUTO_DELETE));
                  items.add(new InnerItem(VIEW_TYPE_TEXT_INFO_CELL, getString(R.string.GroupCreateAutodeleteDescription)));
              }
-@@ -946,6 +959,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -960,6 +973,7 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
  
          @Override
          public boolean isEnabled(RecyclerView.ViewHolder holder) {
@@ -78,17 +78,17 @@ index 0000000..0000000 100644
              return holder.getItemViewType() == VIEW_TYPE_TEXT_SETTINGS || holder.getItemViewType() == VIEW_TYPE_AUTO_DELETE || holder.getItemViewType() == VIEW_TYPE_TOPICS && canToggleTopics;
          }
  
-@@ -982,6 +996,9 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
-                     view = new View(context);
-                     view.setTag(RecyclerListView.TAG_NOT_SECTION);
-                     break;
+@@ -998,6 +1012,9 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+                     final RecyclerListView.Holder holder = new RecyclerListView.Holder(editTextContainer);
+                     holder.setIsRecyclable(false);
+                     return holder;
 +                case INU_VIEW_TYPE_MEGAGROUP_TOGGLE:
 +                    view = new TextCell(context, 23, false, true, getResourceProvider());
 +                    break;
              }
              return new RecyclerListView.Holder(view);
          }
-@@ -1031,6 +1048,11 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
+@@ -1043,6 +1060,11 @@ public class GroupCreateFinalActivity extends BaseFragment implements Notificati
                      TextInfoPrivacyCell textInfoPrivacyCell = (TextInfoPrivacyCell) holder.itemView;
                      textInfoPrivacyCell.setText(items.get(position).string);
                      break;

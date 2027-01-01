@@ -50,7 +50,7 @@ index 0000000..0000000 100644
      public final AnimatedTextView valueTextView;
      public final SimpleTextView valueSpoilersTextView;
      public final RLottieImageView imageView;
-@@ -212,7 +212,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -216,7 +216,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
              valueImageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
          }
          if (checkBox != null) {

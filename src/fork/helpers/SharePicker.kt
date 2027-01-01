@@ -8,6 +8,7 @@ import org.telegram.messenger.MessagesController
 import org.telegram.messenger.SendMessagesHelper
 import org.telegram.messenger.UserConfig
 import org.telegram.tgnet.TLRPC
+import org.telegram.tlgen.TLGen_Dialog
 import org.telegram.ui.ActionBar.BaseFragment
 import org.telegram.ui.ChatActivity
 import org.telegram.ui.Components.ShareAlert
@@ -53,7 +54,7 @@ object SharePicker {
         val account = fragment.accountInstance
         fragment.showDialog(object : ShareAlert(context, null, null, false, null, false) {
             override fun onSend(
-                dids: LongSparseArray<TLRPC.Dialog>,
+                dids: LongSparseArray<TLGen_Dialog>,
                 count: Int,
                 topic: TLRPC.TL_forumTopic?,
                 showToast: Boolean,

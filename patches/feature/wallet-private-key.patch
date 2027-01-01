@@ -174,7 +174,7 @@ index 0000000..0000000 100644
  import static org.telegram.messenger.LocaleController.getString;
  import static org.telegram.messenger.PasskeysController.ktxCallback;
  import static org.telegram.ui.web.BotWebViewContainer.obj;
-@@ -96,6 +97,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -97,6 +98,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
          public String msg_hash;
          public SecretPhrase secretPhrase;
          public byte[] publicKey;
@@ -182,7 +182,7 @@ index 0000000..0000000 100644
  
          public void disableBackup() {
              final SecretPhrase owned = secretPhrase;
-@@ -118,6 +120,10 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -119,6 +121,10 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                          }
                          updateState(state);
                          onWalletChanged();
@@ -193,15 +193,15 @@ index 0000000..0000000 100644
                          AndroidUtilities.runOnUIThread(() -> {
                              final BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
                              if (lastFragment == null) return;
-@@ -1215,6 +1221,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
-         public TL_wallet.sendTransfer transfer;
+@@ -1256,6 +1262,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+         public TLMethod_wallet_sendTransfer transfer;
          public SecretPhrase newSecretPhrase;
          public byte[] newPublicKey;
 +        public boolean inu_rotateOnly;
  
          @Override public void close() {
              if (newSecretPhrase != null) newSecretPhrase.close();
-@@ -1343,6 +1350,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -1384,6 +1391,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                  pending.msg_hash = sentTransfer.msg_hash;
                  pending.publicKey = prepared.newPublicKey;
                  pending.secretPhrase = replacement;
@@ -209,7 +209,7 @@ index 0000000..0000000 100644
  //                pending.publicKey = publicKey;
  //                pending.secretPhrase = currentPhrase;
                  if (sentTransfer.transaction != null) {
-@@ -1443,6 +1451,11 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -1484,6 +1492,11 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                      whenDone.run(error);
                  };
                  log("enable backup: got secret phrase");
@@ -221,15 +221,15 @@ index 0000000..0000000 100644
                  final byte[] public_key;
                  try {
                      public_key = WalletEngine2.secretPhraseToPublicKey(phrase);
-@@ -2590,6 +2603,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -2631,6 +2644,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
              return;
          }
          final SecretPhrase owned = phrase.copy();
 +        final boolean inu_keyWallet = WalletKeyHelper.isPrivateKey(owned);
          log("import wallet: requesting proof challenge");
-         PasswordRequest.<TL_wallet.WalletState>open(currentAccount, (password, send) -> {
+         PasswordRequest.<TLGen_WalletState>open(currentAccount, (password, send) -> {
              proveChallenge(owned, true, (proof, err2) -> {
-@@ -2617,6 +2631,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
+@@ -2658,6 +2672,7 @@ public class GramWallet implements GramWalletStreaming.IGramWalletStreamingSubsc
                  return;
              }
              updateState(state);
@@ -468,7 +468,7 @@ index 0000000..0000000 100644
  import static org.telegram.messenger.AndroidUtilities.dp;
  import static org.telegram.messenger.AndroidUtilities.getAccountInProduction;
  import static org.telegram.messenger.LocaleController.getString;
-@@ -118,6 +119,7 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
+@@ -117,6 +118,7 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
      private final int BTN_ENABLE_BACKUP = 2;
      private final int BTN_DISABLE_BACKUP = 3;
      private final int BTN_DELETE = 4;
@@ -476,7 +476,7 @@ index 0000000..0000000 100644
  
      @Override
      protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-@@ -126,10 +128,11 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
+@@ -125,10 +127,11 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
          if (wallet.canExportPhrase() || wallet.cantAccessWallet()) {
              items.add(UItem.asHeader(LocaleController.getString(R.string.WalletRecoveryPhraseLearnTitle)));
              items.add(UItem.asButton(BTN_RECOVERY_PHRASE, LocaleController.getString(R.string.WalletRecoveryPhraseLearnButton)).accent());
@@ -489,7 +489,7 @@ index 0000000..0000000 100644
              items.add(UItem.asHeader(LocaleController.getString(R.string.WalletEncryptedBackup)));
              if (wallet.isBackupEnabled()) {
                  items.add(UItem.asButton(BTN_DISABLE_BACKUP, LocaleController.getString(R.string.WalletDisableBackup)).red());
-@@ -222,6 +225,8 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
+@@ -221,6 +224,8 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
  
      public static void showRecoveryPhraseAlert(Context context, ArrayList<String> words, Theme.ResourcesProvider resourcesProvider, Utilities.Callback<Utilities.Callback<String>> onImport, Runnable onDelete) {
          if (words == null) return;
@@ -498,7 +498,7 @@ index 0000000..0000000 100644
  
          BottomSheet.Builder b = new BottomSheet.Builder(context, false, resourcesProvider);
  
-@@ -273,6 +278,7 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
+@@ -272,6 +277,7 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
          columns.addView(gap, LayoutHelper.createLinear(10, 0));
          columns.addView(rightColumn, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1.0f, Gravity.TOP));
  
@@ -506,7 +506,7 @@ index 0000000..0000000 100644
          listWrap.addView(columns, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL));
          contentLayout.addView(listWrap, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 40, 32, 40, 28));
  
-@@ -390,6 +396,10 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
+@@ -389,6 +395,10 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
  
      @Override
      protected void onClick(UItem item, View view, int position, float x, float y) {
@@ -517,7 +517,7 @@ index 0000000..0000000 100644
          if (item.id == BTN_RECOVERY_PHRASE) {
              final GramWallet wallet = GramWallet.getInstance(currentAccount);
              if (wallet.cantAccessWallet()) {
-@@ -563,6 +573,11 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
+@@ -562,6 +572,11 @@ public class WalletKeysBackupFragment extends UniversalFragment implements Notif
          } else if (item.id == BTN_ENABLE_BACKUP) {
              final GramWallet wallet = GramWallet.getInstance(currentAccount);
              wallet.enableBackup(error -> {

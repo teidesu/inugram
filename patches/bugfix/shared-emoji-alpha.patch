@@ -50,7 +50,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/Emoji.java
-@@ -295,6 +295,7 @@ public class Emoji {
+@@ -296,6 +296,7 @@ public class Emoji {
          private static Paint paint = new Paint(Paint.FILTER_BITMAP_FLAG);
          private static Rect rect = new Rect();
          private boolean invert;
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
  
          public SimpleEmojiDrawable(DrawableInfo i, boolean invert) {
              info = i;
-@@ -337,6 +338,7 @@ public class Emoji {
+@@ -338,6 +339,7 @@ public class Emoji {
                      canvas.save();
                      canvas.scale(-1, 1, b.centerX(), b.centerY());
                  }
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
                  canvas.drawBitmap(emojiBmp[info.page][info.page2], null, b, paint);
                  if (invert) {
                      canvas.restore();
-@@ -351,7 +353,7 @@ public class Emoji {
+@@ -352,7 +354,7 @@ public class Emoji {
  
          @Override
          public void setAlpha(int alpha) {

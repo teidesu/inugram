@@ -9,8 +9,10 @@ Subject: load media and search through the owning account on a non-selected acco
  .../org/telegram/messenger/ImageReceiver.java    |  3 +++
  .../ui/Adapters/DialogsSearchAdapter.java        |  4 ++++
  .../ui/Adapters/SearchAdapterHelper.java         |  2 +-
- .../org/telegram/ui/Cells/ChatActionCell.java    |  6 ++++++
+ .../org/telegram/ui/Cells/ChatActionCell.java    |  1 +
  .../org/telegram/ui/Cells/ChatMessageCell.java   |  6 ++++++
+ .../Cells/Messages/ChatButtonCardActionCell.java |  1 +
+ .../ui/Cells/Messages/ChatPhotoActionCell.java   |  9 ++++++++-
  .../org/telegram/ui/Cells/SharedAudioCell.java   |  5 +++++
  .../telegram/ui/Cells/SharedDocumentCell.java    |  5 +++++
  .../telegram/ui/Cells/SharedPhotoVideoCell2.java |  2 ++
@@ -20,13 +22,13 @@ Subject: load media and search through the owning account on a non-selected acco
  .../main/java/org/telegram/ui/PhotoViewer.java   |  2 +-
  .../org/telegram/ui/Stories/PeerStoriesView.java |  3 +++
  .../org/telegram/ui/Stories/StoryViewer.java     | 16 ++++++++++------
- 16 files changed, 54 insertions(+), 10 deletions(-)
+ 18 files changed, 58 insertions(+), 11 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/AndroidUtilities.java
-@@ -4314,7 +4314,7 @@ public class AndroidUtilities {
+@@ -4318,7 +4318,7 @@ public class AndroidUtilities {
              f = new File(message.messageOwner.attachPath);
          }
          if (f == null || f != null && !f.exists()) {
@@ -39,7 +41,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java 
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/FileLoader.java
-@@ -1434,7 +1434,7 @@ public class FileLoader extends BaseController {
+@@ -1443,7 +1443,7 @@ public class FileLoader extends BaseController {
              return new File("");
          }
          if (documentId != 0) {
@@ -52,7 +54,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/ImageReceiver.java
-@@ -573,6 +573,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
+@@ -574,6 +574,9 @@ public class ImageReceiver implements NotificationCenter.NotificationCenterDeleg
      }
  
      public void setImage(ImageLocation mediaLocation, String mediaFilter, ImageLocation imageLocation, String imageFilter, ImageLocation thumbLocation, String thumbFilter, Drawable thumb, long size, String ext, Object parentObject, int cacheType) {
@@ -66,7 +68,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchA
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/DialogsSearchAdapter.java
-@@ -313,6 +313,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -314,6 +314,9 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
          this.itemAnimator = itemAnimator;
          this.dialogsActivity = dialogsActivity;
          this.resourcesProvider = resourcesProvider;
@@ -76,7 +78,7 @@ index 0000000..0000000 100644
          searchAdapterHelper = new SearchAdapterHelper(false) {
              @Override
              protected boolean filter(TLObject obj) {
-@@ -357,6 +360,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
+@@ -358,6 +361,7 @@ public class DialogsSearchAdapter extends RecyclerListView.SelectionAdapter {
              }
          });
          searchAdapterHelper.setAllowGlobalResults(allowGlobalSearch);
@@ -88,7 +90,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/SearchAdapterH
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Adapters/SearchAdapterHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Adapters/SearchAdapterHelper.java
-@@ -78,7 +78,7 @@ public class SearchAdapterHelper {
+@@ -80,7 +80,7 @@ public class SearchAdapterHelper {
      private ArrayList<Object> localSearchResults;
      private ArrayList<DialogsSearchAdapter.RecentSearchObject> localRecentResults;
  
@@ -101,24 +103,19 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.ja
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatActionCell.java
-@@ -652,6 +652,12 @@ public class ChatActionCell extends BaseCell implements DownloadController.FileD
+@@ -529,6 +529,7 @@ public class ChatActionCell extends BaseCell implements NotificationCenter.Notif
  
      public void setMessageObject(MessageObject messageObject, boolean force) {
          if (messageObject == null) return;
-+        if (messageObject != null && currentAccount != messageObject.currentAccount) {
-+            DownloadController.getInstance(currentAccount).removeLoadingFileObserver(this);
-+            currentAccount = messageObject.currentAccount;
-+            TAG = DownloadController.getInstance(currentAccount).generateObserverTag();
-+        }
-+        imageReceiver.setCurrentAccount(currentAccount);
-         if (currentMessageObject != messageObject && walletSlidingOffset != 0) setWalletSlidingOffset(0);
-         // a recycled cell doesn't carry the previous message's loading border over to this one
-         if (currentMessageObject != messageObject) loadingDrawable = null;
++        currentAccount = messageObject.currentAccount;
+         if (currentMessageObject == messageObject && (serviceText.getLayout() == null || TextUtils.equals(serviceText.getLayout().getText(), messageObject.messageText)) && (hasReplyMessage || messageObject.replyMessageObject == null) && !force && !messageObject.forceUpdate) {
+             return;
+         }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1905,6 +1905,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1984,6 +1984,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          blurredPhotoImage = new ImageReceiver(this);
          blurredPhotoImage.setAllowLoadingOnAttachedOnly(true);
          blurredPhotoImage.setUseRoundForThumbDrawable(true);
@@ -130,7 +127,7 @@ index 0000000..0000000 100644
          radialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress.setDrawBackground(false);
-@@ -1995,6 +2000,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2075,6 +2080,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          commentAvatarImagesVisible = new boolean[3];
          for (int a = 0; a < commentAvatarImages.length; a++) {
              commentAvatarImages[a] = new ImageReceiver(this);
@@ -138,6 +135,45 @@ index 0000000..0000000 100644
              commentAvatarImages[a].setRoundRadius(dp(12));
              commentAvatarDrawables[a] = new AvatarDrawable();
              commentAvatarDrawables[a].setTextSize(dp(18));
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/Messages/ChatButtonCardActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/Messages/ChatButtonCardActionCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/Messages/ChatButtonCardActionCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/Messages/ChatButtonCardActionCell.java
+@@ -92,6 +92,7 @@ public abstract class ChatButtonCardActionCell extends ChatCardActionCell {
+ 
+     @Override
+     protected void bindCard(@NonNull MessageObject messageObject, boolean ownKind, boolean messageIdChanged) {
++        imageReceiver.setCurrentAccount(getCurrentAccount());
+         imageReceiver.setAutoRepeatCount(0);
+         imageReceiver.clearDecorators();
+         super.bindCard(messageObject, ownKind, messageIdChanged);
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/Messages/ChatPhotoActionCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/Messages/ChatPhotoActionCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/Messages/ChatPhotoActionCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/Messages/ChatPhotoActionCell.java
+@@ -33,7 +33,8 @@ public class ChatPhotoActionCell extends ChatActionCell implements DownloadContr
+ 
+     private final ImageReceiver imageReceiver = new ImageReceiver(this);
+     private final AvatarDrawable avatarDrawable = new AvatarDrawable();
+-    private final int observerTag;
++    private int observerTag;
++    private int inu_observerAccount = getCurrentAccount();
+     @Nullable
+     private ImageLocation videoLocation;
+     private boolean hasPhoto;
+@@ -58,6 +59,12 @@ public class ChatPhotoActionCell extends ChatActionCell implements DownloadContr
+     @Override
+     protected void bindCard(@NonNull MessageObject messageObject, boolean ownKind, boolean messageIdChanged) {
+         final DownloadController downloadController = DownloadController.getInstance(getCurrentAccount());
++        if (inu_observerAccount != getCurrentAccount()) {
++            DownloadController.getInstance(inu_observerAccount).removeLoadingFileObserver(this);
++            inu_observerAccount = getCurrentAccount();
++            observerTag = downloadController.generateObserverTag();
++            imageReceiver.setCurrentAccount(inu_observerAccount);
++        }
+         downloadController.removeLoadingFileObserver(this);
+         videoLocation = null;
+         imagePressed = false;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedAudioCell.java
@@ -174,7 +210,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoC
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/SharedPhotoVideoCell2.java
-@@ -158,6 +158,8 @@ public class SharedPhotoVideoCell2 extends FrameLayout {
+@@ -161,6 +161,8 @@ public class SharedPhotoVideoCell2 extends FrameLayout implements GridZoomCell {
          super(context);
          this.sharedResources = sharedResources;
          this.currentAccount = currentAccount;
@@ -187,7 +223,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarCo
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatAvatarContainer.java
-@@ -179,6 +179,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -180,6 +180,9 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
      public ChatAvatarContainer(Context context, BaseFragment baseFragment, boolean needTime, Theme.ResourcesProvider resourcesProvider) {
          super(context);
          this.resourcesProvider = resourcesProvider;
@@ -197,19 +233,19 @@ index 0000000..0000000 100644
          if (baseFragment instanceof ChatActivity) {
              parentFragment = (ChatActivity) baseFragment;
          }
-@@ -266,6 +269,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
+@@ -267,6 +270,7 @@ public class ChatAvatarContainer extends FrameLayout implements FactorAnimator.T
          }
          avatarImageView.setContentDescription(getString(R.string.AccDescrProfilePicture));
          avatarImageView.setRoundRadius(dp(21));
 +        avatarImageView.getImageReceiver().setCurrentAccount(currentAccount);
          addView(avatarImageView);
          if (avatarClickable) {
-             final TLRPC.Chat chat = parentFragment != null ? parentFragment.getCurrentChat() : null;
+             final TLGen_Chat chat = parentFragment != null ? parentFragment.getCurrentChat() : null;
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Reactions/ReactionsLayoutInBubble.java
-@@ -173,6 +173,7 @@ public class ReactionsLayoutInBubble {
+@@ -187,6 +187,7 @@ public class ReactionsLayoutInBubble {
          hasPaidReaction = false;
          reactionButtons.clear();
          if (messageObject != null) {
@@ -233,7 +269,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -4815,7 +4815,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -4828,7 +4828,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          Theme.createChatResources(activity, false);
          this.resourcesProvider = resourcesProvider;
          this.parentFragment = fragment;
@@ -260,7 +296,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.jav
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/StoryViewer.java
-@@ -308,8 +308,12 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -309,8 +309,12 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
          }
      }
  
@@ -274,7 +310,7 @@ index 0000000..0000000 100644
      }
      public void open(int account, Context context, TL_stories.StoryItem storyItem, PlaceProvider placeProvider) {
          if (storyItem == null) {
-@@ -328,7 +332,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -329,7 +333,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void open(Context context, long dialogId, PlaceProvider placeProvider) {
@@ -283,7 +319,7 @@ index 0000000..0000000 100644
          int position = 0;
          ArrayList<Long> peerIds = new ArrayList<>();
          peerIds.add(dialogId);
-@@ -337,7 +341,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -338,7 +342,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void open(Context context, int startStoryId, StoriesController.StoriesList storiesList, PlaceProvider placeProvider) {
@@ -292,7 +328,7 @@ index 0000000..0000000 100644
          ArrayList<Long> peerIds = new ArrayList<>();
          peerIds.add(storiesList.dialogId);
          dayStoryId = startStoryId;
-@@ -349,14 +353,14 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -350,14 +354,14 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
              doOnAnimationReadyRunnables.clear();
              return;
          }
@@ -309,12 +345,12 @@ index 0000000..0000000 100644
          ArrayList<Long> peerIds = new ArrayList<>();
          peerIds.add(storiesList.dialogId);
          dayStoryId = startStoryId;
-@@ -365,7 +369,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -366,7 +370,7 @@ public class StoryViewer implements NotificationCenter.NotificationCenterDelegat
  
      @SuppressLint("WrongConstant")
-     public void open(Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TL_stories.PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
+     public void open(Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TLGen_PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
 -        open(UserConfig.selectedAccount, context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
 +        open(inu_getFragmentAccount(), context, storyItem, peerIds, position, storiesList, userStories, placeProvider, reversed);
      }
-     public void open(int account, Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TL_stories.PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
+     public void open(int account, Context context, TL_stories.StoryItem storyItem, ArrayList<Long> peerIds, int position, StoriesController.StoriesList storiesList, TLGen_PeerStories userStories, PlaceProvider placeProvider, boolean reversed) {
          if (!isContextSafe(context)) {

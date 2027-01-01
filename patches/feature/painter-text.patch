@@ -18,7 +18,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRen
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/video/TextureRenderer.java
-@@ -1433,6 +1433,10 @@ public class TextureRenderer {
+@@ -1432,6 +1432,10 @@ public class TextureRenderer {
          } else if (entity.subType == 3) {
              editText.setFrameColor(0);
              editText.setTextColor(entity.color);
@@ -134,7 +134,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
-@@ -1177,6 +1177,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+@@ -1212,6 +1212,7 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
              textOptionsView.setAlignment(align);
              textOptionsView.setTypeface(((TextPaintView) entityView).getTypeface().getKey());
              textOptionsView.setOutlineType(((TextPaintView) entityView).getType(), true);
@@ -142,7 +142,7 @@ index 0000000..0000000 100644
              overlayLayout.invalidate();
          }
  
-@@ -2586,7 +2587,17 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+@@ -2636,7 +2637,17 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
  
      @Override
      public void onTextOutlineSelected(View v) {
@@ -316,7 +316,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintV
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
-@@ -1581,6 +1581,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+@@ -1621,6 +1621,7 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
                  textOptionsView.setTypeface(typeface.getKey());
              }
              textOptionsView.setOutlineType(((TextPaintView) entityView).getType(), true);
@@ -324,7 +324,7 @@ index 0000000..0000000 100644
              overlayLayout.invalidate();
          }
  
-@@ -3939,6 +3940,16 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+@@ -3994,6 +3995,16 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
          setTextType((selectedTextType + 1) % 4);
      }
  

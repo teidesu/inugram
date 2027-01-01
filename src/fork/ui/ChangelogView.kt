@@ -11,6 +11,9 @@ import org.telegram.messenger.TranslateController
 import org.telegram.tgnet.ConnectionsManager
 import org.telegram.tgnet.TLRPC
 import org.telegram.tgnet.tl.TL_iv
+import org.telegram.tlgen.TLGen_RichMessage
+import org.telegram.tlgen.TLGen_messages_TranslatedText
+import org.telegram.tlgen.TLMethod_messages_translateText
 import org.telegram.ui.Components.TranslateAlert2
 import org.telegram.ui.RestrictedLanguagesSelectActivity
 
@@ -18,10 +21,10 @@ import org.telegram.ui.RestrictedLanguagesSelectActivity
 class ChangelogView(
     context: Context,
     private val account: Int,
-    private val changelog: TL_iv.RichMessage,
+    private val changelog: TLGen_RichMessage,
     private val onFailed: Runnable,
 ) : RichMessageLayout.PreviewView(context, account, null) {
-    private var translated: TL_iv.RichMessage? = null
+    private var translated: TLGen_RichMessage? = null
     private var loading = false
 
     var showTranslation = false
@@ -59,7 +62,7 @@ class ChangelogView(
         private const val SOURCE_LANGUAGE = "en"
         private const val MAX_TEXTS_PER_REQUEST = 20
 
-        private val cache = HashMap<List<String>, TL_iv.RichMessage>()
+        private val cache = HashMap<List<String>, TLGen_RichMessage>()
 
         private fun getTargetLanguage(): String = TranslateController.normalizeLanguage(TranslateAlert2.getToLanguage())
 
@@ -67,7 +70,7 @@ class ChangelogView(
             getTargetLanguage().substringBefore('-') != SOURCE_LANGUAGE &&
                 SOURCE_LANGUAGE !in RestrictedLanguagesSelectActivity.getRestrictedLanguages()
 
-        private fun translate(account: Int, changelog: TL_iv.RichMessage, callback: (TL_iv.RichMessage?) -> Unit) {
+        private fun translate(account: Int, changelog: TLGen_RichMessage, callback: (TLGen_RichMessage?) -> Unit) {
             val translator = RichMessageTranslator.create(account, listOf(changelog), listOf(SOURCE_LANGUAGE))
             if (translator == null || translator.texts.isEmpty()) {
                 callback(null)
@@ -84,7 +87,7 @@ class ChangelogView(
             val results = arrayOfNulls<List<TLRPC.TL_textWithEntities>>(chunks.size)
             var pending = chunks.size
             chunks.forEachIndexed { index, chunk ->
-                val req = TLRPC.TL_messages_translateText().apply {
+                val req = TLMethod_messages_translateText().apply {
                     flags = flags or 2
                     text.addAll(chunk)
                     to_lang = language
@@ -92,7 +95,7 @@ class ChangelogView(
                 chunk.forEach { TranslationProviderHelper.setSourceLanguage(it, SOURCE_LANGUAGE) }
                 ConnectionsManager.getInstance(account).sendRequest(req) { res, _ ->
                     AndroidUtilities.runOnUIThread {
-                        results[index] = (res as? TLRPC.TL_messages_translateResult)?.result
+                        results[index] = (res as? TLGen_messages_TranslatedText)?.result
                             ?.takeIf { it.size == chunk.size && it.none { text -> text.text.isNullOrEmpty() } }
                         if (--pending > 0) return@runOnUIThread
                         val message = if (null in results) null else translator.apply(results.flatMap { it.orEmpty() })?.firstOrNull()
