@@ -1,0 +1,104 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 03:23:56 +0400
+Subject: feat: paste image from clipboard in photo editor
+
+---
+ .../ui/Components/Paint/Views/LPhotoPaintView.java         | 6 ++++++
+ .../org/telegram/ui/Stories/recorder/EmojiBottomSheet.java | 5 ++++-
+ .../java/org/telegram/ui/Stories/recorder/PaintView.java   | 7 +++++++
+ 3 files changed, 17 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/Paint/Views/LPhotoPaintView.java
+@@ -54,6 +54,7 @@ import com.google.android.gms.vision.Frame;
+ import com.google.android.gms.vision.face.Face;
+ import com.google.android.gms.vision.face.FaceDetector;
+ 
++import desu.inugram.helpers.media.ClipboardImageHelper;
+ import org.telegram.messenger.AndroidUtilities;
+ import org.telegram.messenger.Bitmaps;
+ import org.telegram.messenger.BuildVars;
+@@ -1562,6 +1563,9 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+                 if (id == WIDGET_CAPTIONS) {
+                     return captions != null && captions.canAdd();
+                 }
++                if (id == inu_WIDGET_PASTE) {
++                    return ClipboardImageHelper.hasImage(getContext());
++                }
+                 return id == WIDGET_PHOTO;
+             }
+         };
+@@ -1576,6 +1580,8 @@ public class LPhotoPaintView extends SizeNotifierFrameLayoutPhoto implements IPh
+         emojiBottomSheet.whenWidgetSelected(widget -> {
+             if (widget == EmojiBottomSheet.WIDGET_PHOTO) {
+                 showPhotoAlert();
++            } else if (widget == EmojiBottomSheet.inu_WIDGET_PASTE) {
++                ClipboardImageHelper.pasteImage(this, getCaptionsBulletinContainer(), currentAccount, resourcesProvider, path -> appearAnimation(createPhoto(path, true)));
+             } else if (widget == EmojiBottomSheet.WIDGET_CAPTIONS && captions != null) {
+                 captions.add();
+             }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/EmojiBottomSheet.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/EmojiBottomSheet.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/EmojiBottomSheet.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/EmojiBottomSheet.java
+@@ -1473,7 +1473,7 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
+     }
+ 
+     public boolean canShowWidget(Integer id) {
+-        return id != WIDGET_CAPTIONS; // only where a video's speech can be captioned
++        return id != inu_WIDGET_PASTE && id != WIDGET_CAPTIONS; // only where a video's speech can be captioned
+     }
+ 
+     public boolean canClickWidget(Integer id) {
+@@ -2778,6 +2778,7 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
+     public static final int WIDGET_LINK = 4;
+     public static final int WIDGET_WEATHER = 5;
+     public static final int WIDGET_CAPTIONS = 6;
++    public static final int inu_WIDGET_PASTE = 1000;
+ 
+     private final ArrayList<StoryWidgetsCell> widgetsCells = new ArrayList<>();
+ 
+@@ -2830,6 +2831,8 @@ public class EmojiBottomSheet extends BottomSheet implements NotificationCenter.
+                 widgets.add(new Button(WIDGET_AUDIO, R.drawable.filled_widget_music, LocaleController.getString(R.string.StoryWidgetAudio)));
+             if (canShowWidget(WIDGET_PHOTO))
+                 widgets.add(new Button(WIDGET_PHOTO, R.drawable.filled_premium_camera, LocaleController.getString(R.string.StoryWidgetPhoto)));
++            if (canShowWidget(inu_WIDGET_PASTE))
++                widgets.add(new Button(inu_WIDGET_PASTE, R.drawable.inu_tabler_clipboard, LocaleController.getString(R.string.Paste)));
+             if (canShowWidget(WIDGET_REACTION))
+                 widgets.add(new ReactionWidget());
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/PaintView.java
+@@ -66,6 +66,7 @@ import com.google.android.gms.vision.face.Face;
+ import com.google.android.gms.vision.face.FaceDetector;
+ import com.google.zxing.common.detector.MathUtils;
+ 
++import desu.inugram.helpers.media.ClipboardImageHelper;
+ import org.telegram.messenger.AndroidUtilities;
+ import org.telegram.messenger.ApplicationLoader;
+ import org.telegram.messenger.Bitmaps;
+@@ -2130,6 +2131,9 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+ 
+             @Override
+             public boolean canShowWidget(Integer widgetId) {
++                if (widgetId == inu_WIDGET_PASTE) {
++                    return ClipboardImageHelper.hasImage(getContext());
++                }
+                 if (isBot) {
+                     return widgetId == WIDGET_PHOTO;
+                 }
+@@ -2224,6 +2228,9 @@ public class PaintView extends SizeNotifierFrameLayoutPhoto implements IPhotoPai
+                 alert.dismiss();
+                 onGalleryClick();
+                 return true;
++            } else if (widgetId == EmojiBottomSheet.inu_WIDGET_PASTE) {
++                ClipboardImageHelper.pasteImage(this, parent, currentAccount, resourcesProvider, path -> appearAnimation(createPhoto(path, false)));
++                return true;
+             } else if (widgetId == EmojiBottomSheet.WIDGET_AUDIO) {
+                 closing[0] = false;
+                 showAudioAlert(this::onAudioSelect);

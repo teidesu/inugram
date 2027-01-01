@@ -203,6 +203,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - seek bar for mp4 gifs
 - always use the modern speed-control rewind on long-press
 - mark public (fallback) / personal profile photos next to the date
+- paste an image from the clipboard as a sticker in the photo and story editors
 
 ## admin / event log
 
