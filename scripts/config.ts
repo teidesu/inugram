@@ -59,6 +59,10 @@ export const submodulePatches: SubmodulePatch[] = [
     submodule: 'TMessagesProj/jni/mtproto-engine',
     patch: join(rootDir, 'patches-native/mtproto-engine-replace-request.patch'),
   },
+  {
+    submodule: 'TMessagesProj/jni/mtproto-engine',
+    patch: join(rootDir, 'patches-native/mtproto-engine-boottime.patch'),
+  },
 ]
 
 export interface VendoredCrate {

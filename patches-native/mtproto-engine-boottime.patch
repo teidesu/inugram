@@ -1,0 +1,18 @@
+diff --git a/crates/mtproto-engine/src/clock.rs b/crates/mtproto-engine/src/clock.rs
+index 2315c16..563826b 100644
+--- a/crates/mtproto-engine/src/clock.rs
++++ b/crates/mtproto-engine/src/clock.rs
+@@ -4,8 +4,12 @@ use mtproto_core::session::Now;
+ 
+ #[allow(unsafe_code)]
+ pub fn monotonic_seconds() -> f64 {
++    #[cfg(any(target_os = "linux", target_os = "android"))]
++    let clock = libc::CLOCK_BOOTTIME;
++    #[cfg(not(any(target_os = "linux", target_os = "android")))]
++    let clock = libc::CLOCK_MONOTONIC;
+     let mut spec = libc::timespec { tv_sec: 0, tv_nsec: 0 };
+-    let result = unsafe { libc::clock_gettime(libc::CLOCK_MONOTONIC, &mut spec) };
++    let result = unsafe { libc::clock_gettime(clock, &mut spec) };
+     if result != 0 {
+         return std::time::Instant::now().elapsed().as_secs_f64();
+     }
