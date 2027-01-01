@@ -135,7 +135,7 @@ as a rule of thumb: prefer the former, but if you get a lot of merge conflicts, 
 
 ```bash
 pnpm run lint-patches
-pnpm run lint-patches -- --check
+pnpm run lint-patches --check
 ```
 
 the audit reports later patches that fully revert an earlier patch or delete lines last changed by one. `--check` exits non-zero when it finds either.
