@@ -607,11 +607,13 @@ object InuConfig {
             const val HIDE_TIME = 2;
             const val HIDE_INCOMING = 3;
             const val HIDE_FULL = 4;
+            const val BESIDE = 5;
         }
 
         fun isHideTime(): Boolean = value == HIDE_TIME
         fun isHideIncoming(): Boolean = value == HIDE_INCOMING
         fun isHideFull(): Boolean = value == HIDE_FULL
+        fun isBeside(): Boolean = value == BESIDE
     }
 
     @JvmField

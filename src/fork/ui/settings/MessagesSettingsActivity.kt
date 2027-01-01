@@ -70,6 +70,7 @@ class MessagesSettingsActivity : SettingsPageActivity() {
                     InuConfig.StickerTimeModeItem.HIDE_TIME -> LocaleController.getString(R.string.InuStickerTimeModeHideTime)
                     InuConfig.StickerTimeModeItem.HIDE_FULL -> LocaleController.getString(R.string.InuStickerTimeModeHideCompletely)
                     InuConfig.StickerTimeModeItem.HIDE_INCOMING -> LocaleController.getString(R.string.InuStickerTimeModeHideIncoming)
+                    InuConfig.StickerTimeModeItem.BESIDE -> LocaleController.getString(R.string.InuStickerTimeModeBeside)
                     else -> LocaleController.getString(R.string.InuStickerTimeModeShow)
                 }
             )
@@ -295,6 +296,7 @@ class MessagesSettingsActivity : SettingsPageActivity() {
                     LocaleController.getString(R.string.InuStickerTimeModeHideTime),
                     LocaleController.getString(R.string.InuStickerTimeModeHideIncoming),
                     LocaleController.getString(R.string.InuStickerTimeModeHideCompletely),
+                    LocaleController.getString(R.string.InuStickerTimeModeBeside),
                 ),
                 InuConfig.STICKER_TIME_MODE.value - 1,
             ) { which ->

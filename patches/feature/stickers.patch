@@ -1,11 +1,11 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: alina sireneva <alina@tei.pet>
 Date: Sat, 28 Nov 2026 11:47:17 +0400
-Subject: customizable sticker size + hide sticker time overlay
+Subject: customizable sticker size + sticker time overlay modes
 
 ---
- .../telegram/ui/Cells/ChatMessageCell.java    | 24 +++++++++++++++----
- 1 file changed, 20 insertions(+), 4 deletions(-)
+ .../telegram/ui/Cells/ChatMessageCell.java    | 76 +++++++++++++++++--
+ 1 file changed, 69 insertions(+), 7 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 index 0000000..0000000 100644
@@ -19,7 +19,35 @@ index 0000000..0000000 100644
  import me.vkryl.android.animator.BoolAnimator;
  import me.vkryl.android.animator.FactorAnimator;
  import me.vkryl.core.BitwiseUtils;
-@@ -9667,9 +9668,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1092,6 +1093,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+     public int textY;
+     public int totalHeight;
+     private int additionalTimeOffsetY;
++    private int inu_stickerSideHeight;
++    private float inu_stickerTimeOffsetX;
++    private int inu_stickerTimeOffsetY;
+     int keyboardHeight;
+     public int linkBlockNum;
+     public int linkExplanationBlockNum;
+@@ -6474,7 +6478,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+     }
+ 
+     public int getChecksX() {
+-        return layoutWidth - dp(SharedConfig.bubbleRadius >= 10 ? 27.3f : 25.3f);
++        return layoutWidth - dp(SharedConfig.bubbleRadius >= 10 ? 27.3f : 25.3f) + (int) inu_stickerTimeOffsetX;
+     }
+ 
+     public int getChecksY() {
+@@ -7269,6 +7273,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             }
+             buttonPressed = 0;
+             additionalTimeOffsetY = 0;
++            inu_stickerSideHeight = 0;
++            inu_stickerTimeOffsetY = 0;
+             miniButtonPressed = 0;
+             pressedBotButton = -1;
+             pressedVoteButton = -1;
+@@ -9730,9 +9736,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      float maxHeight;
                      int maxWidth;
                      if (AndroidUtilities.isTablet()) {
@@ -31,7 +59,7 @@ index 0000000..0000000 100644
                      }
                      String filter;
                      if (messageObject.isAnimatedEmoji() || messageObject.isDice()) {
-@@ -9784,6 +9785,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -9854,6 +9860,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                      } else {
                          photoImage.setImage(null, null, thumb, null, messageObject, 0);
                      }
@@ -41,10 +69,69 @@ index 0000000..0000000 100644
                      if (!reactionsLayoutInBubble.isSmall) {
                          reactionsLayoutInBubble.measure(maxWidth + dp(36), currentMessageObject.isOutOwner() && (currentMessageObject.isAnimatedEmoji() || currentMessageObject.isAnyKindOfSticker()) ? Gravity.RIGHT : Gravity.LEFT);
                          reactionsLayoutInBubble.drawServiceShaderBackground = 1f;
-@@ -16732,6 +16736,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
-         } else {
+@@ -10989,6 +10998,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+                 if (replyNameLayout != null) {
+                     sideHeight += dp(9 + 3) + (int) (Theme.chat_replyNamePaint.getTextSize() + Math.max(replyTextHeight - dp(3.66f), Theme.chat_replyTextPaint.getTextSize()));
+                 }
++                inu_stickerSideHeight = sideHeight;
+                 if (sideHeight > 0 && totalHeight < sideHeight + dp(12 + 4)) {
+                     int extraHeight = sideHeight + dp(12 + 4) - totalHeight;
+                     additionalTimeOffsetY += extraHeight;
+@@ -13105,6 +13115,38 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         return pad;
+     }
+ 
++    private float inu_getStickerTimeTop() {
++        return getPhotoBottom() + additionalTimeOffsetY - dp(23);
++    }
++
++    private int inu_getStickerTimeOffsetY() {
++        final float timeHeight = Math.max(dp(17), Theme.chat_timePaint.getTextSize() + dp(5));
++        final float bottom = Math.min(getPhotoBottom() + additionalTimeOffsetY, layoutHeight);
++        return Math.round(bottom - timeHeight - inu_getStickerTimeTop());
++    }
++
++    private float inu_getStickerTimeOffsetX() {
++        if (!InuConfig.STICKER_TIME_MODE.isBeside() || !shouldDrawTimeOnMedia() || currentMessageObject.isDice()
++            || !currentMessageObject.isSticker() && (!currentMessageObject.isAnimatedSticker() || currentMessageObject.isAnimatedEmoji())) {
++            return 0;
++        }
++        float top = inu_getStickerTimeTop();
++        if (drawSideButton != 0) {
++            top -= dp(6 + 32) + (drawSideButton == 3 && commentLayout != null ? dp(18) : 0);
++        }
++        if (top < (inu_stickerSideHeight > 0 ? inu_stickerSideHeight + dp(13 + 4) : 0)) {
++            return 0;
++        }
++        final boolean out = currentMessageObject.isOutOwner();
++        final float left = timeX - dp(STICKER_STATUS_OFFSET + 4 + 2) - (effectId != 0 ? dp(14 + 4) : 0);
++        final float width = timeWidth + dp(8 + 2 * 2 + (out ? 20 : 0));
++        final float newLeft = out ? getBackgroundDrawableLeft() - dp(4) - width : getBackgroundDrawableRight();
++        if (newLeft < dp(4) || newLeft + width > layoutWidth - dp(4)) {
++            return 0;
++        }
++        return newLeft - left;
++    }
++
+     int getExtraTimeX() {
+         if (isCompactIn()) {
+             // no bubble corner to clear: the time keeps the same 12dp edge as the text
+@@ -13201,6 +13243,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             } else if (isCompactTimeAfterText()) {
+                 timeX = (int) getCompactAfterTextTimeX();
+             }
++            additionalTimeOffsetY -= inu_stickerTimeOffsetY;
++            inu_stickerTimeOffsetX = inu_getStickerTimeOffsetX();
++            inu_stickerTimeOffsetY = inu_stickerTimeOffsetX != 0 ? inu_getStickerTimeOffsetY() : 0;
++            timeX += inu_stickerTimeOffsetX;
++            additionalTimeOffsetY += inu_stickerTimeOffsetY;
+             updateWidgetSafeArea();
+ 
+             final boolean isInWelcomeMessages = delegate != null && delegate.getChatMode() == ChatActivity.MODE_WELCOME_MESSAGES;
+@@ -16851,6 +16898,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              signWidth = 0;
          }
+         currentTimeString = desu.inugram.helpers.chat.ChatHelper.forwardsPrefix(currentMessageObject, currentTimeString);
 +        if ((messageObject.isSticker() || messageObject.isAnimatedSticker() && !messageObject.isAnimatedEmoji()) && InuConfig.STICKER_TIME_MODE.isHideTime()) {
 +            timeWidth -= timeTextWidth;
 +            timeTextWidth = 0;
@@ -53,7 +140,17 @@ index 0000000..0000000 100644
      }
  
      protected boolean shouldDrawSelectionOverlay() {
-@@ -22754,6 +22763,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -20079,6 +20131,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             // keep it next to the emoji, below the reply/forward header
+             sideStartY += namesOffset;
+         }
++        if (inu_stickerTimeOffsetX != 0) {
++            sideStartY = Math.min(sideStartY, inu_getStickerTimeTop() - dp(6 + 32));
++        }
+         if (!currentMessageObject.isOutOwner() && isRoundVideo && !hasLinkPreview) {
+             float offsetSize = isAvatarVisible ? ((AndroidUtilities.roundPlayingMessageSize(isSideMenued, isCompactMode()) - AndroidUtilities.roundMessageSize) * 0.7f) : dp(50);
+             float offsetX = isPlayingRound ? offsetSize * (1f - getVideoTranscriptionProgress()) : 0;
+@@ -22900,6 +22955,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if (!drawFromPinchToZoom && delegate != null && delegate.getPinchToZoomHelper() != null && delegate.getPinchToZoomHelper().isInOverlayModeFor(this) && shouldDrawTimeOnMedia()) {
              return;
          }
@@ -63,7 +160,7 @@ index 0000000..0000000 100644
          if (currentMessageObject != null && currentMessageObject.type == MessageObject.TYPE_JOINED_CHANNEL) {
              return;
          }
-@@ -22835,6 +22847,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -22981,6 +23039,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if ((!drawTime || groupPhotoInvisible) && shouldDrawTimeOnMedia() || timeLayout == null || (currentMessageObject.deleted && currentPosition != null) || currentMessageObject.type == MessageObject.TYPE_PHONE_CALL) {
              return;
          }
@@ -73,7 +170,7 @@ index 0000000..0000000 100644
          if (currentMessageObject.type == MessageObject.TYPE_ROUND_VIDEO) {
              Theme.chat_timePaint.setColor(
                  ColorUtils.blendARGB(
-@@ -22947,7 +22962,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -23093,7 +23154,8 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              if (effectId != 0) {
                  timeX -= dp(14 + 4);
              }
@@ -83,7 +180,7 @@ index 0000000..0000000 100644
              float offsetX = (currentMessageObject != null && currentMessageObject.isAnyKindOfSticker()) ? dp(2) : 0;
              float timeY;
              if (documentAttachType == DOCUMENT_ATTACH_TYPE_ROUND && (currentMessageObject == null || !currentMessageObject.isRoundOnce())) {
-@@ -22969,7 +22985,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -23115,7 +23177,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                  canvas.translate(pillLeft - x1, photoImage.getImageY2() - (y1 + timeHeight));
                  r = (int) (timeHeight / 2f);
              }
@@ -92,3 +189,21 @@ index 0000000..0000000 100644
  
              if (groupMedia != null) {
                  groupMedia.drawBlurRect(canvas, rect, r, .5f * timeAlpha * alpha);
+@@ -23813,7 +23875,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+         }
+         timeY -= dp(8.5f);
+ 
+-        float offsetX = currentMessageObject != null && currentMessageObject.isAnyKindOfSticker() ? dp(-STICKER_STATUS_OFFSET) : 0;
++        float offsetX = currentMessageObject != null && currentMessageObject.isAnyKindOfSticker() ? dp(-STICKER_STATUS_OFFSET) + inu_stickerTimeOffsetX : 0;
+         if (drawClock) {
+             MsgClockDrawable drawable = Theme.chat_msgClockDrawable;
+             int color;
+@@ -23950,7 +24012,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+             float y;
+             if (shouldDrawTimeOnMedia()) {
+                 x = layoutWidth - dp(34.5f);
+-                y = layoutHeight - dp(26.5f) + timeYOffset;
++                y = inu_stickerTimeOffsetX != 0 ? inu_getStickerTimeTop() + dp(1.5f) : layoutHeight - dp(26.5f) + timeYOffset;
+             } else {
+                 x = layoutWidth - dp(32);
+                 y = layoutHeight - dp(pinnedBottom || pinnedTop ? 22 : 21) + timeYOffset;

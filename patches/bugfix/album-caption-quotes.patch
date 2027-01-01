@@ -12,7 +12,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -2664,7 +2664,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2663,7 +2663,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_UP) {
              int x = (int) getEventX(event);
              int y = (int) getEventY(event);
@@ -21,7 +21,7 @@ index 0000000..0000000 100644
                  y -= textY;
                  for (int a = 0; a < currentMessageObject.textLayoutBlocks.size(); a++) {
                      MessageObject.TextLayoutBlock block = currentMessageObject.textLayoutBlocks.get(a);
-@@ -2906,14 +2906,18 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2905,14 +2905,18 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if (event.getAction() == MotionEvent.ACTION_DOWN || event.getAction() == MotionEvent.ACTION_UP) {
              int x = (int) getEventX(event);
              int y = (int) getEventY(event);
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
                          }
                          block.collapsedBounce.setPressed(event.getAction() == MotionEvent.ACTION_DOWN);
                          break;
-@@ -3060,6 +3064,22 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -3059,6 +3063,22 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          invalidate();
      }
  
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
      private boolean checkGameMotionEvent(MotionEvent event) {
          if (!hasGamePreview) {
              return false;
-@@ -22452,7 +22472,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -22443,7 +22463,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          }
          int restore = Integer.MIN_VALUE;
          if (renderingAlpha != 1.0f) {
@@ -75,7 +75,7 @@ index 0000000..0000000 100644
              restore = canvas.saveLayerAlpha(rect, (int) (255 * renderingAlpha), Canvas.ALL_SAVE_FLAG);
          }
          if (isRoundVideo && transitionParams.animateDrawBackground) {
-@@ -25502,7 +25522,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -25486,7 +25506,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          canvas.drawRect(AndroidUtilities.rectTmp, compactScrimPaint);
      }
  

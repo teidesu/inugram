@@ -115,7 +115,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -1984,6 +1984,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -1983,6 +1983,11 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          blurredPhotoImage = new ImageReceiver(this);
          blurredPhotoImage.setAllowLoadingOnAttachedOnly(true);
          blurredPhotoImage.setUseRoundForThumbDrawable(true);
@@ -127,7 +127,7 @@ index 0000000..0000000 100644
          radialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress = new RadialProgress2(this, resourcesProvider);
          videoRadialProgress.setDrawBackground(false);
-@@ -2075,6 +2080,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -2074,6 +2079,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          commentAvatarImagesVisible = new boolean[3];
          for (int a = 0; a < commentAvatarImages.length; a++) {
              commentAvatarImages[a] = new ImageReceiver(this);

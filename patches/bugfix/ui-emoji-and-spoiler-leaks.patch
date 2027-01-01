@@ -93,7 +93,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.j
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ChatMessageCell.java
-@@ -6580,6 +6580,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6579,6 +6579,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
              getDelegate().getTextSelectionHelper().onChatMessageCellDetached(this);
          }
  
@@ -103,7 +103,7 @@ index 0000000..0000000 100644
          transitionParams.onDetach();
          if (MediaController.getInstance().isPlayingMessage(currentMessageObject)) {
              Theme.getCurrentAudiVisualizerDrawable().setParentView(null);
-@@ -6727,6 +6730,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
+@@ -6726,6 +6729,9 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
          if (groupMedia != null) {
              groupMedia.onAttachedToWindow();
          }
