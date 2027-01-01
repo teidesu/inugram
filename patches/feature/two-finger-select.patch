@@ -4,8 +4,8 @@ Date: Tue, 19 May 2026 00:23:40 +0400
 Subject: swipe with two fingers to select messages
 
 ---
- .../src/main/java/org/telegram/ui/ChatActivity.java       | 8 ++++++++
- 1 file changed, 8 insertions(+)
+ .../java/org/telegram/ui/ChatActivity.java    | 27 ++++++++++++++-----
+ 1 file changed, 21 insertions(+), 6 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
@@ -26,3 +26,37 @@ index 0000000..0000000 100644
              @Override
              public boolean onTouchEvent(MotionEvent e) {
                  textSelectionHelper.checkSelectionCancel(e);
+@@ -21225,20 +21233,27 @@ public class ChatActivity extends BaseFragment implements
+             message = ((ChatActionCell) view).getMessageObject();
+         }
+ 
++        if (!inu_canSelectMessage(message)) {
++            return;
++        }
++        addToSelectedMessages(message, outside);
++        updateActionModeTitle();
++        updateVisibleRows();
++    }
++
++    public boolean inu_canSelectMessage(MessageObject message) {
+         int type = getMessageType(message);
+ 
+         if (message != null && message.isAnyGift()) {
+-            return;
++            return false;
+         }
+         if (type < 2 || type == 20 || type == MessageObject.TYPE_SUGGEST_PHOTO || message != null && (message.type == MessageObject.TYPE_JOINED_CHANNEL || message.type == MessageObject.TYPE_GIFT_STARS) || (message != null && message.isWallpaperAction())) {
+-            return;
++            return false;
+         }
+         if (message != null && (message.isSponsored() || message.isEphemeral())) {
+-            return;
++            return false;
+         }
+-        addToSelectedMessages(message, outside);
+-        updateActionModeTitle();
+-        updateVisibleRows();
++        return threadMessageObjects == null || !threadMessageObjects.contains(message) || isThreadChat();
+     }
+ 
+     public void updateActionModeTitle() {

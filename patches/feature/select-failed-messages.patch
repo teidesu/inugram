@@ -111,16 +111,16 @@ index 0000000..0000000 100644
                          (editItem != null && editItem.getVisibility() == View.VISIBLE ? 1 : 0) +
                          (forwardItem != null && forwardItem.getVisibility() == View.VISIBLE ? 1 : 0) +
                          (saveItem != null && saveItem.getVisibility() == View.VISIBLE ? 1 : 0) +
-@@ -21284,7 +21301,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21293,7 +21310,7 @@ public class ChatActivity extends BaseFragment implements
          if (message != null && message.isAnyGift()) {
-             return;
+             return false;
          }
 -        if (type < 2 || type == 20 || type == MessageObject.TYPE_SUGGEST_PHOTO || message != null && (message.type == MessageObject.TYPE_JOINED_CHANNEL || message.type == MessageObject.TYPE_GIFT_STARS) || (message != null && message.isWallpaperAction())) {
 +        if ((type < 2 || type == 20) && (message == null || !message.isSendError() || isReport()) || type == MessageObject.TYPE_SUGGEST_PHOTO || message != null && (message.type == MessageObject.TYPE_JOINED_CHANNEL || message.type == MessageObject.TYPE_GIFT_STARS) || (message != null && message.isWallpaperAction())) {
-             return;
+             return false;
          }
          if (message != null && (message.isSponsored() || message.isEphemeral())) {
-@@ -33339,7 +33356,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33346,7 +33363,7 @@ public class ChatActivity extends BaseFragment implements
  
          // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
          final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLGen_MessageAction_messageActionStarGiftOnchainOffer;

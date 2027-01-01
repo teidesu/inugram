@@ -1073,7 +1073,7 @@ index 0000000..0000000 100644
                  cell.setVisiblePart(visibleTop, visibleBackgroundHeight);
                  if (cell instanceof ChatWalletActionCell && fragmentOpened && openAnimationEnded && !paused
                          && (chatListItemAnimator == null || !chatListItemAnimator.isRunning())
-@@ -25303,6 +25338,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25310,6 +25345,7 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              doOnIdle(() -> {
                  int msgId = (Integer) args[1];
@@ -1081,7 +1081,7 @@ index 0000000..0000000 100644
                  if (filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
-@@ -25320,6 +25356,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -25327,6 +25363,10 @@ public class ChatActivity extends BaseFragment implements
                      messageObject.forceUpdate = true;
                      messageObject.reactionsChanged = true;
                      updateMessageAnimated(messageObject, true);
@@ -1092,7 +1092,7 @@ index 0000000..0000000 100644
                  }
              });
          } else if (id == NotificationCenter.savedReactionTagsUpdate) {
-@@ -26386,32 +26426,34 @@ public class ChatActivity extends BaseFragment implements
+@@ -26393,32 +26433,34 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (long) args[1];
              if (dialogId == dialog_id && ((!isTopic && (!ChatObject.isMonoForum(currentChat) || getTopicId() == 0)) || topicId == getTopicId())) {
                  reactionsMentionCount = (int) args[2];
@@ -1148,7 +1148,7 @@ index 0000000..0000000 100644
                  }
                  updateReactionsMentionButton(true);
              }
-@@ -29250,6 +29292,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -29257,6 +29299,15 @@ public class ChatActivity extends BaseFragment implements
                      groupedMessagesMap.remove(groupedMessages.groupId);
                  } else {
                      groupedMessages.calculate();
@@ -1164,7 +1164,7 @@ index 0000000..0000000 100644
                      final MessageObject messageObject = groupedMessages.messages.get(groupedMessages.messages.size() - 1);
                      final int index = messages.indexOf(messageObject);
                      if (index >= 0) {
-@@ -45216,6 +45267,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -45223,6 +45274,7 @@ public class ChatActivity extends BaseFragment implements
             // chatListView.getOnScrollListener().onScrolled(chatListView, 0, chatScrollHelper.getScrollDirection() == RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN ? 1 : -1);
  
              updateVisibleRows();
@@ -1172,7 +1172,7 @@ index 0000000..0000000 100644
  
              AndroidUtilities.runOnUIThread(() -> getNotificationCenter().onAnimationFinish(scrollCallbackAnimationIndex));
          }
-@@ -49444,18 +49496,34 @@ public class ChatActivity extends BaseFragment implements
+@@ -49451,18 +49503,34 @@ public class ChatActivity extends BaseFragment implements
              loadLastUnreadMention();
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {
              if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {

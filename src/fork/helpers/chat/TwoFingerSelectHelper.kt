@@ -111,13 +111,7 @@ object TwoFingerSelectHelper {
             val cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
             listView.onTouchEvent(cancel)
             cancel.recycle()
-            val bar = activity.actionBar
-            val justEntered = !bar.isActionModeShowed
-            if (justEntered) {
-                activity.createActionMode()
-                bar.showActionMode(true, null, null, null, null, null, 0)
-            }
-            unselect = !justEntered && isSelected(firstMsgId)
+            unselect = isSelected(firstMsgId)
             active = true
             toggled.clear()
             snapshot(ev)
@@ -188,19 +182,26 @@ object TwoFingerSelectHelper {
 
             for (i in 0 until listView.childCount) {
                 val cell = listView.getChildAt(i) as? ChatMessageCell ?: continue
-                val id = cell.messageObject?.id ?: continue
+                val msg = cell.messageObject ?: continue
+                val id = msg.id
                 val pos = listView.getChildAdapterPosition(cell)
                 if (pos < 0) continue
                 val inRange = pos in minPos..maxPos
                 val isToggled = id in toggled
-                if (inRange && !isToggled && isSelected(id) == unselect) {
-                    activity.processRowSelect(cell, false, 0f, 0f)
-                    toggled.add(id)
-                } else if (!inRange && isToggled) {
-                    activity.processRowSelect(cell, false, 0f, 0f)
-                    toggled.remove(id)
-                }
+                if (inRange == isToggled) continue
+                if (inRange && isSelected(id) != unselect) continue
+                if (!activity.inu_canSelectMessage(msg)) continue
+                ensureActionMode()
+                activity.processRowSelect(cell, false, 0f, 0f)
+                if (inRange) toggled.add(id) else toggled.remove(id)
             }
+        }
+
+        private fun ensureActionMode() {
+            val bar = activity.actionBar
+            if (bar.isActionModeShowed || activity.isReport) return
+            activity.createActionMode()
+            bar.showActionMode(true, null, null, null, null, null, 0)
         }
 
         private fun updateAutoScroll() {
