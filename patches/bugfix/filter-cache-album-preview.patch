@@ -1,0 +1,51 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 02:15:23 +0400
+Subject: fix empty previews for album-topped dialogs preloaded from folder cache
+
+---
+ .../java/org/telegram/messenger/MessagesStorage.java   | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
+@@ -3260,7 +3260,7 @@ public class MessagesStorage extends BaseController {
+         LongSparseArray<Long> groupsToLoad = new LongSparseArray<>();
+         SQLiteCursor cursor = null;
+         try {
+-            cursor = database.queryFinalized(String.format(Locale.US, "SELECT d.did, d.last_mid, d.unread_count, d.date, m.data, m.read_state, m.mid, m.send_state, s.flags, m.date, d.pts, d.inbox_max, d.outbox_max, m.replydata, d.pinned, d.unread_count_i, d.flags, d.folder_id, d.data, d.unread_reactions, d.last_mid_group, d.ttl_period, d.unread_poll_votes FROM dialogs as d LEFT JOIN messages_v2 as m ON d.last_mid = m.mid AND d.did = m.uid LEFT JOIN dialog_settings as s ON d.did = s.did WHERE d.did IN (%s) ORDER BY d.pinned DESC, d.date DESC", ids));
++            cursor = database.queryFinalized(String.format(Locale.US, "SELECT d.did, d.last_mid, d.unread_count, d.date, m.data, m.read_state, m.mid, m.send_state, s.flags, m.date, d.pts, d.inbox_max, d.outbox_max, m.replydata, d.pinned, d.unread_count_i, d.flags, d.folder_id, d.data, d.unread_reactions, d.last_mid_group, d.ttl_period, d.unread_poll_votes FROM dialogs as d LEFT JOIN messages_v2 as m ON d.last_mid = m.mid AND d.did = m.uid AND d.last_mid_group IS NULL LEFT JOIN dialog_settings as s ON d.did = s.did WHERE d.did IN (%s) ORDER BY d.pinned DESC, d.date DESC", ids));
+             while (cursor.next()) {
+                 long dialogId = cursor.longValue(0);
+                 TLGen_Dialog dialog = new TLGen_Dialog_dialog();
+@@ -19054,6 +19054,7 @@ public class MessagesStorage extends BaseController {
+                 LongSparseArray<SparseArray<ArrayList<TLRPC.Message>>> replyMessageOwners = new LongSparseArray<>();
+                 LongSparseArray<ArrayList<Integer>> dialogReplyMessagesIds = new LongSparseArray<>();
+ 
++                ArrayList<Long> albumDialogIds = new ArrayList<>();
+                 String didsCsv = TextUtils.join(",", targetDids);
+                 cursor = database.queryFinalized(String.format(Locale.US, "SELECT d.did, d.last_mid, d.unread_count, d.date, m.data, m.read_state, m.mid, m.send_state, s.flags, m.date, d.pts, d.inbox_max, d.outbox_max, m.replydata, d.pinned, d.unread_count_i, d.flags, d.folder_id, d.data, d.unread_reactions, d.last_mid_group, d.ttl_period, d.unread_poll_votes FROM dialogs as d LEFT JOIN messages_v2 as m ON d.last_mid = m.mid AND d.did = m.uid AND d.last_mid_group IS NULL LEFT JOIN dialog_settings as s ON d.did = s.did WHERE d.did IN (%s)", didsCsv));
+                 while (cursor.next()) {
+@@ -19087,6 +19088,9 @@ public class MessagesStorage extends BaseController {
+                     }
+                     dialog.folder_id = cursor.intValue(17);
+                     dialog.unread_reactions_count = cursor.intValue(19);
++                    if (cursor.longValue(20) != 0) {
++                        albumDialogIds.add(dialogId);
++                    }
+                     dialog.ttl_period = cursor.intValue(21);
+                     dialog.unread_poll_votes_count = cursor.intValue(22);
+                     dialogs.dialogs.add(dialog);
+@@ -19151,6 +19155,10 @@ public class MessagesStorage extends BaseController {
+                 cursor.dispose();
+                 cursor = null;
+ 
++                if (!albumDialogIds.isEmpty()) {
++                    dialogs.messages.addAll(loadDialogsByIds(TextUtils.join(",", albumDialogIds), usersToLoad, chatsToLoad, encryptedToLoad).messages);
++                }
++
+                 loadReplyMessages(replyMessageOwners, dialogReplyMessagesIds, usersToLoad, chatsToLoad, 0);
+ 
+                 if (!encryptedToLoad.isEmpty()) {
