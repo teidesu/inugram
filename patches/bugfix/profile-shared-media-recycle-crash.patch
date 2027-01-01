@@ -4,8 +4,8 @@ Date: Fri, 4 Dec 2026 10:48:13 +0400
 Subject: fix crash when the shared media row is removed and re-added before the profile list lays out
 
 ---
- .../java/org/telegram/ui/ProfileActivity.java    | 16 ++++++++++++++++
- 1 file changed, 16 insertions(+)
+ .../java/org/telegram/ui/ProfileActivity.java | 22 ++++++++++++++++---
+ 1 file changed, 19 insertions(+), 3 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ProfileActivity.java
 index 0000000..0000000 100644
@@ -19,6 +19,24 @@ index 0000000..0000000 100644
  
      private int setAvatarRow;
      private int setAvatarSectionRow;
+@@ -11940,7 +11941,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                         membersEndRow = rowCount;
+                         membersSectionRow = rowCount++;
+                         visibleChatParticipants.addAll(chatInfo.participants.participants);
+-                        if (sortedUsers != null) {
++                        if (sortedUsers != null && sortedUsers.size() == visibleChatParticipants.size()) {
+                             visibleSortedUsers.addAll(sortedUsers);
+                         }
+                         usersForceShowingIn = 1;
+@@ -11994,7 +11995,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                         membersEndRow = rowCount;
+                         membersSectionRow = rowCount++;
+                         visibleChatParticipants.addAll(chatInfo.participants.participants);
+-                        if (sortedUsers != null) {
++                        if (sortedUsers != null && sortedUsers.size() == visibleChatParticipants.size()) {
+                             visibleSortedUsers.addAll(sortedUsers);
+                         }
+                         if (sharedMediaLayout != null) {
 @@ -12026,6 +12027,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
          if (sharedMediaRow == -1) {
              bottomPaddingRow = rowCount++;
@@ -38,7 +56,7 @@ index 0000000..0000000 100644
 +        @Override
 +        public long getItemId(int position) {
 +            if (position >= membersStartRow && position < membersEndRow) {
-+                final TLRPC.ChatParticipant participant = !sortedUsers.isEmpty()
++                final TLRPC.ChatParticipant participant = !visibleSortedUsers.isEmpty()
 +                    ? visibleChatParticipants.get(visibleSortedUsers.get(position - membersStartRow))
 +                    : visibleChatParticipants.get(position - membersStartRow);
 +                return -1 - participant.user_id;
@@ -47,6 +65,15 @@ index 0000000..0000000 100644
          }
  
          @Override
+@@ -16536,7 +16551,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
+                         oldItem = oldChatParticipant.get(oldItemPosition - oldMembersStartRow);
+                     }
+ 
+-                    if (!sortedUsers.isEmpty()) {
++                    if (!visibleSortedUsers.isEmpty()) {
+                         newItem = visibleChatParticipants.get(visibleSortedUsers.get(newItemPosition - membersStartRow));
+                     } else {
+                         newItem = visibleChatParticipants.get(newItemPosition - membersStartRow);
 @@ -16575,6 +16590,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
              put(++pointer, languageRow, sparseIntArray);
              put(++pointer, premiumRow, sparseIntArray);
