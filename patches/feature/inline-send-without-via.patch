@@ -42,7 +42,7 @@ index 0000000..0000000 100644
  
  @SuppressWarnings("unchecked")
  public class ChatActivity extends BaseFragment implements
-@@ -1693,7 +1694,22 @@ public class ChatActivity extends BaseFragment implements
+@@ -1694,7 +1695,22 @@ public class ChatActivity extends BaseFragment implements
              if (index < 0 || index >= botContextResults.size()) {
                  return;
              }
@@ -66,7 +66,7 @@ index 0000000..0000000 100644
          }
      };
  
-@@ -7662,6 +7678,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -7665,6 +7681,9 @@ public class ChatActivity extends BaseFragment implements
                      return;
                  }
                  TLGen_BotInlineResult result = (TLGen_BotInlineResult) object;
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
                  if (currentEncryptedChat != null) {
                      int error = 0;
                      if (result.send_message instanceof TLGen_BotInlineMessage_botInlineMessageMediaAuto && "game".equals(result.type)) {
-@@ -7746,6 +7765,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -7749,6 +7768,10 @@ public class ChatActivity extends BaseFragment implements
                  int len = mentionContainer.getAdapter().getResultLength();
                  return ChatHelper.maybeHandleMentionLongTap(this, chatActivityEnterView, (TLGen_User) object, start, len);
              }
@@ -87,7 +87,7 @@ index 0000000..0000000 100644
              if (!mentionContainer.getAdapter().isLongClickEnabled()) {
                  return false;
              }
-@@ -13431,7 +13454,24 @@ public class ChatActivity extends BaseFragment implements
+@@ -13460,7 +13483,24 @@ public class ChatActivity extends BaseFragment implements
          }
      }
  
@@ -112,7 +112,7 @@ index 0000000..0000000 100644
          if (mentionContainer == null) {
              return;
          }
-@@ -13441,6 +13481,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -13470,6 +13510,10 @@ public class ChatActivity extends BaseFragment implements
          params.put("query_id", "" + result.query_id);
          params.put("bot", "" + uid);
          params.put("bot_name", mentionContainer.getAdapter().getContextBotName());

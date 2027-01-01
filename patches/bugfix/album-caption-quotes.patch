@@ -88,7 +88,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -5852,7 +5852,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5853,7 +5853,7 @@ public class ChatActivity extends BaseFragment implements
                          float canvasOffsetY = cell.getY() + cell.getPaddingTop();
                          canvas.save();
                          MessageObject.GroupedMessages groupedMessages = cell.getCurrentMessagesGroup();
@@ -97,7 +97,7 @@ index 0000000..0000000 100644
                              float x = cell.getNonAnimationTranslationX(true);
                              float l = (groupedMessages.transitionParams.left + x + groupedMessages.transitionParams.offsetLeft);
                              float t = (groupedMessages.transitionParams.top + groupedMessages.transitionParams.offsetTop);
-@@ -5898,7 +5898,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -5899,7 +5899,7 @@ public class ChatActivity extends BaseFragment implements
                          float canvasOffsetY = cell.getY() + cell.getPaddingTop();
                          canvas.save();
                          MessageObject.GroupedMessages groupedMessages = cell.getCurrentMessagesGroup();
@@ -106,7 +106,7 @@ index 0000000..0000000 100644
                              float x = cell.getNonAnimationTranslationX(true);
                              float l = (groupedMessages.transitionParams.left + x + groupedMessages.transitionParams.offsetLeft);
                              float t = (groupedMessages.transitionParams.top + groupedMessages.transitionParams.offsetTop);
-@@ -6285,7 +6285,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6286,7 +6286,7 @@ public class ChatActivity extends BaseFragment implements
  
                  boolean result;
                  if (!skipDraw) {

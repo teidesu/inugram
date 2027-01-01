@@ -39,7 +39,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -10394,7 +10394,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -10397,7 +10397,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public boolean isCompactMode() {

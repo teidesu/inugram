@@ -377,6 +377,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - reactions vanishing for a moment after editing a message that got reacted to while the edit was open (the edit applied a stale copy of the message)
 - unread reactions counter drifting and wiping unseen reactions: stock never decremented the chat's counter per read, never told an open group chat about new unread reactions, and "fixed" both by marking everything read once its own local counter hit 0; reads now update the counter per message, and only an explicit "read all" or an empty server answer marks everything read
 - reaction effect and haptic skipped whenever the in-chat counter was already 0, and never played for reactions reached via the jump button (the jump marked them read before the message was even shown)
+- unread reactions marked read while a jump scrolled past them; they are now read once the scroll settles, and only if visible
 - album reactions counted once per bottom-row photo; a stale reactions update could also mark a just-seen reaction unread again
 - new reactions on an album not showing up until the next reactions refresh when the reacted photo isn't in the bottom row
 - in-memory unread reactions count overwritten by a stale database copy after deleting messages

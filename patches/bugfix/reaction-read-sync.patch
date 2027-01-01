@@ -9,8 +9,8 @@ Subject: various fixes for stale unread reactions
  .../telegram/messenger/MessagesStorage.java   | 107 +++-
  .../messenger/NotificationsController.java    |   2 +-
  .../messenger/SendMessagesHelper.java         |   2 +
- .../java/org/telegram/ui/ChatActivity.java    | 155 +++--
- 6 files changed, 726 insertions(+), 92 deletions(-)
+ .../java/org/telegram/ui/ChatActivity.java    | 188 ++++--
+ 6 files changed, 759 insertions(+), 92 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessageObject.java
 index 0000000..0000000 100644
@@ -913,15 +913,16 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -546,6 +546,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -546,6 +546,8 @@ public class ChatActivity extends BaseFragment implements
      private ChatActivitySideControlsButtonsLayout sideControlsButtonsLayout;
      private boolean pagedownButtonShowedByScroll;
      private int reactionsMentionCount;
 +    private int inu_pendingJumpReactionsMid;
++    private boolean inu_needRevealJumpReactions;
      private int pollVotesMentionCount;
      public Bulletin messageSeenPrivacyBulletin;
      TextView webBotTitle;
-@@ -6694,6 +6695,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -6694,6 +6696,7 @@ public class ChatActivity extends BaseFragment implements
                  @Override
                  protected void onAllAnimationsDone() {
                      super.onAllAnimationsDone();
@@ -929,7 +930,23 @@ index 0000000..0000000 100644
                      if (finishRunnable != null) {
                          AndroidUtilities.cancelRunOnUIThread(finishRunnable);
                          finishRunnable = null;
-@@ -11584,6 +11586,43 @@ public class ChatActivity extends BaseFragment implements
+@@ -7039,6 +7042,7 @@ public class ChatActivity extends BaseFragment implements
+                     textSelectionHelper.stopScrolling();
+                     updateVisibleRows();
+                     scrollByTouch = false;
++                    invalidateMessagesVisiblePart();
+                 } else {
+                     if (groupEmojiPackHint != null && groupEmojiPackHint.shown()) {
+                         groupEmojiPackHint.hide();
+@@ -7059,6 +7063,7 @@ public class ChatActivity extends BaseFragment implements
+                             }
+                         }
+                         pollHintCell = null;
++                        inu_needRevealJumpReactions = false;
+                         wasManualScroll = true;
+                         scrollingFloatingDate = true;
+                         scrollingFloatingTopic = true;
+@@ -11584,6 +11589,69 @@ public class ChatActivity extends BaseFragment implements
          return headerItem;
      }
  
@@ -937,6 +954,9 @@ index 0000000..0000000 100644
 +        MessageObject messageObject = layout.messageObject;
 +        if (messageObject == null || !MessageObject.hasUnreadReactions(messageObject.messageOwner)) {
 +            layout.hasUnreadReactions = false;
++            return;
++        }
++        if (inu_isProgrammaticScrollRunning()) {
 +            return;
 +        }
 +        desu.inugram.helpers.chat.ReactionDebugHelper.onVisibleRead(classGuid, cell, reactionsMentionCount);
@@ -959,6 +979,29 @@ index 0000000..0000000 100644
 +        }
 +    }
 +
++    private boolean inu_isProgrammaticScrollRunning() {
++        return chatListView.isFastScrollAnimationRunning() || !scrollByTouch && chatListView.getScrollState() == RecyclerView.SCROLL_STATE_SETTLING;
++    }
++
++    private void inu_revealJumpReactions(BaseCell cell, ReactionsLayoutInBubble layout, float clipTop, float clipBottom) {
++        if (!inu_needRevealJumpReactions || !layout.hasUnreadReactions || layout.messageObject == null || layout.messageObject.getId() != inu_pendingJumpReactionsMid || chatListView.isFastScrollAnimationRunning() || chatListView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
++            return;
++        }
++        inu_needRevealJumpReactions = false;
++        final float top = cell.getY() + layout.y - dp(8);
++        final float bottom = cell.getY() + layout.y + layout.height + dp(8);
++        final int scrollY = (int) (bottom > clipBottom ? Math.ceil(bottom - clipBottom) : Math.floor(Math.min(0, top - clipTop)));
++        if (scrollY != 0) {
++            chatListView.post(() -> {
++                if (chatListView.isFastScrollAnimationRunning() || chatListView.getScrollState() != RecyclerView.SCROLL_STATE_IDLE) {
++                    return;
++                }
++                scrollByTouch = false;
++                chatListView.smoothScrollBy(0, scrollY);
++            });
++        }
++    }
++
 +    private void inu_consumePendingJumpReactions(MessageObject messageObject) {
 +        if (inu_pendingJumpReactionsMid == 0 || messageObject.getId() != inu_pendingJumpReactionsMid || MessageObject.hasUnreadReactions(messageObject.messageOwner)) {
 +            return;
@@ -973,7 +1016,7 @@ index 0000000..0000000 100644
      private void playReactionAnimation(Integer messageId) {
          if (fragmentView == null) {
              return;
-@@ -17520,25 +17559,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17520,26 +17588,9 @@ public class ChatActivity extends BaseFragment implements
                      updatePollVotesMentionButton(true);
                  }
                  if (messageObject != null && fragmentOpened && openAnimationEnded && !inPreviewMode && (chatListItemAnimator == null || !chatListItemAnimator.isRunning()) && messageCell.checkUnreadReactions(clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset)) {
@@ -998,9 +1041,11 @@ index 0000000..0000000 100644
 -                    updateReactionsMentionButton(true);
 +                    inu_readVisibleReactions(messageCell, messageCell.reactionsLayoutInBubble);
                  }
++                inu_revealJumpReactions(messageCell, messageCell.reactionsLayoutInBubble, clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset);
                  desu.inugram.helpers.chat.ReactionDebugHelper.checkStaleUnread(messageCell, reactionsMentionCount);
                  getDownloadController().checkUnviewedDownloads(messageCell.getId(), dialog_id);
-@@ -17556,24 +17577,7 @@ public class ChatActivity extends BaseFragment implements
+                 boolean allowPlayEffect = messageObject.getEffect() != null || ((messageObject.messageOwner.media != null && !messageObject.messageOwner.media.nopremium) || (messageObject.isAnimatedEmojiStickerSingle() && dialog_id > 0));
+@@ -17556,25 +17607,9 @@ public class ChatActivity extends BaseFragment implements
                  }
                  hasTopicSeparator = cell.topicSeparator != null;
                  if (messageObject != null && fragmentOpened && openAnimationEnded && !inPreviewMode && (chatListItemAnimator == null || !chatListItemAnimator.isRunning()) && cell.checkUnreadReactions(clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset)) {
@@ -1024,9 +1069,11 @@ index 0000000..0000000 100644
 -                    updateReactionsMentionButton(true);
 +                    inu_readVisibleReactions(cell, cell.reactionsLayoutInBubble);
                  }
++                inu_revealJumpReactions(cell, cell.reactionsLayoutInBubble, clipTop, chatListView.getMeasuredHeight() - blurredViewBottomOffset);
                  cell.setVisiblePart(visibleTop, visibleBackgroundHeight);
                  if (cell instanceof ChatWalletActionCell && fragmentOpened && openAnimationEnded && !paused
-@@ -25303,6 +25307,7 @@ public class ChatActivity extends BaseFragment implements
+                         && (chatListItemAnimator == null || !chatListItemAnimator.isRunning())
+@@ -25303,6 +25338,7 @@ public class ChatActivity extends BaseFragment implements
              long did = (Long) args[0];
              doOnIdle(() -> {
                  int msgId = (Integer) args[1];
@@ -1034,7 +1081,7 @@ index 0000000..0000000 100644
                  if (filteredMessagesDict != null) {
                      MessageObject messageObject = filteredMessagesDict.get(msgId);
                      if (messageObject != null) {
-@@ -25320,6 +25325,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -25320,6 +25356,10 @@ public class ChatActivity extends BaseFragment implements
                      messageObject.forceUpdate = true;
                      messageObject.reactionsChanged = true;
                      updateMessageAnimated(messageObject, true);
@@ -1045,7 +1092,7 @@ index 0000000..0000000 100644
                  }
              });
          } else if (id == NotificationCenter.savedReactionTagsUpdate) {
-@@ -26386,32 +26395,34 @@ public class ChatActivity extends BaseFragment implements
+@@ -26386,32 +26426,34 @@ public class ChatActivity extends BaseFragment implements
              long topicId = (long) args[1];
              if (dialogId == dialog_id && ((!isTopic && (!ChatObject.isMonoForum(currentChat) || getTopicId() == 0)) || topicId == getTopicId())) {
                  reactionsMentionCount = (int) args[2];
@@ -1101,7 +1148,7 @@ index 0000000..0000000 100644
                  }
                  updateReactionsMentionButton(true);
              }
-@@ -29250,6 +29261,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -29250,6 +29292,15 @@ public class ChatActivity extends BaseFragment implements
                      groupedMessagesMap.remove(groupedMessages.groupId);
                  } else {
                      groupedMessages.calculate();
@@ -1117,7 +1164,15 @@ index 0000000..0000000 100644
                      final MessageObject messageObject = groupedMessages.messages.get(groupedMessages.messages.size() - 1);
                      final int index = messages.indexOf(messageObject);
                      if (index >= 0) {
-@@ -49444,18 +49464,33 @@ public class ChatActivity extends BaseFragment implements
+@@ -45216,6 +45267,7 @@ public class ChatActivity extends BaseFragment implements
+            // chatListView.getOnScrollListener().onScrolled(chatListView, 0, chatScrollHelper.getScrollDirection() == RecyclerAnimationScrollHelper.SCROLL_DIRECTION_DOWN ? 1 : -1);
+ 
+             updateVisibleRows();
++            invalidateMessagesVisiblePart();
+ 
+             AndroidUtilities.runOnUIThread(() -> getNotificationCenter().onAnimationFinish(scrollCallbackAnimationIndex));
+         }
+@@ -49444,18 +49496,34 @@ public class ChatActivity extends BaseFragment implements
              loadLastUnreadMention();
          } else if (buttonId == ChatActivitySideControlsButtonsLayout.BUTTON_REACTIONS) {
              if (desu.inugram.helpers.chat.ReactionDebugHelper.isEnabled()) {
@@ -1150,6 +1205,7 @@ index 0000000..0000000 100644
 +                        return;
 +                    }
 +                    inu_pendingJumpReactionsMid = messageId;
++                    inu_needRevealJumpReactions = true;
                      updateReactionsMentionButton(true);
                      scrollToMessageId(messageId, 0, false, 0, true, 0);
                  }
