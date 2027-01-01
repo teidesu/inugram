@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 02:59:10 +0400
+Subject: fix: blurry covers hiding the play button in inline music results
+
+---
+ .../org/telegram/ui/Cells/ContextLinkCell.java     | 14 ++++++++++++--
+ .../telegram/ui/Components/RadialProgress2.java    |  5 +++++
+ 2 files changed, 17 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/ContextLinkCell.java
+@@ -334,7 +334,8 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
+         if (w == 0 || h == 0) {
+             w = h = AndroidUtilities.dp(80);
+         }
+-        if (documentAttach != null || currentPhotoObject != null || webFile != null || urlLocation != null) {
++        final boolean inu_drawCoverInButton = !mediaWebpage && (documentAttachType == DOCUMENT_ATTACH_TYPE_AUDIO || documentAttachType == DOCUMENT_ATTACH_TYPE_MUSIC);
++        if (!inu_drawCoverInButton && (documentAttach != null || currentPhotoObject != null || webFile != null || urlLocation != null)) {
+             String currentPhotoFilter;
+             String currentPhotoFilterThumb = "52_52_b";
+ 
+@@ -452,6 +453,15 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
+                 radialProgress.setProgressRect(x + AndroidUtilities.dp(4), AndroidUtilities.dp(12), x + AndroidUtilities.dp(48), AndroidUtilities.dp(56));
+             }
+         }
++        if (inu_drawCoverInButton && MessageObject.isDocumentHasThumb(documentAttach)) {
++            TLRPC.PhotoSize thumb = FileLoader.getClosestPhotoSizeWithSize(documentAttach.thumbs, AndroidUtilities.dp(22), true, null, false);
++            TLRPC.PhotoSize image = FileLoader.getClosestPhotoSizeWithSize(documentAttach.thumbs, AndroidUtilities.dp(44), true, thumb, true);
++            radialProgress.setImageOverlay(image, thumb, documentAttach, parentObject);
++        } else if (inu_drawCoverInButton && webFile != null) {
++            radialProgress.inu_setImageOverlay(webFile, parentObject);
++        } else {
++            radialProgress.setImageOverlay(null, null, null);
++        }
+         if (checkBox != null) {
+             measureChildWithMargins(checkBox, widthMeasureSpec, 0, heightMeasureSpec, 0);
+         }
+@@ -652,7 +662,7 @@ public class ContextLinkCell extends FrameLayout implements DownloadController.F
+     @Override
+     protected void onAttachedToWindow() {
+         super.onAttachedToWindow();
+-        if (linkImageView.onAttachedToWindow()) {
++        if (linkImageView.onAttachedToWindow() || currentMessageObject != null) {
+             updateButtonState(false, false);
+         }
+         radialProgress.onAttachedToWindow();
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RadialProgress2.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RadialProgress2.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/RadialProgress2.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/RadialProgress2.java
+@@ -21,6 +21,7 @@ import androidx.annotation.Keep;
+ import org.telegram.messenger.AndroidUtilities;
+ import org.telegram.messenger.ImageLocation;
+ import org.telegram.messenger.ImageReceiver;
++import org.telegram.messenger.WebFile;
+ import org.telegram.tgnet.TLRPC;
+ import org.telegram.ui.ActionBar.MessageDrawable;
+ import org.telegram.ui.ActionBar.Theme;
+@@ -163,6 +164,10 @@ public class RadialProgress2 {
+         overlayImageView.setImage(url, url != null ? String.format(Locale.US, "%d_%d", circleRadius * 2, circleRadius * 2) : null, null, null, -1);
+     }
+ 
++    public void inu_setImageOverlay(WebFile webFile, Object parentObject) {
++        overlayImageView.setImage(ImageLocation.getForWebFile(webFile), String.format(Locale.US, "%d_%d", circleRadius * 2, circleRadius * 2), null, null, parentObject, 1);
++    }
++
+     public void setImageOverlay(Bitmap bitmap) {
+         overlayImageView.setImageBitmap(bitmap);
+     }

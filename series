@@ -519,3 +519,4 @@ bugfix/shared-emoji-alpha.patch
 bugfix/filter-cache-album-preview.patch
 bugfix/attach-photo-keyboard.patch
 bugfix/news-split-quotes.patch
+bugfix/inline-music-covers.patch

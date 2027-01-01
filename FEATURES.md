@@ -514,6 +514,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - unread counter in search results is sized and centered like in the chat list (stock kept the old badge metrics after shrinking the counter text, leaving extra space under the number)
 - cover art on audio in rich messages, and hour-long tracks there and in instant view no longer overlap the duration with the seekbar
 - inline bot restriction checked against the stickers permission instead of the inline one: inline results were blocked in chats that only banned stickers, and offered (then failed with `CHAT_SEND_INLINE_FORBIDDEN`) in chats that only banned inline bots
+- music in inline bot results shows its cover with the play button on top, instead of a blurry preview hiding the button
 - album caption quotes: dead tap zone on the right, missing press animation when tapped right of the first image (stock bug: each album cell keeps its own caption copy, only the left one draws it)
 - widget images: hostile PNG chunk lengths no longer crash or hang the app, and deflate bombs are capped at the declared image size
 - zalgo capped at 2 combining marks per character in messages and captions, like desktop (stock stripped every accent from messages over 200 chars and left captions uncapped)
