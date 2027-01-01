@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 02:56:44 +0400
+Subject: fix: split quotes overlapping in news posts
+
+---
+ .../java/org/telegram/ui/Cells/FeedPostTextView.java | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/FeedPostTextView.java
+@@ -118,6 +118,18 @@ public class FeedPostTextView extends LinkSpanDrawable.LinksTextView {
+             if (start < 0 || end <= start) continue;
+             ssb.setSpan(new CodeBlockSpan(code, start == 0, end >= ssb.length() || end + 1 >= ssb.length(), noforwards, getPaint()), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+         }
++        // Some clients send one quote as several adjacent entities, split where the formatting inside it changes
++        SpannableStringBuilder quotesOnly = new SpannableStringBuilder(ssb);
++        for (CodeHighlighting.Span code : codes) quotesOnly.removeSpan(code);
++        ArrayList<MessageObject.TextRange> ranges = new ArrayList<>();
++        MessageObject.cutIntoRanges(quotesOnly, ranges);
++        for (QuoteSpan quote : ssb.getSpans(0, ssb.length(), QuoteSpan.class)) {
++            ssb.removeSpan(quote);
++            ssb.removeSpan(quote.styleSpan);
++        }
++        for (MessageObject.TextRange range : ranges) {
++            if (range.quote) QuoteSpan.putQuote(ssb, range.start, range.end, range.collapse);
++        }
+         // Quotes as a chat's: their own padding (QuoteSpan's guesses a multi-line quote before it is laid out), a little
+         // more room after the line, and the chat's quote size (its font size less two, in dp, as ChatMessageCell's).
+         for (QuoteSpan quote : ssb.getSpans(0, ssb.length(), QuoteSpan.class)) {
