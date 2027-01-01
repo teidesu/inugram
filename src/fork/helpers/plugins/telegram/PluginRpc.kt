@@ -1312,9 +1312,9 @@ object PluginRpc : SessionResource {
     }
 
     private fun collectTexts(request: TLMethod<*>): List<OptimisticText>? = when (request) {
-        is TLRPC.TL_messages_sendMessage -> listOf(OptimisticText(request.message, ArrayList(request.entities)))
-        is TLRPC.TL_messages_sendMedia -> listOf(OptimisticText(request.message, ArrayList(request.entities)))
-        is TLMethod_messages_sendMultiMedia -> request.multi_media.map { OptimisticText(it.message, ArrayList(it.entities)) }
+        is TLRPC.TL_messages_sendMessage -> listOf(OptimisticText(request.message.orEmpty(), ArrayList(request.entities)))
+        is TLRPC.TL_messages_sendMedia -> listOf(OptimisticText(request.message.orEmpty(), ArrayList(request.entities)))
+        is TLMethod_messages_sendMultiMedia -> request.multi_media.map { OptimisticText(it.message.orEmpty(), ArrayList(it.entities)) }
         else -> null
     }
 
