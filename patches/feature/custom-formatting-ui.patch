@@ -6,9 +6,9 @@ Subject: custom formatting ui for rich text fields with better ux
 ---
  .../ui/Components/ChatActivityEnterView.java       |  2 +-
  .../telegram/ui/Components/EditTextBoldCursor.java |  6 ++++--
- .../telegram/ui/Components/EditTextCaption.java    |  5 +++--
+ .../telegram/ui/Components/EditTextCaption.java    |  7 ++++---
  .../telegram/ui/Components/EditTextEffects.java    | 14 +++++++++++++-
- 4 files changed, 21 insertions(+), 6 deletions(-)
+ 4 files changed, 22 insertions(+), 7 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 index 0000000..0000000 100644
@@ -44,9 +44,12 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCapt
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextCaption.java
-@@ -83,7 +83,7 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+@@ -81,9 +81,9 @@ public class EditTextCaption extends EditTextBoldCursor implements FloatingToolb
+     private boolean allowTextEntitiesIntersection;
+     private int lineCount;
      private boolean isInitLineCount;
-     private final Theme.ResourcesProvider resourcesProvider;
+-    private final Theme.ResourcesProvider resourcesProvider;
++    public final Theme.ResourcesProvider resourcesProvider;
      private int themedQuoteColor;
 -    private AlertDialog creationLinkDialog;
 +    public AlertDialog creationLinkDialog;

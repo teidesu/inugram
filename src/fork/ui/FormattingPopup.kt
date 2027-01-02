@@ -42,6 +42,7 @@ import kotlin.math.min
 class FormattingPopup private constructor(private val edit: EditTextCaption) {
 
     private val ctx = edit.context
+    private val resourcesProvider = edit.resourcesProvider
     private val popup: PopupWindow
     private val container: LinearLayout
     private val items = mutableListOf<Item>()
@@ -75,7 +76,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
             overScrollMode = View.OVER_SCROLL_NEVER
             background = GradientDrawable().apply {
                 cornerRadius = dpf(8f)
-                setColor(Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground))
+                setColor(Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, resourcesProvider))
             }
             addView(
                 container,
@@ -194,7 +195,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
         onLongClick: (() -> Unit)? = null,
         onClick: () -> Unit,
     ) {
-        val tint = Theme.getColor(Theme.key_actionBarDefaultSubmenuItem)
+        val tint = Theme.getColor(Theme.key_actionBarDefaultSubmenuItem, resourcesProvider)
         val icon = ImageView(ctx).apply {
             setImageResource(iconRes)
             scaleType = ImageView.ScaleType.CENTER_INSIDE
@@ -252,7 +253,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
     private fun addDivider() {
         groups.add(mutableListOf())
         val view = View(ctx).apply {
-            setBackgroundColor(Theme.multAlpha(Theme.getColor(Theme.key_actionBarDefaultSubmenuItem), 0.2f))
+            setBackgroundColor(Theme.multAlpha(Theme.getColor(Theme.key_actionBarDefaultSubmenuItem, resourcesProvider), 0.2f))
         }
         container.addView(
             view,
@@ -543,8 +544,8 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
     }
 
     private inner class Item(val view: View, val icon: ImageView, val isActive: () -> Boolean) {
-        private val itemColor = Theme.getColor(Theme.key_actionBarDefaultSubmenuItem)
-        private val accentColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText)
+        private val itemColor = Theme.getColor(Theme.key_actionBarDefaultSubmenuItem, resourcesProvider)
+        private val accentColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlueHeader, resourcesProvider)
         private val activeBg = Theme.multAlpha(accentColor, 0.08f)
         private val content = GradientDrawable().apply { setColor(Color.TRANSPARENT) }
         private var current: Boolean? = null
