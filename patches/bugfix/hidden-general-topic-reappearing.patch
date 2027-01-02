@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 04:59:11 +0400
+Subject: fix: hidden General topic reappearing after swiping back from a topic
+
+---
+ .../src/main/java/org/telegram/ui/TopicsFragment.java          | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+@@ -1732,6 +1732,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+                 }
+                 firstLayout = false;
+             }
++            if (emptyView != null) {
++                emptyView.forceLayout();
++            }
+             super.onMeasure(widthSpec, heightSpec);
+         }
+ 

@@ -487,6 +487,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - crash long-pressing a sticker set while off-screen rows are cached (reorder update bound null item on cached/hidden holders)
 - crash cutting out a sticker after the photo editor recycled the source image mid-segmentation
 - storage usage cached-media list intermittently refusing to scroll
+- hidden General topic reappearing (or leaving a blank gap) in the topics sidebar after swiping back from a topic
 - crash after transferring channel ownership (admin sort comparator overflowed on 64-bit peer ids)
 - chat drifting a few px off the input when hiding the keyboard while a message animation runs (aosp recyclerview bug: end-anchored padding delta applied twice across pre+post layout)
 - crash expanding/loading more votes in poll results (sections adapter diffed against an empty hash list on the first update, re-inserting every already-laid-out item)
