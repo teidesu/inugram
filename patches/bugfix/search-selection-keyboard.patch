@@ -52,7 +52,7 @@ index 0000000..0000000 100644
              actionBar.setActionModeOverrideColor(getThemedColor(Theme.key_windowBackgroundWhite));
              actionBar.showActionMode();
              if (getPinnedCount() > 1) {
-@@ -14502,7 +14503,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14505,7 +14506,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final float alpha = factor0 * factor1 * factor2;
  
          fragmentSearchField.setAlpha(alpha);
