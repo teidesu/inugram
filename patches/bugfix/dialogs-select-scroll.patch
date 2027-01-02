@@ -4,9 +4,9 @@ Date: Sun, 22 Nov 2026 01:14:48 +0400
 Subject: fix dialogs list not scrolling when dragging right after long-tap select
 
 ---
- .../java/org/telegram/ui/Components/RecyclerListView.java   | 6 +++++-
- .../src/main/java/org/telegram/ui/DialogsActivity.java      | 5 +++++
- 2 files changed, 10 insertions(+), 1 deletion(-)
+ .../ui/Components/RecyclerListView.java       |  6 +++++-
+ .../java/org/telegram/ui/DialogsActivity.java | 19 +++++++++++++++++--
+ 2 files changed, 22 insertions(+), 3 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java
 index 0000000..0000000 100644
@@ -36,7 +36,49 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -4519,6 +4519,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -1720,6 +1720,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         private int appliedPaddingTop;
+         private int lastTop;
+         private int lastListPadding;
++        private boolean inu_lastActionModeFullyShowed;
++        private float inu_touchDownPageTranslationY;
+         private float rightFragmentOpenedProgress;
+ 
+         Paint paint = new Paint();
+@@ -2030,7 +2032,14 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                 return false;
+             }
+ 
+-            return super.dispatchTouchEvent(ev);
++            if (ev.getAction() == MotionEvent.ACTION_DOWN) {
++                inu_touchDownPageTranslationY = parentPage.getTranslationY();
++            }
++            final float inu_pageOffsetY = parentPage.getTranslationY() - inu_touchDownPageTranslationY;
++            ev.offsetLocation(0, inu_pageOffsetY);
++            final boolean inu_handled = super.dispatchTouchEvent(ev);
++            ev.offsetLocation(0, -inu_pageOffsetY);
++            return inu_handled;
+         }
+ 
+         private boolean drawMovingViewsOverlayed() {
+@@ -2060,7 +2069,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         protected void onMeasure(int widthSpec, int heightSpec) {
+             int t = 0;
+             int pos = parentPage.layoutManager.findFirstVisibleItemPosition();
+-            if (pos != RecyclerView.NO_POSITION && parentPage.itemTouchhelper.isIdle() && !parentPage.layoutManager.hasPendingScrollPosition() && parentPage.listView.getScrollState() != RecyclerView.SCROLL_STATE_DRAGGING) {
++            if (pos != RecyclerView.NO_POSITION && parentPage.itemTouchhelper.isIdle() && !parentPage.layoutManager.hasPendingScrollPosition() && (parentPage.listView.getScrollState() != RecyclerView.SCROLL_STATE_DRAGGING || inu_lastActionModeFullyShowed != actionModeFullyShowed)) {
+                 RecyclerView.ViewHolder holder = parentPage.listView.findViewHolderForAdapterPosition(pos);
+                 if (holder == null) {
+                     // right after notifyDataSetChanged (dialogs loaded) adapter positions are unknown until the next layout;
+@@ -2145,6 +2154,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+         protected void onLayout(boolean changed, int l, int t, int r, int b) {
+             super.onLayout(changed, l, t, r, b);
+             lastListPadding = getPaddingTop();
++            inu_lastActionModeFullyShowed = actionModeFullyShowed;
+             lastTop = t;
+             scrollAdditionalOffset = 0;
+             parentPage.pageAdditionalOffset = 0;
+@@ -4519,6 +4529,11 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                          finishPreviewFragment();
                      }
                  }

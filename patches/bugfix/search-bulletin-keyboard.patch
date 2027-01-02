@@ -40,7 +40,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -7452,7 +7452,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7462,7 +7462,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  if (undoView[0] != null && undoView[0].getVisibility() == View.VISIBLE) {
                      return;
                  }
@@ -49,7 +49,7 @@ index 0000000..0000000 100644
                  updateFloatingButtonOffset();
              }
  
-@@ -7476,10 +7476,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7486,10 +7486,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
              @Override
              public int getBottomOffset(int tag) {
@@ -61,7 +61,7 @@ index 0000000..0000000 100644
              }
          });
          if (searchIsShowed) {
-@@ -7777,6 +7774,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7787,6 +7784,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              searchAnimator = null;
          }
          searchIsShowed = show;
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
          glassEngine.invalidate();
          if (!show) {
              updateFilterTabs(false, animated);
-@@ -9202,7 +9202,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9212,7 +9212,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      }
  
      private void updateFloatingButtonOffset() {
@@ -80,7 +80,7 @@ index 0000000..0000000 100644
          final float top = -navigationBarHeight - additionFloatingButtonOffset - inu_getBottomFilterTabsHeight() - additionalFloatingTranslation + inu_scrollHiddenSlide;
          final float baseTranslationY = top
              - floatingButtonPanOffset;
-@@ -10751,7 +10751,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10761,7 +10761,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              };
  
              FrameLayout.LayoutParams lp = LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM | Gravity.LEFT, 8, 0, 8, 8);
@@ -89,7 +89,7 @@ index 0000000..0000000 100644
              ((ContentView) fragmentView).addView(undoView[a], ++undoViewIndex, lp);
          }
      }
-@@ -14180,11 +14180,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14190,11 +14190,16 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
      private boolean inu_filterTabsAtBottom;
      private View inu_filterTabsBottomFill;
  
@@ -107,7 +107,7 @@ index 0000000..0000000 100644
                  lp = (ViewGroup.MarginLayoutParams) undoView.getLayoutParams();
                  if (lp != null && lp.bottomMargin != bottomMargin) {
                      lp.bottomMargin = bottomMargin;
-@@ -14236,6 +14241,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14246,6 +14251,18 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          return inu_filterTabsAtBottom && NonIslandHelper.foldersBar() ? getFilterTabsVisibilityFactor(true) : 0f;
      }
  
@@ -126,7 +126,7 @@ index 0000000..0000000 100644
      public int inu_getBottomFilterTabsHeight() {
          if (!inu_filterTabsAtBottom || filterTabsView == null) {
              return 0;
-@@ -14257,6 +14274,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14267,6 +14284,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  ((TopicsFragment) rightSlidingDialogContainer.getFragment()).updateFloatingButtonOffset();
              }
              updateContextViewPosition();
@@ -136,7 +136,7 @@ index 0000000..0000000 100644
              if (fragmentView != null) {
                  fragmentView.invalidate();
              }
-@@ -14268,6 +14288,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14278,6 +14298,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              checkUi_searchFiltersVisibility();
              checkUi_searchFieldStyle();
              checkUi_communityAvatarImageVisibility();
@@ -144,7 +144,7 @@ index 0000000..0000000 100644
          } else if (id == ANIMATOR_ID_DONE_BUTTON_VISIBLE) {
              checkUi_menuItems();
              checkUi_searchFieldVisibility();
-@@ -14714,6 +14735,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14724,6 +14745,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
          checkUi_chatListViewPaddingsBottom();
          checkUi_fadeView();

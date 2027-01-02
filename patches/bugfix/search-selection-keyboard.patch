@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                      && Math.max(progressToActionMode, animatorActionModeVisible.getFloatValue()) > 0) {
                  canvas.save();
                  canvas.translate(fragmentSearchField.getX(), fragmentSearchField.getY());
-@@ -3424,6 +3424,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -3434,6 +3434,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
              @Override
              public void onTextChanged(EditText editText) {
@@ -30,7 +30,7 @@ index 0000000..0000000 100644
                  String text = editText.getText().toString();
                  if (!text.isEmpty() || (searchViewPager != null && searchViewPager.dialogsSearchAdapter != null && searchViewPager.dialogsSearchAdapter.hasRecentSearch()) || searchFiltersWasShowed || hasStories) {
                      searchWas = true;
-@@ -9443,10 +9446,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -9453,10 +9456,6 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                      }
                  }
                  fragmentView.requestLayout();
@@ -41,7 +41,7 @@ index 0000000..0000000 100644
              }
          });
          actionBarColorAnimator.setInterpolator(CubicBezierInterpolator.DEFAULT);
-@@ -10563,7 +10562,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10573,7 +10572,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              } else {
                  createActionMode(null);
              }
@@ -52,7 +52,7 @@ index 0000000..0000000 100644
              actionBar.setActionModeOverrideColor(getThemedColor(Theme.key_windowBackgroundWhite));
              actionBar.showActionMode();
              if (getPinnedCount() > 1) {
-@@ -14510,7 +14511,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14520,7 +14521,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          final float alpha = factor0 * factor1 * factor2;
  
          fragmentSearchField.setAlpha(alpha);
