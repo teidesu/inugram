@@ -350,7 +350,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -35479,7 +35479,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -35482,7 +35482,7 @@ public class ChatActivity extends BaseFragment implements
          updatePinnedMessageView(true);
          updateVisibleRows();
  
@@ -359,7 +359,7 @@ index 0000000..0000000 100644
              TLMethod_messages_getMessageEditData req = new TLMethod_messages_getMessageEditData();
              req.peer = getMessagesController().getInputPeer(dialog_id);
              req.id = messageObject.getId();
-@@ -48202,6 +48202,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -48205,6 +48205,11 @@ public class ChatActivity extends BaseFragment implements
                  options.add(OPTION_COPY);
                  icons.add(R.drawable.msg_copy);
              }

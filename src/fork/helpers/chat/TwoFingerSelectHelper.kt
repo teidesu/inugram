@@ -46,6 +46,8 @@ object TwoFingerSelectHelper {
             if (pending) return dispatchPending(ev)
             if (!InuConfig.CHAT_TWO_FINGER_SELECT.value) return false
             if (ev.actionMasked != MotionEvent.ACTION_POINTER_DOWN || ev.pointerCount != 2) return false
+            val enterView = activity.chatActivityEnterView
+            if (enterView != null && (enterView.isRecordingAudioVideo || enterView.isRecordLocked)) return false
             if (!resolveAnchors(ev)) return false
             if (pointerOnImage(ev, 0) || pointerOnImage(ev, 1)) {
                 pending = true
@@ -198,10 +200,8 @@ object TwoFingerSelectHelper {
         }
 
         private fun ensureActionMode() {
-            val bar = activity.actionBar
-            if (bar.isActionModeShowed || activity.isReport) return
-            activity.createActionMode()
-            bar.showActionMode(true, null, null, null, null, null, 0)
+            if (activity.actionBar.isActionModeShowed || activity.isReport) return
+            activity.inu_enterActionMode()
         }
 
         private fun updateAutoScroll() {

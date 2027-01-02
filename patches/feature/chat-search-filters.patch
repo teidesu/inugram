@@ -465,7 +465,7 @@ index 0000000..0000000 100644
              if (searchLastCount < 0) {
                  searchCountText.setText("", animated);
              } else if (searchLastCount == 0) {
-@@ -40219,7 +40286,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -40222,7 +40289,7 @@ public class ChatActivity extends BaseFragment implements
                  infoView.set(dialogId, getMessagesController().getPeerSettings(dialogId));
              } else if (position == loadingDownRow || position == loadingUpRow) {
                  ChatLoadingCell loadingCell = (ChatLoadingCell) holder.itemView;
@@ -474,7 +474,7 @@ index 0000000..0000000 100644
              } else if (position == userNameTimeRow) {
                  final TLGen_PeerSettings settings = getMessagesController().getPeerSettings(getDialogId());
                  if (settings == null) return;
-@@ -41291,6 +41358,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41294,6 +41361,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void onSearchFilterCleared(FiltersView.MediaFilterData filterData) {
@@ -482,7 +482,7 @@ index 0000000..0000000 100644
              super.onSearchFilterCleared(filterData);
              if (actionBarSearchTags != null) {
                  actionBarSearchTags.clear();
-@@ -41312,6 +41380,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -41315,6 +41383,10 @@ public class ChatActivity extends BaseFragment implements
              if (searchUserButton != null) {
                  searchUserButton.setVisibility(View.VISIBLE);
              }
@@ -493,7 +493,7 @@ index 0000000..0000000 100644
              if (searchingForUser) {
                  mentionContainer.getAdapter().searchUsernameOrHashtag(null, 0, null, false, true);
                  searchingForUser = false;
-@@ -41527,6 +41599,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41530,6 +41602,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void onTextChanged(EditText editText) {
@@ -501,7 +501,7 @@ index 0000000..0000000 100644
              if (searchingHashtag == null) {
                  showMessagesSearchListView(false);
              }
-@@ -41561,6 +41634,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -41564,6 +41637,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public void onCaptionCleared() {
@@ -509,7 +509,7 @@ index 0000000..0000000 100644
              createSearchContainer();
              if (searchingUserMessages != null || searchingChatMessages != null) {
                  if (searchUserButton != null) {
-@@ -43844,6 +43918,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -43847,6 +43921,8 @@ public class ChatActivity extends BaseFragment implements
                  } else if (chatMode == MODE_PINNED || chatMode == MODE_SCHEDULED) {
                      chatActivityDelegate.openReplyMessage(id);
                      finishFragment();
@@ -518,7 +518,7 @@ index 0000000..0000000 100644
                  } else {
                      if (option_id != null) {
                          highlightPollOptionId = option_id;
-@@ -46843,7 +46919,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -46846,7 +46922,7 @@ public class ChatActivity extends BaseFragment implements
          canvas.drawRoundRect(AndroidUtilities.rectTmp, r, r, skeletonOutlinePaint);
      }
  
@@ -527,7 +527,7 @@ index 0000000..0000000 100644
          public RecyclerListViewInternal(Context context, ThemeDelegate themeDelegate) {
              super(context, themeDelegate);
          }
-@@ -49986,7 +50062,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -49989,7 +50065,7 @@ public class ChatActivity extends BaseFragment implements
          );
      }
  

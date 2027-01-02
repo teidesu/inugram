@@ -21,7 +21,7 @@ index 0000000..0000000 100644
                      int hasPoll = 0;
                      boolean hasInvoice = false;
                      if (messagePreviewParams.forwardMessages != null) {
-@@ -37310,9 +37307,16 @@ public class ChatActivity extends BaseFragment implements
+@@ -37313,9 +37310,16 @@ public class ChatActivity extends BaseFragment implements
                  if (presentFragment(chatActivity, true)) {
                      if (fragment.isQuote && replyingMessageObject != null) {
                          if (chatActivityEnterView != null && chatActivity.chatActivityEnterView != null) {
