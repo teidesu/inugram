@@ -1,0 +1,73 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 04:35:13 +0400
+Subject: fix unread badges getting stuck in the dialog list
+
+---
+ .../org/telegram/ui/Cells/DialogCell.java     | 25 ++++++-------------
+ 1 file changed, 8 insertions(+), 17 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java
+@@ -144,6 +144,7 @@ import org.telegram.ui.community.CommunityArrowDrawable;
+ import org.telegram.ui.community.CommunitySheet;
+ 
+ import java.util.ArrayList;
++import java.util.Arrays;
+ import java.util.Collections;
+ import java.util.Comparator;
+ import java.util.HashMap;
+@@ -6431,7 +6432,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+         public long lastDrawnMessageId;
+         public boolean lastDrawnTranslated;
+         public boolean lastDrawnDialogIsFolder;
+-        public long lastDrawnReadState;
++        public long[] lastDrawnReadState;
+         public int lastDrawnDraftHash;
+         public Integer lastDrawnPrintingType;
+         public int lastDrawnSizeHash;
+@@ -6458,20 +6459,10 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+             }
+             int messageHash = message == null ? 0 : message.getId() + message.hashCode();
+             Integer printingType = null;
+-            long readHash = dialog.read_inbox_max_id + ((long) dialog.read_outbox_max_id << 8) + ((long) (dialog.unread_count + (dialog.unread_mark ? -1 : 0)) << 16) +
+-                    (dialog.unread_reactions_count > 0 ? (1 << 18) : 0) +
+-                    (dialog.unread_mentions_count > 0 ? (1 << 19) : 0) +
+-                    (dialog.unread_poll_votes_count > 0 ? (1 << 21) : 0);
+-
+-            if (isForumCell()) {
+-                int[] f = MessagesController.getInstance(currentAccount).getTopicsController().getForumUnreadCount(-currentDialogId);
+-                if (f[2] > 0) {
+-                    readHash |= (1 << 20);
+-                }
+-                if (f[4] > 0) {
+-                    readHash |= (1 << 22);
+-                }
+-            }
++            long[] readState = {
++                    dialog.read_inbox_max_id, readOutboxMaxId, unreadCount, markUnread ? 1 : 0,
++                    mentionCount, reactionMentionCount, pollVotesMentionCount
++            };
+ 
+             if (!isForumCell() && (isDialogCell || isTopic)) {
+                 if (!TextUtils.isEmpty(MessagesController.getInstance(currentAccount).getPrintingString(currentDialogId, getTopicId(), true))) {
+@@ -6510,7 +6501,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+                     lastDrawnTranslated == translated &&
+                     lastDrawnDialogId == currentDialogId &&
+                     lastDrawnDialogIsFolder == dialog.isFolder &&
+-                    lastDrawnReadState == readHash &&
++                    Arrays.equals(lastDrawnReadState, readState) &&
+                     Objects.equals(lastDrawnPrintingType, printingType) &&
+                     lastTopicsCount == topicCount &&
+                     draftHash == lastDrawnDraftHash &&
+@@ -6544,7 +6535,7 @@ public class DialogCell extends BaseCell implements StoriesListPlaceProvider.Ava
+             lastDrawnDialogId = currentDialogId;
+             lastDrawnMessageId = messageHash;
+             lastDrawnDialogIsFolder = dialog.isFolder;
+-            lastDrawnReadState = readHash;
++            lastDrawnReadState = readState;
+             lastDrawnPrintingType = printingType;
+             lastDrawnSizeHash = sizeHash;
+             lastDrawnDraftHash = draftHash;

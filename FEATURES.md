@@ -423,6 +423,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - "Add post" button no longer flashes when opening your profile before the Posts section is visible
 - duplicate edit-info and profile-photo actions in the standalone self-profile overflow menu
 - stale unread badges on global-search top peers
+- unread, mention and reaction badges getting stuck in the dialog list when the counter changed between two redraws of the row (e.g. a reaction read while leaving the chat)
 - stale unread mention pointer after reading mention on another device (mention button jumping to old message)
 - unread mentions counter stuck after reading a mention on another device while someone reacted to it (the message edit stored the mention as read without touching the counter, so the read update that followed was ignored)
 - chat bottom bar button (mute/unmute, join, etc.) ripple always starting slightly left of the center instead of at the touch point
