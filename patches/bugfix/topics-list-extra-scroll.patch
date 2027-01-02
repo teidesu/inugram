@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 05:30:52 +0400
+Subject: fix: topics list scrolling with a hidden General topic when everything fits
+
+---
+ .../src/main/java/org/telegram/ui/TopicsFragment.java         | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
+@@ -2968,7 +2968,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+                     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+                         int width = MeasureSpec.getSize(widthMeasureSpec);
+                         int hiddenCount = 0;
+-                        int childrenHeight = 0, generalHeight = AndroidUtilities.dp(64);
++                        int childrenHeight = 0, generalHeight = 0;
+                         for (int i = 0; i < getArray().size(); ++i) {
+                             if (getArray().get(i) == null || getArray().get(i).topic == null) {
+                                 continue;
+@@ -2984,7 +2984,7 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+                                 oneline = Theme.dialogs_namePaint[0].measureText(title) <= nameWidth;
+                                 precalcEllipsized.put(title, oneline);
+                             }
+-                            int childHeight = AndroidUtilities.dp(64 + (!oneline ? 20 : 0));
++                            int childHeight = AndroidUtilities.dp(SharedConfig.useThreeLinesLayout ? 76 : 64) + 1 + (!oneline ? AndroidUtilities.dp(20) : 0);
+                             if (getArray().get(i).topic.id == 1) {
+                                 generalHeight = childHeight;
+                             }

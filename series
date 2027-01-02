@@ -529,3 +529,4 @@ bugfix/dialog-cell-stale-badges.patch
 bugfix/music-forward-duplicate-via.patch
 bugfix/chat-users-menu-mismatch.patch
 bugfix/hidden-general-topic-reappearing.patch
+bugfix/topics-list-extra-scroll.patch
