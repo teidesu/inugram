@@ -20,7 +20,7 @@ index 0000000..0000000 100644
      private static int themedWallpaperFileOffset;
      private static String themedWallpaperLink;
      private static boolean isWallpaperMotion;
-@@ -9149,13 +9151,16 @@ public class Theme {
+@@ -9150,13 +9152,16 @@ public class Theme {
      }
  
      public static void reloadWallpaper(boolean async) {
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
          loadWallpaper(async);
      }
  
-@@ -9177,8 +9182,12 @@ public class Theme {
+@@ -9178,8 +9183,12 @@ public class Theme {
      }
  
      public static void loadWallpaper(boolean async) {
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
          }
          boolean defaultTheme = currentTheme.firstAccentIsDefault && currentTheme.currentAccentId == DEFALT_THEME_ACCENT_ID;
          String patternSlug;
-@@ -9210,7 +9219,11 @@ public class Theme {
+@@ -9211,7 +9220,11 @@ public class Theme {
          TLRPC.Document finalWallpaperDocument = wallpaperDocument;
          if (async) {
              Utilities.themeQueue.postRunnable(wallpaperLoadTask = () -> {
@@ -71,7 +71,7 @@ index 0000000..0000000 100644
                  AndroidUtilities.runOnUIThread(() -> {
                      wallpaperLoadTask = null;
                      createCommonChatResources();
-@@ -9222,7 +9235,11 @@ public class Theme {
+@@ -9223,7 +9236,11 @@ public class Theme {
                  });
              });
          } else {
@@ -84,7 +84,7 @@ index 0000000..0000000 100644
              createCommonChatResources();
              if (!disallowChangeServiceMessageColor) {
                  applyChatServiceMessageColor(null, null, drawable);
-@@ -9232,7 +9249,12 @@ public class Theme {
+@@ -9233,7 +9250,12 @@ public class Theme {
          }
      }
  
@@ -98,7 +98,7 @@ index 0000000..0000000 100644
          BackgroundDrawableSettings settings = createBackgroundDrawable(
                  currentTheme,
                  overrideWallpaper,
-@@ -9249,15 +9271,19 @@ public class Theme {
+@@ -9250,15 +9272,19 @@ public class Theme {
                  finalWallpaperDocument,
                  false
          );
