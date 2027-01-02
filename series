@@ -532,3 +532,4 @@ bugfix/hidden-general-topic-reappearing.patch
 bugfix/topics-list-extra-scroll.patch
 bugfix/text-cell-value-title-width.patch
 feature/enlarge-web-preview-videos.patch
+bugfix/web-preview-size-reset.patch

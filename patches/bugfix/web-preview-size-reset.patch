@@ -1,0 +1,23 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 06:10:32 +0400
+Subject: web preview size resetting after the preview gets updated
+
+---
+ TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java | 3 +--
+ 1 file changed, 1 insertion(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -25956,8 +25956,7 @@ public class ChatActivity extends BaseFragment implements
+                 }
+                 MessageObject currentMessage = messagesDict[did == dialog_id ? 0 : 1].get(message.id);
+                 if (currentMessage != null) {
+-                    currentMessage.messageOwner.media = new TLRPC.TL_messageMediaWebPage();
+-                    currentMessage.messageOwner.media.webpage = message.media.webpage;
++                    currentMessage.messageOwner.media = message.media;
+                     currentMessage.generateThumbs(true);
+                     updated = true;
+                 }

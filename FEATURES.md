@@ -533,3 +533,4 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - unsent messages no longer bunch up next to an older message you jump to (e.g. from search) and make the chat skip the history between them when scrolling down
 - empty dialog previews for chats ending with an album, when preloaded from the per-folder cache on startup
 - forwarded music sent via a bot no longer shows "via @bot" twice (stock bug: once on the name line, once in the forward header)
+- web preview size (small/large) no longer resets on screen when the preview finishes loading after sending or editing (stock bug: size flags dropped when the loaded preview arrives)
