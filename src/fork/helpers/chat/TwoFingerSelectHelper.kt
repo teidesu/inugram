@@ -111,7 +111,7 @@ object TwoFingerSelectHelper {
 
         private fun startSelection(ev: MotionEvent) {
             val cancel = MotionEvent.obtain(0, 0, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
-            listView.onTouchEvent(cancel)
+            listView.dispatchTouchEvent(cancel)
             cancel.recycle()
             unselect = isSelected(firstMsgId)
             active = true
