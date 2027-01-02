@@ -70,7 +70,7 @@ index 0000000..0000000 100644
          }
  
          @Override
-@@ -7029,6 +7030,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -7031,6 +7032,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
          viewPages[a].layoutManager.scrollToPositionWithOffset(viewPages[a].dialogsType == DIALOGS_TYPE_DEFAULT && hasHiddenArchive() && viewPages[a].archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN ? 1 : 0, (int) scrollYOffset);
          checkListLoad(viewPages[a]);

@@ -20,7 +20,7 @@ index 0000000..0000000 100644
                                              performSelectedDialogsAction(selectedDialogs, read, true, false);
                                          } else if (SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_MUTE) {
                                              if (!getMessagesController().isDialogMuted(dialogId, 0)) {
-@@ -2575,7 +2575,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -2577,7 +2577,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  if (!getMessagesController().isPromoDialog(dialogId, false) && folderId == 0 && SharedConfig.getChatSwipeAction(currentAccount) == SwipeGestureSettingsView.SWIPE_GESTURE_READ) {
                      ArrayList<Long> selectedDialogs = new ArrayList<>();
                      selectedDialogs.add(dialogId);
@@ -29,7 +29,7 @@ index 0000000..0000000 100644
                      performSelectedDialogsAction(selectedDialogs, read, true, false);
                      return;
                  }
-@@ -10306,7 +10306,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -10308,7 +10308,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
  
              long selectedDialog = dialog.id;
              boolean pinned = isDialogPinned(dialog);

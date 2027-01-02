@@ -4,8 +4,8 @@ Date: Wed, 4 Nov 2026 01:08:20 +0400
 Subject: fix dialog list jumping when opening and closing forum topics
 
 ---
- .../java/org/telegram/ui/DialogsActivity.java | 52 +++++++++----------
- 1 file changed, 25 insertions(+), 27 deletions(-)
+ .../java/org/telegram/ui/DialogsActivity.java | 56 +++++++++----------
+ 1 file changed, 28 insertions(+), 28 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 index 0000000..0000000 100644
@@ -84,3 +84,14 @@ index 0000000..0000000 100644
                      animationSupportListView.setPadding(getPaddingLeft(), topPadding, getPaddingLeft(), getPaddingBottom());
                      if (anchorView != null) {
                          DialogsAdapter adapter = (DialogsAdapter) animationSupportListView.getAdapter();
+@@ -2410,7 +2408,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                         if (p >= 0) {
+                             boolean hasArchive = parentPage.dialogsType == DIALOGS_TYPE_DEFAULT && parentPage.archivePullViewState == ARCHIVE_ITEM_STATE_HIDDEN && hasHiddenArchive();
+                             int fixedOffset = adapter.fixScrollGap(this, p, offset, hasArchive, hasStories, canShowFilterTabsView, opened);
+-                            ((LinearLayoutManager) animationSupportListView.getLayoutManager()).scrollToPositionWithOffset(p, fixedOffset);
++                            final LinearLayoutManager inu_supportLayoutManager = (LinearLayoutManager) animationSupportListView.getLayoutManager();
++                            inu_supportLayoutManager.setExtraLayoutSpace(Math.max(0, fixedOffset - (anchorView.getTop() - anchorListView.getPaddingTop())));
++                            inu_supportLayoutManager.scrollToPositionWithOffset(p, fixedOffset);
+                         }
+                     }
+                 }
