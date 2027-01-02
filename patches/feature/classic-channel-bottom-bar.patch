@@ -41,7 +41,7 @@ index 0000000..0000000 100644
                      ? Theme.key_featuredStickers_addButton : Theme.key_featuredStickers_buttonText;
              bottomOverlayProgress.setProgressColor(getThemedColor(bottomOverlayProgressColorKey));
          }
-@@ -18258,9 +18263,42 @@ public class ChatActivity extends BaseFragment implements
+@@ -18262,9 +18267,42 @@ public class ChatActivity extends BaseFragment implements
  
      /** A channel with the News membership button and menu; without News for this user (news_feed app config) it's the plain Join / Mute button. */
      private boolean isNewsChannel() {
@@ -84,7 +84,7 @@ index 0000000..0000000 100644
      // MARK: [NEWS-ADD-CHATS]
  
      private void startAddToChatsOffer() {
-@@ -18473,7 +18511,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -18477,7 +18515,7 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void changeChannelNews(boolean news, boolean leave, boolean addedToNews) {
@@ -93,7 +93,7 @@ index 0000000..0000000 100644
          channelMembershipRequest = true;
          if (leave) channelRemovedFromNews = true;
          bottomOverlayChatText.setEnabled(false);
-@@ -25096,7 +25134,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -25100,7 +25138,7 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.removeAllMessagesFromDialog) {
              long did = (Long) args[0];
@@ -102,7 +102,7 @@ index 0000000..0000000 100644
              if (dialog_id == did) {
                  setFilterMessages(false);
                  if (threadMessageId != 0) {
-@@ -26517,7 +26555,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -26521,7 +26559,7 @@ public class ChatActivity extends BaseFragment implements
              }
          } else if (id == NotificationCenter.dialogDeleted) {
              long did = (Long) args[0];
@@ -111,7 +111,7 @@ index 0000000..0000000 100644
              long topicId = args[1] instanceof Long ? (Long) args[1]: 0;
              if (did == dialog_id && getTopicId() == topicId) {
                  if (parentLayout != null && parentLayout.getLastFragment() == this) {
-@@ -30413,7 +30451,14 @@ public class ChatActivity extends BaseFragment implements
+@@ -30417,7 +30455,14 @@ public class ChatActivity extends BaseFragment implements
              long requestedTime = MessagesController.getNotificationsSettings(currentAccount).getLong("dialog_join_requested_time_" + dialog_id, -1);
              boolean shouldApply = false;
              if (ChatObject.isChannel(currentChat) && !(currentChat instanceof TLGen_Chat_channelForbidden)) {

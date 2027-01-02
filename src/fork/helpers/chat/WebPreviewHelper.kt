@@ -9,6 +9,7 @@ import org.json.JSONObject
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.messenger.LocaleController
 import org.telegram.messenger.R
+import org.telegram.tgnet.TLRPC
 import org.telegram.tlgen.TLGen_WebPage
 import org.telegram.ui.Components.URLSpanReplacement
 
@@ -97,6 +98,27 @@ object WebPreviewHelper {
     fun hasUrl(text: CharSequence): Boolean =
         runCatching { AndroidUtilities.WEB_URL.matcher(text).find() }.getOrDefault(false) ||
             (text as? Spanned)?.getSpans(0, text.length, URLSpanReplacement::class.java)?.isNotEmpty() == true
+
+    private fun findFirstUrl(text: CharSequence): String? {
+        val matcher = AndroidUtilities.WEB_URL.matcher(text)
+        while (matcher.find()) {
+            if (matcher.start() > 0 && text[matcher.start() - 1] == '@') continue
+            return matcher.group()
+        }
+        return (text as? Spanned)?.getSpans(0, text.length, URLSpanReplacement::class.java)?.firstOrNull()?.url
+    }
+
+    @JvmStatic
+    fun createReplacedMedia(text: CharSequence): TLRPC.TL_messageMediaWebPage? {
+        val url = findFirstUrl(text) ?: return null
+        val replaced = applyReplacements(url)
+        if (replaced == url) return null
+        return TLRPC.TL_messageMediaWebPage().apply {
+            webpage = TLRPC.TL_webPageUrlPending().apply {
+                this.url = if ("://" in replaced) replaced else "https://$replaced"
+            }
+        }
+    }
 
     @JvmStatic
     fun applyReplacements(url: String): String {

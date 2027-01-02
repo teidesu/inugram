@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -34794,11 +34794,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -34798,11 +34798,12 @@ public class ChatActivity extends BaseFragment implements
              businessLinksEmptyView = new BusinessLinksEmptyView(getContext(), this, businessLink, getResourceProvider());
              setEmptyViewServiceBackground(businessLinksEmptyView, AndroidUtilities.dp(24));
              emptyViewContainer.addView(businessLinksEmptyView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
@@ -25,7 +25,7 @@ index 0000000..0000000 100644
                  animatingDocuments.put(sticker, 0);
                  SendMessagesHelper.getInstance(currentAccount).sendSticker(sticker, null, dialog_id, null, null, null, replyingQuote, null, true, 0, 0, false, null, getMessageChatSendParams(), 0, getSendMonoForumPeerId(), getSendMessageSuggestionParams());
              });
-@@ -34836,12 +34837,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -34840,12 +34841,15 @@ public class ChatActivity extends BaseFragment implements
                      emptyMessage = LocaleController.getString(R.string.GotAQuestion);
                  } else if (chatMode != MODE_SUGGESTIONS && (currentUser == null || currentUser.self || currentUser.deleted || userBlocked)) {
                      emptyMessage = LocaleController.getString(R.string.NoMessages);

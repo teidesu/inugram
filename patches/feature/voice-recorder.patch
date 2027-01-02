@@ -260,7 +260,7 @@ index 0000000..0000000 100644
      public void showContextProgress(boolean show) {
          if (progressDrawable == null) {
              return;
-@@ -13260,14 +13313,14 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -13263,14 +13316,14 @@ public class ChatActivityEnterView extends FrameLayout implements
              } else {
                  color = getThemedColor(Theme.key_chat_messagePanelSend);
              }
@@ -277,7 +277,7 @@ index 0000000..0000000 100644
                  if (animated) {
                      if (runningAnimationType == 1 && caption == null || runningAnimationType == 3 && caption != null) {
                          return;
-@@ -21511,7 +21564,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -21514,7 +21567,7 @@ public class ChatActivityEnterView extends FrameLayout implements
      private void updateAttachLayoutParams() {
          updateAttachButtonTranslationX();
          if (attachLayout != null) {
@@ -286,7 +286,7 @@ index 0000000..0000000 100644
              attachLayout.setAlpha(SystemClock.uptimeMillis() < clipHoldUntil ? 0f : attachLayoutAlpha * attachLayoutPaddingAlpha); // [CLIP-WITH-MIC] hold
              attachLayout.setVisibility(attachLayout.getAlpha() > 0 ? View.VISIBLE : View.GONE);
              if (attachButton != null && isStories) {
-@@ -21528,8 +21581,8 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -21531,8 +21584,8 @@ public class ChatActivityEnterView extends FrameLayout implements
      }
  
      private void updateAttachButtonTranslationX() {

@@ -4,9 +4,9 @@ Date: Sun, 12 Apr 2026 21:03:46 +0300
 Subject: replacements for web previews + menu option to refetch web preview in message input
 
 ---
- .../java/org/telegram/ui/ChatActivity.java    | 41 ++++++++++++++++++-
- .../ui/Components/ChatActivityEnterView.java  |  3 +-
- 2 files changed, 42 insertions(+), 2 deletions(-)
+ .../java/org/telegram/ui/ChatActivity.java    | 45 ++++++++++++++++++-
+ .../ui/Components/ChatActivityEnterView.java  |  6 ++-
+ 2 files changed, 49 insertions(+), 2 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 index 0000000..0000000 100644
@@ -46,10 +46,14 @@ index 0000000..0000000 100644
              if (foundWebPage != null && req.message.equals(foundWebPage.displayedText)) {
                  return;
              }
-@@ -15214,6 +15225,34 @@ public class ChatActivity extends BaseFragment implements
+@@ -15214,6 +15225,38 @@ public class ChatActivity extends BaseFragment implements
  
      private HashMap<String, TLGen_WebPage> lastLinkPreviewResults;
  
++    public boolean inu_isLinkPreviewLoading() {
++        return linkSearchRequestId != 0 || foundWebPage instanceof TLGen_WebPage_webPagePending;
++    }
++
 +    public void inu_refetchWebPreview() {
 +        if (chatActivityEnterView == null) return;
 +        CharSequence text = chatActivityEnterView.getFieldText();
@@ -85,7 +89,17 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivity
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
-@@ -16213,6 +16213,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -12966,6 +12966,9 @@ public class ChatActivityEnterView extends FrameLayout implements
+                     params.mediaWebPage.force_large_media = parentFragment != null && parentFragment.messagePreviewParams != null && !parentFragment.messagePreviewParams.webpageSmall;
+                     params.mediaWebPage.force_small_media = parentFragment != null && parentFragment.messagePreviewParams != null && parentFragment.messagePreviewParams.webpageSmall;
+                 }
++                if (params.mediaWebPage == null && params.searchLinks && parentFragment != null && !DialogObject.isEncryptedDialog(dialog_id) && parentFragment.inu_isLinkPreviewLoading()) {
++                    params.mediaWebPage = desu.inugram.helpers.chat.WebPreviewHelper.createReplacedMedia(part);
++                }
+                 if (parentFragment != null) {
+                     parentFragment.editingMessageObject = null;
+                     parentFragment.inu_clearLinkPreviewState();
+@@ -16213,6 +16216,7 @@ public class ChatActivityEnterView extends FrameLayout implements
              }
  
              doneButton.setOnLongClickListener(v -> {
@@ -93,7 +107,7 @@ index 0000000..0000000 100644
                  if (messageObject.isMediaEmpty()) return false;
                  if (messageEditText == null || TextUtils.isEmpty(messageEditText.getTextToUse())) return false;
                  if (groupedMessages != null && (!groupedMessages.hasCaption || groupedMessages.isDocuments)) return false;
-@@ -16306,7 +16307,7 @@ public class ChatActivityEnterView extends FrameLayout implements
+@@ -16306,7 +16310,7 @@ public class ChatActivityEnterView extends FrameLayout implements
                  draftMessage = messageEditText != null && messageEditText.length() > 0 ? messageEditText.getText() : null;
                  draftSearchWebpage = messageWebPageSearch;
              }

@@ -32,7 +32,7 @@ index 0000000..0000000 100644
          chatListView.setVerticalScrollBarEnabled(!SharedConfig.chatBlurEnabled());
          chatListView.setAdapter(chatAdapter = new ChatActivityAdapter(context));
          chatListView.setClipToPadding(false);
-@@ -19593,8 +19600,18 @@ public class ChatActivity extends BaseFragment implements
+@@ -19597,8 +19604,18 @@ public class ChatActivity extends BaseFragment implements
              super.onDraw(canvas);
          }
  

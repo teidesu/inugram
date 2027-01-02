@@ -46,7 +46,7 @@ index 0000000..0000000 100644
          if (keyboardVisible) {
              chatActivityEnterView.showEmojiView();
              openKeyboardOnAttachMenuClose = true;
-@@ -19149,7 +19161,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -19153,7 +19165,7 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public int measureKeyboardHeight() {

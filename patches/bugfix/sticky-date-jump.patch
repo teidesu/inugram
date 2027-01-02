@@ -48,7 +48,7 @@ index 0000000..0000000 100644
              updateFloatingDateServicePosition();
          }
          updateFloatingTopicView();
-@@ -17919,7 +17918,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17923,7 +17922,7 @@ public class ChatActivity extends BaseFragment implements
          }
          if (floatingDateView != null) {
              floatingDateView.setTranslationX(getSideMenuWidth() / 2f);

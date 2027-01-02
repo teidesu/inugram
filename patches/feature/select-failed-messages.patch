@@ -55,7 +55,7 @@ index 0000000..0000000 100644
      }
  
      private boolean hasSelectedNoforwardsMessage() {
-@@ -21013,7 +21014,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21017,7 +21018,7 @@ public class ChatActivity extends BaseFragment implements
                      if ((messageObject.type == MessageObject.TYPE_TEXT || messageObject.isAnimatedEmoji() || messageObject.caption != null) && !(messageObject.messageOwner != null && messageObject.messageOwner.noforwards)) {
                          selectedMessagesCanCopyIds[index].put(messageObject.getId(), messageObject);
                      }
@@ -64,7 +64,7 @@ index 0000000..0000000 100644
                          selectedMessagesCanStarIds[index].put(messageObject.getId(), messageObject);
                      }
                      if (messageObject.canEditMessage(currentChat)) {
-@@ -21057,6 +21058,15 @@ public class ChatActivity extends BaseFragment implements
+@@ -21061,6 +21062,15 @@ public class ChatActivity extends BaseFragment implements
                  ActionBarMenuItem tagItem = actionBar.createActionMode().getItem(tag_message);
                  ActionBarMenuItem shareItem = actionBar.createActionMode().getItem(share);
  
@@ -80,7 +80,7 @@ index 0000000..0000000 100644
                  boolean noforwards = isPeerNoForwards() || hasSelectedNoforwardsMessage();
                  if (prevCantForwardCount == 0 && cantForwardMessagesCount != 0 || prevCantForwardCount != 0 && cantForwardMessagesCount == 0) {
                      forwardButtonAnimation = new AnimatorSet();
-@@ -21096,6 +21106,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -21100,6 +21110,9 @@ public class ChatActivity extends BaseFragment implements
                          actionsButtonsLayout.setForwardButtonEnabled(cantForwardMessagesCount == 0 || noforwards, false);
                      }
                  }
@@ -90,7 +90,7 @@ index 0000000..0000000 100644
                  if (saveItem != null) {
                      saveItem.setVisibility(((canSaveMusicCount > 0 && canSaveDocumentsCount == 0) || (canSaveMusicCount == 0 && canSaveDocumentsCount > 0)) && cantSaveMessagesCount == 0 ? View.VISIBLE : View.GONE);
                      saveItem.setContentDescription(canSaveMusicCount > 0 ? LocaleController.getString(R.string.SaveToMusic) : LocaleController.getString(R.string.SaveToDownloads));
-@@ -21180,7 +21193,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -21184,7 +21197,11 @@ public class ChatActivity extends BaseFragment implements
                              }
                          }
                      }
@@ -102,7 +102,7 @@ index 0000000..0000000 100644
                  }
  
                  if (editItem != null) {
-@@ -21206,7 +21223,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21210,7 +21227,7 @@ public class ChatActivity extends BaseFragment implements
                  }
  
                  if (tagItem != null) {
@@ -111,7 +111,7 @@ index 0000000..0000000 100644
                          (editItem != null && editItem.getVisibility() == View.VISIBLE ? 1 : 0) +
                          (forwardItem != null && forwardItem.getVisibility() == View.VISIBLE ? 1 : 0) +
                          (saveItem != null && saveItem.getVisibility() == View.VISIBLE ? 1 : 0) +
-@@ -21293,7 +21310,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -21297,7 +21314,7 @@ public class ChatActivity extends BaseFragment implements
          if (message != null && message.isAnyGift()) {
              return false;
          }
@@ -120,7 +120,7 @@ index 0000000..0000000 100644
              return false;
          }
          if (message != null && (message.isSponsored() || message.isEphemeral())) {
-@@ -33346,7 +33363,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -33350,7 +33367,7 @@ public class ChatActivity extends BaseFragment implements
  
          // an on-chain offer's card has its Decline in this menu: a long press opens it too, not the selection mode
          final boolean onchainOfferCard = message.messageOwner != null && message.messageOwner.action instanceof TLGen_MessageAction_messageActionStarGiftOnchainOffer;

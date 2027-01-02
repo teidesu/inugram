@@ -56,7 +56,7 @@ index 0000000..0000000 100644
      public ActionBarMenuItem getHeaderItem() {
          return headerItem;
      }
-@@ -18671,6 +18685,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -18675,6 +18689,10 @@ public class ChatActivity extends BaseFragment implements
                  showFloatingTopicView(false);
              }
          }
@@ -67,7 +67,7 @@ index 0000000..0000000 100644
          returnToMessageId = fromMessageId;
          returnToLoadIndex = loadIndex;
          needSelectFromMessageId = select;
-@@ -18708,6 +18726,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -18712,6 +18730,8 @@ public class ChatActivity extends BaseFragment implements
          } else {
              returnToMessageId = 0;
              newUnreadMessageCount = 0;
@@ -76,7 +76,7 @@ index 0000000..0000000 100644
          }
  
          // [DICTATION] hidden while dictating (the growing field scrolls the list), without dropping what it returns to
-@@ -49143,6 +49163,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -49147,6 +49167,8 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private void goToNextOrPrevSearchMessage(boolean searchUp) {
@@ -85,7 +85,7 @@ index 0000000..0000000 100644
          if (chatMode == MODE_SEARCH) {
              HashtagSearchController.getInstance(currentAccount).jumpToMessage(classGuid, hashtagSearchSelectedIndex + (searchUp ? 1 : -1), searchType);
          } else {
-@@ -49203,6 +49225,13 @@ public class ChatActivity extends BaseFragment implements
+@@ -49207,6 +49229,13 @@ public class ChatActivity extends BaseFragment implements
      }
  
      private boolean onSideControlButtonOnLongClick(int buttonId, View view) {

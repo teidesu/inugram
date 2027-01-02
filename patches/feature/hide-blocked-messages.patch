@@ -277,7 +277,7 @@ index 0000000..0000000 100644
      }
  
      public void jumpToDate(int date) {
-@@ -17345,7 +17353,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -17349,7 +17357,7 @@ public class ChatActivity extends BaseFragment implements
                  keyboardOffset = chatActivityEnterView.getEmojiPadding();
              }
  
@@ -286,7 +286,7 @@ index 0000000..0000000 100644
  
              final float visibleTop = getServiceTop(view);
              final int visibleBackgroundHeight = getServiceHeight(view);
-@@ -17492,6 +17500,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -17496,6 +17504,8 @@ public class ChatActivity extends BaseFragment implements
                  }
              } else if (view instanceof BotHelpCell) {
                  view.invalidate();
@@ -295,7 +295,7 @@ index 0000000..0000000 100644
              } else if (view instanceof ChatLoadingCell) {
                  ((ChatLoadingCell) view).setVisiblePart(visibleTop, visibleBackgroundHeight);
              } else if (view instanceof UserInfoCell) {
-@@ -24787,6 +24797,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24791,6 +24801,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (id == NotificationCenter.screenshotTook) {
              updateInformationForScreenshotDetector();
          } else if (id == NotificationCenter.blockedUsersDidLoad) {
@@ -303,7 +303,7 @@ index 0000000..0000000 100644
              if (currentUser != null && !UserObject.isReplyUser(currentUser)) {
                  boolean oldValue = userBlocked;
                  userBlocked = getMessagesController().blockePeers.indexOfKey(currentUser.id) >= 0;
-@@ -27694,7 +27705,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -27698,7 +27709,7 @@ public class ChatActivity extends BaseFragment implements
                          newMentionsCount++;
                      }
                  }
@@ -312,7 +312,7 @@ index 0000000..0000000 100644
                      newUnreadMessageCount++;
                  }
                  if (obj.type == 10 || obj.type == MessageObject.TYPE_ACTION_PHOTO) {
-@@ -28069,7 +28080,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -28073,7 +28084,7 @@ public class ChatActivity extends BaseFragment implements
                          newMentionsCount++;
                      }
                  }
@@ -321,7 +321,7 @@ index 0000000..0000000 100644
                      newUnreadMessageCount++;
                  }
                  if (obj.type == 10 || obj.type == MessageObject.TYPE_ACTION_PHOTO) {
-@@ -39229,6 +39240,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -39233,6 +39244,8 @@ public class ChatActivity extends BaseFragment implements
              }
          }
  
@@ -330,7 +330,7 @@ index 0000000..0000000 100644
          public boolean isFrozen;
          public ArrayList<MessageObject> frozenMessages = new ArrayList<>();
  
-@@ -39302,6 +39315,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -39306,6 +39319,7 @@ public class ChatActivity extends BaseFragment implements
              } else {
                  messages = ChatActivity.this.messages;
              }
@@ -338,7 +338,7 @@ index 0000000..0000000 100644
              if (chatMode == MODE_SAVED && isInsideContainer) {
                  hintRow = rowCount++;
              } else {
-@@ -39433,6 +39447,11 @@ public class ChatActivity extends BaseFragment implements
+@@ -39437,6 +39451,11 @@ public class ChatActivity extends BaseFragment implements
  
          @Override
          public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
@@ -350,7 +350,7 @@ index 0000000..0000000 100644
              final ChatItemType type = ChatItemType.of(viewType);
              View view = null;
              if (type == ChatItemType.MESSAGE) {
-@@ -39900,7 +39919,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -39904,7 +39923,9 @@ public class ChatActivity extends BaseFragment implements
                  MessageObject message = messages.get(position - messagesStartRow);
                  View view = holder.itemView;
  
@@ -361,7 +361,7 @@ index 0000000..0000000 100644
                      final ChatMessageCell messageCell = (ChatMessageCell) view;
                      MessageObject.GroupedMessages groupedMessages = getValidGroupedMessage(message);
                      messageCell.isChat = currentChat != null || UserObject.isUserSelf(currentUser) || UserObject.isReplyUser(currentUser) || (chatMode == MODE_SEARCH);
-@@ -40461,7 +40482,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -40465,7 +40486,7 @@ public class ChatActivity extends BaseFragment implements
                  } else {
                      messages = ChatActivity.this.messages;
                  }

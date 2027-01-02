@@ -26,7 +26,7 @@ index 0000000..0000000 100644
              @Override
              public boolean onTouchEvent(MotionEvent e) {
                  textSelectionHelper.checkSelectionCancel(e);
-@@ -21225,20 +21233,27 @@ public class ChatActivity extends BaseFragment implements
+@@ -21229,20 +21237,27 @@ public class ChatActivity extends BaseFragment implements
              message = ((ChatActionCell) view).getMessageObject();
          }
  
@@ -60,7 +60,7 @@ index 0000000..0000000 100644
      }
  
      public void updateActionModeTitle() {
-@@ -34702,6 +34717,17 @@ public class ChatActivity extends BaseFragment implements
+@@ -34706,6 +34721,17 @@ public class ChatActivity extends BaseFragment implements
              return false;
          }
  
@@ -78,7 +78,7 @@ index 0000000..0000000 100644
          createActionMode();
          final ActionBarMenu actionMode = actionBar.createActionMode();
          actionMode.setItemVisibility(delete, View.VISIBLE);
-@@ -34746,20 +34772,12 @@ public class ChatActivity extends BaseFragment implements
+@@ -34750,20 +34776,12 @@ public class ChatActivity extends BaseFragment implements
          animatorSet.setDuration(250);
          animatorSet.start();
  

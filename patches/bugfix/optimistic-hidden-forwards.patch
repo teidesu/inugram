@@ -35,7 +35,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -24465,6 +24465,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24469,6 +24469,7 @@ public class ChatActivity extends BaseFragment implements
                  }
                  boolean mediaUpdated = false;
                  boolean updatedForward = false;
@@ -43,7 +43,7 @@ index 0000000..0000000 100644
                  if (newMsgObj != null) {
                      try {
                          updatedForward = obj.isForwarded() && (obj.messageOwner.reply_markup == null && newMsgObj.reply_markup != null || !obj.messageOwner.message.equals(newMsgObj.message));
-@@ -24485,8 +24486,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -24489,8 +24490,8 @@ public class ChatActivity extends BaseFragment implements
                      TLGen_MessageFwdHeader fwdHeader = obj.messageOwner.fwd_from;
                      obj.messageOwner = newMsgObj;
                      if (fwdHeader != null && newMsgObj.fwd_from != null && !TextUtils.isEmpty(newMsgObj.fwd_from.from_name)) {
@@ -53,7 +53,7 @@ index 0000000..0000000 100644
                      }
                      obj.generateThumbs(true);
                      obj.setType();
-@@ -24502,7 +24503,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -24506,7 +24507,7 @@ public class ChatActivity extends BaseFragment implements
                  messagesDict[0].put(newMsgId, obj);
                  obj.messageOwner.id = newMsgId;
                  obj.messageOwner.send_state = MessageObject.MESSAGE_SEND_STATE_SENT;
