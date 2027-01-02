@@ -176,6 +176,7 @@
     <string name="InuStickerTimeModeHideTime">Sadece saati gizle</string>
     <string name="InuStickerTimeModeHideIncoming">Sadece gelenler için gizle</string>
     <string name="InuStickerTimeModeHideCompletely">Tamamen gizle</string>
+    <string name="InuStickerTimeModeBeside">Çıkartmanın yanında</string>
     <string name="InuStickerSizeDialogMessage">aferin köpeğe!</string>
     <string name="InuBubbleTails">Baloncuk kuyrukları</string>
     <string name="InuMiscPreviewForwardedFrom">köpekçik</string>
@@ -497,6 +498,7 @@
     <string name="InuStripTrackingParamsAlreadyLatest">Zaten en son kural setindesiniz</string>
     <string name="InuStripTrackingParamsUpdateFailed">Kurallar güncellenemedi</string>
 
+    <string name="InuEnlargeWebPreviewVideos">Web önizleme videolarını büyüt</string>
     <string name="InuWebPreviewReplacements">Web önizleme değişiklikleri</string>
     <string name="InuWebPreviewEnabled">Değişiklikleri etkinleştir</string>
     <string name="InuWebPreviewReplacementsInfo">Web önizlemeleri alınırken URL\'lere uygulanan Regex değişiklikleri. Silmek için uzun basın.</string>

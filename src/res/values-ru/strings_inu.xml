@@ -113,6 +113,7 @@
     <string name="InuStickerTimeModeHideTime">Скрыть только время</string>
     <string name="InuStickerTimeModeHideIncoming">Скрыть только для входящих</string>
     <string name="InuStickerTimeModeHideCompletely">Скрыть полностью</string>
+    <string name="InuStickerTimeModeBeside">Рядом со стикером</string>
     <string name="InuStickerSizeDialogMessage">хороший щеночек!</string>
     <string name="InuBubbleTails">Хвостики у сообщений</string>
     <string name="InuMiscPreviewForwardedFrom">пёсик</string>
@@ -397,6 +398,7 @@
     <string name="InuStripTrackingParamsAlreadyLatest">Уже актуальная версия правил</string>
     <string name="InuStripTrackingParamsUpdateFailed">Не удалось обновить правила</string>
 
+    <string name="InuEnlargeWebPreviewVideos">Увеличивать видео в превью ссылок</string>
     <string name="InuWebPreviewReplacements">Замены для превью ссылок</string>
     <string name="InuWebPreviewEnabled">Включить замены</string>
     <string name="InuWebPreviewReplacementsInfo">Замены по регулярным выражениям, применяемые к URL при получении превью ссылок. Долгое нажатие — удалить.</string>

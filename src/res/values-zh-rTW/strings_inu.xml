@@ -176,6 +176,7 @@
     <string name="InuStickerTimeModeHideTime">僅隱藏時間</string>
     <string name="InuStickerTimeModeHideIncoming">僅隱藏收到的貼圖時間</string>
     <string name="InuStickerTimeModeHideCompletely">完全隱藏</string>
+    <string name="InuStickerTimeModeBeside">顯示在貼圖旁邊</string>
     <string name="InuStickerSizeDialogMessage">乖狗狗！</string>
     <string name="InuBubbleTails">對話泡泡尾巴</string>
     <string name="InuMiscPreviewForwardedFrom">狗狗</string>
@@ -495,6 +496,7 @@
     <string name="InuStripTrackingParamsAlreadyLatest">已是最新規則集</string>
     <string name="InuStripTrackingParamsUpdateFailed">更新規則失敗</string>
 
+    <string name="InuEnlargeWebPreviewVideos">放大網頁預覽中的影片</string>
     <string name="InuWebPreviewReplacements">網頁預覽取代</string>
     <string name="InuWebPreviewEnabled">啟用取代</string>
     <string name="InuWebPreviewReplacementsInfo">取得網頁預覽時套用至 URL 的正規表示式取代。長按以刪除。</string>

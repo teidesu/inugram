@@ -113,6 +113,7 @@
     <string name="InuStickerTimeModeHideTime">時刻のみ非表示</string>
     <string name="InuStickerTimeModeHideIncoming">受信のみ非表示</string>
     <string name="InuStickerTimeModeHideCompletely">完全に非表示</string>
+    <string name="InuStickerTimeModeBeside">スタンプの横に表示</string>
     <string name="InuStickerSizeDialogMessage">いい子だね！</string>
     <string name="InuBubbleTails">吹き出しのしっぽ</string>
     <string name="InuMiscPreviewForwardedFrom">わんこ</string>
@@ -395,6 +396,7 @@
     <string name="InuStripTrackingParamsAlreadyLatest">すでに最新のルールセットです</string>
     <string name="InuStripTrackingParamsUpdateFailed">ルールの更新に失敗しました</string>
 
+    <string name="InuEnlargeWebPreviewVideos">ウェブプレビューの動画を拡大</string>
     <string name="InuWebPreviewReplacements">ウェブプレビューの置換</string>
     <string name="InuWebPreviewEnabled">置換を有効化</string>
     <string name="InuWebPreviewReplacementsInfo">ウェブプレビュー取得時に URL に適用される正規表現の置換。長押しで削除。</string>

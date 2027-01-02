@@ -176,6 +176,7 @@
     <string name="InuStickerTimeModeHideTime">Приховати лише час</string>
     <string name="InuStickerTimeModeHideIncoming">Приховати лише для вхідних</string>
     <string name="InuStickerTimeModeHideCompletely">Приховати повністю</string>
+    <string name="InuStickerTimeModeBeside">Поруч із наліпкою</string>
     <string name="InuStickerSizeDialogMessage">хороший песик!</string>
     <string name="InuBubbleTails">Хвостики бульбашок повідомлень</string>
     <string name="InuMiscPreviewForwardedFrom">песик</string>
@@ -485,6 +486,7 @@
     <string name="InuStripTrackingParamsUpdated">Правила оновлено</string>
     <string name="InuStripTrackingParamsAlreadyLatest">Вже використовується найновіший набір правил</string>
     <string name="InuStripTrackingParamsUpdateFailed">Не вдалося оновити правила</string>
+    <string name="InuEnlargeWebPreviewVideos">Збільшувати відео в прев\'ю посилань</string>
     <string name="InuWebPreviewReplacements">Заміни у прев\'ю посилань</string>
     <string name="InuWebPreviewEnabled">Увімкнути заміни</string>
     <string name="InuWebPreviewReplacementsInfo">Заміни за регулярними виразами, що застосовуються до URL під час завантаження попереднього перегляду. Затисніть, щоб видалити.</string>
