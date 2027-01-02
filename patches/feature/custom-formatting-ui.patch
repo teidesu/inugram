@@ -9,7 +9,8 @@ Subject: custom formatting ui for rich text fields with better ux
  .../telegram/ui/Components/EditTextCaption.java    |  7 ++++---
  .../telegram/ui/Components/EditTextEffects.java    | 14 +++++++++++++-
  .../org/telegram/ui/Components/EditTextEmoji.java  |  2 +-
- 5 files changed, 23 insertions(+), 8 deletions(-)
+ .../ui/Stories/recorder/CaptionContainerView.java  | 10 +++++++++-
+ 6 files changed, 32 insertions(+), 9 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/ChatActivityEnterView.java
 index 0000000..0000000 100644
@@ -105,3 +106,24 @@ index 0000000..0000000 100644
                      if (shownFormatButton != showFormat) {
                          shownFormatButton = showFormat;
                          if (showFormat) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
+@@ -175,7 +175,15 @@ public class CaptionContainerView extends FrameLayout {
+ 
+         keyboardNotifier = new KeyboardNotifier(rootView, this::updateKeyboard);
+ 
+-        editText = new EditTextEmoji(context, sizeNotifierFrameLayout, null, getEditTextStyle(), true, new DarkThemeResourceProvider()) {
++        editText = new EditTextEmoji(context, sizeNotifierFrameLayout, null, getEditTextStyle(), true, new DarkThemeResourceProvider() {
++            @Override
++            public int getColor(int key) {
++                if (key == Theme.key_windowBackgroundWhiteBlueHeader) { // inu: crutch for formatting popup
++                    return Theme.getColor(Theme.key_chat_editMediaButton, CaptionContainerView.this.resourcesProvider);
++                }
++                return super.getColor(key);
++            }
++        }) {
+             @Override
+             public boolean dispatchTouchEvent(MotionEvent ev) {
+                 if (CaptionContainerView.this instanceof CaptionStory && ((CaptionStory) CaptionContainerView.this).isRecording()) {

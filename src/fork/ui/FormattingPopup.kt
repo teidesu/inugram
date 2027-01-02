@@ -25,6 +25,7 @@ import android.widget.PopupWindow
 import androidx.appcompat.widget.TooltipCompat
 import desu.inugram.InuConfig
 import desu.inugram.ui.FormattingPopupConfig
+import google_material.Hct
 import org.telegram.messenger.AndroidUtilities
 import org.telegram.utils.code.highlight.CodeHighlighting
 import org.telegram.messenger.LocaleController
@@ -43,6 +44,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
 
     private val ctx = edit.context
     private val resourcesProvider = edit.resourcesProvider
+    private val backgroundColor = Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, resourcesProvider)
     private val popup: PopupWindow
     private val container: LinearLayout
     private val items = mutableListOf<Item>()
@@ -76,7 +78,7 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
             overScrollMode = View.OVER_SCROLL_NEVER
             background = GradientDrawable().apply {
                 cornerRadius = dpf(8f)
-                setColor(Theme.getColor(Theme.key_actionBarDefaultSubmenuBackground, resourcesProvider))
+                setColor(backgroundColor)
             }
             addView(
                 container,
@@ -546,7 +548,12 @@ class FormattingPopup private constructor(private val edit: EditTextCaption) {
     private inner class Item(val view: View, val icon: ImageView, val isActive: () -> Boolean) {
         private val itemColor = Theme.getColor(Theme.key_actionBarDefaultSubmenuItem, resourcesProvider)
         private val accentColor = Theme.getColor(Theme.key_windowBackgroundWhiteBlueHeader, resourcesProvider)
-        private val activeBg = Theme.multAlpha(accentColor, 0.08f)
+        private val activeBg = if (AndroidUtilities.computePerceivedBrightness(backgroundColor) < 0.5f) {
+            val accent = Hct.fromInt(accentColor)
+            Hct.from(accent.hue, min(accent.chroma, 24.0), Hct.fromInt(backgroundColor).tone + 8.0).toInt()
+        } else {
+            Theme.multAlpha(accentColor, 0.08f)
+        }
         private val content = GradientDrawable().apply { setColor(Color.TRANSPARENT) }
         private var current: Boolean? = null
         private var currentTint = itemColor

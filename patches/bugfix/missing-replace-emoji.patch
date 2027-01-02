@@ -834,7 +834,7 @@ index 0000000..0000000 100644
  import android.view.Gravity;
  import android.view.MotionEvent;
  import android.view.RoundedCorner;
-@@ -347,6 +348,9 @@ public class CaptionContainerView extends FrameLayout {
+@@ -355,6 +356,9 @@ public class CaptionContainerView extends FrameLayout {
                  if (editText.getEditText().suppressOnTextChanged) {
                      return;
                  }
@@ -844,7 +844,7 @@ index 0000000..0000000 100644
                  if (mentionContainer == null) {
                      createMentionsContainer();
                  }
-@@ -358,9 +362,18 @@ public class CaptionContainerView extends FrameLayout {
+@@ -366,9 +370,18 @@ public class CaptionContainerView extends FrameLayout {
  
              private int lastLength;
              private boolean lastOverLimit;

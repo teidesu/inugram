@@ -136,7 +136,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/Captio
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
-@@ -661,16 +661,24 @@ public class CaptionContainerView extends FrameLayout {
+@@ -669,16 +669,24 @@ public class CaptionContainerView extends FrameLayout {
          return AndroidUtilities.navigationBarHeight;
      }
  
@@ -163,7 +163,7 @@ index 0000000..0000000 100644
          View parent = (View) getParent();
          parent.clearAnimation();
  
-@@ -682,7 +690,7 @@ public class CaptionContainerView extends FrameLayout {
+@@ -690,7 +698,7 @@ public class CaptionContainerView extends FrameLayout {
              }
  
              parentKeyboardAnimator = ObjectAnimator.ofFloat(parent, TRANSLATION_Y, parent.getTranslationY(), -keyboardHeight);
@@ -172,7 +172,7 @@ index 0000000..0000000 100644
                  parentKeyboardAnimator.setInterpolator(AdjustPanLayoutHelper.keyboardInterpolator);
                  parentKeyboardAnimator.setDuration(AdjustPanLayoutHelper.keyboardDuration);
              } else {
-@@ -692,10 +700,9 @@ public class CaptionContainerView extends FrameLayout {
+@@ -700,10 +708,9 @@ public class CaptionContainerView extends FrameLayout {
              parentKeyboardAnimator.start();
          }
  
