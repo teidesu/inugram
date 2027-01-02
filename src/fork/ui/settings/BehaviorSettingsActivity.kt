@@ -126,6 +126,12 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
             ).setChecked(InuConfig.DISABLE_BROWSER_SWIPE_COLLAPSE.value)
         )
         items.add(
+            UItem.asCheck(
+                TOGGLE_ENLARGE_WEB_PREVIEW_VIDEOS,
+                LocaleController.getString(R.string.InuEnlargeWebPreviewVideos),
+            ).setChecked(InuConfig.ENLARGE_WEB_PREVIEW_VIDEOS.value)
+        )
+        items.add(
             UItem.asButton(
                 BUTTON_WEB_PREVIEW_REPLACEMENTS,
                 LocaleController.getString(R.string.InuWebPreviewReplacements),
@@ -267,6 +273,11 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
 
             TOGGLE_DISABLE_BROWSER_SWIPE_COLLAPSE -> {
                 val new = InuConfig.DISABLE_BROWSER_SWIPE_COLLAPSE.toggle()
+                (view as? TextCheckCell)?.isChecked = new
+            }
+
+            TOGGLE_ENLARGE_WEB_PREVIEW_VIDEOS -> {
+                val new = InuConfig.ENLARGE_WEB_PREVIEW_VIDEOS.toggle()
                 (view as? TextCheckCell)?.isChecked = new
             }
 
@@ -430,6 +441,7 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
         private val TOGGLE_GIF_SEEKBAR = InuUtils.generateId()
         private val TOGGLE_KEEP_CHATS_IN_STACK = InuUtils.generateId()
         private val TOGGLE_SEND_MP4_DOCUMENT_AS_VIDEO = InuUtils.generateId()
+        private val TOGGLE_ENLARGE_WEB_PREVIEW_VIDEOS = InuUtils.generateId()
         private val BUTTON_WEB_PREVIEW_REPLACEMENTS = InuUtils.generateId()
         private val TOGGLE_AUTO_DISABLE_PROXY_ON_VPN = InuUtils.generateId()
         private val TOGGLE_FASTER_DOWNLOADS = InuUtils.generateId()
@@ -471,6 +483,7 @@ class BehaviorSettingsActivity : SettingsPageActivity() {
                 SearchRegistry.Entry("keep-chats-in-stack", R.string.InuKeepChatsInStack, TOGGLE_KEEP_CHATS_IN_STACK),
                 SearchRegistry.Entry("send-mp4-document-as-video", R.string.InuSendMp4DocumentAsVideo, TOGGLE_SEND_MP4_DOCUMENT_AS_VIDEO),
                 SearchRegistry.Entry("download-directory", R.string.InuDownloadDirectory, BUTTON_DOWNLOAD_DIRECTORY),
+                SearchRegistry.Entry("enlarge-web-preview-videos", R.string.InuEnlargeWebPreviewVideos, TOGGLE_ENLARGE_WEB_PREVIEW_VIDEOS),
                 SearchRegistry.Entry("web-preview-replacements", R.string.InuWebPreviewReplacements, BUTTON_WEB_PREVIEW_REPLACEMENTS),
                 SearchRegistry.Entry("auto-disable-proxy-on-vpn", R.string.InuAutoDisableProxyOnVpn, TOGGLE_AUTO_DISABLE_PROXY_ON_VPN),
                 SearchRegistry.Entry("faster-downloads", R.string.InuFasterDownloads, TOGGLE_FASTER_DOWNLOADS),

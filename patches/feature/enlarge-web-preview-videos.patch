@@ -1,0 +1,27 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 06:00:06 +0400
+Subject: option to enlarge videos in web previews by default
+
+---
+ .../java/org/telegram/messenger/MessagePreviewParams.java    | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagePreviewParams.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagePreviewParams.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagePreviewParams.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagePreviewParams.java
+@@ -308,10 +308,11 @@ public class MessagePreviewParams {
+                     singleLink = links == null || links.length <= 1;
+                 }
+                 hasMedia = msg.hasLinkMediaToMakeSmall();
++                final boolean inu_smallByDefault = msg.isLinkMediaSmall() && !(isVideo && desu.inugram.InuConfig.ENLARGE_WEB_PREVIEW_VIDEOS.getValue());
+                 if (wasEmpty && inherit != null && inherit.messageOwner != null && inherit.messageOwner.media != null) {
+-                    webpageSmall = inherit.messageOwner.media.force_small_media || msg.isLinkMediaSmall() && !inherit.messageOwner.media.force_large_media;
++                    webpageSmall = inherit.messageOwner.media.force_small_media || inu_smallByDefault && !inherit.messageOwner.media.force_large_media;
+                 } else if (wasEmpty) {
+-                    webpageSmall = msg.isLinkMediaSmall();
++                    webpageSmall = inu_smallByDefault;
+                 }
+                 if (msg != null && msg.messageOwner != null && msg.messageOwner.media != null) {
+                     msg.messageOwner.media.force_large_media = !webpageSmall;

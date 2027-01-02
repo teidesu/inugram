@@ -122,6 +122,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - 🐶 resolve trackable share redirects (TikTok, SoundCloud and more) when pasting/opening
 - 🐶 unwrap redirect links (Google, YouTube, Facebook, Instagram, VK, Steam) along with tracking param stripping
 - 🐶 web preview refetch from menu
+- option to send web previews with videos enlarged by default
 - 🐶 disable web preview limit on twitter-like websites
 - 🐶 spoiler web previews: when the preview-generating link is under a spoiler, cover the whole preview card too
 - tap a web preview photo to open it in the photo viewer

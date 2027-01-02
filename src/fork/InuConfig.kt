@@ -661,6 +661,9 @@ object InuConfig {
     val WEB_PREVIEW_REPLACE_ON_PASTE = BoolItem("web_preview_replace_on_paste", false)
 
     @JvmField
+    val ENLARGE_WEB_PREVIEW_VIDEOS = BoolItem("enlarge_web_preview_videos", false)
+
+    @JvmField
     val STRIP_TRACKING_PARAMS_ON_OPEN = BoolItem("strip_tracking_params", true)
 
     @JvmField

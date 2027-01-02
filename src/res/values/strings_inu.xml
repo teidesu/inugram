@@ -497,6 +497,7 @@
     <string name="InuStripTrackingParamsAlreadyLatest">Already on the latest ruleset</string>
     <string name="InuStripTrackingParamsUpdateFailed">Failed to update rules</string>
 
+    <string name="InuEnlargeWebPreviewVideos">Enlarge web preview videos</string>
     <string name="InuWebPreviewReplacements">Web preview replacements</string>
     <string name="InuWebPreviewEnabled">Enable replacements</string>
     <string name="InuWebPreviewReplacementsInfo">Regex replacements applied to URLs when fetching web previews. Long-press to delete.</string>
