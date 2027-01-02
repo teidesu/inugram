@@ -825,7 +825,7 @@ index 0000000..0000000 100644
  
      private static final int ANIMATOR_ID_POLL_ATTACH_BUTTONS_VISIBLE = 0;
      private final BoolAnimator animatorPollAttachButtonsVisibility = new BoolAnimator(ANIMATOR_ID_POLL_ATTACH_BUTTONS_VISIBLE, this, CubicBezierInterpolator.EASE_OUT_QUINT, 380);
-@@ -17735,7 +17735,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17744,7 +17744,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (dispatcher != null) {
                      dispatcher.registerOnBackInvokedCallback(
                          OnBackInvokedDispatcher.PRIORITY_DEFAULT,
@@ -834,7 +834,7 @@ index 0000000..0000000 100644
                              if (parentActivity instanceof LaunchActivity) {
                                  ((LaunchActivity) parentActivity).onBackPressed();
                              } else {
-@@ -17743,7 +17743,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -17752,7 +17752,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                                      closePhoto(true, false);
                                  }
                              }
@@ -843,7 +843,7 @@ index 0000000..0000000 100644
                      );
                  }
              }
-@@ -19657,6 +19657,30 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19666,6 +19666,30 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          animateTo(newScale, newTx, newTy, isZoom, 250);
      }
  
@@ -874,7 +874,7 @@ index 0000000..0000000 100644
      private void animateTo(float newScale, float newTx, float newTy, boolean isZoom, int duration) {
          if (scale == newScale && translationX == newTx && translationY == newTy) {
              return;
-@@ -20018,8 +20042,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -20027,8 +20051,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          if (videoSizeSet && aspectRatioFrameLayout != null && aspectRatioFrameLayout.getVisibility() == View.VISIBLE) {
              containerHeight = getVideoFitHeight();
          }

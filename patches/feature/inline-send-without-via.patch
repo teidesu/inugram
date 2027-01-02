@@ -135,7 +135,7 @@ index 0000000..0000000 100644
          PlaceProviderObject getPlaceForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index, boolean needPreview, boolean closing);
          ImageReceiver.BitmapHolder getThumbForPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
          void willSwitchFromPhoto(MessageObject messageObject, TLRPC.FileLocation fileLocation, int index);
-@@ -7685,6 +7686,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7694,6 +7695,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      entry.hasSpoiler = !entry.hasSpoiler;
                      if (placeProvider != null) placeProvider.inu_spoilerToggled();
                  });

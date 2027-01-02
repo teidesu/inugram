@@ -106,7 +106,7 @@ index 0000000..0000000 100644
  
          videoItem.redrawPopup(0xf9222222);
          videoItem.setOnMenuDismiss(byClick -> checkProgress(0, false, false));
-@@ -7856,7 +7859,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7865,7 +7868,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      return;
                  }
              }
@@ -124,7 +124,7 @@ index 0000000..0000000 100644
          });
          tuneItem.setContentDescription(getString("AccDescrPhotoAdjust", R.string.AccDescrPhotoAdjust));
          if (desu.inugram.helpers.theme.NonIslandHelper.photoViewer()) {
-@@ -7947,7 +7959,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7956,7 +7968,6 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (paintingOverlay.getVisibility() == View.VISIBLE) {
                      containerView.requestLayout();
                  }
@@ -132,7 +132,7 @@ index 0000000..0000000 100644
              }
              if (imageReceiver == centerImage && set && placeProvider != null && placeProvider.scaleToFill() && !ignoreDidSetImage && sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER) {
                  if (!wasLayout) {
-@@ -12011,6 +12022,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12020,6 +12031,14 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
      }
  
@@ -147,7 +147,7 @@ index 0000000..0000000 100644
      private void detectFaces() {
          if (centerImage.getAnimation() != null || imagesArrLocals.isEmpty() || sendPhotoType == SELECT_TYPE_AVATAR) {
              return;
-@@ -12044,6 +12063,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12053,6 +12072,10 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                          if (key.equals(imageKey)) {
                              currentImageHasFace = hasFaces ? 1 : 0;
                              currentImageFaceKey = key;
@@ -158,7 +158,7 @@ index 0000000..0000000 100644
                          }
                      });
                  } else {
-@@ -12057,6 +12080,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12066,6 +12089,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                              currentImageHasFace = 2;
                              currentImageFaceKey = key;
                          }
@@ -166,7 +166,7 @@ index 0000000..0000000 100644
                      });
                  }
              } catch (Exception e) {
-@@ -16275,7 +16299,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -16284,7 +16308,9 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  videoFrameBitmap = null;
              }
          }

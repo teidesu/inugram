@@ -5,10 +5,10 @@ Subject: fix: caption input in split screen
 
 ---
  .../telegram/ui/Components/EditTextEmoji.java |  2 +-
- .../java/org/telegram/ui/PhotoViewer.java     | 42 ++++++++++++++++++-
+ .../java/org/telegram/ui/PhotoViewer.java     | 43 ++++++++++++++++++-
  .../recorder/CaptionContainerView.java        | 17 +++++---
- .../ui/Stories/recorder/KeyboardNotifier.java | 21 +++++++---
- 4 files changed, 69 insertions(+), 13 deletions(-)
+ .../ui/Stories/recorder/KeyboardNotifier.java | 21 ++++++---
+ 4 files changed, 70 insertions(+), 13 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java
 index 0000000..0000000 100644
@@ -45,15 +45,16 @@ index 0000000..0000000 100644
                  } else if (child == selectedPhotosListView) {
                      childTop = actionBar.getMeasuredHeight() + dp(5);
                  } else if (child == muteButton || child == livePhotoButton || child == editCoverButton) {
-@@ -3503,6 +3503,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -3503,6 +3503,17 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  return false;
              }
  
-+            if ((child == pickerView || child == pickerViewSendButton) && captionEdit.keyboardT > 0) {
-+                if (captionEdit.keyboardT >= 1) {
++            final float captionOverlap = child == pickerView || child == pickerViewSendButton ? captionEditContainer.getTranslationY() - pickerView.getTranslationY() : 0;
++            if (captionOverlap > 0) {
++                if (captionOverlap >= dp(16)) {
 +                    return false;
 +                }
-+                canvas.saveLayerAlpha(0, 0, getWidth(), getHeight() + insets.bottom, (int) (0xFF * (1f - captionEdit.keyboardT)), Canvas.ALL_SAVE_FLAG);
++                canvas.saveLayerAlpha(0, 0, getWidth(), getHeight() + insets.bottom, (int) (0xFF * (1f - captionOverlap / dp(16))), Canvas.ALL_SAVE_FLAG);
 +                boolean b = super.drawChild(canvas, child, drawingTime);
 +                canvas.restore();
 +                return b;
@@ -62,7 +63,7 @@ index 0000000..0000000 100644
              if (child == videoTimelineViewContainer && videoTimelineViewContainer.getTranslationY() > 0 && pickerView.getTranslationY() == 0) {
                  canvas.save();
                  canvas.clipRect(videoTimelineViewContainer.getX(), videoTimelineViewContainer.getY(), videoTimelineViewContainer.getX() + videoTimelineViewContainer.getMeasuredWidth(), videoTimelineViewContainer.getBottom());
-@@ -6363,6 +6373,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -6363,6 +6374,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          pickerBackgroundPaint.setColor(0x7f000000);
          pickerView = new FrameLayout(activityContext) {
  
@@ -74,7 +75,7 @@ index 0000000..0000000 100644
              private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
              private final LinearGradient bgGradient = new LinearGradient(0, 0, 0, 16, new int[] { 0, 0x7f000000 }, new float[] { 0, 1 }, Shader.TileMode.CLAMP);
              private final Matrix bgMatrix = new Matrix();
-@@ -6990,6 +7005,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -6990,6 +7006,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  return !keyboardShown && currentEditMode != EDIT_MODE_NONE;
              }
  
@@ -86,14 +87,6 @@ index 0000000..0000000 100644
              @Override
              public void updateKeyboard(int keyboardHeight) {
                  super.updateKeyboard(keyboardHeight - insets.bottom);
-@@ -7079,6 +7099,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
-                 muteButton.setAlpha((1f - keyboardT) * (muteButton.getTag() != null ? 1 : 0));
-                 livePhotoButton.setAlpha((1f - keyboardT) * (livePhotoButton.getTag() != null ? 1 : 0));
-                 videoTimelineViewContainer.setAlpha((1f - keyboardT) * (videoTimelineViewContainer.getTag() != null ? 1 : 0));
-+                containerView.invalidate();
-             }
- 
-             @Override
 @@ -7181,6 +7202,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  return !keyboardShown && currentEditMode != EDIT_MODE_NONE;
              }
@@ -106,7 +99,15 @@ index 0000000..0000000 100644
              @Override
              public void updateKeyboard(int keyboardHeight) {
                  super.updateKeyboard(keyboardHeight - insets.bottom);
-@@ -7571,6 +7597,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7546,6 +7572,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+             public void setTranslationY(float translationY) {
+                 super.setTranslationY(translationY);
+                 invalidateBlur();
++                containerView.invalidate();
+             }
+ 
+             @Override
+@@ -7580,6 +7607,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          containerView.addView(videoAvatarTooltip, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 0, 8, 0, 0));
  
          pickerViewSendButton = new ChatActivityEnterView.SendButton(parentActivity, R.drawable.send_plane_24, resourcesProvider) {
@@ -118,7 +119,7 @@ index 0000000..0000000 100644
              @Override
              public boolean isOpen() {
                  return true;
-@@ -8657,6 +8688,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -8666,6 +8698,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          return sendPhotoType == SELECT_TYPE_STICKER ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG;
      }
  
@@ -172,7 +173,7 @@ index 0000000..0000000 100644
                  parentKeyboardAnimator.setInterpolator(AdjustPanLayoutHelper.keyboardInterpolator);
                  parentKeyboardAnimator.setDuration(AdjustPanLayoutHelper.keyboardDuration);
              } else {
-@@ -700,10 +708,9 @@ public class CaptionContainerView extends FrameLayout {
+@@ -703,10 +711,9 @@ public class CaptionContainerView extends FrameLayout {
              parentKeyboardAnimator.start();
          }
  

@@ -47,7 +47,7 @@ index 0000000..0000000 100644
                      });
                  } else {
                      Bitmap src = videoTextureView.getBitmap(videoTextureView.getWidth(), videoTextureView.getHeight());
-@@ -9212,8 +9216,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -9221,8 +9225,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      try {
                          if (usedSurfaceView) {
                              Bitmap toBitmap = Bitmap.createBitmap(bitmap);
@@ -58,7 +58,7 @@ index 0000000..0000000 100644
                                  animation.replaceAnimatedBitmap(toBitmap);
                                  animation.invalidateInternal();
                              });
-@@ -9288,27 +9292,23 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -9297,27 +9301,23 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  Bitmap bitmap = Bitmaps.createBitmap(videoSurfaceView.getWidth(), videoSurfaceView.getHeight(), Bitmap.Config.ARGB_8888);
                  awaitBeforeAnimation = true;
                  final boolean[] started = new boolean[1];

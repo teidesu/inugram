@@ -48,7 +48,7 @@ index 0000000..0000000 100644
          inBubbleMode = activity instanceof BubbleActivity;
          parentActivity = activity;
          activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
-@@ -8000,6 +8001,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -8009,6 +8010,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                  if (!isCurrentVideo && (currentEditMode == EDIT_MODE_CROP || sendPhotoType == SELECT_TYPE_AVATAR || sendPhotoType == SELECT_TYPE_STICKER) && photoCropView != null) {
                      Bitmap bitmap = imageReceiver.getBitmap();
                      if (bitmap != null) {
@@ -56,7 +56,7 @@ index 0000000..0000000 100644
                          photoCropView.setBitmap(bitmap, imageReceiver.getOrientation(), sendPhotoType != SELECT_TYPE_AVATAR && sendPhotoType != SELECT_TYPE_STICKER, true, paintingOverlay, cropTransform, null, null);
                      }
                  }
-@@ -12054,6 +12056,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12063,6 +12065,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private void createCropView() {
@@ -64,7 +64,7 @@ index 0000000..0000000 100644
          if (photoCropView != null) {
              return;
          }
-@@ -12673,6 +12676,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -12682,6 +12685,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
                      }
  
                      final Bitmap bitmap = centerImage.getBitmap();
@@ -72,7 +72,7 @@ index 0000000..0000000 100644
                      if (bitmap != null || isCurrentVideo) {
                          photoCropView.setBitmap(bitmap, centerImage.getOrientation(), sendPhotoType != SELECT_TYPE_AVATAR, false, paintingOverlay, cropTransform, isCurrentVideo ? (VideoEditTextureView) videoTextureView : null, editState.cropState);
                          photoCropView.onDisappear();
-@@ -19956,6 +19960,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19965,6 +19969,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void inu_reloadCurrentPhoto() {

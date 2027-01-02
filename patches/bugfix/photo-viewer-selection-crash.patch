@@ -11,7 +11,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMes
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
-@@ -18514,6 +18514,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -18523,6 +18523,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      public void closePhoto(boolean animated, boolean fromEditMode) {

@@ -52,7 +52,7 @@ Subject: non-island ui in various parts of the app
  .../java/org/telegram/ui/DialogsActivity.java | 171 ++++++++++-----
  .../ui/Gifts/ResaleGiftsFragment.java         |   2 +
  .../java/org/telegram/ui/NewsActivity.java    |  17 +-
- .../java/org/telegram/ui/PhotoViewer.java     |  65 ++++--
+ .../java/org/telegram/ui/PhotoViewer.java     |  76 +++++--
  .../java/org/telegram/ui/ProfileActivity.java |  64 ++++--
  .../java/org/telegram/ui/QrShare/QrGlass.java |   3 +
  .../org/telegram/ui/QrShare/QrShareView.java  |   1 +
@@ -62,7 +62,7 @@ Subject: non-island ui in various parts of the app
  .../telegram/ui/Stars/BotStarsActivity.java   |  25 ++-
  .../telegram/ui/Stars/StarsIntroActivity.java |  38 +++-
  .../org/telegram/ui/StatisticActivity.java    |  17 ++
- .../recorder/CaptionContainerView.java        |  43 +++-
+ .../recorder/CaptionContainerView.java        |  50 ++++-
  .../org/telegram/ui/TON/TONIntroActivity.java |  38 +++-
  .../java/org/telegram/ui/bots/BotAdView.java  |   2 +-
  .../ui/bots/BotCommandsMenuContainer.java     |   4 +-
@@ -70,7 +70,7 @@ Subject: non-island ui in various parts of the app
  .../java/org/telegram/ui/iv/RichEditor.java   |   4 +-
  .../utils/glass/BaseFragmentSimpleGlass.java  |   6 +-
  .../utils/glass/GlassCaptureSourceCanvas.java |  52 +++--
- 66 files changed, 1497 insertions(+), 444 deletions(-)
+ 66 files changed, 1514 insertions(+), 445 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBar.java
 index 0000000..0000000 100644
@@ -4765,7 +4765,7 @@ index 0000000..0000000 100644
                      childTop = (b - t) - height - (lp.bottomMargin);
                      childTop -= pickerView.getHeight();
 +                    if (desu.inugram.helpers.theme.NonIslandHelper.photoViewer()) {
-+                        childTop += dp(7);
++                        childTop += height / 2 + dp(7);
 +                    }
                  } else if (child == topCaptionEditContainer || child == topBulletinUnderCaption) {
                      childTop = actionBar.getMeasuredHeight();
@@ -4851,7 +4851,26 @@ index 0000000..0000000 100644
          topCaptionEdit.setShowMoveButtonVisible(true, false);
          topCaptionEdit.setOnTimerChange(seconds -> {
              Object object1 = imagesArrLocals.get(currentIndex);
-@@ -7509,9 +7528,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7463,8 +7482,17 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 super.setTranslationY(translationY);
+                 invalidateBlur();
+             }
++
++            @Override
++            protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
++                super.onMeasure(widthMeasureSpec, heightMeasureSpec);
++                if (desu.inugram.helpers.theme.NonIslandHelper.photoViewer()) {
++                    setMeasuredDimension(getMeasuredWidth(), getMeasuredHeight() * 2);
++                }
++            }
+         };
+-        captionEditContainer.addView(captionEdit, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.BOTTOM));
++        captionEditContainer.setClipChildren(!desu.inugram.helpers.theme.NonIslandHelper.photoViewer());
++        captionEditContainer.addView(captionEdit, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | (desu.inugram.helpers.theme.NonIslandHelper.photoViewer() ? Gravity.TOP : Gravity.BOTTOM)));
+         containerView.addView(captionEditContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.LEFT | Gravity.BOTTOM, 0, 8, 0, 0));
+ 
+         topCaptionEditContainer = new FrameLayout(parentActivity);
+@@ -7509,9 +7537,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              }
          };
          pickerViewSendButton.setCircleSize(dp(52), dp(38));
@@ -4867,7 +4886,7 @@ index 0000000..0000000 100644
          pickerViewSendButton.setContentDescription(getString("Send", R.string.Send));
          ScaleStateListAnimator.apply(pickerViewSendButton);
          pickerViewSendButton.setOnClickListener(v -> {
-@@ -7690,7 +7713,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7690,7 +7722,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          };
          itemsLayout.setOrientation(LinearLayout.HORIZONTAL);
          itemsLayout.setPadding(dp(2), 0, dp(2), 0);
@@ -4876,7 +4895,7 @@ index 0000000..0000000 100644
              .setColorProvider(BlurredBackgroundProviderImpl.photoViewer(resourcesProvider))
              .setPadding(dp(2))
              .setRadius(dp(22)));
-@@ -7836,6 +7859,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -7836,6 +7868,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              switchToEditMode(EDIT_MODE_FILTER);
          });
          tuneItem.setContentDescription(getString("AccDescrPhotoAdjust", R.string.AccDescrPhotoAdjust));
@@ -4888,7 +4907,7 @@ index 0000000..0000000 100644
  
          editorDoneLayout = new PickerBottomLayoutViewer(activityContext);
          editorDoneLayout.setBackgroundColor(0xcc000000);
-@@ -10043,8 +10071,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -10043,8 +10080,12 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          getCaptionView().onBackPressed();
      }
  
@@ -4902,7 +4921,7 @@ index 0000000..0000000 100644
      }
  
      public CharSequence getCurrentCaptionText() {
-@@ -15416,8 +15448,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15416,8 +15457,8 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              menuItem.hideSubItem(gallery_menu_translate);
              menuItem.hideSubItem(gallery_menu_hide_translation);
          }
@@ -4913,7 +4932,7 @@ index 0000000..0000000 100644
          checkActionBarStyle();
          actionBarContainer.setTextShadows(fancyShadows);
          navigationBar.setVisibility(fancyShadows && sendPhotoType != SELECT_TYPE_STICKER ? View.GONE : View.VISIBLE);
-@@ -15446,7 +15478,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15446,7 +15487,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              setItemVisible(deleteItem, sendPhotoTypeIsPollMediaEdit, false);
          }
  
@@ -4922,7 +4941,7 @@ index 0000000..0000000 100644
          if (needGlass && actionBarBackButtonDrawableGlass == null) {
              actionBarBackButtonDrawableGlass = Blur3Utils.wrapCenteredDrawable(
                  iBlur3FactoryFrostedLiquidGlass.create(actionBarBackButton)
-@@ -15703,7 +15735,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -15703,7 +15744,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
      }
  
      private void showEditCaption(boolean show, boolean animated) {
@@ -4931,7 +4950,7 @@ index 0000000..0000000 100644
          showEditCaption(captionEdit, show && !top, animated, captionEditAlpha);
          showEditCaption(topCaptionEdit, show && top, animated, topCaptionEditAlpha);
      }
-@@ -23509,17 +23541,18 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -23509,17 +23550,18 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
          }
          if (MessagesController.getInstance(currentAccount).shouldShowMoveCaptionHint()) {
              MessagesController.getInstance(currentAccount).incrementMoveCaptionHint();
@@ -5539,7 +5558,17 @@ index 0000000..0000000 100644
          };
          mentionBackgroundBlur = new BlurringShader.StoryBlurDrawer(blurManager, mentionContainer, BlurringShader.StoryBlurDrawer.BLUR_TYPE_BACKGROUND);
          mentionContainer.withDelegate(new MentionsContainerView.Delegate() {
-@@ -985,6 +989,10 @@ public class CaptionContainerView extends FrameLayout {
+@@ -672,6 +676,9 @@ public class CaptionContainerView extends FrameLayout {
+                 parentKeyboardAnimator.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
+                 parentKeyboardAnimator.setDuration(640);
+             }
++            if (inu_isClassic()) {
++                parentKeyboardAnimator.addUpdateListener(a -> invalidate());
++            }
+             parentKeyboardAnimator.start();
+         }
+ 
+@@ -985,6 +992,10 @@ public class CaptionContainerView extends FrameLayout {
          }
      }
  
@@ -5550,7 +5579,7 @@ index 0000000..0000000 100644
      protected float forceRound() {
          return 1.0f;
      }
-@@ -1003,6 +1011,9 @@ public class CaptionContainerView extends FrameLayout {
+@@ -1003,6 +1014,9 @@ public class CaptionContainerView extends FrameLayout {
          } else {
              height = Math.min(dp(82), height);
          }
@@ -5560,7 +5589,7 @@ index 0000000..0000000 100644
          if (!collapsed && hasReply) {
              height += dp(42 + 8);
          }
-@@ -1017,8 +1028,8 @@ public class CaptionContainerView extends FrameLayout {
+@@ -1017,8 +1031,8 @@ public class CaptionContainerView extends FrameLayout {
          updateMentionsLayoutPosition();
  
          // final float pad = lerp(dp(12), 0, keyboardT * (1.0f - forceRound()));
@@ -5571,7 +5600,7 @@ index 0000000..0000000 100644
          if (isAtTop()) {
              if (!collapsed) {
                  final float heightTranslation = lerp(dpf2(-1), dpf2(1), keyboardT);
-@@ -1038,7 +1049,7 @@ public class CaptionContainerView extends FrameLayout {
+@@ -1038,7 +1052,7 @@ public class CaptionContainerView extends FrameLayout {
                  padV + heightAnimated + dp(24)
              );
          } else {
@@ -5580,7 +5609,7 @@ index 0000000..0000000 100644
              if (Math.abs(lastHeightTranslation - heightTranslation) >= 1 && !collapsed) {
                  editText.getEditText().setTranslationY(lastHeightTranslation = heightTranslation);
              }
-@@ -1055,13 +1066,31 @@ public class CaptionContainerView extends FrameLayout {
+@@ -1055,13 +1069,35 @@ public class CaptionContainerView extends FrameLayout {
                  getHeight()
              );
          }
@@ -5596,16 +5625,20 @@ index 0000000..0000000 100644
          final float r = lerp(dp(21), 0, keyboardT * (1.0f - forceRound()));
 -        if (factoryForMentions != null) {
 +        if (inu_isClassic()) {
++            rectF.set(bounds);
++            if (!isAtTop() && !keyboardShown) {
++                rectF.bottom += Math.max(0, -((View) getParent()).getTranslationY());
++            }
 +            if (keyboardT < 1) {
 +                backgroundPaint.setColor(Theme.multAlpha(Theme.ACTION_BAR_PHOTO_VIEWER_COLOR, 1f - keyboardT));
-+                canvas.drawRect(bounds, backgroundPaint);
++                canvas.drawRect(rectF, backgroundPaint);
 +            }
 +            if (keyboardT > 0 && factoryForMentions != null) {
 +                if (backgroundForCaptionField == null) {
 +                    backgroundForCaptionField = factoryForMentions.create(this)
 +                        .setColorProvider(BlurredBackgroundProviderImpl.photoViewer(resourcesProvider));
 +                }
-+                bounds.round(AndroidUtilities.rectTmp2);
++                rectF.round(AndroidUtilities.rectTmp2);
 +                backgroundForCaptionField.setBounds(AndroidUtilities.rectTmp2);
 +                backgroundForCaptionField.setAlpha((int) (0xFF * keyboardT));
 +                backgroundForCaptionField.draw(canvas);

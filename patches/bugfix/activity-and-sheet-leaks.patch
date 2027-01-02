@@ -71,7 +71,7 @@ index 0000000..0000000 100644
          parentActivity = activity;
          activityContext = new ContextThemeWrapper(parentActivity, R.style.Theme_TMessages);
          touchSlop = ViewConfiguration.get(parentActivity).getScaledTouchSlop();
-@@ -19130,6 +19135,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+@@ -19139,6 +19144,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
              session.dismiss();
          }
          removeObservers();
