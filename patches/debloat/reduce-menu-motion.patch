@@ -9,12 +9,12 @@ Subject: reduce menu motion (disable stagger in some menus, simplify chat contex
  .../telegram/ui/ActionBar/BottomSheet.java    |  2 +-
  .../ui/ActionBar/GlassPillMenuHost.java       |  2 +-
  .../ui/ActionBar/SimpleActionBar.java         | 25 ++++++++++++++++++-
- .../java/org/telegram/ui/ChatActivity.java    |  6 ++++-
+ .../java/org/telegram/ui/ChatActivity.java    |  8 ++++--
  .../ui/Components/BulletinFactory.java        |  6 ++++-
  .../ChatAttachAlertPhotoLayout.java           |  2 +-
  .../Components/ReactionsContainerLayout.java  | 10 ++++++--
  .../java/org/telegram/ui/NewsActivity.java    |  2 +-
- 10 files changed, 78 insertions(+), 10 deletions(-)
+ 10 files changed, 79 insertions(+), 11 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java b/TMessagesProj/src/main/java/org/telegram/ui/ActionBar/ActionBarMenuItem.java
 index 0000000..0000000 100644
@@ -196,6 +196,15 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMe
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -18221,7 +18221,7 @@ public class ChatActivity extends BaseFragment implements
+                 menuFactory, menuSource, menuColors, blurredBackgroundColorProvider, themeDelegate);
+         }
+         org.telegram.ui.Components.ChannelMembershipMenu options = channelMembershipMenu.clear();
+-        options.inu_options = NonIslandHelper.chatElements() ? ItemOptions.makeOptions(this, bottomChannelButtonsLayout.getContainer()).setGravity(Gravity.CENTER_HORIZONTAL)
++        options.inu_options = NonIslandHelper.chatElements() || desu.inugram.helpers.theme.MenuMotionHelper.getEnabled() ? ItemOptions.makeOptions(this, bottomChannelButtonsLayout.getContainer()).setGravity(Gravity.CENTER_HORIZONTAL)
+             .setDrawScrim(false).inu_setDimHole(bottomChannelButtonsLayout.getContainer()) : null;
+         if (!inNews) options.add(muted ? R.drawable.msg_notifications : R.drawable.input_notify_off,
+                 LocaleController.getString(muted ? R.string.ChannelNotify : R.string.ChannelDoNotNotify), () -> {
 @@ -34429,6 +34429,10 @@ public class ChatActivity extends BaseFragment implements
  
                              @Override
