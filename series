@@ -524,3 +524,4 @@ bugfix/paint-clear-all-selection.patch
 bugfix/paint-photo-picker-theme.patch
 bugfix/share-alert-recent-selection.patch
 feature/stickers.patch
+bugfix/split-screen-caption-input.patch

@@ -438,6 +438,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - photo picker opened from the photo editor having a light background when using a light theme
 - "Clear all" in the photo and story editors leaving the selection frame of the removed item on screen
 - photo viewer crop showing a black screen, captions going missing and broken pip transitions after the viewer moves to another activity
+- media caption input in split screen: missing caret, taps not moving it or selecting text, emoji panel filling the whole window (the keyboard barely overlaps the shifted window, so it was never detected)
 - chat preview no longer marks visible reactions/poll votes as read
 - dialogs list briefly flashing over the lockscreen after ending/declining a call
 - forward bar showing stale message count/senders after deselecting messages in the forward options sheet

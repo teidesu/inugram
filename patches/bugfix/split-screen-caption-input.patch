@@ -1,0 +1,255 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 04:10:25 +0400
+Subject: fix: caption input in split screen
+
+---
+ .../telegram/ui/Components/EditTextEmoji.java |  2 +-
+ .../java/org/telegram/ui/PhotoViewer.java     | 42 ++++++++++++++++++-
+ .../recorder/CaptionContainerView.java        | 17 +++++---
+ .../ui/Stories/recorder/KeyboardNotifier.java | 21 +++++++---
+ 4 files changed, 69 insertions(+), 13 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/EditTextEmoji.java
+@@ -860,7 +860,7 @@ public class EditTextEmoji extends FrameLayout implements NotificationCenter.Not
+             // a host shows the panel in place of the keyboard on every screen
+             if (keyboardHost != null && !(emojiView.isLaidOut() && emojiView.getHeight() > 0)) {
+                 hideKeyboardOnPanelLayout();
+-            } else if (keyboardHost != null || !AndroidUtilities.isInMultiwindow && !AndroidUtilities.isTablet()) {
++            } else if (keyboardHost != null || (!AndroidUtilities.isInMultiwindow || currentStyle == STYLE_PHOTOVIEWER) && !AndroidUtilities.isTablet()) {
+                 cancelPanelLayoutWait();
+                 hideKeyboardOfField();
+             }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/PhotoViewer.java
+@@ -3252,7 +3252,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                         if (AndroidUtilities.isTablet()) {
+                             child.measure(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.min(dp(320), heightSize - inputFieldHeight - AndroidUtilities.statusBarHeight), MeasureSpec.EXACTLY));
+                         } else {
+-                            child.measure(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(heightSize - inputFieldHeight - AndroidUtilities.statusBarHeight, MeasureSpec.EXACTLY));
++                            child.measure(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(Math.min(child.getLayoutParams().height, inu_getMaxCaptionPopupHeight(heightSize)) + insets.bottom, MeasureSpec.EXACTLY));
+                         }
+                     } else {
+                         child.measure(MeasureSpec.makeMeasureSpec(widthSize, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(child.getLayoutParams().height + AndroidUtilities.navigationBarHeight, MeasureSpec.EXACTLY));
+@@ -3362,7 +3362,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 } else if (child == topCaptionEdit.mentionContainer) {
+                     childTop += actionBar.getMeasuredHeight();
+                 } else if (captionEdit.editText.isPopupView(child) || topCaptionEdit.editText.isPopupView(child)) {
+-                    childTop = (_b - t) - height + (!inBubbleMode && !AndroidUtilities.isInMultiwindow ? AndroidUtilities.navigationBarHeight : 0);
++                    childTop = (_b - t) - height + (!inBubbleMode && !AndroidUtilities.isInMultiwindow ? AndroidUtilities.navigationBarHeight : !inBubbleMode && !AndroidUtilities.isTablet() ? insets.bottom : 0);
+                 } else if (child == selectedPhotosListView) {
+                     childTop = actionBar.getMeasuredHeight() + dp(5);
+                 } else if (child == muteButton || child == livePhotoButton || child == editCoverButton) {
+@@ -3503,6 +3503,16 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 return false;
+             }
+ 
++            if ((child == pickerView || child == pickerViewSendButton) && captionEdit.keyboardT > 0) {
++                if (captionEdit.keyboardT >= 1) {
++                    return false;
++                }
++                canvas.saveLayerAlpha(0, 0, getWidth(), getHeight() + insets.bottom, (int) (0xFF * (1f - captionEdit.keyboardT)), Canvas.ALL_SAVE_FLAG);
++                boolean b = super.drawChild(canvas, child, drawingTime);
++                canvas.restore();
++                return b;
++            }
++
+             if (child == videoTimelineViewContainer && videoTimelineViewContainer.getTranslationY() > 0 && pickerView.getTranslationY() == 0) {
+                 canvas.save();
+                 canvas.clipRect(videoTimelineViewContainer.getX(), videoTimelineViewContainer.getY(), videoTimelineViewContainer.getX() + videoTimelineViewContainer.getMeasuredWidth(), videoTimelineViewContainer.getBottom());
+@@ -6363,6 +6373,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         pickerBackgroundPaint.setColor(0x7f000000);
+         pickerView = new FrameLayout(activityContext) {
+ 
++            @Override
++            public boolean dispatchTouchEvent(MotionEvent ev) {
++                return !isCaptionOpen() && super.dispatchTouchEvent(ev);
++            }
++
+             private final Paint bgPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+             private final LinearGradient bgGradient = new LinearGradient(0, 0, 0, 16, new int[] { 0, 0x7f000000 }, new float[] { 0, 1 }, Shader.TileMode.CLAMP);
+             private final Matrix bgMatrix = new Matrix();
+@@ -6990,6 +7005,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 return !keyboardShown && currentEditMode != EDIT_MODE_NONE;
+             }
+ 
++            @Override
++            protected int inu_getMaxPopupHeight() {
++                return inu_getMaxCaptionPopupHeight(containerView.getHeight());
++            }
++
+             @Override
+             public void updateKeyboard(int keyboardHeight) {
+                 super.updateKeyboard(keyboardHeight - insets.bottom);
+@@ -7079,6 +7099,7 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 muteButton.setAlpha((1f - keyboardT) * (muteButton.getTag() != null ? 1 : 0));
+                 livePhotoButton.setAlpha((1f - keyboardT) * (livePhotoButton.getTag() != null ? 1 : 0));
+                 videoTimelineViewContainer.setAlpha((1f - keyboardT) * (videoTimelineViewContainer.getTag() != null ? 1 : 0));
++                containerView.invalidate();
+             }
+ 
+             @Override
+@@ -7181,6 +7202,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+                 return !keyboardShown && currentEditMode != EDIT_MODE_NONE;
+             }
+ 
++            @Override
++            protected int inu_getMaxPopupHeight() {
++                return inu_getMaxCaptionPopupHeight(containerView.getHeight());
++            }
++
+             @Override
+             public void updateKeyboard(int keyboardHeight) {
+                 super.updateKeyboard(keyboardHeight - insets.bottom);
+@@ -7571,6 +7597,11 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         containerView.addView(videoAvatarTooltip, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.LEFT | Gravity.BOTTOM, 0, 8, 0, 0));
+ 
+         pickerViewSendButton = new ChatActivityEnterView.SendButton(parentActivity, R.drawable.send_plane_24, resourcesProvider) {
++            @Override
++            public boolean dispatchTouchEvent(MotionEvent ev) {
++                return !isCaptionOpen() && super.dispatchTouchEvent(ev);
++            }
++
+             @Override
+             public boolean isOpen() {
+                 return true;
+@@ -8657,6 +8688,13 @@ public class PhotoViewer implements NotificationCenter.NotificationCenterDelegat
+         return sendPhotoType == SELECT_TYPE_STICKER ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG;
+     }
+ 
++    private int inu_getMaxCaptionPopupHeight(int containerHeight) {
++        if (!AndroidUtilities.isInMultiwindow || inBubbleMode || AndroidUtilities.isTablet()) {
++            return Integer.MAX_VALUE;
++        }
++        return Math.max(0, containerHeight - insets.top - ActionBar.getCurrentActionBarHeight() - dp(64));
++    }
++
+     private boolean isCaptionOpen() {
+         final CaptionContainerView captionView = getCaptionView();
+         return (
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/CaptionContainerView.java
+@@ -661,16 +661,24 @@ public class CaptionContainerView extends FrameLayout {
+         return AndroidUtilities.navigationBarHeight;
+     }
+ 
++    protected int inu_getMaxPopupHeight() {
++        return Integer.MAX_VALUE;
++    }
++
+     public void updateKeyboard(int keyboardHeight) {
+         if (sizeNotifierFrameLayout != null) {
+             sizeNotifierFrameLayout.notifyHeightChanged();
+         }
+         if (editText.isPopupShowing()) {
+-            keyboardHeight = Math.max(0, additionalKeyboardHeight() + editText.getEmojiPadding());
++            keyboardHeight = Math.max(0, additionalKeyboardHeight() + Math.min(editText.getEmojiPadding(), inu_getMaxPopupHeight()));
+         } else if (editText.isWaitingForKeyboardOpen()) {
+             keyboardHeight = Math.max(0, additionalKeyboardHeight() + editText.getKeyboardHeight());
+         }
+-        keyboardHeight = Math.max(0, keyboardHeight - (sizeNotifierFrameLayout == null ? 0 : sizeNotifierFrameLayout.getBottomPadding()));
++        keyboardHeight -= sizeNotifierFrameLayout == null ? 0 : sizeNotifierFrameLayout.getBottomPadding();
++        toKeyboardShow = keyboardHeight > AndroidUtilities.dp(20) || editText.isPopupShowing() || keyboardNotifier.inu_isKeyboardOpen();
++        if (!toKeyboardShow) {
++            keyboardHeight = Math.max(0, keyboardHeight);
++        }
+         View parent = (View) getParent();
+         parent.clearAnimation();
+ 
+@@ -682,7 +690,7 @@ public class CaptionContainerView extends FrameLayout {
+             }
+ 
+             parentKeyboardAnimator = ObjectAnimator.ofFloat(parent, TRANSLATION_Y, parent.getTranslationY(), -keyboardHeight);
+-            if (keyboardHeight > AndroidUtilities.dp(20)) {
++            if (toKeyboardShow) {
+                 parentKeyboardAnimator.setInterpolator(AdjustPanLayoutHelper.keyboardInterpolator);
+                 parentKeyboardAnimator.setDuration(AdjustPanLayoutHelper.keyboardDuration);
+             } else {
+@@ -692,10 +700,9 @@ public class CaptionContainerView extends FrameLayout {
+             parentKeyboardAnimator.start();
+         }
+ 
+-        toKeyboardShow = keyboardHeight > AndroidUtilities.dp(20);
+         AndroidUtilities.cancelRunOnUIThread(updateShowKeyboard);
+         AndroidUtilities.runOnUIThread(updateShowKeyboard);
+-        if (keyboardHeight < AndroidUtilities.dp(20)) {
++        if (!toKeyboardShow) {
+             editText.getEditText().clearFocus();
+             editText.hidePopup(true);
+         }
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/KeyboardNotifier.java b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/KeyboardNotifier.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/KeyboardNotifier.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Stories/recorder/KeyboardNotifier.java
+@@ -5,6 +5,7 @@ import android.graphics.Rect;
+ import android.util.Log;
+ import android.view.View;
+ import android.view.ViewTreeObserver;
++import android.widget.EditText;
+ 
+ import androidx.annotation.NonNull;
+ import androidx.annotation.Size;
+@@ -74,25 +75,30 @@ public class KeyboardNotifier {
+ 
+     private int lastKeyboardHeight;
+     private int keyboardHeight;
++    private boolean inu_imeVisible;
++    private final int[] inu_windowLocation = new int[2];
+ 
+     private void update() {
+         if (ignoring) {
+             return;
+         }
+ 
++        final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(realRootView == null ? rootView : realRootView);
++        final boolean imeVisible = insets != null && insets.isVisible(WindowInsetsCompat.Type.ime()) && rootView.findFocus() instanceof EditText;
+         if (mUseInsets) {
+-            final WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(realRootView == null ? rootView : realRootView);
+             keyboardHeight = insets != null ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
+         } else {
+             rootView.getWindowVisibleDisplayFrame(rect);
+             final int screenHeight = (realRootView == null ? rootView : realRootView).getHeight();
+-            keyboardHeight = screenHeight - rect.bottom;
++            rootView.getRootView().getLocationOnScreen(inu_windowLocation);
++            keyboardHeight = inu_windowLocation[1] + screenHeight - rect.bottom;
+         }
+         if (mMinusNavBar) {
+             keyboardHeight = Math.max(0, keyboardHeight - AndroidUtilities.navigationBarHeight);
+         }
+ 
+-        final boolean unique = lastKeyboardHeight != keyboardHeight;
++        final boolean unique = lastKeyboardHeight != keyboardHeight || inu_imeVisible != imeVisible;
++        inu_imeVisible = imeVisible;
+         lastKeyboardHeight = keyboardHeight;
+ 
+         if (unique) {
+@@ -105,7 +111,12 @@ public class KeyboardNotifier {
+     }
+ 
+     public boolean keyboardVisible() {
+-        return keyboardHeight > AndroidUtilities.navigationBarHeight + AndroidUtilities.dp(20) || awaitingKeyboard;
++        return inu_isKeyboardOpen() || awaitingKeyboard;
++    }
++
++    public boolean inu_isKeyboardOpen() {
++        // split screen shifts the window above the keyboard, so the overlap can be arbitrarily small
++        return inu_imeVisible || keyboardHeight > AndroidUtilities.navigationBarHeight + AndroidUtilities.dp(20);
+     }
+ 
+     public void ignore(boolean ignore) {
+@@ -115,7 +126,7 @@ public class KeyboardNotifier {
+ 
+     public void fire() {
+         if (awaitingKeyboard) {
+-            if (keyboardHeight < AndroidUtilities.navigationBarHeight + AndroidUtilities.dp(20)) {
++            if (!inu_isKeyboardOpen()) {
+                 return;
+             } else {
+                 awaitingKeyboard = false;
