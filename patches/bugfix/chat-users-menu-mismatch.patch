@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 04:51:05 +0400
+Subject: fix member menu acting on wrong user after removing someone
+
+---
+ .../src/main/java/org/telegram/ui/ChatUsersActivity.java     | 5 ++---
+ 1 file changed, 2 insertions(+), 3 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatUsersActivity.java
+@@ -3332,8 +3332,7 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+                 case 0:
+                     ManageChatUserCell manageChatUserCell = new ManageChatUserCell(mContext, type == TYPE_BANNED || type == TYPE_KICKED ? 7 : 6, type == TYPE_BANNED || type == TYPE_KICKED ? 6 : 2, selectType == SELECT_TYPE_MEMBERS);
+                     manageChatUserCell.setDelegate((cell, click) -> {
+-                        TLObject participant = listViewAdapter.getItem((Integer) cell.getTag());
+-                        return createMenuForParticipant(participant, !click, cell);
++                        return createMenuForParticipant((TLObject) cell.getTag(), !click, cell);
+                     });
+                     view = manageChatUserCell;
+                     break;
+@@ -3462,8 +3461,8 @@ public class ChatUsersActivity extends BaseFragment implements NotificationCente
+             switch (holder.getItemViewType()) {
+                 case 0:
+                     ManageChatUserCell userCell = (ManageChatUserCell) holder.itemView;
+-                    userCell.setTag(position);
+                     TLObject item = getItem(position);
++                    userCell.setTag(item);
+                     int lastRow;
+ 
+                     boolean showJoined = false;
