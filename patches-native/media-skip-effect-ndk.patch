@@ -1,0 +1,15 @@
+diff --git a/libraries/effect_ndk/build.gradle.kts b/libraries/effect_ndk/build.gradle.kts
+index 49b086e923..5fb014fb54 100644
+--- a/libraries/effect_ndk/build.gradle.kts
++++ b/libraries/effect_ndk/build.gradle.kts
+@@ -26,7 +26,9 @@ android {
+       }
+     }
+   }
+-  externalNativeBuild { cmake { path = file("src/main/jni/CMakeLists.txt") } }
++  if (gradle.parent == null) {
++    externalNativeBuild { cmake { path = file("src/main/jni/CMakeLists.txt") } }
++  }
+ 
+   sourceSets {
+     getByName("androidTest").assets.directories.add("../test_data/src/test/assets/")
