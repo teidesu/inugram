@@ -10,7 +10,7 @@ Subject: md3-style sections redesign
  .../java/org/telegram/ui/BoostsActivity.java  |  5 ++
  .../org/telegram/ui/Cells/HeaderCell.java     |  7 ++
  .../ui/Cells/NotificationsCheckCell.java      |  4 +-
- .../java/org/telegram/ui/Cells/TextCell.java  | 35 ++++++++--
+ .../java/org/telegram/ui/Cells/TextCell.java  | 39 +++++++++--
  .../org/telegram/ui/Cells/TextCheckCell.java  |  6 +-
  .../ui/Cells/TextDetailSettingsCell.java      |  8 ++-
  .../telegram/ui/Cells/TextSettingsCell.java   | 13 ++--
@@ -34,7 +34,7 @@ Subject: md3-style sections redesign
  .../org/telegram/ui/ProxyListActivity.java    |  5 --
  .../org/telegram/ui/SettingsActivity.java     | 18 ++++++
  .../org/telegram/ui/StatisticActivity.java    |  1 +
- 30 files changed, 279 insertions(+), 52 deletions(-)
+ 30 files changed, 282 insertions(+), 53 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java b/TMessagesProj/src/main/java/org/telegram/messenger/RichMessageLayout.java
 index 0000000..0000000 100644
@@ -185,16 +185,17 @@ index 0000000..0000000 100644
      private boolean inDialogs;
      private boolean prioritizeTitleOverValue;
      private Theme.ResourcesProvider resourcesProvider;
-@@ -118,7 +119,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -118,7 +119,8 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          valueTextView.setTextSize(dp(16));
          valueTextView.setGravity(LocaleController.isRTL ? Gravity.LEFT : Gravity.RIGHT);
          valueTextView.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
 -        valueTextView.setTranslationY(dp(-2));
 +        valueTextView.setTranslationY(desu.inugram.helpers.theme.M3SectionsHelper.isEnabled() ? 0 : dp(-2));
++        valueTextView.setIncludeFontPadding(!desu.inugram.helpers.theme.M3SectionsHelper.isEnabled());
          addView(valueTextView);
  
          valueSpoilersTextView = new SimpleTextView(context);
-@@ -210,7 +211,21 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -210,7 +212,21 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
              subtitleView.measure(MeasureSpec.makeMeasureSpec(width - dp(71 + leftPadding) - valueWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
          }
          if (imageView.getVisibility() == VISIBLE) {
@@ -216,7 +217,17 @@ index 0000000..0000000 100644
          }
          if (valueImageView.getVisibility() == VISIBLE) {
              valueImageView.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(height, MeasureSpec.AT_MOST));
-@@ -273,7 +288,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -264,7 +280,8 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+         if (prioritizeTitleOverValue && !LocaleController.isRTL) {
+             viewLeft = width - valueTextView.getMeasuredWidth() - dp(leftPadding);
+         }
+-        valueTextView.layout(viewLeft, viewTop, viewLeft + valueTextView.getMeasuredWidth(), viewTop + valueTextView.getMeasuredHeight());
++        final int inu_valueTop = desu.inugram.helpers.theme.M3SectionsHelper.isEnabled() ? (height - valueTextView.getMeasuredHeight()) / 2 : viewTop;
++        valueTextView.layout(viewLeft, inu_valueTop, viewLeft + valueTextView.getMeasuredWidth(), inu_valueTop + valueTextView.getMeasuredHeight());
+         viewLeft = LocaleController.isRTL ? dp(leftPadding - 6) : width - valueSpoilersTextView.getMeasuredWidth() - dp(leftPadding - 6);
+         valueSpoilersTextView.layout(viewLeft, viewTop, viewLeft + valueSpoilersTextView.getMeasuredWidth(), viewTop + valueSpoilersTextView.getMeasuredHeight());
+ 
+@@ -273,7 +290,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          } else {
              viewLeft = dp(imageView.getVisibility() == VISIBLE ? offsetFromImage : leftPadding);
          }
@@ -225,12 +236,12 @@ index 0000000..0000000 100644
              int margin = heightDp > 50 ? 4 : 2;
              viewTop = (height - textView.getTextHeight() - subtitleView.getTextHeight() - dp(margin)) / 2 + dp(1);
              textView.layout(viewLeft, viewTop, viewLeft + textView.getMeasuredWidth(), viewTop + textView.getMeasuredHeight());
-@@ -281,11 +296,19 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -281,11 +298,19 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
              subtitleView.layout(viewLeft, viewTop, viewLeft + subtitleView.getMeasuredWidth(), viewTop + subtitleView.getMeasuredHeight());
          } else {
              viewTop = (height - textView.getTextHeight()) / 2 + dp(1);
 +            if (desu.inugram.helpers.theme.M3SectionsHelper.isEnabled()) {
-+                viewTop = (height - textView.getMeasuredHeight()) / 2;
++                viewTop = (height - textView.getTextHeight()) / 2;
 +            }
              textView.layout(viewLeft, viewTop, viewLeft + textView.getMeasuredWidth(), viewTop + textView.getMeasuredHeight());
          }
@@ -246,7 +257,7 @@ index 0000000..0000000 100644
              imageView.layout(viewLeft, viewTop, viewLeft + imageView.getMeasuredWidth(), viewTop + imageView.getMeasuredHeight());
          }
  
-@@ -683,6 +706,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -683,6 +708,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
          drawable.setColor(colorTop, colorBottom);
          drawable.setDrawBorder(border);
          imageView.setBackground(drawable);
@@ -254,7 +265,7 @@ index 0000000..0000000 100644
      }
  
      public void setTextAndCheck(CharSequence text, boolean checked, boolean divider) {
-@@ -895,6 +919,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+@@ -895,6 +921,7 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
      }
  
      protected int getOffsetFromImage(boolean colourful) {

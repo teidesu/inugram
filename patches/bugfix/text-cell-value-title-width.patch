@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: alina sireneva <alina@tei.pet>
+Date: Sat, 2 Jan 2027 05:40:35 +0400
+Subject: fix titles of iconless value rows ellipsizing too early
+
+---
+ .../src/main/java/org/telegram/ui/Cells/TextCell.java       | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
+index 0000000..0000000 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/Cells/TextCell.java
+@@ -208,8 +208,10 @@ public class TextCell extends FrameLayout implements Theme.Colorable {
+                 valueTextView.getVisibility() == VISIBLE ? valueTextView.width() : 0,
+                 valueSpoilersTextView.getVisibility() == VISIBLE ? valueSpoilersTextView.getTextWidth() : 0
+             );
+-            textView.measure(MeasureSpec.makeMeasureSpec(Math.max(0, width - dp(71 + leftPadding) - valueWidth), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
+-            subtitleView.measure(MeasureSpec.makeMeasureSpec(width - dp(71 + leftPadding) - valueWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
++            final boolean inu_onlyValue = valueWidth > 0 && imageView.getVisibility() != VISIBLE && valueImageView.getVisibility() != VISIBLE && (checkBox == null || checkBox.getVisibility() != VISIBLE);
++            final int inu_reservedWidth = dp(inu_onlyValue ? leftPadding + (leftPadding - 6) + 12 : 71 + leftPadding);
++            textView.measure(MeasureSpec.makeMeasureSpec(Math.max(0, width - inu_reservedWidth - valueWidth), MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
++            subtitleView.measure(MeasureSpec.makeMeasureSpec(width - inu_reservedWidth - valueWidth, MeasureSpec.AT_MOST), MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY));
+         }
+         if (imageView.getVisibility() == VISIBLE) {
+             if (desu.inugram.helpers.theme.M3SectionsHelper.isEnabled()) {

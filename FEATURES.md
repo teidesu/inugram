@@ -349,6 +349,7 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - link long-tap menu no longer draws the lifted link 2dp to the left of the actual text (the scrim was being nudged onto the popup's scale pivot even when it isn't morphing into a rewritten url)
 - long-tap scrims (link / date / card / username / phone menus) block chat touches while open — the lifted text is pinned to screen coords captured on open, so scrolling, swipe-to-reply or swipe-back behind it detached it from its bubble
 - dead zones in list rows where a hidden clickable child kept stale bounds from a previous binding (e.g. top-right corner of a member row in profile after a tagged member was recycled)
+- settings rows with a value but no icon ellipsizing the title too early (space for the missing icon was still reserved)
 - member list 3-dots menu acting on the next user after removing someone (rows shifted up but kept their old position)
 - share sheet search results unclickable near the top (the touch dead zone under the search field double-counted the status bar inset, swallowing taps on the first row of results)
 - share sheet search showing wrong recent chats as selected (recycled rows kept the checkbox of the previous chat)
