@@ -527,3 +527,4 @@ most things are toggleable in `Settings → Inugram`, with sensible opinionated 
 - zalgo capped at 2 combining marks per character in messages and captions, like desktop (stock stripped every accent from messages over 200 chars and left captions uncapped)
 - unsent messages no longer bunch up next to an older message you jump to (e.g. from search) and make the chat skip the history between them when scrolling down
 - empty dialog previews for chats ending with an album, when preloaded from the per-folder cache on startup
+- forwarded music sent via a bot no longer shows "via @bot" twice (stock bug: once on the name line, once in the forward header)

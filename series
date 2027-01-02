@@ -526,3 +526,4 @@ bugfix/share-alert-recent-selection.patch
 feature/stickers.patch
 bugfix/split-screen-caption-input.patch
 bugfix/dialog-cell-stale-badges.patch
+bugfix/music-forward-duplicate-via.patch
