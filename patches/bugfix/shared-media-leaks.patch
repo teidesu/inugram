@@ -145,7 +145,7 @@ diff --git a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java b/T
 index 0000000..0000000 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/TopicsFragment.java
-@@ -2728,6 +2728,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
+@@ -2737,6 +2737,9 @@ public class TopicsFragment extends BaseFragment implements NotificationCenter.N
              getMessagesController().releaseReadDialog(-chatId);
          }
  

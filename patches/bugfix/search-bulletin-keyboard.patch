@@ -126,9 +126,9 @@ index 0000000..0000000 100644
      public int inu_getBottomFilterTabsHeight() {
          if (!inu_filterTabsAtBottom || filterTabsView == null) {
              return 0;
-@@ -14252,6 +14269,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14255,6 +14272,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+                 ((TopicsFragment) rightSlidingDialogContainer.getFragment()).updateFloatingButtonOffset();
              }
-             updateFloatingButtonOffset();
              updateContextViewPosition();
 +            if (factor == 0f || factor == 1f || undoView[0] != null && (undoView[0].getVisibility() == View.VISIBLE || undoView[1].getVisibility() == View.VISIBLE)) {
 +                inu_updateUndoViewMargins();
@@ -136,7 +136,7 @@ index 0000000..0000000 100644
              if (fragmentView != null) {
                  fragmentView.invalidate();
              }
-@@ -14263,6 +14283,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14266,6 +14286,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
              checkUi_searchFiltersVisibility();
              checkUi_searchFieldStyle();
              checkUi_communityAvatarImageVisibility();
@@ -144,7 +144,7 @@ index 0000000..0000000 100644
          } else if (id == ANIMATOR_ID_DONE_BUTTON_VISIBLE) {
              checkUi_menuItems();
              checkUi_searchFieldVisibility();
-@@ -14709,6 +14730,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -14712,6 +14733,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
          }
          checkUi_chatListViewPaddingsBottom();
          checkUi_fadeView();
