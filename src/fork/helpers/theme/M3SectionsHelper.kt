@@ -44,7 +44,12 @@ object M3SectionsHelper {
     @JvmStatic
     fun getSplitDividerPaint(resourcesProvider: Theme.ResourcesProvider?): Paint {
         if (!isEnabled()) return Theme.dividerPaint
-        splitDividerPaint.color = Theme.getColor(Theme.key_divider, resourcesProvider)
+        val isDark = ColorUtils.calculateLuminance(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider)) < 0.5
+        splitDividerPaint.color = if (isDark) {
+            Theme.multAlpha(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourcesProvider), 0.2f)
+        } else {
+            Theme.getColor(Theme.key_divider, resourcesProvider)
+        }
         return splitDividerPaint
     }
 
