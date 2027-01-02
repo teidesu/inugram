@@ -118,7 +118,7 @@ index 0000000..0000000 100644
          return true;
      }
  
-@@ -21593,7 +21676,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -21596,7 +21679,7 @@ public class MessagesController extends BaseController implements NotificationCe
                          }
                      }
                      if (maxDate > Integer.MIN_VALUE) {
