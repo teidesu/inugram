@@ -25,7 +25,7 @@ Subject: build support stuff for fork-specific code: - added kotlin - bumped min
  .../telegram/plugin/TelegramBuildAppPlugin.kt |  11 +-
  gradle.properties                             |   3 +-
  settings.gradle                               |   5 +-
- 21 files changed, 423 insertions(+), 325 deletions(-)
+ 21 files changed, 422 insertions(+), 326 deletions(-)
  create mode 100644 TMessagesProj_App/jni/CMakeLists.txt
  create mode 160000 TMessagesProj_App/jni/lsplant
 
@@ -146,7 +146,8 @@ index 0000000..0000000 100644
  android {
      compileSdk 36
      buildToolsVersion '36.0.0'
-     ndkVersion "27.2.12479018"
+-    ndkVersion "27.2.12479018"
++    ndkVersion rootProject.ext.inuNdkVersion
  
 +    sourceSets.androidTest.kotlin.srcDirs += ['src/androidTest/kotlin']
 +    sourceSets.main.kotlin.srcDir inuGeneratedSources.get().asFile
@@ -314,7 +315,7 @@ index 0000000..0000000 100644
              if (privateBuild.exists()) {
                  privateBuild.delete()
              }
-@@ -289,4 +326,44 @@ task checkVisibility {
+@@ -289,4 +326,42 @@ task checkVisibility {
      }
  }
  
@@ -322,11 +323,9 @@ index 0000000..0000000 100644
 +preBuild.dependsOn checkVisibility, preprocessInuSources
 +
 +if (!rootProject.ext.inuPluginless) {
-+    def inuNdkVersion = rootProject.ext.inuNdkVersion
 +    def objcopyName = System.getProperty('os.name').startsWith('Windows') ? 'llvm-objcopy.exe' : 'llvm-objcopy'
-+    // --set-symbol-visibility needs LLVM 19, newer than the NDK stock builds with
-+    def objcopy = androidComponents.sdkComponents.sdkDirectory.map { sdk ->
-+        def prebuilt = new File(sdk.asFile, "ndk/$inuNdkVersion/toolchains/llvm/prebuilt").listFiles()?.find { it.isDirectory() }
++    def objcopy = androidComponents.sdkComponents.ndkDirectory.map { ndk ->
++        def prebuilt = new File(ndk.asFile, 'toolchains/llvm/prebuilt').listFiles()?.find { it.isDirectory() }
 +        new File(prebuilt, "bin/$objcopyName").absolutePath
 +    }
 +    def exportInuSqlite = tasks.register('exportInuSqlite')
